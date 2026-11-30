@@ -222,6 +222,67 @@ void checkItem(Checker &c, const json &item, const std::string &w, std::set<std:
     }
 }
 
+/** Text outside $…$ math, for the voice rules. */
+std::string prose(const std::string &text)
+{
+    std::string out;
+    bool math = false;
+    for (char ch : text) {
+        if (ch == '$')
+            math = !math;
+        else if (!math)
+            out += ch;
+    }
+    return out;
+}
+
+/** The machine-checkable rules of spec/lesson-style.md, as warnings: the format allows more. */
+void checkStyle(Checker &c, const json &t)
+{
+    const json &kps = t["knowledgePoints"];
+    if (kps.size() < 2 || kps.size() > 4)
+        c.warn("knowledgePoints", "style: a lesson has 2 to 4 knowledge points, this one has " + std::to_string(kps.size()));
+    std::vector<std::pair<std::string, std::string>> texts;  // (where, text)
+    if (t.contains("intro") && t["intro"].is_string())
+        texts.push_back({"intro", t["intro"]});
+    for (size_t k = 0; k < kps.size(); ++k) {
+        const std::string w = at("knowledgePoints", k);
+        const json &kp = kps[k];
+        if (!kp.is_object())
+            continue;
+        if (!kp.contains("example"))
+            c.warn(w, "style: every knowledge point has one worked example");
+        if (kp.contains("explanation") && kp["explanation"].is_string())
+            texts.push_back({at(w, "explanation"), kp["explanation"]});
+        const json items = kp.value("items", json::array());
+        if (!items.is_array())
+            continue;
+        if (items.size() < 6)
+            c.warn(at(w, "items"), "style: a knowledge point has at least 6 items, this one has " + std::to_string(items.size()));
+        for (size_t i = 0; i < items.size(); ++i) {
+            const json &item = items[i];
+            const std::string iw = at(at(w, "items"), i);
+            if (!item.is_object())
+                continue;
+            if (item.value("kind", "") == "choice" && item.contains("options") && item["options"].is_array() &&
+                item["options"].size() != 5)
+                c.warn(at(iw, "options"), "style: a choice item has exactly 5 options, this one has " +
+                                              std::to_string(item["options"].size()));
+            for (const char *key : {"prompt", "solution"})
+                if (item.contains(key) && item[key].is_string())
+                    texts.push_back({at(iw, key), item[key]});
+        }
+    }
+    static const std::regex you(R"(\b(you|your|yours|yourself)\b)", std::regex::icase);
+    for (const auto &[where, text] : texts) {
+        const std::string p = prose(text);
+        if (std::regex_search(p, you))
+            c.warn(where, "style: write \"we\", never \"you\"");
+        if (p.find('!') != std::string::npos)
+            c.warn(where, "style: no exclamation marks");
+    }
+}
+
 void checkTopic(Checker &c, const json &t, TopicRefs &refs)
 {
     if (!c.object(t, "", {{"title", Type::String, true},       {"prerequisites", Type::Other, true},
@@ -334,6 +395,7 @@ void checkTopic(Checker &c, const json &t, TopicRefs &refs)
         for (size_t i = 0; i < items.size(); ++i)
             checkItem(c, items[i], at(at(w, "items"), i), itemIds);
     }
+    checkStyle(c, t);
 }
 
 /** Parses one YAML file, reporting a syntax error as an issue. */

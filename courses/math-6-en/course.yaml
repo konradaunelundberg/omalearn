@@ -1,0 +1,9 @@
+# Grade 6 mathematics in English. Written to the rules in spec/lesson-style.md.
+id: omalearn.math-6-en
+version: 0.1.0
+title: Mathematics, Grade 6
+language: en
+authors: [OmaLearn contributors]
+licence: CC-BY-4.0
+topics: [dividing-fractions]
+masteryFloor: []

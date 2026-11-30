@@ -30,12 +30,13 @@ PackageFiles small(const std::string &bItems = ITEMS, const std::string &bPrereq
     return {{"course.yaml", COURSE}, {"topics/a.yaml", topic("[]", ITEMS)}, {"topics/b.yaml", topic(bPrereq, bItems)}};
 }
 
-/** "error|warning file where: message" lines, for matching. */
-std::vector<std::string> texts(const PackageFiles &files)
+/** "error|warning file where: message" lines, for matching; lesson-style warnings only when asked. */
+std::vector<std::string> texts(const PackageFiles &files, bool style = false)
 {
     std::vector<std::string> out;
     for (const Issue &i : validate(files))
-        out.push_back(issueText(i));
+        if (style || i.message.rfind("style: ", 0) != 0)
+            out.push_back(issueText(i));
     return out;
 }
 
@@ -134,6 +135,26 @@ TEST_CASE("course: errors")
         CHECK(!issues.back().error);
         CHECK_THROWS_AS(buildPack(files), CourseError);
     }
+}
+
+TEST_CASE("course: lesson-style warnings")
+{
+    auto files = small();
+    files["topics/a.yaml"] = "title: A\nprerequisites: []\nintro: You did it!\nknowledgePoints:\n"
+                             "  - id: p\n    title: P\n    items:\n"
+                             "      - {id: i1, kind: choice, prompt: Pick $3!$, options: [x, y, z], correct: 0, solution: s}\n"
+                             "      - {id: i2, kind: text, prompt: q, accept: [a], solution: s}\n"
+                             "      - {id: i3, kind: text, prompt: q, accept: [a], solution: s}\n"
+                             "provenance: {draftedBy: human, sources: [], reviewedBy: []}\n";
+    const auto issues = texts(files, true);
+    CHECK(has(issues, "knowledgePoints: style: a lesson has 2 to 4 knowledge points, this one has 1"));
+    CHECK(has(issues, "knowledgePoints[0]: style: every knowledge point has one worked example"));
+    CHECK(has(issues, "knowledgePoints[0].items: style: a knowledge point has at least 6 items, this one has 3"));
+    CHECK(has(issues, "items[0].options: style: a choice item has exactly 5 options, this one has 3"));
+    CHECK(has(issues, "intro: style: write \"we\", never \"you\""));
+    CHECK(has(issues, "intro: style: no exclamation marks"));
+    CHECK(!has(issues, "items[0].prompt: style: no exclamation marks")); // 3! is mathematics
+    CHECK(std::all_of(issues.begin(), issues.end(), [](const std::string &s) { return s.rfind("warning", 0) == 0; }));
 }
 
 TEST_CASE("course: warnings")
