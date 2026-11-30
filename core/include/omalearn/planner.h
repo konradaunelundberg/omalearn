@@ -7,7 +7,6 @@
 #include "omalearn/learner.h"
 #include "omalearn/memory.h"
 
-
 #include <functional>
 
 namespace omalearn {
@@ -18,8 +17,6 @@ struct PlannerParams
     double target = 0.9;
     /** How many tasks to offer. */
     int menuSize = 4;
-    /** Expected minutes of one review. */
-    double reviewMinutes = 3.5;
     /**
      * What learning one new topic is worth, in units of "one due review cleared",
      * before the adjustments below.

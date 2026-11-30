@@ -5,10 +5,8 @@
 #pragma once
 
 #include "omalearn/graph.h"
-#include "omalearn/memory.h"
+#include "omalearn/ladder.h"
 
-
-#include <memory>
 #include <optional>
 
 namespace omalearn {
@@ -30,7 +28,7 @@ inline constexpr CreditParams CREDIT_DEFAULTS{};
 struct CreditContext
 {
     Graph graph;
-    std::shared_ptr<const MemoryModel> memory;
+    Ladder memory;
     CreditParams credit;
 };
 

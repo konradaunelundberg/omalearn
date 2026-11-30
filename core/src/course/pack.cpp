@@ -3,7 +3,6 @@
 #include "omalearn/yaml.h"
 
 #include <algorithm>
-#include <set>
 
 namespace omalearn {
 
@@ -195,23 +194,15 @@ LoadedCourse loadPack(const json &pack)
         loaded.topics[size_t(*loaded.graph.find(t["id"]))] = t;
 
     // The course teaches its topics except those under the mastery floor: the floor and all it rests on.
-    std::set<int> under;
-    std::vector<int> stack;
+    std::vector<int> floor;
     for (const json &id : pack.value("masteryFloor", json::array()))
         if (const auto i = loaded.graph.find(id))
-            stack.push_back(*i);
-    while (!stack.empty()) {
-        const int i = stack.back();
-        stack.pop_back();
-        if (!under.insert(i).second)
-            continue;
-        for (const Link &p : loaded.graph.prerequisites[size_t(i)])
-            stack.push_back(p.topic);
-    }
+            floor.push_back(*i);
+    const std::vector<bool> under = withFoundations(loaded.graph, floor);
     loaded.course.id = pack.value("id", "");
     loaded.course.masteryFloor = pack.value("masteryFloor", std::vector<std::string>{});
     for (const json &t : pack["topics"])
-        if (!under.count(*loaded.graph.find(t["id"])))
+        if (!under[size_t(*loaded.graph.find(t["id"]))])
             loaded.course.topics.push_back(t["id"]);
     return loaded;
 }

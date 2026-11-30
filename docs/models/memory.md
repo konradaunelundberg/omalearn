@@ -1,11 +1,9 @@
 # Memory and credit routing
 
-Code: `core/src/model/ladder.cpp` (the default model), `core/src/model/fsrs.cpp` (FSRS-6, for
-comparison), `core/src/model/memory.cpp` (the `MemoryModel` interface and `MemoryState`),
+Code: `core/src/model/ladder.cpp` (the model), `core/include/omalearn/memory.h` (`MemoryState`),
 `core/src/model/credit.cpp`; headers in `core/include/omalearn/`. The Qt versions in `src/` are
 the old app's and stay until it moves onto the core.
-Tests: `tests/core/engine_tests.cpp` (golden values in `tests/golden/engine.json`),
-`tests/core/fsrs_tests.cpp`. Run `bin/ci`.
+Tests: `tests/core/engine_tests.cpp` (snapshots in `tests/golden/engine.json`). Run `bin/ci`.
 
 ## Purpose
 
@@ -14,16 +12,12 @@ and update that estimate after each piece of work. Reviews are scheduled from it
 a topic gets is indirect (through more advanced topics), so a model must handle a review that
 exercises only a fraction of a topic.
 
-## One interface, two models
+## The contract
 
-Anything that implements `MemoryModel` (`core/include/omalearn/memory.h`) can be the engine's memory: `initial`,
+The interval ladder (`Ladder`, described below) is the engine's one memory model: `initial`,
 `established`, `review` (with a weight), `lapse`, `weaken`, `retrievability`, `dueAt`,
-`implicitShare`. The interval ladder, described below, is the engine's model. FSRS-6 is the
-second implementation, kept for comparison: `EngineConfig::memory.model = MemoryKind::Fsrs`
-selects it, and nothing course- or learner-facing does. `MemoryState` is a
-`std::variant<LadderState, FsrsState>`; ladder JSON keeps the reference's untagged
-`{rung, last, lapses?}`, FSRS JSON is `{model: "fsrs", stability, difficulty, last, lapses?}`. What a model
-must do is fixed by the contract tests: a review of weight 0 changes nothing and one of
+`implicitShare`, over a `MemoryState` of `{rung, last, lapses?}`. What it must do is fixed by
+the contract tests: a review of weight 0 changes nothing and one of
 weight w refreshes exactly the share w of what was forgotten; a passed review never makes a topic
 due sooner and more weight never does worse; an early review counts for less than a late one; a
 lapse restarts the clock with a shorter life; weakening brings the due date forward without any
@@ -81,39 +75,8 @@ flashcards; questions here need several sub-skills at once, and the fits wanted 
 of about 2.3-2.4 times per review where the DSR defaults start near 5. The ladder is also much
 simpler: two parameters, and behaviour that can be read off directly.
 
-The DSR model was therefore removed from the default path. FSRS-6 is back in the portable core
-as a second `MemoryModel`, so that the question below can be asked of real logs.
-The simulated worlds were constructions, and on real flashcard data DSR is known to predict
+The DSR model was therefore removed. The simulated worlds were constructions, and on real flashcard data DSR is known to predict
 better than simple schedules, so whether it would do better on real logs is an open question.
-
-## FSRS-6
-
-Ported from minne (`~/Work/minne/src/fsrs.cpp`, MIT) and checked against py-fsrs 6.3.4, the
-reference implementation, with its 21 default weights `w0..w20` (`FsrsParams::w`). Days are
-fractional. With decay `c = -w20` and `f = 0.9^(1/c) - 1`:
-
-- Retrievability `R(t) = (1 + f t / S)^c`; due at `R = target` after `S/f (target^(1/c) - 1)` days.
-- First review rated `r`: `S0 = max(w[r-1], 0.001)`, `D0(r) = w4 - e^(w5 (r-1)) + 1`, clamped to [1, 10].
-- Difficulty: `D' = D - w6 (r-3) (10-D)/9`, then `w7 D0(4) + (1-w7) D'` with D0(4) unclamped, clamped to [1, 10].
-- Recall (r >= 2): `S (1 + e^w8 (11-D) S^-w9 (e^(w10 (1-R)) - 1) hard easy)`, hard = w15 if r = 2, easy = w16 if r = 4.
-- Forgetting (r = 1): `min(w11 D^-w12 ((S+1)^w13 - 1) e^(w14 (1-R)), S / e^(w17 w18))`.
-- Same day (less than a day since the last review): `S e^(w17 (r-3+w18)) S^-w19`, at least `S` when r >= 2.
-- S is clamped to [0.001, 36500].
-
-Grades map to ratings one to one: a passed `hard`, `good` or `easy` is rated 2, 3, 4; a lapse
-(a failed review) is rated 1 (`again`). The engine's other operations, which FSRS has no rating
-for:
-
-- **Weight w < 1** (implicit credit): S moves geometrically and D linearly the share w of the way
-  to the full review's values, and R right after is `R + w (1 - R)`; `last` is set back so the
-  stored S gives exactly that R.
-- **weaken**: S moves geometrically the share w towards what a lapse would leave; `last` and D stay.
-- **established**: S = the trusted days, D = D0(good).
-- **implicitShare**: as the ladder's, `max(1 - lapseCut * lapses, 0)`.
-
-Differences from the reference, all deliberate: minne clamped D0(easy) inside mean reversion and
-the reference does not (fixed here); py-fsrs counts whole elapsed days, the engine fractional ones
-(identical on whole-day gaps, which the tests use); py-fsrs has no upper bound on S, fsrs-rs uses 36500.
 
 ## Parameters
 
@@ -128,12 +91,7 @@ The target retrievability at which a topic counts as due belongs to task selecti
 
 ## Tests
 
-- The contract above, over random histories, for both models.
-- FSRS-6 against py-fsrs: S and D after four review sequences (including a lapse, a first
-  `again`, hard and easy), retrievability at 1, 7 and 30 days, same-day reviews; to 1e-12.
-- FSRS invariants: R falls with time; a pass a day or more later raises S, a lapse does not;
-  D stays in [1, 10]; weight 0 changes nothing, a half weight lies between none and a full review;
-  the grade mapping; JSON round trips; selection through `EngineConfig`.
+- The contract above, over random histories.
 - Routing: shares follow the reach weights; unlearned topics are never given memory; a down gain of 0 switches implicit credit off; a failure
   touches only the failed topic; inputs are not mutated.
 

@@ -16,8 +16,6 @@ struct Answer
      * 1/k for a choice among k options, near 0 for a typed answer.
      */
     double guess = 0;
-    /** Time taken divided by the time expected of someone who has mastered the topic. */
-    double pace = 1;
 };
 
 struct MasteryParams
@@ -36,16 +34,6 @@ struct MasteryParams
     int reviewFailMisses = 2;
     /** A lesson with at most this many wrong answers in total still counts as clean. */
     int lessonCleanMisses = 1;
-    /** Clean work at or below this average pace is graded "easy" ... */
-    double fastPace = 0.6;
-    /** ... and work above this average pace is graded "hard" even if clean. */
-    double slowPace = 1.5;
-    /**
-     * Grade by answer speed too. Off until expected times are calibrated on real learners
-     * (docs/review-2026-11-22.md, item 8); times are still logged. Off: a clean pass is
-     * "good", an unclean one "hard".
-     */
-    bool usePace = false;
 };
 
 inline constexpr MasteryParams MASTERY_DEFAULTS{};
@@ -67,7 +55,7 @@ struct PointProgress
 
 enum class Verdict { Continue, Pass, Fail };
 
-/** The reference's names: "continue", "pass", "fail". */
+/** Their names: "continue", "pass", "fail". */
 std::string verdictName(Verdict verdict);
 
 inline constexpr PointProgress POINT_START{};
@@ -90,13 +78,12 @@ struct LessonProgress
     PointProgress current;
     int questions = 0;
     int misses = 0;
-    double paceSum = 0;
 
     json toJson() const;
     static LessonProgress fromJson(const json &in);
 };
 
-/** Which fields mean something depends on the verdict, as with the reference's union. */
+/** Which fields mean something depends on the verdict, as with a tagged union. */
 struct LessonStep
 {
     Verdict verdict = Verdict::Continue;
@@ -119,7 +106,6 @@ struct ReviewProgress
 {
     int correct = 0;
     int misses = 0;
-    double paceSum = 0;
 
     json toJson() const;
     static ReviewProgress fromJson(const json &in);

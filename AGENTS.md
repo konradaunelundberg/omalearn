@@ -19,7 +19,11 @@ bin/dev                # the desktop app on the test course, with a throwaway da
 bin/ci                 # builds and tests core, CLI and desktop (Qt offscreen); must pass
 apps/web/build         # the core as WebAssembly (sources ~/.local/share/emsdk if emcc is missing)
 apps/web/test/run      # the web tests, after apps/web/build
+bin/golden             # rewrites tests/golden/engine.json from the current engine
 ```
+
+The golden snapshots catch any change in what the engine computes. Run `bin/golden` only after
+an intended change to a model, and check that every changed value follows from it.
 
 ## Rules
 

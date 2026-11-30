@@ -9,9 +9,8 @@ lesson or a review, or should stop and fail it; and grade passing work for the m
 
 ## Model
 
-An answer carries: whether it was correct; `guess`, the chance of getting it right without being
-able to do it (about 1/k for a choice among k options, near 0 for a typed answer); and `pace`,
-the time taken divided by the time expected of someone who has mastered the topic.
+An answer carries whether it was correct and `guess`, the chance of getting it right without
+being able to do it (about 1/k for a choice among k options, near 0 for a typed answer).
 
 **Knowledge point.** Pass on a run of at least 2 correct answers whose combined guess chance
 (the product of their `guess` values) is at most 0.05. Fail when 5 questions are used up without
@@ -31,14 +30,13 @@ memory model is scored and fitted on.
 
 **Grade** of passing work, for the memory model:
 
-- hard: not clean (and, with `usePace` on, average pace above 1.5);
-- easy: only with `usePace` on: clean and average pace at most 0.6;
-- good: otherwise.
+- hard: not clean;
+- good: clean.
 
-`usePace` is **off by default** (review 2026-11-22, item 8): the expected times are author
-guesses and the measured time includes typing on the keypad, so pace would drive first intervals
-more than knowledge does. Times are still logged. Turn it on when an item template has a median
-time from about 50 real learners.
+Answer speed is not used (review 2026-11-22, item 8): the expected times are author guesses and
+the measured time includes typing on the keypad, so pace would drive first intervals more than
+knowledge does. Response times are still logged, so speed can be considered again once an item
+template has a median time from about 50 real learners.
 
 A review is clean with no wrong answers; a lesson is clean with at most one.
 
@@ -71,8 +69,6 @@ question type.
 | `reviewPassCorrect` | Correct answers to pass a review | 3 | Book: about 4 questions per review |
 | `reviewFailMisses` | Wrong answers to fail a review | 2 | Judgement |
 | `lessonCleanMisses` | Wrong answers a lesson may have and still be clean | 1 | Judgement |
-| `fastPace`, `slowPace` | Pace bounds for "easy" and "hard" | 0.6, 1.5 | Judgement; used only if `usePace` |
-| `usePace` | Grade by answer speed | false | Off until times are calibrated |
 
 The book's pass-rate figures (95% of lessons at the first attempt, 99% within two) are treated as
 targets for content quality. If lessons fail more often, the lesson is to be fixed, not the rule.
@@ -86,7 +82,7 @@ and one answer, and returns the new progress or a verdict.
 
 - The full decision table for typed answers, over every sequence of up to five answers.
 - Order sensitivity; longer runs for guessable questions.
-- Lessons advance, fail at the right point, and grade by mistakes (and by pace only with `usePace`).
+- Lessons advance, fail at the right point, and grade by mistakes.
 - Reviews pass at three correct and fail at two wrong within four questions.
 
 ## Known weaknesses and open questions
@@ -95,7 +91,7 @@ and one answer, and returns the new progress or a verdict.
   discount it; reviews and quizzes are where that shows.
 - Rushing and guessing are not yet detected (planned with XP in phase 6): implausibly fast wrong
   answers should mark a task as not engaged and earn no credit.
-- Pace needs an expected time per question, which is an author's estimate until logs exist.
+- Speed is ignored: it needs an expected time per question, which is an author's estimate until logs exist.
 - **Open question:** how this rule compares with a statistical mastery model on real logs.
 
 ### False-fail rate of reviews (checked 2026-11-22)

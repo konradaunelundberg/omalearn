@@ -2,7 +2,6 @@
 
 #include "util.h"
 
-
 #include <stdexcept>
 
 namespace omalearn {
@@ -10,15 +9,9 @@ namespace omalearn {
 namespace {
 
 /** How good passing work was: the grade the memory model is told. */
-PassGrade gradeFor(bool clean, double meanPace, const MasteryParams &params)
+PassGrade gradeFor(bool clean)
 {
-    if (!clean)
-        return GRADE::hard;
-    if (!params.usePace)
-        return GRADE::good;
-    if (meanPace > params.slowPace)
-        return GRADE::hard;
-    return meanPace <= params.fastPace ? GRADE::easy : GRADE::good;
+    return clean ? GRADE::good : GRADE::hard;
 }
 
 } // namespace
@@ -55,7 +48,7 @@ json LessonProgress::toJson() const
 {
     return {{"points", points},     {"point", point},
             {"current", current.toJson()}, {"questions", questions},
-            {"misses", misses},     {"paceSum", paceSum}};
+            {"misses", misses}};
 }
 
 LessonProgress LessonProgress::fromJson(const json &in)
@@ -66,15 +59,13 @@ LessonProgress LessonProgress::fromJson(const json &in)
     p.current = PointProgress::fromJson(detail::field(in, "current"));
     p.questions = detail::toInt(detail::field(in, "questions"));
     p.misses = detail::toInt(detail::field(in, "misses"));
-    p.paceSum = detail::toDouble(detail::field(in, "paceSum"));
     return p;
 }
 
 json ReviewProgress::toJson() const
 {
     return {{"correct", correct},
-            {"misses", misses},
-            {"paceSum", paceSum}};
+            {"misses", misses}};
 }
 
 ReviewProgress ReviewProgress::fromJson(const json &in)
@@ -82,7 +73,6 @@ ReviewProgress ReviewProgress::fromJson(const json &in)
     ReviewProgress p;
     p.correct = detail::toInt(detail::field(in, "correct"));
     p.misses = detail::toInt(detail::field(in, "misses"));
-    p.paceSum = detail::toDouble(detail::field(in, "paceSum"));
     return p;
 }
 
@@ -115,7 +105,6 @@ LessonStep lessonAnswer(const LessonProgress &progress, const Answer &answer, co
     const PointStep step = pointAnswer(progress.current, answer, params);
     const int questions = progress.questions + 1;
     const int misses = progress.misses + (answer.correct ? 0 : 1);
-    const double paceSum = progress.paceSum + answer.pace;
 
     LessonStep out;
     if (step.verdict == Verdict::Fail) {
@@ -128,7 +117,6 @@ LessonStep lessonAnswer(const LessonProgress &progress, const Answer &answer, co
         out.progress.current = step.progress;
         out.progress.questions = questions;
         out.progress.misses = misses;
-        out.progress.paceSum = paceSum;
         return out;
     }
     if (progress.point + 1 < progress.points) {
@@ -137,11 +125,10 @@ LessonStep lessonAnswer(const LessonProgress &progress, const Answer &answer, co
         out.progress.current = POINT_START;
         out.progress.questions = questions;
         out.progress.misses = misses;
-        out.progress.paceSum = paceSum;
         return out;
     }
     out.verdict = Verdict::Pass;
-    out.grade = gradeFor(misses <= params.lessonCleanMisses, paceSum / questions, params);
+    out.grade = gradeFor(misses <= params.lessonCleanMisses);
     return out;
 }
 
@@ -150,7 +137,6 @@ ReviewStep reviewAnswer(const ReviewProgress &progress, const Answer &answer, co
     ReviewProgress next;
     next.correct = progress.correct + (answer.correct ? 1 : 0);
     next.misses = progress.misses + (answer.correct ? 0 : 1);
-    next.paceSum = progress.paceSum + answer.pace;
 
     ReviewStep out;
     if (next.misses >= params.reviewFailMisses) {
@@ -158,9 +144,8 @@ ReviewStep reviewAnswer(const ReviewProgress &progress, const Answer &answer, co
         return out;
     }
     if (next.correct >= params.reviewPassCorrect) {
-        const int questions = next.correct + next.misses;
         out.verdict = Verdict::Pass;
-        out.grade = gradeFor(next.misses == 0, next.paceSum / questions, params);
+        out.grade = gradeFor(next.misses == 0);
         return out;
     }
     out.progress = next;

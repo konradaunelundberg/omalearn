@@ -27,7 +27,7 @@ laid out the same way every time, and the app finds what it needs where it expec
 |---|---|---|
 | `core/` | `libomalearn`: models, course format, runtime. C++20, standard library only | vendored `nlohmann/json` (MIT) in `core/third_party/` |
 | `core/include/omalearn/` | Public headers. Anything outside this folder is private to the core | |
-| `core/src/model/` | Pure models: `graph`, `memory` (the ladder; FSRS-6 kept for comparison), `belief`, `mastery`, `credit`, `planner`, `learner`, `engine`, `rng` | |
+| `core/src/model/` | Pure models: `graph`, `ladder` (the memory model), `belief`, `mastery`, `credit`, `planner`, `learner`, `engine`, `rng` | |
 | `core/src/course/` | Course format: YAML subset reader, validation, package → pack build (with media), pack loading | |
 | `core/src/runtime/` | `Runtime`: the session state machine, answer checking, the record and its replay | |
 | `apps/cli/` | `omalearn` command-line tool: `course check/build/graph/preview`, `status`, `study` (text mode) | core |
@@ -37,7 +37,7 @@ laid out the same way every time, and the app finds what it needs where it expec
 | `bin/` | `setup`, `dev`, `ci`, `build`, `install` | |
 | `pkgbuild/` | The Arch package, its launcher entry and icon | |
 | `spec/` | Normative formats: `course-format.md`, `screens.md` (the runtime's JSON), `record-format.md` (the record and where files live) | |
-| `tests/` | `core/` unit and property tests (doctest), `cli/` and `desktop/` whole-session tests, `golden/` engine values, `fixtures/course` the test course | |
+| `tests/` | `core/` unit and property tests (doctest), `cli/` and `desktop/` whole-session tests, `golden/` engine snapshots (`bin/golden` rewrites them), `fixtures/course` the test course | |
 | `docs/` | `ARCHITECTURE.md` (this file); `models/`, one specification per model: maths, why, parameters, tests | |
 | `manual/` | The learner's and author's manual: welcome, studying, writing a course, drafting with Claude | |
 | `AGENTS.md` | Short brief for coding agents working on the repository | |
@@ -99,13 +99,11 @@ OmaLearn merges two earlier single-user apps:
 
 - **OmaLearn 0.x** (Qt): the knowledge-graph engine after *The Math Academy Way*: mastery
   learning, hierarchical spaced repetition with implicit credit, an adaptive placement test,
-  ranked task selection, quizzes, XP. Its engine was checked against golden values from an earlier
-  TypeScript engine; those values now check the C++20 core.
-- **minne** (Qt + SQLite + Claude): FSRS-6 scheduling, concepts with banks of varied free-recall
-  questions, self-rating and confidence ratings, exam-date-aware retention, and drafting courses
-  from lecture material with Claude. FSRS-6 joins the core for comparison with the ladder;
-  self-rated items and confidence join the item types; drafting and grading become the desktop
-  app's optional Claude feature.
+  ranked task selection, quizzes, XP. Its engine became the C++20 core.
+- **minne** (Qt + SQLite + Claude): concepts with banks of varied free-recall questions,
+  self-rating and confidence ratings, exam-date-aware retention, and drafting courses from
+  lecture material with Claude. Self-rated items and confidence join the item types; drafting
+  and grading become the desktop app's optional Claude feature.
 
 Dropped on purpose: the math-specific JavaScript question kit and generators (parametric
 questions may return later as a core feature with a portable expression language), SQLite,

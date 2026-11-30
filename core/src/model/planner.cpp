@@ -1,6 +1,5 @@
 #include "omalearn/planner.h"
 
-#include "omalearn/jsnumber.h"
 #include "omalearn/rng.h"
 #include "util.h"
 
@@ -48,7 +47,7 @@ std::vector<std::set<int>> ancestorSets(const std::vector<std::vector<Link>> &pr
 struct Fixed
 {
     Graph graph;
-    std::shared_ptr<const MemoryModel> memory;
+    Ladder memory;
     CreditParams credit;
     Course course;
     PlannerParams params;
@@ -149,13 +148,13 @@ std::vector<RankedTask> plan(const Fixed &f, const LearnerState &state, Day now)
         const std::optional<MemoryState> &m = state.memory[i];
         if (!m)
             continue;
-        retr[i] = f.memory->retrievability(*m, now);
+        retr[i] = f.memory.retrievability(*m, now);
         if (params.jitter > 0) {
-            const double u = unit(seed, i, jsRound(f.memory->dueAt(*m, params.target) * 1e4));
+            const double u = unit(seed, i, std::round(f.memory.dueAt(*m, params.target) * 1e4));
             targets[i] = 1 - (1 - params.target) * (1 + params.jitter * (2 * u - 1));
         }
         debt[i] = reviewDebt(retr[i], targets[i]);
-        share[i] = f.memory->implicitShare(*m);
+        share[i] = f.memory.implicitShare(*m);
     }
 
     // Reviews something else is waiting for: a stuck lesson, or a missed quiz question.
@@ -183,19 +182,19 @@ std::vector<RankedTask> plan(const Fixed &f, const LearnerState &state, Day now)
     }
     double lowestLevel = std::numeric_limits<double>::infinity();
     for (const int topic : lessons)
-        lowestLevel = jsMin(lowestLevel, graph.topics[topic].level);
+        lowestLevel = std::min(lowestLevel, graph.topics[topic].level);
 
     const auto progressOf = [&](int topic) {
         const double value = f.baseValue[topic] * std::exp(-params.evenness * (graph.topics[topic].level - lowestLevel));
         double penalty = 0;
         for (const RecentlyLearned &recent : state.recentlyLearned) {
             const double similarity = similarityOf(f, topic, recent.topic);
-            // A similarity of zero or not-a-number adds nothing, as in the reference.
+            // A similarity of zero or not-a-number adds nothing.
             if (similarity != 0 && !std::isnan(similarity))
                 penalty += similarity * std::exp(-(now - recent.at) / params.interferenceDays);
         }
         // A penalised lesson is postponed, never dropped.
-        return jsMax(value - params.interference * penalty, 0.05 * value);
+        return std::max(value - params.interference * penalty, 0.05 * value);
     };
 
     /** The share of each topic's debt that passing the task would clear. */
@@ -204,7 +203,7 @@ std::vector<RankedTask> plan(const Fixed &f, const LearnerState &state, Day now)
         if (task.kind == TaskKind::Review)
             covered.push_back({task.topic, 1.0});
         for (const Link &link : graph.encompassed[task.topic]) {
-            const double weight = jsMin(1, f.credit.downGain * link.weight) * share[link.topic];
+            const double weight = std::min(1.0, f.credit.downGain * link.weight) * share[link.topic];
             if (weight > 0)
                 covered.push_back({link.topic, weight});
         }
@@ -233,7 +232,7 @@ std::vector<RankedTask> plan(const Fixed &f, const LearnerState &state, Day now)
         c.task.topic = topic;
         if (!mate.empty() && unit(seed, topic, state.tasks) < params.contrastShare)
             c.task.mixWith = mate[static_cast<int>(std::floor(unit(seed, topic + 7919, state.tasks) * double(mate.size())))];
-        c.minutes = params.reviewMinutes;
+        c.minutes = REVIEW_MINUTES;
         c.remedial = awaited.count(topic) ? params.remedialValue : 0;
         c.covered = coverage(c.task);
         if (c.task.mixWith) {
@@ -278,7 +277,7 @@ std::vector<RankedTask> plan(const Fixed &f, const LearnerState &state, Day now)
             // of an explicit review and added to the lesson's own rate of progress. A
             // lesson that clears a due review therefore always outranks that review.
             const double rate =
-                candidate.progress / candidate.minutes + (cleared + candidate.remedial) / params.reviewMinutes;
+                candidate.progress / candidate.minutes + (cleared + candidate.remedial) / REVIEW_MINUTES;
             const std::string &module = graph.topics[candidate.task.topic].module;
             int repeats = 0;
             for (const Task &earlier : picked)
@@ -318,7 +317,7 @@ std::vector<RankedTask> plan(const Fixed &f, const LearnerState &state, Day now)
 
 double reviewDebt(double retrievability, double target)
 {
-    const double ratio = jsMin((1 - retrievability) / (1 - target), 2);
+    const double ratio = std::min((1 - retrievability) / (1 - target), 2.0);
     return ratio * ratio;
 }
 

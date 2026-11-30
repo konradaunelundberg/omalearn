@@ -1,0 +1,12 @@
+#!/bin/sh
+# Rewrite tests/golden/engine.json from what the engine computes now. Run it only after an
+# intended change to a model, and read the diff before keeping it: every changed value
+# should follow from the change.
+set -eu
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+BUILD="$ROOT/build"
+[ -f "$BUILD/CMakeCache.txt" ] || cmake -S "$ROOT" -B "$BUILD" -DOMALEARN_BUILD_TESTS=ON >/dev/null
+cmake --build "$BUILD" --target core_tests >/dev/null
+rm -f "$ROOT/tests/golden/engine.json"
+OMALEARN_GOLDEN=update "$BUILD/tests/core_tests" -tc='golden*' >/dev/null
+git -C "$ROOT" diff --stat -- tests/golden/engine.json 2>/dev/null || true

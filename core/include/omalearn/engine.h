@@ -3,7 +3,6 @@
 #pragma once
 
 #include "omalearn/belief.h"
-#include "omalearn/fsrs.h"
 #include "omalearn/credit.h"
 #include "omalearn/graph.h"
 #include "omalearn/ladder.h"
@@ -14,22 +13,9 @@
 
 namespace omalearn {
 
-/** Which memory model the engine uses. The ladder is the model; FSRS-6 is kept for comparison. */
-enum class MemoryKind { Ladder, Fsrs };
-
-struct MemoryConfig
-{
-    MemoryKind model = MemoryKind::Ladder;
-    LadderParams ladder;
-    FsrsParams fsrs;
-};
-
-/** The memory model a configuration names. */
-std::shared_ptr<const MemoryModel> createMemory(const MemoryConfig &config);
-
 struct EngineConfig
 {
-    MemoryConfig memory;
+    LadderParams memory;
     CreditParams credit;
     MasteryParams mastery;
     PlannerParams planner;

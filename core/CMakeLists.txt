@@ -1,12 +1,8 @@
 # libomalearn: the portable core. C++20 standard library and vendored nlohmann/json only.
 add_library(omalearn_core STATIC
-  src/model/util.cpp
-  src/model/jsnumber.cpp
   src/model/rng.cpp
   src/model/graph.cpp
-  src/model/memory.cpp
   src/model/ladder.cpp
-  src/model/fsrs.cpp
   src/model/belief.cpp
   src/model/mastery.cpp
   src/model/credit.cpp

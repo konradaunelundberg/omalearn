@@ -1,7 +1,5 @@
 #include "omalearn/rng.h"
 
-#include "util.h"
-
 #include <cmath>
 #include <stdexcept>
 #include <string>
@@ -31,12 +29,12 @@ private:
     std::uint32_t a;
 };
 
-/** FNV-1a, 32 bit, over the UTF-16 code units, which is what the reference hashes. */
+/** FNV-1a, 32 bit, over the bytes of the text. */
 std::uint32_t hashText(std::string_view text)
 {
     std::uint32_t h = 0x811c9dc5u;
-    for (const char16_t c : detail::toUtf16(text)) {
-        h ^= c;
+    for (const char c : text) {
+        h ^= static_cast<unsigned char>(c);
         h *= 0x01000193u;
     }
     return h;
@@ -94,6 +92,16 @@ Rng Rng::fork(std::string_view key) const
 Rng Rng::fork(std::int64_t key) const
 {
     return fork(std::to_string(key));
+}
+
+std::uint32_t toUint32(double value)
+{
+    if (!std::isfinite(value))
+        return 0;
+    double m = std::fmod(std::trunc(value), TWO_POW_32);
+    if (m < 0)
+        m += TWO_POW_32;
+    return static_cast<std::uint32_t>(m);
 }
 
 Rng createRng(std::uint32_t seed)

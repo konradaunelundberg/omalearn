@@ -1,6 +1,5 @@
 #include "omalearn/learner.h"
 
-#include "omalearn/jsnumber.h"
 #include "util.h"
 
 
@@ -44,13 +43,6 @@ MemoryStates peeled(const LearnerContext &ctx, const MemoryStates &memory, const
     return out;
 }
 
-const json &array(const json &object, const char *key)
-{
-    static const json empty = json::array();
-    const json &v = field(object, key);
-    return v.is_array() ? v : empty;
-}
-
 } // namespace
 
 // --- JSON -------------------------------------------------------------------------------
@@ -71,81 +63,6 @@ TaskKind taskKindFromName(const std::string &name)
         if (taskKindName(k) == name)
             return k;
     throw std::range_error("unknown task kind \"" + name + "\"");
-}
-
-json LessonTrouble::toJson() const
-{
-    return {{"failures", failures},         {"stuckAt", stuckAt},
-            {"stuckRepeats", stuckRepeats}, {"failedAt", failedAt},
-            {"failedAtTask", failedAtTask}, {"remediation", detail::intsToJson(remediation)}};
-}
-
-LessonTrouble LessonTrouble::fromJson(const json &in)
-{
-    LessonTrouble t;
-    t.failures = detail::toInt(field(in, "failures"));
-    t.stuckAt = detail::toInt(field(in, "stuckAt"));
-    t.stuckRepeats = detail::toInt(field(in, "stuckRepeats"));
-    t.failedAt = detail::toDouble(field(in, "failedAt"));
-    t.failedAtTask = detail::toInt(field(in, "failedAtTask"));
-    t.remediation = detail::intsFromJson(field(in, "remediation"));
-    return t;
-}
-
-json LearnerState::toJson() const
-{
-    json memoryJson = json::array();
-    for (const std::optional<MemoryState> &m : memory)
-        memoryJson.push_back(m ? memoryStateToJson(*m) : json(nullptr));
-    json beliefJson = json::array();
-    for (const double p : belief)
-        beliefJson.push_back(p);
-    json troubleJson = json::array();
-    for (const std::optional<LessonTrouble> &t : trouble)
-        troubleJson.push_back(t ? t->toJson() : json(nullptr));
-    json recentJson = json::array();
-    for (const RecentlyLearned &r : recentlyLearned)
-        recentJson.push_back(json{{"topic", r.topic}, {"at", r.at}});
-
-    json out{{"memory", memoryJson},
-             {"belief", beliefJson},
-             {"trouble", troubleJson},
-             {"tasks", tasks},
-             {"reviewsSinceLesson", reviewsSinceLesson},
-             {"recentlyLearned", recentJson},
-             {"workSinceQuiz", workSinceQuiz},
-             {"followUps", detail::intsToJson(followUps)}};
-    if (seed)
-        out["seed"] = *seed;
-    return out;
-}
-
-LearnerState LearnerState::fromJson(const json &in)
-{
-    LearnerState state;
-    for (const json &v : array(in, "memory")) {
-        if (v.is_object())
-            state.memory.push_back(memoryStateFromJson(v));
-        else
-            state.memory.push_back(std::nullopt);
-    }
-    for (const json &v : array(in, "belief"))
-        state.belief.push_back(detail::toDouble(v));
-    for (const json &v : array(in, "trouble")) {
-        if (v.is_object())
-            state.trouble.push_back(LessonTrouble::fromJson(v));
-        else
-            state.trouble.push_back(std::nullopt);
-    }
-    state.tasks = detail::toInt(field(in, "tasks"));
-    state.reviewsSinceLesson = detail::toInt(field(in, "reviewsSinceLesson"));
-    for (const json &o : array(in, "recentlyLearned"))
-        state.recentlyLearned.push_back({detail::toInt(field(o, "topic")), detail::toDouble(field(o, "at"))});
-    state.workSinceQuiz = detail::toDouble(field(in, "workSinceQuiz"));
-    state.followUps = detail::intsFromJson(field(in, "followUps"));
-    if (field(in, "seed").is_number())
-        state.seed = detail::toDouble(field(in, "seed"));
-    return state;
 }
 
 Outcome Outcome::lessonPassed(int topic, Day at, PassGrade grade)
@@ -202,43 +119,6 @@ Outcome Outcome::quiz(Day at, const std::vector<QuizAnswer> &answers)
     return o;
 }
 
-json Outcome::toJson() const
-{
-    json out{{"kind", taskKindName(kind)}, {"at", at}};
-    if (kind == TaskKind::Quiz) {
-        json list = json::array();
-        for (const QuizAnswer &a : answers)
-            list.push_back(json{{"topic", a.topic}, {"correct", a.correct}});
-        out["answers"] = list;
-        return out;
-    }
-    out["topic"] = topic;
-    out["passed"] = passed;
-    if (passed)
-        out["grade"] = grade;
-    else if (kind == TaskKind::Lesson)
-        out["stuckAt"] = stuckAt;
-    if (kind == TaskKind::Review && mixedWith)
-        out["mixedWith"] = *mixedWith;
-    return out;
-}
-
-Outcome Outcome::fromJson(const json &in)
-{
-    Outcome o;
-    o.kind = taskKindFromName(detail::toString(field(in, "kind")));
-    o.at = detail::toDouble(field(in, "at"));
-    o.topic = detail::toInt(field(in, "topic"));
-    o.passed = detail::toBool(field(in, "passed"));
-    o.grade = detail::toInt(field(in, "grade"), GRADE::good);
-    o.stuckAt = detail::toInt(field(in, "stuckAt"));
-    if (field(in, "mixedWith").is_number())
-        o.mixedWith = detail::toInt(field(in, "mixedWith"));
-    for (const json &a : array(in, "answers"))
-        o.answers.push_back({detail::toInt(field(a, "topic")), detail::toBool(field(a, "correct"))});
-    return o;
-}
-
 json Task::toJson() const
 {
     json out{{"kind", taskKindName(kind)}};
@@ -274,27 +154,12 @@ Course compileCourse(const Graph &graph, const CourseDef &def)
             throw std::range_error("course \"" + def.id + "\" refers to unknown topic \"" + id + "\"");
         return *i;
     };
-    const auto below = [&](const std::vector<int> &start) {
-        std::vector<bool> seen(n, false);
-        std::vector<int> stack = start;
-        while (!stack.empty()) {
-            const int i = stack.back();
-            stack.pop_back();
-            if (seen[i])
-                continue;
-            seen[i] = true;
-            for (const Link &link : graph.prerequisites[i])
-                stack.push_back(link.topic);
-        }
-        return seen;
-    };
-
     std::vector<int> floorList;
     for (const TopicId &id : def.masteryFloor)
         floorList.push_back(index(id));
     Course course;
     course.id = def.id;
-    course.assumed = below(floorList);
+    course.assumed = withFoundations(graph, floorList);
     std::vector<int> taughtList;
     for (const TopicId &id : def.topics)
         taughtList.push_back(index(id));
@@ -307,7 +172,7 @@ Course compileCourse(const Graph &graph, const CourseDef &def)
     course.taught = std::vector<bool>(n, false);
     for (const int i : taughtList)
         course.taught[i] = true;
-    course.teachable = below(taughtList);
+    course.teachable = withFoundations(graph, taughtList);
     for (int i = 0; i < n; i++)
         course.teachable[i] = course.teachable[i] && !course.assumed[i];
     return course;
@@ -322,9 +187,9 @@ LearnerState startLearner(const LearnerContext &ctx, Day now, const std::optiona
     LearnerState state;
     for (int i = 0; i < n; i++) {
         if (ctx.course.assumed[i]) {
-            state.memory.push_back(ctx.memory->established(now, ctx.learner.assumedStability));
+            state.memory.push_back(ctx.memory.established(now, ctx.learner.assumedStability));
         } else if (ctx.course.teachable[i] && start[i] >= ctx.beliefParams.knownAbove) {
-            state.memory.push_back(ctx.memory->established(now, ctx.belief->placedStability(start[i])));
+            state.memory.push_back(ctx.memory.established(now, ctx.belief->placedStability(start[i])));
         } else {
             state.memory.push_back(std::nullopt);
         }
@@ -350,8 +215,7 @@ LearnerState applyOutcome(const LearnerContext &ctx, const LearnerState &state, 
         observation.response = response;
         observation.guess = params.guess;
         observation.mayDecline = false;
-        observation.retrievability = memory ? ctx.memory->retrievability(*memory, at) : 1;
-        observation.pace = 1;
+        observation.retrievability = memory ? ctx.memory.retrievability(*memory, at) : 1;
         return ctx.belief->observe(belief, observation);
     };
 
@@ -361,7 +225,7 @@ LearnerState applyOutcome(const LearnerContext &ctx, const LearnerState &state, 
     if (outcome.kind == TaskKind::Quiz) {
         MemoryStates memory = state.memory;
         Belief belief = state.belief;
-        // The reference removes duplicates from the whole list, old entries included.
+        // Duplicates are removed from the whole list, old entries included.
         std::vector<int> unique;
         for (const int owed : state.followUps)
             if (!detail::contains(unique, owed))
@@ -386,7 +250,7 @@ LearnerState applyOutcome(const LearnerContext &ctx, const LearnerState &state, 
     const int topic = outcome.topic;
     if (outcome.kind == TaskKind::Review) {
         next.reviewsSinceLesson = state.reviewsSinceLesson + 1;
-        next.workSinceQuiz = state.workSinceQuiz + params.reviewMinutes;
+        next.workSinceQuiz = state.workSinceQuiz + REVIEW_MINUTES;
         detail::removeAll(next.followUps, topic);
         if (!outcome.passed) {
             next.belief = seen(state.belief, topic, Response::Incorrect);
@@ -442,15 +306,14 @@ LearnerState applyOutcome(const LearnerContext &ctx, const LearnerState &state, 
     const bool firstTime = !state.memory[topic];
     if (firstTime) {
         next.recentlyLearned.push_back({topic, at});
-        // Keeping "the last 0" keeps everything in the reference (slice(-0) is the whole
-        // list), so a limit of zero is treated as no limit here too.
+        // A limit of zero is no limit.
         if (params.recentlyLearnedKept > 0 && std::ssize(next.recentlyLearned) > params.recentlyLearnedKept)
             next.recentlyLearned.erase(next.recentlyLearned.begin(),
                                        next.recentlyLearned.end() - params.recentlyLearnedKept);
     }
     // Passing a lesson shows the topic is known, and with it what the topic rests on.
     Belief belief = seen(state.belief, topic, Response::Correct);
-    belief[topic] = jsMax(belief[topic], ctx.beliefParams.learnedBelief);
+    belief[topic] = std::max(belief[topic], ctx.beliefParams.learnedBelief);
     next.memory = creditPass(ctx, state.memory, topic, outcome.grade, at);
     next.belief = belief;
     next.reviewsSinceLesson = 0;
@@ -461,7 +324,7 @@ LearnerState applyOutcome(const LearnerContext &ctx, const LearnerState &state, 
 double predictCorrect(const LearnerContext &ctx, const LearnerState &state, int topic, Day now)
 {
     const std::optional<MemoryState> &memory = state.memory[topic];
-    const double retrievable = memory ? ctx.memory->retrievability(*memory, now) : 0;
+    const double retrievable = memory ? ctx.memory.retrievability(*memory, now) : 0;
     const double guess = ctx.learner.guess;
     return guess + (1 - ctx.beliefParams.slip - guess) * state.belief[topic] * retrievable;
 }

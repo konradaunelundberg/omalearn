@@ -1,6 +1,5 @@
-// Private helpers shared by the model sources: small container operations the Qt port
-// used from QList, the UTF-16 rules the reference's strings follow, and JSON reads with
-// QJsonValue's forgiving defaults.
+// Private helpers shared by the model sources: small container operations and JSON
+// reads with forgiving defaults (a missing or mistyped value reads as a default).
 #pragma once
 
 #include <nlohmann/json.hpp>
@@ -10,7 +9,6 @@
 #include <cstdint>
 #include <limits>
 #include <string>
-#include <string_view>
 #include <vector>
 
 namespace omalearn::detail {
@@ -35,20 +33,14 @@ void removeOne(std::vector<T> &v, const U &x)
         v.erase(it);
 }
 
-/** QList::value: the element at `i`, or `fallback` when out of range. */
+/** The element at `i`, or `fallback` when out of range. */
 template <typename T>
 T valueAt(const std::vector<T> &v, std::ptrdiff_t i, T fallback = T())
 {
     return i >= 0 && i < std::ssize(v) ? v[static_cast<std::size_t>(i)] : fallback;
 }
 
-/** UTF-8 to UTF-16 code units; a malformed byte becomes U+FFFD, as QString does. */
-std::u16string toUtf16(std::string_view text);
-
-/** Whether `a` sorts before `b` by UTF-16 code unit, which is how the reference compares ids. */
-bool utf16Less(const std::string &a, const std::string &b);
-
-// --- JSON reads with QJsonValue's defaults ---------------------------------------------
+// --- Forgiving JSON reads ---------------------------------------------------------------
 
 using json = nlohmann::json;
 
@@ -66,7 +58,7 @@ inline double toDouble(const json &v, double fallback = 0)
     return v.is_number() ? v.get<double>() : fallback;
 }
 
-/** QJsonValue::toInt: a number that is an integer in int range, else `fallback`. */
+/** A number that is an integer in int range, else `fallback`. */
 inline int toInt(const json &v, int fallback = 0)
 {
     if (v.is_number_integer()) {

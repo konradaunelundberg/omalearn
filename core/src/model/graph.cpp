@@ -1,9 +1,9 @@
 #include "omalearn/graph.h"
 
-#include "omalearn/jsnumber.h"
 #include "util.h"
 
 #include <algorithm>
+#include <charconv>
 #include <cmath>
 #include <map>
 #include <set>
@@ -11,6 +11,14 @@
 
 namespace omalearn {
 namespace {
+
+/** The shortest text that reads back as `value`, for messages. */
+std::string number(double value)
+{
+    char buffer[32];
+    const auto end = std::to_chars(buffer, buffer + sizeof buffer, value).ptr;
+    return std::string(buffer, end);
+}
 
 using detail::contains;
 
@@ -40,14 +48,14 @@ struct Ordering
 Ordering topologicalOrder(const std::vector<TopicDef> &defs)
 {
     // A level difference that is zero or not a number falls through to the ids, which
-    // are compared by UTF-16 code unit, as the reference does.
+    // are compared byte by byte (UTF-8 byte order is code point order).
     const auto byLevelThenId = [](const TopicDef *a, const TopicDef *b) {
         const double d = a->level - b->level;
         if (d < 0)
             return true;
         if (d > 0)
             return false;
-        return detail::utf16Less(a->id, b->id);
+        return a->id < b->id;
     };
     std::vector<const TopicDef *> all;
     for (const TopicDef &def : defs)
@@ -161,7 +169,7 @@ std::vector<GraphProblem> validateTopics(const std::vector<TopicDef> &defs)
                 linked.insert(link.topic);
                 if (!(link.weight >= 0 && link.weight <= 1)) {
                     report("weight-out-of-range", def.id,
-                           "weight to " + quoted(link.topic) + " is " + jsNumber(link.weight)
+                           "weight to " + quoted(link.topic) + " is " + number(link.weight)
                                + "; it must be between 0 and 1");
                 }
             }
@@ -231,6 +239,22 @@ std::vector<GraphProblem> validateTopics(const std::vector<TopicDef> &defs)
     }
 
     return problems;
+}
+
+std::vector<bool> withFoundations(const Graph &graph, const std::vector<int> &start)
+{
+    std::vector<bool> seen(graph.topics.size(), false);
+    std::vector<int> stack = start;
+    while (!stack.empty()) {
+        const int i = stack.back();
+        stack.pop_back();
+        if (seen[std::size_t(i)])
+            continue;
+        seen[std::size_t(i)] = true;
+        for (const Link &link : graph.prerequisites[std::size_t(i)])
+            stack.push_back(link.topic);
+    }
+    return seen;
 }
 
 Graph buildGraph(const std::vector<TopicDef> &defs, const GraphOptions &options)

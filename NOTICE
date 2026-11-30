@@ -2,9 +2,8 @@ OmaLearn
 Copyright 2026 the OmaLearn authors
 
 Licensed under the MIT License (see LICENSE).
-Parts merged from minne (MIT, Copyright (c) 2026 the minne authors): the FSRS-6
-scheduler, self-rated items, and the Claude call and
-material reader (apps/desktop/claude).
+Parts merged from minne (MIT, Copyright (c) 2026 the minne authors): self-rated
+items, and the Claude call and material reader (apps/desktop/claude).
 
 Third-party code
 

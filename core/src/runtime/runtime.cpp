@@ -8,7 +8,6 @@
 #include "check.h"
 #include "omalearn/course.h"
 #include "omalearn/engine.h"
-#include "omalearn/jsnumber.h"
 #include "omalearn/rng.h"
 
 #include <algorithm>
@@ -290,7 +289,6 @@ struct Runtime::State
             o.topic = indexOf(e.at("topic"));
             o.response = responseFromName(e.at("response"));
             o.guess = e.at("guess");
-            o.pace = e.at("pace");
             o.mayDecline = true;
             o.retrievability = 1;
             profile.placement->belief = engine.belief->observe(profile.placement->belief, o);
@@ -363,11 +361,11 @@ struct Runtime::State
             int right = 0;
             for (const QuizAnswer &a : o.answers)
                 right += a.correct ? 1 : 0;
-            return int(jsRound(right * config.planner.quizQuestionMinutes));
+            return int(std::round(right * config.planner.quizQuestionMinutes));
         }
         if (!o.passed)
             return 0;
-        return int(jsRound(o.kind == TaskKind::Lesson ? graph().topics[size_t(o.topic)].lessonMinutes : engine.learner.reviewMinutes));
+        return int(std::round(o.kind == TaskKind::Lesson ? graph().topics[size_t(o.topic)].lessonMinutes : REVIEW_MINUTES));
     }
 
     // --- Tasks ---------------------------------------------------------------------------
@@ -762,7 +760,6 @@ struct Runtime::State
         Answer marked;
         marked.correct = p.correct;
         marked.guess = detail::guessChance(item);
-        marked.pace = 1;
         const int topic = ownTopic();
         std::optional<Outcome> outcome;
         if (active->task.kind == TaskKind::Lesson) {
@@ -1018,8 +1015,7 @@ struct Runtime::State
         if (engine.course.assumed[size_t(t)])
             return "mastered";
         if (const auto &memory = profile.learner ? profile.learner->memory[size_t(t)] : std::nullopt) {
-            const Day last = std::visit([](const auto &m) { return m.last; }, *memory);
-            return engine.memory->dueAt(*memory, config.planner.target) - last >= MASTERED_DAYS ? "mastered" : "learned";
+            return engine.memory.dueAt(*memory, config.planner.target) - memory->last >= MASTERED_DAYS ? "mastered" : "learned";
         }
         const bool begun = active && !active->finished && active->kind == "lesson" && active->task.topic == t;
         const bool failed = profile.learner && profile.learner->trouble[size_t(t)].has_value();
@@ -1045,8 +1041,8 @@ struct Runtime::State
             if (profile.learner) {
                 row["belief"] = profile.learner->belief[size_t(t)];
                 if (const auto &memory = profile.learner->memory[size_t(t)]) {
-                    row["retrievability"] = engine.memory->retrievability(*memory, now);
-                    row["dueAt"] = engine.memory->dueAt(*memory, config.planner.target);
+                    row["retrievability"] = engine.memory.retrievability(*memory, now);
+                    row["dueAt"] = engine.memory.dueAt(*memory, config.planner.target);
                     if (engine.course.taught[size_t(t)] && row["dueAt"].get<double>() <= now)
                         ++due;
                 }

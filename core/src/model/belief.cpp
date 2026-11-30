@@ -1,6 +1,5 @@
 #include "omalearn/belief.h"
 
-#include "omalearn/jsnumber.h"
 #include "omalearn/learner.h"
 #include "util.h"
 
@@ -41,7 +40,7 @@ const double SETTLED = 0.02;
 
 double clamp(double p)
 {
-    return jsMin(jsMax(p, EPSILON), 1 - EPSILON);
+    return std::min(std::max(p, EPSILON), 1 - EPSILON);
 }
 double logit(double p)
 {
@@ -70,7 +69,7 @@ public:
         for (const std::vector<Link> &row : graph.prerequisites) {
             std::vector<Link> out;
             for (const Link &link : row)
-                out.push_back({link.topic, jsMax(link.weight, params.prerequisiteFloor)});
+                out.push_back({link.topic, std::max(link.weight, params.prerequisiteFloor)});
             strict.push_back(out);
         }
         below = maxProductClosure(strict, params.strengthCutoff);
@@ -86,11 +85,11 @@ public:
         for (int i = 0; i < n; i++) {
             double p = detail::valueAt(course.assumed, i)
                 ? params.assumedBelief
-                : jsMin(jsMax(sigmoid(params.priorSlope * (level - graph.topics[i].level)), params.priorMargin),
+                : std::min(std::max(sigmoid(params.priorSlope * (level - graph.topics[i].level)), params.priorMargin),
                         1 - params.priorMargin);
             // No topic starts out more likely known than what it rests on.
             for (const Link &link : graph.prerequisites[i])
-                p = jsMin(p, belief[link.topic]);
+                p = std::min(p, belief[link.topic]);
             belief.push_back(p);
         }
         return belief;
@@ -129,7 +128,6 @@ public:
                 observation.guess = DIAGNOSTIC_GUESS;
                 observation.mayDecline = true;
                 observation.retrievability = 1;
-                observation.pace = 1;
                 const auto [known, unknown] = likelihoods(observation);
                 const double chance = pq * known + (1 - pq) * unknown;
                 if (chance <= 0)
@@ -153,7 +151,7 @@ public:
     {
         const double low = logit(params.knownAbove);
         const double high = logit(0.999);
-        const double share = jsMin(jsMax((logit(clamp(p)) - low) / (high - low), 0), 1);
+        const double share = std::min(std::max((logit(clamp(p)) - low) / (high - low), 0.0), 1.0);
         return params.placedStabilityMin * std::pow(params.placedStabilityMax / params.placedStabilityMin, share);
     }
 
@@ -168,12 +166,7 @@ private:
             return {declineKnown, declineUnknown};
         if (o.response == Response::Incorrect)
             return {(1 - declineKnown) * (1 - right), (1 - declineUnknown) * (1 - o.guess)};
-        const double known = (1 - declineKnown) * right;
-        const double unknown = (1 - declineUnknown) * o.guess;
-        // A slow correct answer is weaker evidence: its likelihood ratio is tempered.
-        const double slowness = jsMin(jsMax((o.pace - params.slowFrom) / (params.slowTo - params.slowFrom), 0), 1);
-        const double weight = 1 - slowness * (1 - params.slowWeight);
-        return {unknown * std::pow(known / unknown, weight), unknown};
+        return {(1 - declineKnown) * right, (1 - declineUnknown) * o.guess};
     }
 
     /** Moves a belief the share `strength` of the way to `target`, on the log-odds scale. */
@@ -204,16 +197,16 @@ private:
         if (known > unknown) {
             for (const Link &link : below[q]) {
                 const double pa = belief[link.topic];
-                const double exact = (pq * known + jsMax(pa - pq, 0) * unknown) / evidence;
+                const double exact = (pq * known + std::max(pa - pq, 0.0) * unknown) / evidence;
                 // Beliefs that contradict the graph can arise from conflicting answers;
                 // even then, evidence for a topic never lowers belief in a prerequisite.
-                change(link.topic, towards(pa, jsMax(exact, pa), link.weight));
+                change(link.topic, towards(pa, std::max(exact, pa), link.weight));
             }
         } else {
             for (const Link &link : above[q]) {
                 const double pd = belief[link.topic];
-                const double exact = (jsMin(pd, pq) * known + jsMax(pd - pq, 0) * unknown) / evidence;
-                change(link.topic, towards(pd, jsMin(exact, pd), link.weight));
+                const double exact = (std::min(pd, pq) * known + std::max(pd - pq, 0.0) * unknown) / evidence;
+                change(link.topic, towards(pd, std::min(exact, pd), link.weight));
             }
         }
     }

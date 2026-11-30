@@ -1,6 +1,6 @@
 # Task selection
 
-Code: `core/src/model/planner.cpp`, `core/include/omalearn/planner.h`. Tests: `tests/core/engine_tests.cpp` (golden values in `tests/golden/engine.json`).
+Code: `core/src/model/planner.cpp`, `core/include/omalearn/planner.h`. Tests: `tests/core/engine_tests.cpp` (snapshots in `tests/golden/engine.json`).
 
 ## Purpose
 
@@ -131,7 +131,7 @@ no quizzes). No setting was a free gain: each moves along the same trade of time
 |---|---|---|
 | `target` | 0.9 | The time-against-retention choice. 0.85 is about 5% faster for about half a point less retained |
 | `menuSize` | 4 | |
-| `reviewMinutes` | 3.5 | Simulated reviews take about this long |
+| `REVIEW_MINUTES` (`learner.h`) | 3.5 | A fixed estimate of a review's length, shared with the learner model |
 | `lessonValue` | 1.5 | Another time-against-retention dial: 4 is 2-5 hours faster for 0.6-0.9 points less; 0.5 the reverse, more weakly |
 | `supplementalFactor` | 0.5 | |
 | `evenness` | 0.3 | 0 is 4-6 hours faster for about a point less retained; 1 changes little |

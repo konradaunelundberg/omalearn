@@ -23,7 +23,7 @@ public:
 
     /**
      * Uniform integer in [0, n). `n` must be a positive integer no larger than 2^32;
-     * otherwise std::range_error is thrown. (The reference calls this `int`.)
+     * otherwise std::range_error is thrown.
      */
     std::int64_t intBelow(std::int64_t n);
 
@@ -31,8 +31,7 @@ public:
      * An independent stream identified by `key`.
      *
      * The stream depends only on this generator's seed and the key, not on how many
-     * numbers have been drawn so far. The key is hashed as UTF-16 code units, as the
-     * reference does; `key` is UTF-8.
+     * numbers have been drawn so far. The key's bytes are hashed.
      */
     Rng fork(std::string_view key) const;
     /** The same, keyed by an integer: it is the stream keyed by the integer's decimal text. */
@@ -44,6 +43,12 @@ private:
     std::uint32_t m_id;
     std::uint32_t m_s0, m_s1, m_s2, m_s3;
 };
+
+/**
+ * A number (a seed or a hash input, as JSON gives it) cut to 32 bits: truncated, then
+ * taken modulo 2^32. Not a finite number: 0.
+ */
+std::uint32_t toUint32(double value);
 
 /** Creates a generator from a 32-bit seed. */
 Rng createRng(std::uint32_t seed);

@@ -1,7 +1,6 @@
 add_executable(core_tests
   core/main.cpp
   core/engine_tests.cpp
-  core/fsrs_tests.cpp
   core/yaml_tests.cpp
   core/course_tests.cpp
   core/runtime_tests.cpp)

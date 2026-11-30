@@ -49,7 +49,8 @@ Replaying into a course with another id fails.
 ### `placement-answered`
 
 `topic`, `item`, `response` (`correct`, `incorrect` or `declined`), `guess` (the chance of a
-right answer by luck), `pace` (1).
+right answer by luck), `pace` (always 1 and not read: answer speed is not used; kept so
+records keep one shape).
 
 ### `placed`
 

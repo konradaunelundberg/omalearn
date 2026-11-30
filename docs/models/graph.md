@@ -52,7 +52,8 @@ cover a due review.
 ### Order
 
 Topics are stored in a topological order (every topic after its prerequisites and after everything
-it encompasses), with ties broken by level and then id, so the order depends only on the content.
+it encompasses), with ties broken by level and then id (compared byte by byte as UTF-8), so the
+order depends only on the content.
 Models refer to topics by their index in this order.
 
 ## Why this one

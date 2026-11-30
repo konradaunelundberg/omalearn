@@ -19,7 +19,7 @@ struct Course; // learner.h
 /** How a question was answered. "Declined" is "I don't know", or running out of time. */
 enum class Response { Correct, Incorrect, Declined };
 
-/** The reference's names: "correct", "incorrect", "declined". */
+/** Their names: "correct", "incorrect", "declined". */
 std::string responseName(Response response);
 /** The response with that name; std::range_error if there is none. */
 Response responseFromName(const std::string &name);
@@ -38,8 +38,6 @@ struct Observation
      * on something long unreviewed is put down to forgetting, not to never having known.
      */
     double retrievability = 1;
-    /** Time taken over the time expected of someone who has mastered the topic. */
-    double pace = 1;
 };
 
 struct BeliefParams
@@ -58,11 +56,6 @@ struct BeliefParams
     double prerequisiteFloor = 0.75;
     /** Implication weaker than this, over a chain of links, is ignored. */
     double strengthCutoff = 0.1;
-    /** A correct answer counts in full up to this pace ... */
-    double slowFrom = 1;
-    /** ... and for `slowWeight` from this pace on, falling linearly in between. */
-    double slowTo = 3;
-    double slowWeight = 0.3;
     /** Steepness of the starting belief around the learner's stated level, per level. */
     double priorSlope = 1;
     /**

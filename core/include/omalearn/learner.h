@@ -66,9 +66,6 @@ struct LessonTrouble
      * often enough, and again once they have all been reviewed successfully.
      */
     std::vector<int> remediation;
-
-    json toJson() const;
-    static LessonTrouble fromJson(const json &in);
 };
 
 /** A topic learned at a time; an entry of `LearnerState::recentlyLearned`. */
@@ -98,22 +95,14 @@ struct LearnerState
     std::vector<int> followUps;
     /**
      * Per-learner seed for the planner's interval jitter and contrast draws. Absent: 0.
-     * A double because the reference's seeds are JavaScript numbers; it is cut to 32
-     * bits where it is used.
+     * A double because seeds are JSON numbers; it is cut to 32 bits where it is used.
      */
     std::optional<double> seed;
-
-    /**
-     * The same shape as the reference's JSON: topics without memory or trouble are
-     * `null`, and `seed` is left out when absent.
-     */
-    json toJson() const;
-    static LearnerState fromJson(const json &in);
 };
 
 enum class TaskKind { Lesson, Review, Quiz };
 
-/** The reference's names: "lesson", "review", "quiz". */
+/** Their names: "lesson", "review", "quiz". */
 std::string taskKindName(TaskKind kind);
 /** The kind with that name; std::range_error if there is none. */
 TaskKind taskKindFromName(const std::string &name);
@@ -127,7 +116,7 @@ struct QuizAnswer
 
 /**
  * A task the learner has finished, with the verdict the mastery rules gave. Which
- * fields mean something depends on `kind` and `passed`, as with the reference's union;
+ * fields mean something depends on `kind` and `passed`, as with a tagged union;
  * the named constructors below fill in exactly the right ones.
  */
 struct Outcome
@@ -152,11 +141,13 @@ struct Outcome
     static Outcome reviewPassed(int topic, Day at, PassGrade grade, std::optional<int> mixedWith = std::nullopt);
     static Outcome reviewFailed(int topic, Day at, std::optional<int> mixedWith = std::nullopt);
     static Outcome quiz(Day at, const std::vector<QuizAnswer> &answers);
-
-    /** Only the fields the reference's variant of this outcome has. */
-    json toJson() const;
-    static Outcome fromJson(const json &in);
 };
+
+/**
+ * Expected minutes of one review: what the planner counts a review as costing, and the
+ * benchmark work it adds towards the next quiz. A lesson counts its own minutes.
+ */
+inline constexpr double REVIEW_MINUTES = 3.5;
 
 struct LearnerParams
 {
@@ -166,8 +157,6 @@ struct LearnerParams
     int recentlyLearnedKept = 12;
     /** Getting stuck at the same knowledge point this many times in a row calls for remediation. */
     int remediateAfterRepeats = 2;
-    /** Benchmark minutes of one review, for pacing quizzes. A lesson counts its own minutes. */
-    double reviewMinutes = 3.5;
     /**
      * How much of a review one quiz question counts as. A single question touches part
      * of a topic, and the learner is then shown the solution.
@@ -222,7 +211,7 @@ struct Task
     /** Quizzes: one timed question on each of these topics, without reference material. */
     std::vector<int> topics;
 
-    /** Only the fields the reference's variant of this task has. */
+    /** Only the fields this kind of task has. */
     json toJson() const;
     static Task fromJson(const json &in);
 };

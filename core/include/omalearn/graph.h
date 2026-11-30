@@ -10,7 +10,7 @@
 
 namespace omalearn {
 
-/** A topic's id, UTF-8. Ids are ordered by UTF-16 code unit, as the reference orders them. */
+/** A topic's id, UTF-8. Ids are ordered byte by byte. */
 using TopicId = std::string;
 
 /** A link to another topic, by id, as written by an author. */
@@ -135,6 +135,9 @@ std::vector<GraphProblem> validateTopics(const std::vector<TopicDef> &defs);
 
 /** Validates the definitions and compiles them. Throws `GraphError` if they are invalid. */
 Graph buildGraph(const std::vector<TopicDef> &defs, const GraphOptions &options = {});
+
+/** Flags by index: the topics in `start` and everything they rest on, directly or not. */
+std::vector<bool> withFoundations(const Graph &graph, const std::vector<int> &start);
 
 /**
  * For each node, the strongest path to every node it can reach, where the strength of

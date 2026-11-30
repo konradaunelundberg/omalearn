@@ -28,9 +28,6 @@ with `right = guess + (1 − slip − guess) × R`, where R is the topic's retri
 diagnostic). d1 = 0.02 and d0 = 0.6 are the chances of declining. Because someone who does not
 know a topic usually declines, declining is stronger evidence of not knowing than a wrong answer.
 
-A slow correct answer counts for less: its likelihood ratio is raised to a power that falls from
-1 at the expected time to 0.3 at three times the expected time.
-
 Because `right` includes R, a failure on a topic that has gone long unreviewed has L1 close to
 L0 and barely moves the belief: it is put down to forgetting.
 
@@ -121,7 +118,6 @@ Alternatives considered:
 | `declineKnown`, `declineUnknown` | 0.02, 0.6 | Judgement; to be fitted from diagnostic logs |
 | `prerequisiteFloor` | 0.75 | Better than 0.5 or 1 in simulation (before the lab was removed) |
 | `strengthCutoff` | 0.1 | |
-| `slowFrom`, `slowTo`, `slowWeight` | 1, 3, 0.3 | Book: slow correct answers earn less credit |
 | `priorSlope`, `priorMargin` | 1, 0.1 | |
 | `assumedBelief`, `learnedBelief` | 0.98, 0.97 | |
 | `knownAbove`, `unknownBelow` | 0.8, 0.5 | The gap stops a topic flickering in and out |
@@ -140,7 +136,7 @@ places a learner; `applyOutcome` keeps the belief up to date and peels back.
   topic and every topic the answer speaks for.
 - A correct answer never lowers any belief; any other answer never raises one. Beliefs stay
   strictly between 0 and 1.
-- Declining outweighs a wrong answer; slow correct answers count less; failures at low
+- Declining outweighs a wrong answer; failures at low
   retrievability barely count; weak links pass less and stop at the cutoff.
 - The diagnostic finds a learner's level on a chain within its limits, re-asks when in doubt,
   respects its minimum, maximum and gain threshold, and only asks what the course can teach.
