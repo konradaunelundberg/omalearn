@@ -175,7 +175,8 @@ no quizzes). No setting was a free gain: each moves along the same trade of time
 
 ## Interface
 
-`createPlanner(ctx, course, params)` returns `(state, now) => RankedTask[]`, best first.
+`createPlanner(ctx, course, params)` returns a `RankingPlanner`: `(state, now)` to a list of
+`RankedTask`, best first.
 `reviewDebt(retrievability, target)`.
 
 ## Tests

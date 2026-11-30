@@ -15,7 +15,11 @@ add_library(omalearn_core STATIC
   src/course/validate.cpp
   src/course/pack.cpp
   src/runtime/check.cpp
+  src/runtime/placement.cpp
+  src/runtime/record.cpp
   src/runtime/runtime.cpp
+  src/runtime/screens.cpp
+  src/runtime/tasks.cpp
 )
 add_library(omalearn::core ALIAS omalearn_core)
 target_include_directories(omalearn_core

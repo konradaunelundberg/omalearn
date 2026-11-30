@@ -76,8 +76,8 @@ choices here are ours:
 
 - **Weights live on prerequisite links** rather than in a separate list, because nearly every
   encompassing is also a prerequisite. The separate list exists only for the exceptions.
-- **A prerequisite that is already implied by another is rejected** by the content check
-  (`implied-prerequisite`). The graph stays the smallest that says the same thing, and there is
+- **A prerequisite that is already implied by another should be left out** (the content check
+  does not catch it yet). The graph stays the smallest that says the same thing, and there is
   one place to state how much of a far-back topic is practised: an extra encompassing link.
 
 Alternatives not taken: storing a full topic-by-topic weight matrix (thousands of topics make

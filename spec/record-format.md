@@ -63,8 +63,8 @@ A question in a lesson, review or quiz. `task` (`lesson`, `review`, `quiz`), `to
 present: `confidence` (`sure`, `unsure`, `guessing`), `misconception` (the feedback given),
 `selfRating` and `rating` (selfrated: the learner's and the one that counted), `secondOpinion`
 and `kept` (a second opinion was given; whether the learner kept their own rating), and
-`predicted` (number in (0, 1)): the engine's chance that the answer would be right, given when
-the question was shown (docs/models/calibration.md). Records from before it was logged lack it.
+`predicted` (number in (0, 1)): the engine's chance that the answer would be right, worked out
+when the answer counted (docs/models/calibration.md). Records from before it was logged lack it.
 
 Replay uses it for calibration only (the learner's confidence, and the engine's prediction on
 review and quiz answers): what the models learn comes from `finished`.

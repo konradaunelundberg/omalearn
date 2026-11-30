@@ -6,8 +6,9 @@ A human reviews everything that lands. Keep changes small, tested and easy to re
 
 - `core/`: the C++20 core. Every teaching decision lives here.
 - `apps/cli/`, `apps/desktop/` (Qt 6 Quick), `apps/web/` (WebAssembly and plain JS): the front ends.
-- `spec/`: the contracts. `course-format.md`, `screens.md` (the runtime's JSON) and
-  `record-format.md` (the record, and where the files live).
+- `spec/`: the contracts. `course-format.md`, `screens.md` (the runtime's JSON),
+  `record-format.md` (the record, and where the files live) and `lesson-style.md` (how lessons
+  are written).
 - `docs/ARCHITECTURE.md`, `docs/models/`: how it fits together, one page per model.
 - `manual/`: for learners and authors. `tests/`: core, CLI and desktop tests, and `fixtures/course`
   (plus `fixtures/contrast` for confusable and encompassing topics).

@@ -27,17 +27,17 @@ laid out the same way every time, and the app finds what it needs where it expec
 |---|---|---|
 | `core/` | `libomalearn`: models, course format, runtime. C++20, standard library only | vendored `nlohmann/json` (MIT) in `core/third_party/` |
 | `core/include/omalearn/` | Public headers. Anything outside this folder is private to the core | |
-| `core/src/model/` | Pure models: `graph`, `ladder` (the memory model), `belief`, `mastery`, `credit`, `planner`, `learner`, `engine`, `rng` | |
+| `core/src/model/` | Pure models: `graph`, `ladder` (the memory model), `belief`, `mastery`, `credit`, `planner`, `learner`, `engine`, `calibration`, `rng` | |
 | `core/src/course/` | Course format: YAML subset reader, validation, package → pack build (with media), pack loading | |
-| `core/src/runtime/` | `Runtime`: the session state machine, answer checking, the record and its replay | |
+| `core/src/runtime/` | `Runtime`: the session state machine (`state.h`; `runtime.cpp`, `placement.cpp`, `tasks.cpp`, `screens.cpp`), the record and its replay (`record.cpp`), answer checking (`check.cpp`) | |
 | `apps/cli/` | `omalearn` command-line tool: `course check/build/graph/preview`, `status`, `study` (text mode) | core |
 | `apps/desktop/` | Qt 6 Quick app; the Omarchy-style window. `qml/` the pages, `i18n/` the Norwegian interface | core, Qt 6 |
 | `apps/desktop/claude/` | Drafting a course from your material and a second opinion on free answers, through the Claude Code CLI. Appears when `claude` is on the PATH; nothing to configure | Qt 6 |
 | `apps/web/` | The core compiled to WebAssembly (`src/`) plus a web UI in plain HTML, CSS and JavaScript modules (`public/`, with its `i18n/`): no npm, no bundler, no TypeScript, no build step for the UI | core, Emscripten |
 | `bin/` | `setup`, `dev`, `ci`, `build`, `install` | |
 | `pkgbuild/` | The Arch package, its launcher entry and icon | |
-| `spec/` | Normative formats: `course-format.md`, `screens.md` (the runtime's JSON), `record-format.md` (the record and where files live) | |
-| `tests/` | `core/` unit and property tests (doctest), `cli/` and `desktop/` whole-session tests, `golden/` engine snapshots (`bin/golden` rewrites them), `fixtures/course` the test course | |
+| `spec/` | Normative formats: `course-format.md`, `screens.md` (the runtime's JSON), `record-format.md` (the record and where files live), `lesson-style.md` (how lessons are written) | |
+| `tests/` | `core/` unit and property tests (doctest), `cli/` and `desktop/` whole-session tests, `golden/` engine snapshots (`bin/golden` rewrites them), `fixtures/course` the test course and `fixtures/contrast` (confusable and encompassing topics) | |
 | `docs/` | `ARCHITECTURE.md` (this file); `models/`, one specification per model: maths, why, parameters, tests | |
 | `manual/` | The learner's and author's manual: welcome, studying, writing a course, drafting with Claude | |
 | `AGENTS.md` | Short brief for coding agents working on the repository | |
@@ -75,14 +75,18 @@ laid out the same way every time, and the app finds what it needs where it expec
 namespace omalearn {
 class Runtime {
 public:
-  // pack: a built course pack; learner: the few things only the learner knows (exam date, minutes a day)
+  // pack: a built course pack; learner: the few things only the learner knows (seed, placement level)
   Runtime(const json &pack, const json &learner = {});
-  json replay(std::span<const std::string> recordLines);  // rebuild state; returns status
+  json replay(std::span<const std::string> recordLines, Day now);  // rebuild state; returns status
   json status(Day now) const;                // progress, due reviews, XP, mastery per topic
-  json menu(Day now);                        // ranked next tasks
+  json menu(Day now) const;                  // ranked next tasks
   json begin(const json &task, Day now);     // start a lesson/review/quiz/placement; returns a screen
   json answer(const json &inputs, Day now);  // check, update, return the next screen
   json proceed(Day now);                     // continue past an explanation
+  json secondOpinion(const json &opinion, Day now);  // Claude's verdict on a self-rated answer
+  json screen(Day now) const;                // the current screen again
+  json active() const;                       // the open task, to save (active.json)
+  json resume(const json &active, Day now);  // reopen a saved task
   json graph() const;                        // topics, prerequisites, states, for drawing
   std::vector<std::string> takeEvents();     // new record lines for the front end to append
 };

@@ -111,7 +111,7 @@ and one answer, and returns the new progress or a verdict.
 
 - A correct answer straight after a shown solution is partly imitation. The rule does not
   discount it; reviews and quizzes are where that shows.
-- Rushing and guessing are not yet detected (planned with XP in phase 6): implausibly fast wrong
+- Rushing and guessing are not yet detected: implausibly fast wrong
   answers should mark a task as not engaged and earn no credit.
 - Speed is ignored: it needs an expected time per question, which is an author's estimate until logs exist.
 - **Open question:** how this rule compares with a statistical mastery model on real logs.
