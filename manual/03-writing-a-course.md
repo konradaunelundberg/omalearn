@@ -49,7 +49,10 @@ knowledgePoints:
 provenance: {draftedBy: human, sources: [], reviewedBy: [tests]}
 ```
 
-`prerequisites` are what a learner must know first; together they make the map. Keep topics
+`prerequisites` are what a learner must know first; together they make the map. A prerequisite
+also says how much of it the topic practises: a bare id counts as 0.3 of a review each time the
+topic is practised. Write `{topic: primaries, weight: 1}` when every question uses it in full,
+and `{topic: primaries, weight: 0}` when it is needed only to understand the topic. Keep topics
 small: if a lesson needs more than a few minutes, split it. Each knowledge point needs at least
 three questions, and every question a solution that shows the reasoning.
 

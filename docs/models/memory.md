@@ -36,7 +36,14 @@ retrievability was last 1.
   `w × min(1, t / interval) × step` rungs, where step is 1 for good, 0.6 for hard, 1.3 for easy.
   So a full review on time climbs one rung, and an early or partial one climbs in proportion.
   Retrievability is refreshed by the share w of what was forgotten, as in every model.
-- **A lapse** goes one rung down (not below −1) and restarts the clock.
+- **A lapse** keeps `lapseKeep` = 0.3 of the rungs above the lowest (−1) and restarts the clock:
+  `rung' = −1 + 0.3 × (rung + 1)`, so the interval becomes `lowest × (before / lowest)^0.3`.
+  A topic held for 162 days (rung 4) comes back in about 3 days, one at 2 days (rung 0) in under
+  1. Relearning is faster than learning (savings: Ebbinghaus 1885), so the drop is not to the
+  bottom; but one rung down (54 days from 162) trusted a memory that had just failed. FSRS fits
+  on millions of Anki reviews give post-lapse stability growing with about the 0.3 power of the
+  stability before (FSRS-4.5, w13 ≈ 0.32), which is this rule. The task planner also owes the
+  topic a short re-test after a lapse (`selection.md`, "Follow-ups").
 - **Weakening by v** goes v rungs down without touching the clock.
 - A topic placed as known for `days` starts at the rung whose interval is `days`.
 - Each recent lapse (up to two) removes `lapseCut` = 0.5 of a topic's implicit share
@@ -83,6 +90,7 @@ better than simple schedules, so whether it would do better on real logs is an o
 | Name | Meaning | Default | Source and fitting |
 |---|---|---|---|
 | `lapseCut`  | Implicit share lost per recent lapse | 0.5 | Judgement; 0 and 1 cost the same in simulation |
+| `lapseKeep` | Share of the rungs above the lowest kept after a lapse | 0.3 | FSRS-4.5 post-lapse stability exponent (w13 ≈ 0.32); not refitted here |
 | `firstInterval`  | Review interval at rung 0, in days | 2 | Judgement; fits to simulated logs gave 2.6-3.0 |
 | `ratio`  | How many times longer each rung's interval is | 3 | Judgement; fits to simulated logs gave 2.3-2.4 |
 | `downGain` (k_down) | Multiplies every reach weight on the way down | 1 | Fitted; 0 gives independent flashcards |

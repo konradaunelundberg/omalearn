@@ -131,7 +131,45 @@ RankedTask composeQuiz(const Fixed &f, const LearnerState &state)
     return quiz;
 }
 
-std::vector<RankedTask> plan(const Fixed &f, const LearnerState &state, Day now)
+/**
+ * Folds the plain reviews on the menu (up to `mixedReviewMax`) into one mixed review, in
+ * the place of the first. Contrast reviews already mix and stay as they are.
+ */
+std::vector<RankedTask> mixReviews(const Fixed &f, const std::vector<RankedTask> &menu)
+{
+    std::vector<bool> fold(menu.size(), false);
+    int count = 0;
+    for (std::size_t i = 0; i < menu.size(); i++)
+        if (menu[i].kind == TaskKind::Review && !menu[i].mixWith && count < f.params.mixedReviewMax) {
+            fold[i] = true;
+            count++;
+        }
+    if (count < 2)
+        return menu;
+    std::vector<RankedTask> out;
+    std::optional<std::size_t> mixed;
+    for (std::size_t i = 0; i < menu.size(); i++) {
+        const RankedTask &t = menu[i];
+        if (!fold[i]) {
+            out.push_back(t);
+            continue;
+        }
+        if (!mixed) {
+            mixed = out.size();
+            out.push_back(t);
+            out.back().minutes = out.back().cleared = out.back().remedial = 0;
+        }
+        RankedTask &m = out[*mixed];
+        m.topics.push_back(t.topic);
+        m.score = std::max(m.score, t.score);
+        m.minutes += t.minutes;
+        m.cleared += t.cleared;
+        m.remedial += t.remedial;
+    }
+    return out;
+}
+
+std::vector<RankedTask> plan(const Fixed &f, const LearnerState &state, Day now, bool retestNow = false)
 {
     const PlannerParams &params = f.params;
     const Graph &graph = f.graph;
@@ -156,7 +194,14 @@ std::vector<RankedTask> plan(const Fixed &f, const LearnerState &state, Day now)
     }
 
     // Reviews something else is waiting for: a stuck lesson, or a missed quiz question.
-    std::set<int> awaited(state.followUps.begin(), state.followUps.end());
+    std::set<int> awaited;
+    bool waiting = false;
+    for (const FollowUp &owed : state.followUps) {
+        const bool ready = retestNow || followUpReady(params, owed, state, now);
+        if (ready)
+            awaited.insert(owed.topic);
+        waiting = waiting || (!ready && state.memory[owed.topic]);
+    }
     for (const std::optional<LessonTrouble> &trouble : state.trouble)
         if (trouble)
             for (const int key : trouble->remediation)
@@ -171,7 +216,7 @@ std::vector<RankedTask> plan(const Fixed &f, const LearnerState &state, Day now)
     }
 
     std::vector<int> lessons;
-    for (const int topic : frontier(graph, f.course, state)) {
+    for (const int topic : frontier(graph, f.course, f.memory, state, now, params.retained)) {
         const std::optional<LessonTrouble> &trouble = state.trouble[topic];
         if (!trouble
             || (trouble->remediation.empty() && state.tasks - trouble->failedAtTask >= params.retryAfterTasks
@@ -306,6 +351,10 @@ std::vector<RankedTask> plan(const Fixed &f, const LearnerState &state, Day now)
         ranked.remedial = chosen.remedial;
         menu.push_back(ranked);
     }
+    // A learner always has something to do: with nothing else, a waiting re-test is offered.
+    if (menu.empty() && waiting)
+        return plan(f, state, now, true);
+    menu = mixReviews(f, menu);
     if (hasQuiz)
         menu.insert(menu.begin(), quiz);
     return menu;
@@ -319,6 +368,11 @@ double reviewTarget(const PlannerParams &params, const Ladder &memory, const Mem
         return params.target;
     const double u = unit(seed, topic, std::round(memory.dueAt(state, params.target) * 1e4));
     return 1 - (1 - params.target) * (1 + params.jitter * (2 * u - 1));
+}
+
+bool followUpReady(const PlannerParams &params, const FollowUp &followUp, const LearnerState &state, Day now)
+{
+    return state.tasks - followUp.atTask >= params.retestAfterTasks || now - followUp.at >= params.retestAfterDays;
 }
 
 double reviewDebt(double retrievability, double target)

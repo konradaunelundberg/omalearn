@@ -443,7 +443,8 @@ std::vector<Issue> validate(const PackageFiles &files)
             continue;
         }
         for (const json &p : topic->at("prerequisites"))
-            def.prerequisites.push_back(p.is_string() ? WeightedLink{p, 0} : WeightedLink{p["topic"], p.value("weight", 0.0)});
+            def.prerequisites.push_back(p.is_string() ? WeightedLink{p, DEFAULT_PREREQUISITE_WEIGHT}
+                                                      : WeightedLink{p["topic"], p.value("weight", DEFAULT_PREREQUISITE_WEIGHT)});
         for (const json &e : topic->value("encompasses", json::array()))
             def.encompasses.push_back({e["topic"], e["weight"]});
         def.interferesWith = topic->value("interferesWith", std::vector<std::string>{});

@@ -24,6 +24,14 @@ longer gaps. A review is a few mixed questions on one topic, sometimes set again
 topic so you learn to tell them apart. Passing a review on an advanced topic also counts for
 the topics it rests on.
 
+When several reviews are due they come as one mixed review: questions from two to four topics
+in shuffled order. Working out which idea a question needs is part of the practice. Each topic
+still passes or fails on its own answers, and the summary shows which.
+
+If you forget a topic, it comes back soon: a failed review is tried again after a couple of other
+tasks or an hour, and then at short gaps that grow again. A new lesson waits until the topics it
+builds on are fresh; their review comes first.
+
 ## Quizzes
 
 Now and then a timed quiz mixes questions from several topics. There is no feedback until the
@@ -32,8 +40,14 @@ end, then you see every question with its solution. A quiz shows what you can re
 ## How sure are you?
 
 After each lesson or review answer, before you see if it was right, you say whether you are
-sure, unsure or guessing. It takes a second and keeps you honest with yourself. OmaLearn keeps
-the count; `omalearn status` shows how often you were wrong when sure.
+sure, unsure or guessing. It takes a second and keeps you honest with yourself, and it counts:
+
+- A right answer you were unsure of counts as a hard pass, so the next review comes sooner.
+- A wrong answer you were sure of comes back as a short re-test. Mistakes you were sure of are
+  the ones you correct best, if you meet them again soon.
+
+`omalearn status` shows how often you were wrong when sure. `omalearn calibration` shows how
+well OmaLearn predicted your answers.
 
 ## Rating yourself
 

@@ -18,6 +18,10 @@ Text fields are **Markdown** (CommonMark) with optional TeX math between `$…$`
 A course is in one language. A translation is a separate course whose `translationOf` names the
 original's id and whose topic ids match it, so learners can switch without losing progress.
 
+This file says what a course may contain. How a lesson must be written (how many knowledge
+points, the introduction, examples, question stems, five-option multiple choice, solutions and
+voice) is in [`lesson-style.md`](lesson-style.md).
+
 ## `course.yaml`
 
 | Field | Type | Required | Meaning |
@@ -38,7 +42,7 @@ original's id and whose topic ids match it, so learners can switch without losin
 | Field | Type | Required | Meaning |
 |---|---|---|---|
 | `title` | string | yes | |
-| `prerequisites` | list of topic ids or `{topic, weight}` | yes (may be empty) | Must be in the course; the graph must be acyclic. `weight` (0–1, default 0) is how much of the prerequisite this topic practises: reviewing this topic credits it by that fraction |
+| `prerequisites` | list of topic ids or `{topic, weight}` | yes (may be empty) | Must be in the course; the graph must be acyclic. `weight` (0–1, default 0.3) is how much of the prerequisite this topic practises: reviewing this topic credits it by that fraction. Write 0 for a prerequisite that is needed but not practised (docs/models/graph.md, "Encompassing weights") |
 | `strand` | string | no | Broad area; the planner spreads work across strands |
 | `module` | string | no | A group of closely related topics within a strand |
 | `level` | number | no, default 0 | Position on the course's difficulty scale |

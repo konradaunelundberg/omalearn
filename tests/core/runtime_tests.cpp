@@ -514,7 +514,8 @@ TEST_CASE("runtime: graph")
     const json g = l.rt.graph();
     CHECK(g["topics"].size() == 3);
     CHECK(g["links"].size() == 3);
-    CHECK(g["links"][0] == json::parse(R"({"from": "primaries", "to": "secondaries", "weight": 0})"));
+    // A bare prerequisite has the default encompassing weight.
+    CHECK(g["links"][0] == json{{"from", "primaries"}, {"to", "secondaries"}, {"weight", omalearn::DEFAULT_PREREQUISITE_WEIGHT}});
 }
 
 TEST_CASE("runtime: topic states")
@@ -703,4 +704,106 @@ TEST_CASE("runtime: confusable and encompassing topics (tests/fixtures/contrast)
     // Replaying the record gives the same learner.
     Runtime again(l.pack);
     CHECK(again.replay(l.record, l.now) == l.rt.status(l.now));
+}
+
+TEST_CASE("runtime: confidence grades a review and owes a re-test after a confident error")
+{
+    Learner l;
+    l.begin({{"kind", "start"}});
+    l.learn("primaries");
+    json review;
+    for (int day = 1; day <= 120 && review.is_null(); ++day) {
+        l.now = 100 + day;
+        review = l.task("review", "primaries");
+    }
+    REQUIRE(!review.is_null());
+    l.begin(review);
+    // A confident miss, then right answers given unsure: the review passes, as hard.
+    l.answer(l.input(false, "sure"));
+    while (l.screen["kind"] != "summary") {
+        if (l.screen["kind"] == "question")
+            l.answer(l.input(true, "unsure"));
+        else
+            l.proceed();
+    }
+    CHECK(l.screen["passed"] == true);
+    l.proceed();
+    const std::vector<std::string> finished = events(l, "finished");
+    REQUIRE(!finished.empty());
+    const json outcome = json::parse(finished.back())["outcome"];
+    CHECK(outcome["grade"] == omalearn::GRADE::hard);
+    CHECK(outcome["sureMisses"] == json::array({"primaries"}));
+
+    // Every answer logs the engine's prediction, and the status scores it (log-loss, Brier).
+    for (const std::string &line : events(l, "answered")) {
+        const double p = json::parse(line)["predicted"];
+        CHECK(p > 0);
+        CHECK(p < 1);
+    }
+    const json prediction = l.rt.status(l.now)["prediction"];
+    int scored = 0;
+    for (const std::string &line : events(l, "answered"))
+        scored += json::parse(line)["task"] == "review";
+    CHECK(prediction["answers"] == scored);
+    CHECK(prediction["logLoss"].get<double>() > 0);
+    CHECK(prediction["brier"].get<double>() > 0);
+
+    // The record replays to the same learner, the re-test included.
+    Runtime again(l.pack);
+    CHECK(again.replay(l.record, l.now) == l.rt.status(l.now));
+    CHECK(again.menu(l.now + 1) == l.rt.menu(l.now + 1));
+}
+
+TEST_CASE("runtime: a mixed review shuffles due topics and credits each on its own")
+{
+    Learner l;
+    l.begin({{"kind", "start"}});
+    l.learn("primaries");
+    l.learn("secondaries");
+    json mixed;
+    for (int day = 1; day <= 200 && mixed.is_null(); ++day) {
+        l.now = 100 + day;
+        for (const json &t : l.rt.menu(l.now))
+            if (t["kind"] == "review" && t.contains("topics"))
+                mixed = t;
+    }
+    REQUIRE(!mixed.is_null());
+    CHECK(mixed["topics"].size() == 2);
+    CHECK(mixed["topicTitles"].size() == 2);
+    l.begin(mixed);
+    REQUIRE(l.screen["kind"] == "question");
+    CHECK(l.screen["task"]["topics"] == mixed["topics"]);
+    CHECK(!l.screen["task"].contains("topic")); // which topic a question tests is not shown
+
+    // Questions come from both topics, and the open task survives a restart.
+    std::set<std::string> asked{l.topicOfItem()};
+    l.answer(l.input(true));
+    l.proceed();
+    const json saved = l.rt.active();
+    Runtime again(l.pack);
+    again.replay(l.record, l.now);
+    CHECK(again.resume(saved, l.now) == l.screen);
+    // Miss every question on the first topic asked; the other passes.
+    const std::string missed = l.topicOfItem();
+    while (l.screen["kind"] != "summary") {
+        if (l.screen["kind"] == "question") {
+            asked.insert(l.topicOfItem());
+            l.answer(l.input(l.topicOfItem() != missed));
+        } else
+            l.proceed();
+    }
+    CHECK(asked.size() == 2);
+    CHECK(l.screen["passed"] == false);
+    REQUIRE(l.screen["results"].size() == 2);
+    for (const json &r : l.screen["results"])
+        CHECK(r["passed"] == (r["topic"] != missed));
+    l.proceed();
+
+    // One finished event per topic, and the record replays.
+    int finished = 0;
+    for (const std::string &line : events(l, "finished"))
+        finished += json::parse(line)["outcome"]["kind"] == "review";
+    CHECK(finished == 2);
+    Runtime third(l.pack);
+    CHECK(third.replay(l.record, l.now) == l.rt.status(l.now));
 }

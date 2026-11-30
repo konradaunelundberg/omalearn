@@ -58,6 +58,8 @@ test('task labels come from the kind and its parameters, in the learner\'s langu
   const app = { topicTitle: (id) => id };
   assert.deepEqual(taskLabel({ kind: 'review', topic: 'a', topicTitle: 'Brøk', mixWith: 'b', mixWithTitle: 'Desimaltall', title: 'x' }, app),
     ['Repetisjon', 'Brøk, blandet med Desimaltall']);
+  assert.deepEqual(taskLabel({ kind: 'review', topic: 'a', topicTitle: 'Brøk', topics: ['a', 'b'], topicTitles: ['Brøk', 'Prosent'], title: 'x' }, app),
+    ['Repetisjon', 'Brøk, Prosent']);
   assert.deepEqual(taskLabel({ kind: 'quiz', practice: true, questions: 8, title: 'Practice quiz' }, app), ['Prøve', 'Øvingsprøve']);
   assert.deepEqual(taskLabel({ kind: 'start', title: 'Start from the beginning' }, app), ['', 'Begynn fra starten']);
   assert.equal(t('Question %1 of %2', 2, 5), 'Spørsmål 2 av 5');

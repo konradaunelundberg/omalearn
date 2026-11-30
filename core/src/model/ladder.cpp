@@ -78,7 +78,8 @@ MemoryState Ladder::review(const MemoryState &state, Day now, PassGrade grade, d
 
 MemoryState Ladder::lapse(const MemoryState &state, Day now) const
 {
-    return MemoryState{std::max(state.rung - 1, LOWEST_RUNG), now, std::min(state.lapses.value_or(0) + 1, MAX_LAPSES)};
+    const double rung = LOWEST_RUNG + params.lapseKeep * std::max(state.rung - LOWEST_RUNG, 0.0);
+    return MemoryState{rung, now, std::min(state.lapses.value_or(0) + 1, MAX_LAPSES)};
 }
 
 MemoryState Ladder::weaken(const MemoryState &state, Day, double weight) const

@@ -16,6 +16,11 @@ struct Answer
      * 1/k for a choice among k options, near 0 for a typed answer.
      */
     double guess = 0;
+    /**
+     * The learner said they were unsure or guessing. A right answer then shows effortful,
+     * fragile retrieval, so a review it is part of passes as hard, never good.
+     */
+    bool unsure = false;
 };
 
 struct MasteryParams
@@ -110,6 +115,8 @@ struct ReviewProgress
     int misses = 0;
     /** The chance that all the correct answers so far were guessed. */
     double guess = 1;
+    /** Some right answer was given unsure or guessing: the review passes as hard at best. */
+    bool unsure = false;
 
     json toJson() const;
     static ReviewProgress fromJson(const json &in);

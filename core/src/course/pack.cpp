@@ -47,8 +47,9 @@ json normalTopic(const std::string &id, json topic)
     topic["id"] = id;
     json prerequisites = json::array();
     for (const json &p : topic["prerequisites"])
-        prerequisites.push_back(p.is_string() ? json{{"topic", p}, {"weight", 0}}
-                                              : json{{"topic", p["topic"]}, {"weight", p.value("weight", json(0))}});
+        prerequisites.push_back(p.is_string()
+                                    ? json{{"topic", p}, {"weight", DEFAULT_PREREQUISITE_WEIGHT}}
+                                    : json{{"topic", p["topic"]}, {"weight", p.value("weight", json(DEFAULT_PREREQUISITE_WEIGHT))}});
     topic["prerequisites"] = prerequisites;
     if (!topic.contains("level"))
         topic["level"] = 0;

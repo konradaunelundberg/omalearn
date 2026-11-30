@@ -6,6 +6,7 @@
 #include "omalearn/runtime.h"
 
 #include "check.h"
+#include "omalearn/calibration.h"
 #include "omalearn/course.h"
 #include "omalearn/engine.h"
 #include "omalearn/rng.h"
@@ -68,6 +69,8 @@ struct Profile
     int xpToday = 0;
     /** Per confidence: answers given with it, and how many of those were wrong. */
     std::map<std::string, std::pair<int, int>> confidence;
+    /** The engine's predictions on review and quiz questions, against how they went. */
+    Calibration predictions;
 };
 
 /** The answer on screen, between the learner giving it and it counting. */
@@ -113,6 +116,28 @@ struct Pending
     }
 };
 
+/** One topic of a mixed review: its own review, and the verdict once there is one. */
+struct Part
+{
+    ReviewProgress progress;
+    std::optional<bool> passed;
+    PassGrade grade = GRADE::good;
+
+    json toJson() const
+    {
+        return {{"progress", progress.toJson()}, {"passed", passed ? json(*passed) : json(nullptr)}, {"grade", grade}};
+    }
+    static Part fromJson(const json &j)
+    {
+        Part p;
+        p.progress = ReviewProgress::fromJson(j.at("progress"));
+        if (j.at("passed").is_boolean())
+            p.passed = j["passed"].get<bool>();
+        p.grade = j.at("grade");
+        return p;
+    }
+};
+
 /** The open task. `stage` names the screen it is on. */
 struct Active
 {
@@ -130,6 +155,10 @@ struct Active
     std::vector<QuizAnswer> answers;
     /** Lessons and reviews: each counted answer, on the topic its question came from. */
     std::vector<QuizAnswer> marks;
+    /** Lessons and reviews: topics of answers that were wrong while the learner was sure. */
+    std::vector<int> sureMisses;
+    /** Mixed reviews: one part per topic of `task.topics`. */
+    std::vector<Part> parts;
     json quizLog = json::array();
     Day deadline = 0;
     bool timeUp = false;
@@ -145,7 +174,7 @@ struct Active
         const auto list = [](const std::vector<QuizAnswer> &from) {
             json out = json::array();
             for (const QuizAnswer &a : from)
-                out.push_back({{"topic", a.topic}, {"correct", a.correct}, {"guess", a.guess}});
+                out.push_back({{"topic", a.topic}, {"correct", a.correct}, {"guess", a.guess}, {"unsure", a.unsure}});
             return out;
         };
         const json quiz = list(answers);
@@ -153,7 +182,12 @@ struct Active
                   {"item", item},     {"itemTopic", itemTopic}, {"order", order},       {"seen", seen},
                   {"shownAt", shownAt}, {"answers", quiz},     {"quizLog", quizLog},     {"deadline", deadline},
                   {"timeUp", timeUp}, {"tryFirst", tryFirst},  {"passed", passed},       {"xp", xp},
-                  {"finished", finished}, {"marks", list(marks)}};
+                  {"finished", finished}, {"marks", list(marks)}, {"sureMisses", sureMisses}};
+        if (!parts.empty()) {
+            j["parts"] = json::array();
+            for (const Part &part : parts)
+                j["parts"].push_back(part.toJson());
+        }
         if (lesson)
             j["lesson"] = lesson->toJson();
         if (review)
@@ -179,11 +213,14 @@ struct Active
         const auto list = [](const json &from) {
             std::vector<QuizAnswer> out;
             for (const json &q : from)
-                out.push_back({q.at("topic"), q.at("correct"), q.value("guess", 0.0)});
+                out.push_back({q.at("topic"), q.at("correct"), q.value("guess", 0.0), q.value("unsure", false)});
             return out;
         };
         a.answers = list(j.at("answers"));
         a.marks = list(j.value("marks", json::array()));
+        a.sureMisses = j.value("sureMisses", std::vector<int>{});
+        for (const json &part : j.value("parts", json::array()))
+            a.parts.push_back(Part::fromJson(part));
         a.quizLog = j.at("quizLog");
         a.deadline = j.at("deadline");
         a.timeUp = j.at("timeUp");
@@ -314,6 +351,10 @@ struct Runtime::State
                 ++answers;
                 wrong += e.at("correct").get<bool>() ? 0 : 1;
             }
+            // Lessons teach as they ask, so only reviews and quizzes test the prediction.
+            const std::string task = e.value("task", "");
+            if (e.contains("predicted") && (task == "review" || task == "quiz"))
+                profile.predictions.add(e["predicted"].get<double>(), e.at("correct").get<bool>());
         } else if (type == "finished") {
             if (!profile.learner)
                 throw std::runtime_error("the record has a finished task before placement");
@@ -331,9 +372,14 @@ struct Runtime::State
     {
         if (o.kind == TaskKind::Quiz) {
             json answers = json::array();
-            for (const QuizAnswer &a : o.answers)
-                answers.push_back(a.guess > 0 ? json{{"topic", idOf(a.topic)}, {"correct", a.correct}, {"guess", a.guess}}
-                                              : json{{"topic", idOf(a.topic)}, {"correct", a.correct}});
+            for (const QuizAnswer &a : o.answers) {
+                json answer = {{"topic", idOf(a.topic)}, {"correct", a.correct}};
+                if (a.guess > 0)
+                    answer["guess"] = a.guess;
+                if (a.unsure)
+                    answer["unsure"] = true;
+                answers.push_back(answer);
+            }
             return {{"kind", "quiz"}, {"answers", answers}};
         }
         json j = {{"kind", taskKindName(o.kind)}, {"topic", idOf(o.topic)}, {"passed", o.passed}};
@@ -343,6 +389,11 @@ struct Runtime::State
             j["stuckAt"] = o.stuckAt;
         if (o.guess > 0)
             j["guess"] = o.guess;
+        if (!o.sureMisses.empty()) {
+            j["sureMisses"] = json::array();
+            for (const int t : o.sureMisses)
+                j["sureMisses"].push_back(idOf(t));
+        }
         if (o.kind == TaskKind::Review && o.mixedWith) {
             j["mixedWith"] = idOf(*o.mixedWith);
             if (o.mixedPassed)
@@ -359,7 +410,7 @@ struct Runtime::State
         if (kind == "quiz") {
             std::vector<QuizAnswer> answers;
             for (const json &a : o.at("answers"))
-                answers.push_back({indexOf(a.at("topic")), a.at("correct"), a.value("guess", 0.0)});
+                answers.push_back({indexOf(a.at("topic")), a.at("correct"), a.value("guess", 0.0), a.value("unsure", false)});
             return Outcome::quiz(at, answers);
         }
         const int topic = indexOf(o.at("topic"));
@@ -377,6 +428,8 @@ struct Runtime::State
             out.mixedGuess = o.value("mixedGuess", 0.0);
         }
         out.guess = o.value("guess", 0.0);
+        for (const json &t : o.value("sureMisses", json::array()))
+            out.sureMisses.push_back(indexOf(t));
         return out;
     }
 
@@ -416,6 +469,14 @@ struct Runtime::State
                 j["topics"].push_back(idOf(topic));
             j["questions"] = t.topics.size();
             j["title"] = "Quiz";
+        } else if (t.mixedReview()) {
+            j["topics"] = json::array();
+            j["topicTitles"] = json::array();
+            for (int topic : t.topics) {
+                j["topics"].push_back(idOf(topic));
+                j["topicTitles"].push_back(titleOf(topic));
+            }
+            j["title"] = mixedTitle(t);
         } else {
             j["topic"] = idOf(t.topic);
             j["topicTitle"] = titleOf(t.topic);
@@ -427,6 +488,15 @@ struct Runtime::State
             }
         }
         return j;
+    }
+
+    /** A mixed review's topics, as one title. Its questions do not say which topic they are on. */
+    std::string mixedTitle(const Task &t) const
+    {
+        std::string title;
+        for (int topic : t.topics)
+            title += (title.empty() ? "" : ", ") + titleOf(topic);
+        return title;
     }
 
     double quizMinutes(size_t questions) const { return double(questions) * QUIZ_QUESTION_MINUTES; }
@@ -500,8 +570,17 @@ struct Runtime::State
             throw misuse("enrol first: begin a placement or start");
         const TaskKind taskKind = taskKindFromName(kind);
         std::optional<Task> task;
+        std::vector<std::string> requested;
+        for (const json &id : request.value("topics", json::array()))
+            requested.push_back(id.is_string() ? id.get<std::string>() : "");
         for (const RankedTask &t : engine.plan(*profile.learner, now)) {
-            const bool same = t.kind == taskKind && (taskKind == TaskKind::Quiz || idOf(t.topic) == request.value("topic", ""));
+            std::vector<std::string> ids;
+            if (t.mixedReview())
+                for (int topic : t.topics)
+                    ids.push_back(idOf(topic));
+            const bool same = t.kind == taskKind
+                && (taskKind == TaskKind::Quiz
+                    || (t.mixedReview() ? ids == requested : requested.empty() && idOf(t.topic) == request.value("topic", "")));
             if (same && !task)
                 task = t;
         }
@@ -520,7 +599,9 @@ struct Runtime::State
             active->stage = "lesson-intro";
             return screen(now);
         }
-        if (taskKind == TaskKind::Review)
+        if (task->mixedReview())
+            active->parts = std::vector<Part>(task->topics.size());
+        else if (taskKind == TaskKind::Review)
             active->review = REVIEW_START;
         else
             active->deadline = now + quizMinutes(task->topics.size()) / (24 * 60);
@@ -665,7 +746,7 @@ struct Runtime::State
     /** Puts the next question in front of the learner: an unused item of the right topic and knowledge point. */
     json question(Day now)
     {
-        const int own = ownTopic();
+        const int own = active->task.mixedReview() ? nextMixedTopic() : ownTopic();
         // A contrast review (with a confusable partner) alternates: own topic first, then the partner.
         const std::optional<int> mate = active->task.kind == TaskKind::Review ? active->task.mixWith : std::nullopt;
         const int topic = mate && active->seen.size() % 2 == 1 ? *mate : own;
@@ -678,6 +759,22 @@ struct Runtime::State
         show(*c.item, topic, c.point, now, key);
         active->stage = "question";
         return screen(now);
+    }
+
+    /**
+     * A mixed review's next topic: drawn from those still undecided, never the one just
+     * asked while another is left, so the learner cannot tell the topic from the order.
+     */
+    int nextMixedTopic() const
+    {
+        std::vector<int> open;
+        for (size_t i = 0; i < active->parts.size(); ++i)
+            if (!active->parts[i].passed)
+                open.push_back(active->task.topics[i]);
+        if (open.size() > 1 && !active->seen.empty())
+            std::erase(open, active->itemTopic);
+        Rng r = rng("mixed:" + std::to_string(profile.learner->tasks) + ":" + std::to_string(active->seen.size()));
+        return open[size_t(r.intBelow(std::int64_t(open.size())))];
     }
 
     json example(int point, Day now)
@@ -766,8 +863,11 @@ struct Runtime::State
     {
         Pending &p = *active->pending;
         p.committed = true;
+        const json &item = itemJson(active->itemTopic, active->item);
+        const double guess = detail::guessChance(item);
         json e = {{"type", "answered"}, {"task", active->kind}, {"topic", idOf(active->itemTopic)},
-                  {"item", active->item}, {"correct", p.correct}, {"seconds", p.seconds}, {"response", p.response}};
+                  {"item", active->item}, {"correct", p.correct}, {"seconds", p.seconds}, {"response", p.response},
+                  {"predicted", predictCorrect(engine, *profile.learner, active->itemTopic, now, guess)}};
         if (!p.confidence.empty())
             e["confidence"] = p.confidence;
         if (!p.misconception.empty())
@@ -782,15 +882,39 @@ struct Runtime::State
         }
         emit(e, now);
 
-        const json &item = itemJson(active->itemTopic, active->item);
         Answer marked;
         marked.correct = p.correct;
-        marked.guess = detail::guessChance(item);
-        const int topic = ownTopic();
-        if (active->task.kind != TaskKind::Quiz)
-            active->marks.push_back({active->itemTopic, p.correct, marked.guess});
+        marked.guess = guess;
+        marked.unsure = p.confidence == "unsure" || p.confidence == "guessing";
+        const int topic = active->task.mixedReview() ? active->itemTopic : ownTopic();
+        if (active->task.kind != TaskKind::Quiz) {
+            active->marks.push_back({active->itemTopic, p.correct, marked.guess, marked.unsure});
+            if (!p.correct && p.confidence == "sure" && std::find(active->sureMisses.begin(), active->sureMisses.end(), active->itemTopic) == active->sureMisses.end())
+                active->sureMisses.push_back(active->itemTopic);
+        }
         std::optional<Outcome> outcome;
-        if (active->task.kind == TaskKind::Review && active->itemTopic != topic) {
+        if (active->task.mixedReview()) {
+            const auto at = std::find(active->task.topics.begin(), active->task.topics.end(), topic);
+            Part &part = active->parts[size_t(at - active->task.topics.begin())];
+            const ReviewStep step = reviewAnswer(part.progress, marked, engine.mastery);
+            part.progress = step.progress;
+            if (step.verdict != Verdict::Continue) {
+                part.passed = step.verdict == Verdict::Pass;
+                part.grade = step.grade;
+            }
+            if (std::any_of(active->parts.begin(), active->parts.end(), [](const Part &x) { return !x.passed; }))
+                return screen(now);
+            // Every topic is judged: each gets its own review outcome, as if reviewed alone.
+            std::vector<Outcome> outcomes;
+            for (size_t i = 0; i < active->parts.size(); ++i) {
+                const Part &done = active->parts[i];
+                const int t = active->task.topics[i];
+                outcomes.push_back(*done.passed ? Outcome::reviewPassed(t, now, done.grade) : Outcome::reviewFailed(t, now));
+                judgeMarks(outcomes.back());
+            }
+            finish(outcomes, now);
+            return screen(now);
+        } else if (active->task.kind == TaskKind::Review && active->itemTopic != topic) {
             // A contrast review's partner question: it counts for the partner, at the end.
             return screen(now);
         } else if (active->task.kind == TaskKind::Lesson) {
@@ -813,7 +937,7 @@ struct Runtime::State
             // No feedback in a quiz: straight on, and the answers with their solutions at the end.
             active->quizLog.push_back({{"topic", active->itemTopic}, {"item", active->item}, {"response", p.response},
                                        {"correct", p.correct}});
-            active->answers.push_back({topic, p.correct, marked.guess});
+            active->answers.push_back({topic, p.correct, marked.guess, marked.unsure});
             if (active->answers.size() < active->task.topics.size())
                 return question(now);
             outcome = Outcome::quiz(now, active->answers);
@@ -825,11 +949,14 @@ struct Runtime::State
         return screen(now);
     }
 
-    /** Fills in what a lesson's or review's answers say beyond the verdict: guessing, and a contrast partner. */
+    /** Fills in what a lesson's or review's answers say beyond the verdict: guessing, confident errors, a contrast partner. */
     void judgeMarks(Outcome &outcome) const
     {
         if (outcome.kind == TaskKind::Quiz)
             return;
+        for (const int t : active->sureMisses)
+            if (t == outcome.topic || t == outcome.mixedWith)
+                outcome.sureMisses.push_back(t);
         const auto meanGuess = [&](int topic, int &count, int &misses) {
             double sum = 0;
             for (const QuizAnswer &m : active->marks)
@@ -850,14 +977,21 @@ struct Runtime::State
         }
     }
 
-    void finish(const Outcome &outcome, Day now)
+    void finish(const Outcome &outcome, Day now) { finish(std::vector<Outcome>{outcome}, now); }
+
+    /** Records the task's outcomes: one, or one per topic of a mixed review. */
+    void finish(const std::vector<Outcome> &outcomes, Day now)
     {
-        const int xp = earned(outcome);
-        emit({{"type", "finished"}, {"outcome", logged(outcome)}, {"xp", xp}}, now);
         active->finished = true;
-        active->passed = outcome.kind == TaskKind::Quiz || outcome.passed;
-        active->xp = xp;
-        if (outcome.kind == TaskKind::Quiz) {
+        active->passed = true;
+        active->xp = 0;
+        for (const Outcome &outcome : outcomes) {
+            const int xp = earned(outcome);
+            emit({{"type", "finished"}, {"outcome", logged(outcome)}, {"xp", xp}}, now);
+            active->passed = active->passed && (outcome.kind == TaskKind::Quiz || outcome.passed);
+            active->xp += xp;
+        }
+        if (active->task.kind == TaskKind::Quiz) {
             active->stage = "summary";
             active->item.clear();
         }
@@ -960,7 +1094,12 @@ struct Runtime::State
     json taskScreen() const
     {
         json j = {{"kind", active->kind}};
-        if (active->kind == "lesson" || active->kind == "review") {
+        if (active->task.mixedReview()) {
+            j["topics"] = json::array();
+            for (int t : active->task.topics)
+                j["topics"].push_back(idOf(t));
+            j["title"] = mixedTitle(active->task);
+        } else if (active->kind == "lesson" || active->kind == "review") {
             j["topic"] = idOf(active->task.topic);
             j["title"] = titleOf(active->task.topic);
         }
@@ -997,7 +1136,7 @@ struct Runtime::State
             s["learned"] = learnedTaught().size();
             s["topics"] = int(std::count(engine.course.taught.begin(), engine.course.taught.end(), true));
             s["ready"] = json::array();
-            for (int t : frontier(graph(), engine.course, *profile.learner))
+            for (int t : frontier(graph(), engine.course, engine.memory, *profile.learner, now, config.planner.retained))
                 s["ready"].push_back({{"topic", idOf(t)}, {"title", titleOf(t)}});
         } else if (stage == "lesson-intro") {
             const json &t = topicJson(active->task.topic);
@@ -1060,6 +1199,13 @@ struct Runtime::State
                 }
                 s["score"] = right;
                 s["timeUp"] = active->timeUp;
+            }
+            if (active->task.mixedReview()) {
+                s["results"] = json::array();
+                for (size_t i = 0; i < active->parts.size(); ++i) {
+                    const int t = active->task.topics[i];
+                    s["results"].push_back({{"topic", idOf(t)}, {"title", titleOf(t)}, {"passed", active->parts[i].passed.value_or(false)}});
+                }
             }
         }
         return s;
@@ -1128,6 +1274,7 @@ struct Runtime::State
                                            ? json(double(sure["wrong"].get<int>()) / sure["answers"].get<int>())
                                            : json(nullptr);
         s["calibration"] = calibration;
+        s["prediction"] = profile.predictions.report();
         return s;
     }
 };

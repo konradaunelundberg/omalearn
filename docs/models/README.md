@@ -10,6 +10,7 @@ that a better method can be proposed against it and checked against `tests/core/
 | `mastery.md` | Pass and fail rules inside a lesson, review and quiz | 3 |
 | `selection.md` | Review debt, task scoring, the menu | 4 |
 | `belief.md` | Knowledge belief, diagnostic question choice, stopping, peel-back | 5 |
+| `calibration.md` | Logging the prediction and scoring it (log loss, Brier, bins) | 6 |
 
 ## What each specification contains
 

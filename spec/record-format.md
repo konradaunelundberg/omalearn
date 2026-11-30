@@ -62,9 +62,12 @@ A question in a lesson, review or quiz. `task` (`lesson`, `review`, `quiz`), `to
 `correct` (as it counted), `seconds` (from showing the question), `response` (text), and when
 present: `confidence` (`sure`, `unsure`, `guessing`), `misconception` (the feedback given),
 `selfRating` and `rating` (selfrated: the learner's and the one that counted), `secondOpinion`
-and `kept` (a second opinion was given; whether the learner kept their own rating).
+and `kept` (a second opinion was given; whether the learner kept their own rating), and
+`predicted` (number in (0, 1)): the engine's chance that the answer would be right, given when
+the question was shown (docs/models/calibration.md). Records from before it was logged lack it.
 
-Replay uses it for confidence calibration only: what the models learn comes from `finished`.
+Replay uses it for calibration only (the learner's confidence, and the engine's prediction on
+review and quiz answers): what the models learn comes from `finished`.
 
 ### `finished`
 
@@ -75,7 +78,15 @@ A task ended. `xp` (integer) and `outcome`:
 - review: `{kind: "review", topic, passed, grade?, mixedWith?, mixedPassed?, mixedGuess?}`:
   in a contrast review, `passed` judges the topic's own questions and `mixedPassed` the
   partner's (by the review's miss limit), with `mixedGuess` their mean guess chance;
-- quiz: `{kind: "quiz", answers: [{topic, correct, guess?}]}`.
+- quiz: `{kind: "quiz", answers: [{topic, correct, guess?, unsure?}]}`; `unsure: true` when
+  the learner said `unsure` or `guessing` (a right answer then counts as hard).
+
+A mixed review (spec/screens.md) ends with one `finished` event per topic, each an ordinary
+review outcome with a review's `xp`, in the task's topic order.
+
+Lessons and reviews carry `sureMisses` (topic ids) when a question was answered wrongly while
+the learner was `sure`: each is owed a short re-test (docs/models/selection.md, "Follow-ups").
+Absent: none.
 
 Lessons and reviews also carry `guess` when above 0: the mean chance of a lucky right answer
 over the topic's questions (spec/course-format.md, "Item"). Absent fields read as 0 (guess) or

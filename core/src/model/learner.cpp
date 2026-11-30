@@ -43,6 +43,20 @@ MemoryStates peeled(const LearnerContext &ctx, const MemoryStates &memory, const
     return out;
 }
 
+/** Owes `topic` a re-test, unless it is owed one already. */
+void owe(std::vector<FollowUp> &followUps, int topic, Day at, int tasks)
+{
+    for (const FollowUp &f : followUps)
+        if (f.topic == topic)
+            return;
+    followUps.push_back({topic, at, tasks});
+}
+
+void forgive(std::vector<FollowUp> &followUps, int topic)
+{
+    std::erase_if(followUps, [topic](const FollowUp &f) { return f.topic == topic; });
+}
+
 } // namespace
 
 // --- JSON -------------------------------------------------------------------------------
@@ -127,6 +141,8 @@ json Task::toJson() const
         return out;
     }
     out["topic"] = topic;
+    if (mixedReview())
+        out["topics"] = detail::intsToJson(topics);
     if (kind == TaskKind::Review && mixWith)
         out["mixWith"] = *mixWith;
     return out;
@@ -232,33 +248,34 @@ LearnerState applyOutcome(const LearnerContext &ctx, const LearnerState &state, 
     if (outcome.kind == TaskKind::Quiz) {
         MemoryStates memory = state.memory;
         Belief belief = state.belief;
-        // Duplicates are removed from the whole list, old entries included.
-        std::vector<int> unique;
-        for (const int owed : state.followUps)
-            if (!detail::contains(unique, owed))
-                unique.push_back(owed);
         for (const QuizAnswer &answer : outcome.answers) {
             belief = seen(belief, answer.topic, answer.correct ? Response::Correct : Response::Incorrect, answer.guess);
             if (answer.correct) {
-                memory = creditPass(ctx, memory, answer.topic, GRADE::good, at, params.quizWeight);
+                // A right answer the learner was unsure of is retrieved with effort: hard, not good.
+                const PassGrade grade = answer.unsure ? GRADE::hard : GRADE::good;
+                memory = creditPass(ctx, memory, answer.topic, grade, at, params.quizWeight);
             } else {
                 memory = creditFail(ctx, memory, answer.topic, at, params.quizWeight);
-                if (!detail::contains(unique, answer.topic))
-                    unique.push_back(answer.topic);
+                owe(next.followUps, answer.topic, at, tasks);
             }
         }
         next.memory = peeled(ctx, memory, belief);
         next.belief = belief;
         next.workSinceQuiz = 0;
-        next.followUps = unique;
         return next;
     }
 
     const int topic = outcome.topic;
+    // A confident error is owed a re-test, if there is a memory to test.
+    const auto oweSureMisses = [&](LearnerState &out) {
+        for (const int missed : outcome.sureMisses)
+            if (out.memory[missed])
+                owe(out.followUps, missed, at, tasks);
+    };
     if (outcome.kind == TaskKind::Review) {
         next.reviewsSinceLesson = state.reviewsSinceLesson + 1;
         next.workSinceQuiz = state.workSinceQuiz + REVIEW_MINUTES;
-        detail::removeAll(next.followUps, topic);
+        forgive(next.followUps, topic);
         MemoryStates memory = outcome.passed ? creditPass(ctx, state.memory, topic, outcome.grade, at)
                                              : creditFail(ctx, state.memory, topic, at);
         Belief belief = seen(state.belief, topic, outcome.passed ? Response::Correct : Response::Incorrect, outcome.guess);
@@ -276,8 +293,13 @@ LearnerState applyOutcome(const LearnerContext &ctx, const LearnerState &state, 
         next.belief = belief;
         // A wrong verdict lowers belief, which may peel back what was taken as known.
         next.memory = outcome.passed && mateShown != false ? memory : peeled(ctx, memory, belief);
-        if (!outcome.passed)
+        oweSureMisses(next);
+        if (!outcome.passed) {
+            // Successive relearning: a lapse is re-tested soon, not left to the ladder alone.
+            if (next.memory[topic])
+                owe(next.followUps, topic, at, tasks);
             return next;
+        }
         next.trouble = remediated(state.trouble, topic);
         return next;
     }
@@ -329,18 +351,22 @@ LearnerState applyOutcome(const LearnerContext &ctx, const LearnerState &state, 
     next.belief = belief;
     next.reviewsSinceLesson = 0;
     next.workSinceQuiz = state.workSinceQuiz + lessonMinutes;
+    // Relearned after being peeled back: what was owed to the old memory is settled.
+    forgive(next.followUps, topic);
+    oweSureMisses(next);
     return next;
 }
 
-double predictCorrect(const LearnerContext &ctx, const LearnerState &state, int topic, Day now)
+double predictCorrect(const LearnerContext &ctx, const LearnerState &state, int topic, Day now, double guess)
 {
     const std::optional<MemoryState> &memory = state.memory[topic];
     const double retrievable = memory ? ctx.memory.retrievability(*memory, now) : 0;
-    const double guess = ctx.learner.guess;
-    return guess + (1 - ctx.beliefParams.slip - guess) * state.belief[topic] * retrievable;
+    const double floor = std::max(ctx.learner.guess, guess);
+    return floor + (1 - ctx.beliefParams.slip - floor) * state.belief[topic] * retrievable;
 }
 
-std::vector<int> frontier(const Graph &graph, const Course &course, const LearnerState &state)
+std::vector<int> frontier(const Graph &graph, const Course &course, const Ladder &memory, const LearnerState &state,
+                          Day now, double retained)
 {
     std::vector<int> ready;
     for (int i = 0; i < graph.size(); i++) {
@@ -348,7 +374,8 @@ std::vector<int> frontier(const Graph &graph, const Course &course, const Learne
             continue;
         bool all = true;
         for (const Link &link : graph.prerequisites[i]) {
-            if (!state.memory[link.topic]) {
+            const std::optional<MemoryState> &m = state.memory[link.topic];
+            if (!m || memory.retrievability(*m, now) < retained) {
                 all = false;
                 break;
             }

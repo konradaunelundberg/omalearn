@@ -130,6 +130,15 @@ struct GraphOptions
 
 constexpr double DEFAULT_REACH_CUTOFF = 0.05;
 
+/**
+ * The encompassing weight of a prerequisite written without one (a bare id, or no
+ * `weight`). Learning a topic exercises what it builds on, so implicit review is on by
+ * default; 0.3 leans low because over-crediting lets a topic be forgotten unseen, while
+ * under-crediting only costs an extra review. Authors write `weight: 0` to turn it off.
+ * The reasoning is in docs/models/graph.md, "Encompassing weights".
+ */
+constexpr double DEFAULT_PREREQUISITE_WEIGHT = 0.3;
+
 /** Every way in which a set of topic definitions fails to form a usable graph. */
 std::vector<GraphProblem> validateTopics(const std::vector<TopicDef> &defs);
 

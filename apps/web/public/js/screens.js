@@ -124,7 +124,7 @@ function clock(deadline, app, onTimeUp) {
 export function taskLabel(task, app) {
   switch (task.kind) {
     case 'lesson': return [t('Lesson'), task.topicTitle];
-    case 'review': return [t('Review'), task.mixWith ? t('%1, mixed with %2', task.topicTitle, task.mixWithTitle) : task.topicTitle];
+    case 'review': return [t('Review'), task.topicTitles ? task.topicTitles.join(', ') : task.mixWith ? t('%1, mixed with %2', task.topicTitle, task.mixWithTitle) : task.topicTitle];
     case 'quiz': return [t('Quiz'), task.practice ? t('Practice quiz') : (task.topics || []).map(app.topicTitle).join(', ') || tn('%n question(s)', task.questions)];
     case 'placement': return [t('Placement'), t('Find out where I should start')];
     case 'start': return ['', t('Start from the beginning')];

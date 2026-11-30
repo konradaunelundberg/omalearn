@@ -80,7 +80,7 @@ TEST_CASE("cli: course graph and preview")
     const Run g = run("course graph " + COURSE);
     CHECK(g.status == 0);
     CHECK(g.out.find("flowchart TD") == 0);
-    CHECK(g.out.find("primaries --> secondaries") != std::string::npos);
+    CHECK(g.out.find("primaries -.-> secondaries") != std::string::npos);
 
     const Run p = run("course preview " + COURSE + " primaries");
     CHECK(p.status == 0);
@@ -122,6 +122,20 @@ TEST_CASE("cli: study and status")
     const json s = json::parse(status.out);
     CHECK(s["enrolled"] == true);
     CHECK(s["topics"].size() == 3);
+
+    // Calibration scores the engine's logged predictions on review and quiz answers.
+    CHECK(run("calibration" + opts).out.find("No review or quiz answers yet") != std::string::npos);
+    {
+        std::ofstream add(folder / "record.jsonl", std::ios::app);
+        add << R"({"type":"answered","at":20000,"task":"review","topic":"primaries","item":"x","correct":true,"predicted":0.9})" "\n";
+        add << R"({"type":"answered","at":20000,"task":"review","topic":"primaries","item":"x","correct":false,"predicted":0.7})" "\n";
+    }
+    const Run calibration = run("calibration" + opts);
+    CHECK(calibration.status == 0);
+    CHECK(calibration.out.find("2 review and quiz answers") != std::string::npos);
+    const json report = json::parse(run("calibration --json" + opts).out);
+    CHECK(report["answers"] == 2);
+    CHECK(report["bins"].size() == 2);
 
     // A data folder in the old layout (one course, its record at the top) is moved on first use.
     const fs::path old = WORK / "old";

@@ -19,7 +19,7 @@ Column {
         case "start": return qsTr("Start from the beginning")
         case "quiz": return task.practice ? qsTr("Practice quiz") : qsTr("Quiz")
         case "lesson": return task.topicTitle
-        case "review": return task.mixWith ? qsTr("%1, mixed with %2").arg(task.topicTitle).arg(task.mixWithTitle) : task.topicTitle
+        case "review": return task.topicTitles ? task.topicTitles.join(", ") : task.mixWith ? qsTr("%1, mixed with %2").arg(task.topicTitle).arg(task.mixWithTitle) : task.topicTitle
         }
         return task.title
     }

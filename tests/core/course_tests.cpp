@@ -169,6 +169,14 @@ TEST_CASE("course: the build is deterministic and complete")
     CHECK(a["topics"][0]["id"] == "primaries");
     CHECK(a["topics"][1]["lessonMinutes"] == 5);
     CHECK(a["topics"][2]["prerequisites"][0] == json::parse(R"({"topic": "secondaries", "weight": 0.5})"));
+    // A bare prerequisite gets the default encompassing weight; an explicit 0 stays 0.
+    CHECK(a["topics"][1]["prerequisites"][0] == json{{"topic", "primaries"}, {"weight", omalearn::DEFAULT_PREREQUISITE_WEIGHT}});
+    {
+        auto files = fixture::package();
+        files["topics/secondaries.yaml"].replace(files["topics/secondaries.yaml"].find("[primaries]"), 11,
+                                                 "[{topic: primaries, weight: 0}]");
+        CHECK(buildPack(files)["topics"][1]["prerequisites"][0]["weight"] == 0);
+    }
     const json &p1 = a["topics"][0]["knowledgePoints"][0]["items"][0];
     CHECK(p1["correct"] == json::array({0}));
     CHECK(p1["shuffle"] == true);

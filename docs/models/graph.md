@@ -22,6 +22,18 @@ practised, loosely the probability that a random problem from T contains a rando
 - 0 < w < 1: only part of P appears, or only in some problems.
 - w = 0: P is needed to understand T but is not practised by it.
 
+### Encompassing weights
+
+A prerequisite written without a weight gets **0.3** (`DEFAULT_PREREQUISITE_WEIGHT`). Most
+prerequisites are practised in part by what rests on them, so 0 would throw away the implicit
+repetition that makes a dense graph cheap to review; but an author who leaves the weight out has
+not judged how much, and the two errors cost differently. Too little credit costs one extra
+review; too much lets a topic be forgotten while it is counted as practised. So the default leans
+low: under a third of a full review, and with the ladder's `min(1, t / interval)` discount an
+on-time lesson climbs P by 0.3 rungs. Write `weight: 0` for a prerequisite that is needed but
+not practised, and a higher weight where the author knows better. Packs built before the default
+carry their weights written out and are unchanged.
+
 An **extra encompassing link** (`encompasses`) from T to A says the same thing for a topic A that
 is not a direct prerequisite. It has two uses: a topic that practises another without requiring
 it, and correcting the weight that would be inferred for an indirect prerequisite.
@@ -78,6 +90,7 @@ be tagged first and is listed under open questions.
 | Name | Meaning | Default | Source |
 |---|---|---|---|
 | `reachCutoff` | Reach below this is treated as none | 0.05 | Judgement; open question: how small a share still matters to the memory model |
+| `DEFAULT_PREREQUISITE_WEIGHT` | A prerequisite's weight when the course gives none | 0.3 | Judgement, leaning low because over-credit costs more than under-credit; see [Encompassing weights](#encompassing-weights) |
 
 ## Interface
 

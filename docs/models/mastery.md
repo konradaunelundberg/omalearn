@@ -46,7 +46,19 @@ the measured time includes typing on the keypad, so pace would drive first inter
 knowledge does. Response times are still logged, so speed can be considered again once an item
 template has a median time from about 50 real learners.
 
-A review is clean with no wrong answers; a lesson is clean with at most one.
+A review is clean with no wrong answers and no right answer given while the learner said they
+were `unsure` or `guessing`; a lesson is clean with at most one wrong answer. A right answer
+the learner doubted shows retrieval that worked but was effortful and fragile, which is what
+"hard" means to the memory model; crediting it as "good" would stretch the interval on luck.
+The same holds for a quiz question: an unsure right answer is credited as hard.
+
+A wrong answer given while `sure` (a confident error) does not change the verdict, but the
+outcome lists its topic in `sureMisses` and the planner owes it a short re-test
+(selection.md, "Follow-ups"): confident errors, once corrected, are corrected unusually well
+if retrieved again soon (hypercorrection: Butterfield & Metcalfe 2001).
+
+**Mixed review.** Each of its topics runs this review rule on its own questions, interleaved;
+the task ends when every topic has a verdict, with one outcome per topic.
 
 ## Why this one
 

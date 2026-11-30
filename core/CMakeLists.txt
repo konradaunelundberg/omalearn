@@ -9,6 +9,7 @@ add_library(omalearn_core STATIC
   src/model/planner.cpp
   src/model/learner.cpp
   src/model/engine.cpp
+  src/model/calibration.cpp
   src/course/yaml.cpp
   src/course/sha256.cpp
   src/course/validate.cpp

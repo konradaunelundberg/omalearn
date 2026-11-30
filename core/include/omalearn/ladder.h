@@ -19,6 +19,14 @@ struct LadderParams
     double ratio = 3;
     /** How much of the implicit share each recent lapse removes (0: implicit credit never cut). */
     double lapseCut = 0.5;
+    /**
+     * After a lapse, the share of the rungs above the lowest that is kept, so the interval
+     * becomes lowest * (before / lowest)^lapseKeep. Relearning is faster than learning
+     * (Ebbinghaus's savings), but only a little faster: in FSRS fitted to millions of
+     * Anki reviews, stability after a lapse grows with about the 0.3 power of the
+     * stability before it. A forgotten 162-day topic comes back after about 3 days, not 54.
+     */
+    double lapseKeep = 0.3;
 };
 
 inline constexpr LadderParams LADDER_DEFAULTS{};
@@ -38,7 +46,10 @@ public:
     MemoryState established(Day now, double days) const;
     /** A passed review. `weight` in [0, 1] is the share of the topic that was exercised. */
     MemoryState review(const MemoryState &state, Day now, PassGrade grade, double weight) const;
-    /** A failed review of this topic, after which the learner has seen it again. */
+    /**
+     * A failed review of this topic, after which the learner has seen it again. The rung
+     * falls to keep `lapseKeep` of its height above the lowest rung.
+     */
     MemoryState lapse(const MemoryState &state, Day now) const;
     /**
      * Evidence that the memory is weaker than believed, without any practice of it: a

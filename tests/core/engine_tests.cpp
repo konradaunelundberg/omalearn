@@ -8,6 +8,7 @@
 #include "support.h"
 
 #include <omalearn/belief.h>
+#include <omalearn/calibration.h>
 #include <omalearn/credit.h>
 #include <omalearn/engine.h>
 #include <omalearn/graph.h>
@@ -188,6 +189,9 @@ json toJson(const LearnerState &state)
     json recent = json::array();
     for (const RecentlyLearned &r : state.recentlyLearned)
         recent.push_back(json::array({r.topic, r.at}));
+    json followUps = json::array();
+    for (const FollowUp &f : state.followUps)
+        followUps.push_back(json::array({f.topic, f.at, f.atTask}));
     return {{"memory", toJson(state.memory)},
             {"belief", toJson(state.belief)},
             {"trouble", trouble},
@@ -195,7 +199,7 @@ json toJson(const LearnerState &state)
             {"reviewsSinceLesson", state.reviewsSinceLesson},
             {"recentlyLearned", recent},
             {"workSinceQuiz", state.workSinceQuiz},
-            {"followUps", toJson(state.followUps)}};
+            {"followUps", followUps}};
 }
 
 json toJson(const Outcome &o)
@@ -501,6 +505,13 @@ struct World
     {
         std::vector<std::string> out;
         for (const RankedTask &t : plan(state, now)) {
+            if (t.mixedReview()) {
+                std::string mixed = "mixed";
+                for (const int topic : t.topics)
+                    mixed += ' ' + name(topic);
+                out.push_back(mixed);
+                continue;
+            }
             out.push_back(t.kind == TaskKind::Quiz ? "quiz " + std::to_string(t.topics.size())
                                                 : taskKindName(t.kind) + ' ' + name(t.topic));
         }
@@ -1115,6 +1126,23 @@ TEST_CASE_FIXTURE(EngineTests, "ladderLapses")
     COMPARE(plain.implicitShare(plain.lapse(plain.lapse(start, 1), 2)), 1.0);
 }
 
+TEST_CASE_FIXTURE(EngineTests, "ladderLapseDrop")
+{
+    // A lapse keeps lapseKeep of the rungs above the lowest (-1): the interval becomes
+    // lowest * (before / lowest)^lapseKeep, so a long-held topic comes back in days, not months.
+    const Ladder ladder;
+    const auto interval = [&](double rung) { return ladder.dueAt(MemoryState{rung, 0, std::nullopt}, 0.9); };
+    const double lowest = interval(-1);
+    for (const double rung : {-1.0, 0.0, 2.0, 4.0, 7.0}) {
+        const MemoryState lapsed = ladder.lapse(MemoryState{rung, 0, std::nullopt}, 10);
+        VERIFY(closeTo(interval(lapsed.rung), lowest * std::pow(interval(rung) / lowest, LADDER_DEFAULTS.lapseKeep)));
+        COMPARE(lapsed.last, 10.0);
+        COMPARE(lapsed.lapses.value_or(0), 1);
+    }
+    // 162 days (rung 4) come back as about 3.
+    VERIFY(interval(ladder.lapse(MemoryState{4, 0, std::nullopt}, 0).rung) < 4);
+}
+
 // ========================================================================================
 // Mastery
 // ========================================================================================
@@ -1202,6 +1230,23 @@ TEST_CASE_FIXTURE(EngineTests, "masteryReview")
     COMPARE(verdicts[2], Verdict::Continue);
     COMPARE(verdicts[3], Verdict::Continue);
     COMPARE(verdicts[4], Verdict::Pass);
+    // A right answer given unsure or guessing passes the review as hard, never good.
+    {
+        ReviewProgress unsure = REVIEW_START;
+        ReviewStep step;
+        for (const bool doubt : {false, true, false}) {
+            step = reviewAnswer(unsure, Answer{true, 0.02, doubt}, MASTERY_DEFAULTS);
+            unsure = step.progress;
+        }
+        COMPARE(step.verdict, Verdict::Pass);
+        COMPARE(step.grade, GRADE::hard);
+        // An unsure wrong answer is just a miss, and the flag survives saving.
+        COMPARE(reviewAnswer(REVIEW_START, Answer{false, 0.02, true}, MASTERY_DEFAULTS).progress.unsure, false);
+        ReviewProgress saved;
+        saved.unsure = true;
+        COMPARE(ReviewProgress::fromJson(saved.toJson()).unsure, true);
+        COMPARE(REVIEW_START.toJson().contains("unsure"), false);
+    }
     // Saved progress from before the guess was kept still loads.
     COMPARE(ReviewProgress::fromJson(json{{"correct", 2}, {"misses", 0}}).guess, 1.0);
 }
@@ -1629,7 +1674,7 @@ struct LearnerWorld
             state = applyOutcome(ctx, state, outcome);
         return state;
     }
-    std::vector<std::string> ready(const std::vector<Outcome> &outcomes) const { return names(frontier(graph, course, after(outcomes))); }
+    std::vector<std::string> ready(const std::vector<Outcome> &outcomes) const { return names(frontier(graph, course, ctx.memory, after(outcomes), 0, 0)); }
     Outcome passLesson(const std::string &id, Day day) const { return Outcome::lessonPassed(at(id), day, GRADE::good); }
     Outcome failLesson(const std::string &id, Day day, int stuckAt) const { return Outcome::lessonFailed(at(id), day, stuckAt); }
     Outcome review(const std::string &id, Day day, bool passed) const
@@ -1784,7 +1829,7 @@ TEST_CASE_FIXTURE(EngineTests, "learnerPeelBack")
     VERIFY(barely < ctx.beliefParams.placedStabilityMin * 1.5);
     VERIFY(sure > barely * 5);
     // Lessons resume where the knowledge ends.
-    COMPARE(w.names(frontier(w.graph, w.course, state)), (std::vector<std::string>{"gap"}));
+    COMPARE(w.names(frontier(w.graph, w.course, w.ctx.memory, state, 0, 0)), (std::vector<std::string>{"gap"}));
 
     // Once its lesson is passed the engine is sure of a topic, and surer of what it rests on.
     state = w.after({w.passLesson("a", 1)});
@@ -1799,7 +1844,7 @@ TEST_CASE_FIXTURE(EngineTests, "learnerPeelBack")
     const LearnerState failed = applyOutcome(ctx, placed, w.review("a", 0.5, false));
     VERIFY(failed.belief[A] < ctx.beliefParams.unknownBelow);
     VERIFY(!failed.memory[A]);
-    VERIFY(contains(w.names(frontier(w.graph, w.course, failed)), "a"));
+    VERIFY(contains(w.names(frontier(w.graph, w.course, w.ctx.memory, failed, 0, 0)), "a"));
 
     // A taught topic is not peeled back for one failed review, nor one that had simply faded.
     VERIFY(w.after({w.passLesson("a", 1), w.review("a", 1.5, false)}).memory[A].has_value());
@@ -1885,7 +1930,7 @@ TEST_CASE_FIXTURE(EngineTests, "plannerCompression")
     {
         const World w({plannerTopic("base"), plannerTopic("next", {{"base", 1}})}, [](EngineConfig &c) { c.credit.downGain = 0; });
         const LearnerState state = w.apply(w.start(), {w.pass("base", 0)});
-        COMPARE(sorted(w.menu(state, 6)), (std::vector<std::string>{"lesson next", "review base"}));
+        COMPARE(sorted(w.menu(state, 4)), (std::vector<std::string>{"lesson next", "review base"}));
     }
 }
 
@@ -1925,7 +1970,7 @@ TEST_CASE_FIXTURE(EngineTests, "plannerBalanceAndRemediation")
         const World w({plannerTopic("a"), plannerTopic("b"), plannerTopic("c"), plannerTopic("d"),
                        with(plannerTopic("new"), [](TopicDef &t) { t.level = 9; })});
         LearnerState state = w.apply(w.start(), {w.pass("a", 0), w.pass("b", 0), w.pass("c", 0), w.pass("d", 0)});
-        VERIFY(startsWith(valueAt(w.menu(state, 30), 0), "review"));
+        VERIFY(startsWith(valueAt(w.menu(state, 30), 0), "mixed"));
         state = w.apply(state, {w.review("a", 30), w.review("b", 30), w.review("c", 30)});
         COMPARE(valueAt(w.menu(state, 30), 0), std::string("lesson new"));
     }
@@ -2021,18 +2066,27 @@ TEST_CASE_FIXTURE(EngineTests, "plannerQuizzes")
         const int T0 = w.at("t0"), T1 = w.at("t1");
         const LearnerState after = w.apply(ready, {Outcome::quiz(5, {QuizAnswer{T0, true}, QuizAnswer{T1, false}})});
         COMPARE(after.workSinceQuiz, 0.0);
-        COMPARE(after.followUps, (std::vector<int>{T1}));
+        COMPARE(after.followUps.size(), 1);
+        COMPARE(after.followUps[0].topic, T1);
         VERIFY(sameState(after.memory[T0], w.memory().review(*ready.memory[T0], 5, GRADE::good, 0.5)));
         VERIFY(sameState(after.memory[T1], w.memory().weaken(*ready.memory[T1], 5, 0.5)));
 
-        double remedial = 0;
-        for (const RankedTask &t : w.plan(after, 5)) {
-            if (t.kind == TaskKind::Review && t.topic == T1)
-                remedial = t.remedial;
-        }
-        VERIFY(remedial > 0);
+        // The re-test waits for an hour or two other tasks, then is worth more than its debt.
+        const auto remedialAt = [&](Day now) {
+            double remedial = 0;
+            for (const RankedTask &t : w.plan(after, now))
+                if (t.kind == TaskKind::Review && (t.topic == T1 || contains(t.topics, T1)))
+                    remedial = t.remedial;
+            return remedial;
+        };
+        COMPARE(remedialAt(5), 0.0);
+        VERIFY(remedialAt(5.05) > 0);
         VERIFY(w.apply(after, {w.review("t1", 5.1)}).followUps.empty());
-        VERIFY(w.apply(after, {w.review("t1", 5.1, false)}).followUps.empty());
+        // A failed review owes a fresh re-test, unless the topic was peeled back to a lesson.
+        const LearnerState failed = w.apply(after, {w.review("t1", 5.1, false)});
+        COMPARE(failed.followUps.size(), failed.memory[T1] ? 1 : 0);
+        if (failed.memory[T1])
+            COMPARE(failed.followUps[0].at, 5.1);
     }
 
     // Quizzes can be switched off.
@@ -2068,7 +2122,7 @@ TEST_CASE_FIXTURE(EngineTests, "plannerProperties")
             now += uniform(rng, 0, 20);
             const std::vector<RankedTask> offered = w.plan(state, now);
             VERIFY(offered.size() <= PLANNER_DEFAULTS.menuSize);
-            const std::vector<int> ready = frontier(w.graph, w.course, state);
+            const std::vector<int> ready = frontier(w.graph, w.course, w.ctx.memory, state, now, PLANNER_DEFAULTS.retained);
             std::set<std::string> seen;
             for (int i = 0; i < std::ssize(offered); i++) {
                 const RankedTask &task = offered[i];
@@ -2110,6 +2164,7 @@ TEST_CASE_FIXTURE(EngineTests, "plannerPartialLesson")
         c.planner.menuSize = 1;
         c.planner.reviewsPerLesson = 0;
         c.planner.jitter = 0;
+        c.planner.retained = 0; // the lesson stays open however long the wait
     });
     const int A = w.at("a"), B = w.at("b");
     const LearnerState state = w.apply(w.start(), {w.pass("a", 0)});
@@ -2243,6 +2298,119 @@ TEST_CASE_FIXTURE(EngineTests, "jsonRoundTrips")
     COMPARE(LessonProgress::fromJson(lesson.toJson()).toJson(), lesson.toJson());
     ReviewProgress reviewProgress = reviewAnswer(REVIEW_START, Answer{false, 0.25}, MASTERY_DEFAULTS).progress;
     COMPARE(ReviewProgress::fromJson(reviewProgress.toJson()).toJson(), reviewProgress.toJson());
+}
+
+TEST_CASE_FIXTURE(EngineTests, "plannerFollowUps")
+{
+    const World w({plannerTopic("a"), plannerTopic("b"), plannerTopic("c")});
+    const int A = w.at("a");
+    const LearnerState learned = w.apply(w.start(), {w.pass("a", 0), w.pass("b", 0), w.pass("c", 0)});
+    const auto retest = [&](const LearnerState &state, Day now) {
+        for (const RankedTask &t : w.plan(state, now))
+            if (t.kind == TaskKind::Review && (t.topic == A || contains(t.topics, A)) && t.remedial > 0)
+                return true;
+        return false;
+    };
+
+    // A failed review drops the topic and owes a re-test, held back for an hour (1/24 day) or two tasks
+    // (successive relearning: Rawson & Dunlosky 2011).
+    const LearnerState lapsed = w.apply(learned, {w.review("a", 3, false)});
+    REQUIRE(lapsed.memory[A]);
+    VERIFY(lapsed.memory[A]->rung < learned.memory[A]->rung);
+    COMPARE(lapsed.followUps.size(), 1);
+    VERIFY(!retest(lapsed, 3.01));
+    VERIFY(retest(lapsed, 3.05));
+    VERIFY(retest(w.apply(lapsed, {w.review("b", 3.01), w.review("c", 3.02)}), 3.03));
+    // Passing it settles the debt.
+    VERIFY(w.apply(lapsed, {w.review("a", 4)}).followUps.empty());
+
+    // A confident error owes a re-test even in a review that passed (hypercorrection).
+    Outcome sure = w.review("b", 3);
+    sure.sureMisses = {A};
+    const LearnerState corrected = w.apply(learned, {sure});
+    COMPARE(corrected.followUps.size(), 1);
+    COMPARE(corrected.followUps[0].topic, A);
+
+    // An unsure right answer in a quiz is credited as hard.
+    QuizAnswer doubt{A, true, 0, true};
+    const LearnerState quizzed = w.apply(learned, {Outcome::quiz(5, {doubt})});
+    VERIFY(sameState(quizzed.memory[A], w.memory().review(*learned.memory[A], 5, GRADE::hard, 0.5)));
+    VERIFY(quizzed.followUps.empty());
+
+    // A learner always has something to do: with nothing else on offer, the re-test comes at once.
+    const World one({plannerTopic("only")});
+    const LearnerState alone = one.apply(one.start(), {one.pass("only", 0), one.review("only", 3, false)});
+    COMPARE(one.menu(alone, 3.001), (std::vector<std::string>{"review only"}));
+}
+
+TEST_CASE_FIXTURE(EngineTests, "plannerRetainedFrontier")
+{
+    // A lesson waits until its prerequisites are retained; their review comes first.
+    const World w({plannerTopic("a"), plannerTopic("b", {{"a", 0.3}})});
+    const int B = w.at("b");
+    const LearnerState state = w.apply(w.start(), {w.pass("a", 0)});
+    const double retained = PLANNER_DEFAULTS.retained;
+    VERIFY(contains(frontier(w.graph, w.course, w.ctx.memory, state, 0.1, retained), B));
+    const Day late = w.memory().dueAt(*state.memory[w.at("a")], retained) + 1;
+    VERIFY(!contains(frontier(w.graph, w.course, w.ctx.memory, state, late, retained), B));
+    VERIFY(contains(frontier(w.graph, w.course, w.ctx.memory, state, late, 0), B));
+    COMPARE(w.menu(state, late), (std::vector<std::string>{"review a"}));
+}
+
+TEST_CASE_FIXTURE(EngineTests, "plannerMixedReview")
+{
+    // Due reviews are folded into one mixed review of at most mixedReviewMax topics.
+    std::vector<TopicDef> defs;
+    for (const char *id : {"a", "b", "c", "d", "e", "f"})
+        defs.push_back(plannerTopic(id));
+    const World w(defs, [](EngineConfig &c) { c.planner.menuSize = 6; });
+    LearnerState state = w.start();
+    for (const TopicDef &d : defs)
+        state = w.apply(state, {w.pass(d.id, 0)});
+    const std::vector<RankedTask> menu = w.plan(state, 60);
+    int mixed = 0;
+    for (const RankedTask &t : menu) {
+        if (t.mixedReview()) {
+            mixed++;
+            COMPARE(t.topics.size(), PLANNER_DEFAULTS.mixedReviewMax);
+            COMPARE(t.topic, t.topics[0]);
+            COMPARE(t.minutes, REVIEW_MINUTES * t.topics.size());
+            COMPARE(Task::fromJson(t.toJson()).topics, t.topics);
+        }
+    }
+    COMPARE(mixed, 1);
+    // A single due review stays a plain review.
+    const World two({plannerTopic("x")});
+    const LearnerState one = two.apply(two.start(), {two.pass("x", 0)});
+    COMPARE(two.menu(one, 60), (std::vector<std::string>{"review x"}));
+}
+
+TEST_CASE_FIXTURE(EngineTests, "calibrationReport")
+{
+    Calibration none;
+    COMPARE(none.report()["logLoss"].is_null(), true);
+    COMPARE(none.report()["bins"].size(), 0);
+
+    // 0.8 right, 0.8 wrong, 0.25 wrong: log loss -(ln 0.8 + ln 0.2 + ln 0.75)/3,
+    // Brier (0.04 + 0.64 + 0.0625)/3.
+    Calibration c;
+    c.add(0.8, true);
+    c.add(0.8, false);
+    c.add(0.25, false);
+    const json r = c.report();
+    COMPARE(r["answers"].get<int>(), 3);
+    VERIFY(closeTo(r["logLoss"].get<double>(), -(std::log(0.8) + std::log(0.2) + std::log(0.75)) / 3));
+    VERIFY(closeTo(r["brier"].get<double>(), (0.04 + 0.64 + 0.0625) / 3));
+    REQUIRE(r["bins"].size() == 2);
+    COMPARE(r["bins"][0]["from"].get<double>(), 0.2);
+    COMPARE(r["bins"][0]["correct"].get<double>(), 0.0);
+    COMPARE(r["bins"][1]["answers"].get<int>(), 2);
+    VERIFY(closeTo(r["bins"][1]["predicted"].get<double>(), 0.8));
+    COMPARE(r["bins"][1]["correct"].get<double>(), 0.5);
+    // A certain prediction that is wrong costs a lot, not infinity.
+    Calibration sure;
+    sure.add(1, false);
+    VERIFY(std::isfinite(sure.report()["logLoss"].get<double>()));
 }
 
 TEST_CASE_FIXTURE(EngineTests, "seedsCutTo32Bits")
@@ -2571,15 +2739,27 @@ TEST_CASE_FIXTURE(EngineTests, "goldenLearners")
                 } else if (task.kind == TaskKind::Lesson) {
                     outcome = ok ? Outcome::lessonPassed(task.topic, now, passGrade(rng))
                                  : Outcome::lessonFailed(task.topic, now, below(rng, 2));
+                } else if (task.mixedReview()) {
+                    // A mixed review: one review outcome per topic, applied in order.
+                    json outcomes = json::array();
+                    for (const int t : task.topics) {
+                        const Outcome one = rng.next() < 0.8 ? Outcome::reviewPassed(t, now, passGrade(rng))
+                                                             : Outcome::reviewFailed(t, now);
+                        state = applyOutcome(engine, state, one);
+                        outcomes.push_back(toJson(one));
+                    }
+                    entry["outcome"] = outcomes;
                 } else {
                     outcome = ok ? Outcome::reviewPassed(task.topic, now, passGrade(rng), task.mixWith)
                                  : Outcome::reviewFailed(task.topic, now, task.mixWith);
                 }
-                state = applyOutcome(engine, state, outcome);
-                entry["outcome"] = toJson(outcome);
+                if (!task.mixedReview()) {
+                    state = applyOutcome(engine, state, outcome);
+                    entry["outcome"] = toJson(outcome);
+                }
             }
             entry["state"] = toJson(state);
-            entry["frontier"] = toJson(frontier(graph, course, state));
+            entry["frontier"] = toJson(frontier(graph, course, engine.memory, state, now, PLANNER_DEFAULTS.retained));
             std::vector<double> predicted;
             for (int t = 0; t < n; t++)
                 predicted.push_back(predictCorrect(engine, state, t, now + 1));

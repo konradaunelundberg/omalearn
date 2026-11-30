@@ -75,6 +75,19 @@ struct RecentlyLearned
     Day at = 0;
 };
 
+/**
+ * A topic owed a short re-test: a quiz question on it was missed, its review failed, or
+ * it was answered wrongly while the learner was sure. The planner holds it back until a
+ * little other work has come between (PlannerParams::retestAfterTasks).
+ */
+struct FollowUp
+{
+    int topic = 0;
+    Day at = 0;
+    /** The learner's task count when it was owed. */
+    int atTask = 0;
+};
+
 struct LearnerState
 {
     /** Memory per topic; empty for topics the learner does not count as knowing. */
@@ -91,8 +104,8 @@ struct LearnerState
     std::vector<RecentlyLearned> recentlyLearned;
     /** Minutes of benchmark work done since the last quiz. */
     double workSinceQuiz = 0;
-    /** Topics owed a review because their question was missed on a quiz. */
-    std::vector<int> followUps;
+    /** Topics owed a short re-test, oldest first; one entry per topic. */
+    std::vector<FollowUp> followUps;
     /**
      * Per-learner seed for the planner's interval jitter and contrast draws. Absent: 0.
      * A double because seeds are JSON numbers; it is cut to 32 bits where it is used.
@@ -114,6 +127,8 @@ struct QuizAnswer
     bool correct = false;
     /** The question's chance of being answered right by luck (spec/course-format.md, "Item"). */
     double guess = 0;
+    /** The learner said they were unsure or guessing. A right answer then counts as hard. */
+    bool unsure = false;
 };
 
 /**
@@ -144,6 +159,12 @@ struct Outcome
      */
     std::optional<bool> mixedPassed;
     double mixedGuess = 0;
+    /**
+     * Lessons and reviews: topics answered wrongly while the learner was sure. Each is
+     * owed a short re-test: a confident error, once corrected, is remembered unusually
+     * well if it is retrieved again (hypercorrection; Butterfield & Metcalfe 2001).
+     */
+    std::vector<int> sureMisses;
     /** Quizzes. */
     std::vector<QuizAnswer> answers;
 
@@ -209,16 +230,20 @@ LearnerState applyOutcome(const LearnerContext &ctx, const LearnerState &state, 
 
 /**
  * The system's one prediction: the probability that the learner answers a question on
- * `topic` correctly at `now`, unaided. Every model exists to make this number right,
- * and it is what models are scored and fitted on.
+ * `topic` correctly at `now`, unaided. `guess` is the question's own chance of a lucky
+ * right answer; the learner floor (LearnerParams::guess) counts when it is higher. Every
+ * model exists to make this number right, and it is what models are scored and fitted on.
  */
-double predictCorrect(const LearnerContext &ctx, const LearnerState &state, int topic, Day now);
+double predictCorrect(const LearnerContext &ctx, const LearnerState &state, int topic, Day now, double guess = 0);
 
 /**
- * The knowledge frontier: teachable topics not yet learned whose prerequisites all
- * have been. These are the topics a learner is ready for.
+ * The knowledge frontier: teachable topics not yet learned whose prerequisites have all
+ * been learned and are still retained, with retrievability at `now` of at least
+ * `retained`. These are the topics a learner is ready for. A prerequisite below it has
+ * review debt, so the planner offers its review and the lesson opens again after.
  */
-std::vector<int> frontier(const Graph &graph, const Course &course, const LearnerState &state);
+std::vector<int> frontier(const Graph &graph, const Course &course, const Ladder &memory, const LearnerState &state,
+                          Day now, double retained);
 
 /** A task the learner can be offered. */
 struct Task
@@ -228,9 +253,14 @@ struct Task
     int topic = 0;
     /** Reviews: a confusable, learned topic whose questions are mixed in (a contrast review). */
     std::optional<int> mixWith;
-    /** Quizzes: one timed question on each of these topics, without reference material. */
+    /**
+     * Quizzes: one timed question on each of these topics, without reference material.
+     * Mixed reviews: the two or more topics reviewed, their questions shuffled together;
+     * each topic is judged by its own review rule. `topic` is then the first of them.
+     */
     std::vector<int> topics;
 
+    bool mixedReview() const { return kind == TaskKind::Review && topics.size() >= 2; }
     /** Only the fields this kind of task has. */
     json toJson() const;
     static Task fromJson(const json &in);

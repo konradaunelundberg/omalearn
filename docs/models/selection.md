@@ -98,8 +98,28 @@ Rules on top:
 - **Remediation.** When a lesson has failed twice in a row at the same knowledge point, it is
   withheld until that point's key prerequisites have each been reviewed successfully; those
   reviews get an extra value of 3.
-- **Quiz follow-up.** A topic whose quiz question was missed gets the same extra value until it
-  has been reviewed.
+- **Follow-ups.** A topic is owed a short re-test when its quiz question was missed, its review
+  failed (a lapse), or a question on it was answered wrongly while the learner said they were
+  sure. Its review gets the same extra value once 2 other tasks are done or an hour has passed,
+  whichever comes first, and the debt is settled by any passed review or lesson of it. Successive
+  relearning (Rawson & Dunlosky 2011) restudies a failed item later in the same session until it
+  is right again, then across sessions; a re-test straight away would test short-term memory.
+  A confident error is worth re-testing because once corrected it is remembered unusually well
+  if retrieved again (hypercorrection: Butterfield & Metcalfe 2001).
+- **Retained prerequisites.** A lesson is on the frontier only while each prerequisite's
+  retrievability is at least `retained` (0.8). A new topic built on a half-forgotten one
+  overloads working memory (cognitive load: Sweller 1988), so its review comes first. At 0.8 the
+  review debt is capped, so the review is always worth offering and the lesson opens again after
+  it: there is no deadlock.
+- **Always something to do.** If the menu would be empty while a re-test is waiting, the re-test
+  is offered at once.
+- **Mixed review.** After the greedy cover, the plain reviews on the menu (2 to 4 of them,
+  contrast reviews excepted) are folded into one task in the place of the first. Its questions
+  come from the topics in shuffled order, each topic is judged by its own review rule and gets
+  its own outcome, so credit goes where each answer belongs. Interleaving practice of different
+  kinds of problem improves later performance, mostly by making the learner pick the method
+  (Rohrer & Taylor 2007; meta-analysis Brunmair & Richter 2019, strongest for similar
+  categories). Its minutes, debt cleared and remedial value are the sums, its score the best.
 - **Quizzes.** After 150 minutes of benchmark work (a lesson counts its authored minutes, a review
   3.5), with at least 10 course topics learned, a quiz is offered first. Past 225 minutes it is the
   only thing offered. Its 10 topics are drawn evenly at random from the course topics learned, by
@@ -149,6 +169,9 @@ no quizzes). No setting was a free gain: each moves along the same trade of time
 | `jitter` | 0.2 | See "Interval jitter"; 0 switches it off |
 | `contrastShare` | 0.5 | See "Contrast reviews and quizzes"; 0 switches it off |
 | `quizEvery`, `quizOverdue`, `quizMinTopics`, `quizQuestions` | 150, 1.5, 10, 10 | Set in simulation (before the lab was removed) |
+| `retestAfterTasks`, `retestAfterDays` | 2, 1/24 | A re-test after a little other work: Rawson & Dunlosky 2011, see "Follow-ups" |
+| `retained` | 0.8 | Prerequisites must be at least this retrievable for a lesson; the review-debt cap, so never a deadlock |
+| `mixedReviewMax` | 4 | Topics in one mixed review: enough to interleave, few enough for each to get its questions |
 
 ## Interface
 
@@ -164,6 +187,9 @@ no quizzes). No setting was a free gain: each moves along the same trade of time
 - Lower levels, core topics and topics that unlock more are preferred; confusable topics are
   postponed and return.
 - The lesson guarantee, rest after failure, remediation and quiz rules each behave as described.
+- Follow-ups wait for an hour or two tasks, are offered at once when nothing else is, and are
+  settled by a pass; a lesson waits for its prerequisites to be retained; due reviews fold into
+  one mixed review of at most 4 (`plannerFollowUps`, `plannerRetainedFrontier`, `plannerMixedReview`).
 - The same state gives the same menu.
 
 ## Known weaknesses and open questions

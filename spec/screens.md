@@ -14,7 +14,8 @@ Screens inside a task carry `task`:
 | field | type | |
 |---|---|---|
 | `kind` | `lesson` \| `review` \| `quiz` | |
-| `topic`, `title` | text | lessons and reviews |
+| `topic`, `title` | text | lessons and reviews (a mixed review: `title` only) |
+| `topics` | list of ids | mixed reviews: the topics reviewed; which one a question tests is not shown |
 | `point`, `points` | integer | lessons: knowledge point index (from 0) and count |
 | `question`, `questions`, `deadline` | integer, integer, day | quizzes: this question (from 1), how many, when time is up |
 
@@ -59,6 +60,10 @@ when `multiple`; text, a string; number, a string in the course's notation (or a
 - `start` (before enrolling): begin at the start, without placement.
 - `lesson`, `review`: `topic` (id), `topicTitle`, `minutes`; a contrast review has `mixWith`
   (id) and `mixWithTitle`.
+- A **mixed review** is a `review` that also has `topics` (2 to 4 ids) and `topicTitles`; `topic`
+  is the first of them. Its questions come from all of them in shuffled order and each topic is
+  judged by its own review rule (docs/models/selection.md). Begin it with the task as given: a
+  plain review of the same `topic` is a different task.
 - `quiz`: `minutes`, `questions` (count), and `topics` (ids) when planned, or `practice: true`
   when offered because no quiz is due.
 
@@ -138,7 +143,8 @@ moves on. Checked answers count when given; self-rated ones on `proceed()`.
 
 `passed` (boolean; a quiz always passes), `xp` (integer). Quizzes also: `score` (right
 answers), `timeUp` (boolean), `questions`: list of `{topic, prompt, response, expected,
-solution, correct}`. `proceed()` goes to the menu.
+solution, correct}`. A mixed review: `passed` when every topic passed, and `results`: list of
+`{topic, title, passed}`. `proceed()` goes to the menu.
 
 ## Other calls
 
@@ -146,7 +152,9 @@ solution, correct}`. `proceed()` goes to the menu.
   `xp {total, today}`, `tasks` (done), `learned`, `taught`, `due` (reviews due), `topics`: list
   of `{id, title, state, belief?, retrievability?, dueAt?}`, `state` as in [Topic
   states](#topic-states); `calibration`: `sure`, `unsure`, `guessing` each `{answers,
-  wrong}`, and `sureWrongRate` (null before any `sure` answer).
+  wrong}`, and `sureWrongRate` (null before any `sure` answer); `prediction`: how well the
+  engine predicted review and quiz answers, `{answers, logLoss, brier, bins: [{from, to,
+  answers, predicted, correct}]}`, scores null before any answer (docs/models/calibration.md).
 - `graph()`: `topics` [{id, title, strand, module, level, state}], `links` [{from, to, weight}].
   `state` as in [Topic states](#topic-states).
 - `active()`: the open task as an opaque object with `contentVersion`, or null. Front ends keep
