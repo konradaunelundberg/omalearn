@@ -1,5 +1,5 @@
 blank_issues_enabled: false
 contact_links:
   - name: Ideas and questions
-    url: https://github.com/OWNER/omalearn/discussions
+    url: https://github.com/konradaunelundberg/omalearn/discussions
     about: Suggestions, feature ideas and help go to Discussions, not issues.
