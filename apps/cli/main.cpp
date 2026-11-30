@@ -1,0 +1,608 @@
+// omalearn: the command-line front end. Course authoring (check, build, graph, preview)
+// and studying in a terminal. Exit status 0 on success, 1 on any failure; errors go to stderr.
+#include <omalearn/course.h>
+#include <omalearn/runtime.h>
+#include <omalearn/yaml.h>
+
+#include <algorithm>
+#include <cctype>
+#include <chrono>
+#include <cstdlib>
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include <memory>
+#include <random>
+#include <sstream>
+#include <string>
+#include <vector>
+
+namespace fs = std::filesystem;
+using json = nlohmann::json;
+
+namespace {
+
+const char *const USAGE = R"(usage:
+  omalearn course check DIR          validate a course package
+  omalearn course build DIR [OUT]    build its course pack (to OUT, or stdout)
+  omalearn course graph DIR          print the prerequisite graph as Mermaid
+  omalearn course preview DIR TOPIC  print one topic's lesson and questions
+  omalearn status [--json]           progress in the course being studied
+  omalearn study                     study in the terminal
+options for status and study:
+  --data DIR     the data folder (default ~/.local/share/omalearn); spec/record-format.md
+  --course PACK  the course: a built pack or a package directory (kept in DIR/courses);
+                 without it, the course studied last
+)";
+
+struct Failure
+{
+    std::string message;
+};
+
+std::string readFile(const fs::path &path)
+{
+    std::ifstream in(path, std::ios::binary);
+    if (!in)
+        throw Failure{"cannot read " + path.string()};
+    std::ostringstream s;
+    s << in.rdbuf();
+    return s.str();
+}
+
+void writeFile(const fs::path &path, const std::string &text)
+{
+    const fs::path tmp = path.string() + ".tmp";
+    {
+        std::ofstream out(tmp, std::ios::binary | std::ios::trunc);
+        if (!(out << text))
+            throw Failure{"cannot write " + path.string()};
+    }
+    fs::rename(tmp, path);
+}
+
+/** The package's files by their path inside it: course.yaml and topics/NAME.yaml. */
+omalearn::PackageFiles readPackage(const fs::path &dir)
+{
+    if (!fs::is_regular_file(dir / "course.yaml"))
+        throw Failure{dir.string() + " is not a course package (no course.yaml)"};
+    omalearn::PackageFiles files;
+    files["course.yaml"] = readFile(dir / "course.yaml");
+    if (fs::is_directory(dir / "topics"))
+        for (const auto &entry : fs::directory_iterator(dir / "topics"))
+            if (entry.is_regular_file() && entry.path().extension() == ".yaml")
+                files["topics/" + entry.path().filename().string()] = readFile(entry.path());
+    if (fs::is_directory(dir / "media"))
+        for (const auto &entry : fs::directory_iterator(dir / "media"))
+            if (entry.is_regular_file())
+                files["media/" + entry.path().filename().string()] = readFile(entry.path());
+    return files;
+}
+
+json buildOrFail(const fs::path &dir)
+{
+    try {
+        return omalearn::buildPack(readPackage(dir));
+    } catch (const omalearn::CourseError &e) {
+        for (const omalearn::Issue &i : e.issues)
+            std::cerr << omalearn::issueText(i) << "\n";
+        throw Failure{"the course has errors"};
+    }
+}
+
+json loadCourse(const fs::path &path)
+{
+    if (fs::is_directory(path))
+        return buildOrFail(path);
+    try {
+        return json::parse(readFile(path));
+    } catch (const json::exception &) {
+        throw Failure{path.string() + " is not JSON"};
+    }
+}
+
+/** Now, in days since the Unix epoch. */
+double today()
+{
+    using namespace std::chrono;
+    return duration<double>(system_clock::now().time_since_epoch()).count() / 86400;
+}
+
+// --- course ------------------------------------------------------------------------------
+
+int courseCheck(const fs::path &dir)
+{
+    const std::vector<omalearn::Issue> issues = omalearn::validate(readPackage(dir));
+    int errors = 0;
+    for (const omalearn::Issue &i : issues) {
+        std::cerr << omalearn::issueText(i) << "\n";
+        errors += i.error ? 1 : 0;
+    }
+    if (errors)
+        throw Failure{std::to_string(errors) + " error(s)"};
+    std::cout << "ok (" << issues.size() << " warning(s))\n";
+    return 0;
+}
+
+int courseBuild(const fs::path &dir, const std::string &out)
+{
+    const std::string text = buildOrFail(dir).dump() + "\n";
+    if (out.empty())
+        std::cout << text;
+    else
+        writeFile(out, text);
+    return 0;
+}
+
+std::string mermaidId(const std::string &id)
+{
+    std::string out;
+    for (char c : id)
+        out += std::isalnum(static_cast<unsigned char>(c)) ? c : '_';
+    return out;
+}
+
+int courseGraph(const fs::path &dir)
+{
+    const json pack = buildOrFail(dir);
+    std::cout << "flowchart TD\n";
+    for (const json &t : pack["topics"]) {
+        std::string title = t["title"];
+        std::replace(title.begin(), title.end(), '"', '\'');
+        std::cout << "  " << mermaidId(t["id"]) << "[\"" << title << "\"]\n";
+    }
+    for (const json &t : pack["topics"])
+        for (const json &p : t["prerequisites"]) {
+            const double w = p["weight"];
+            std::cout << "  " << mermaidId(p["topic"]) << (w > 0 ? " -.-> " : " --> ") << mermaidId(t["id"]) << "\n";
+        }
+    return 0;
+}
+
+void printItem(const json &item)
+{
+    std::cout << "  [" << item["id"].get<std::string>() << ", " << item["kind"].get<std::string>() << "] "
+              << item["prompt"].get<std::string>() << "\n";
+    const std::string kind = item["kind"];
+    if (kind == "choice")
+        for (size_t i = 0; i < item["options"].size(); ++i) {
+            const json &c = item["correct"];
+            const bool right = std::find(c.begin(), c.end(), json(i)) != c.end();
+            std::cout << "    " << (right ? "*" : " ") << " " << i + 1 << ". " << item["options"][i].get<std::string>() << "\n";
+        }
+    else if (kind == "text")
+        std::cout << "    accept: " << item["accept"].dump() << "\n";
+    else if (kind == "number")
+        std::cout << "    value: " << item["value"].dump() << (item.contains("unit") ? " " + item["unit"].get<std::string>() : "") << "\n";
+    else
+        std::cout << "    answer: " << item["answer"].get<std::string>() << "\n";
+    for (const json &m : item["misconceptions"])
+        std::cout << "    misconception " << m["match"].dump() << ": " << m["feedback"].get<std::string>() << "\n";
+    if (!item["solution"].get<std::string>().empty())
+        std::cout << "    solution: " << item["solution"].get<std::string>() << "\n";
+}
+
+int coursePreview(const fs::path &dir, const std::string &topic)
+{
+    const json pack = buildOrFail(dir);
+    for (const json &t : pack["topics"]) {
+        if (t["id"] != topic)
+            continue;
+        std::cout << "# " << t["title"].get<std::string>() << "\n\n";
+        if (t.contains("intro"))
+            std::cout << t["intro"].get<std::string>() << "\n\n";
+        for (const json &kp : t["knowledgePoints"]) {
+            std::cout << "## " << kp["title"].get<std::string>() << "\n";
+            if (kp.contains("explanation"))
+                std::cout << kp["explanation"].get<std::string>() << "\n";
+            if (kp.contains("example")) {
+                const json &ex = kp["example"];
+                std::cout << "Example: " << ex["problem"].get<std::string>() << "\n";
+                for (const json &s : ex["steps"])
+                    std::cout << "  - " << (s.contains("goal") ? s["goal"].get<std::string>() + ": " : "")
+                              << s["text"].get<std::string>() << "\n";
+                std::cout << "  Answer: " << ex["answer"].get<std::string>() << "\n";
+            }
+            for (const json &item : kp["items"])
+                printItem(item);
+            std::cout << "\n";
+        }
+        return 0;
+    }
+    throw Failure{"no topic \"" + topic + "\" in the course"};
+}
+
+// --- studying ----------------------------------------------------------------------------
+
+/** A course id as spec/course-format.md allows it, so it is safe as a file name. */
+bool courseId(const std::string &id)
+{
+    return !id.empty() && std::isalnum(static_cast<unsigned char>(id[0])) &&
+           std::all_of(id.begin(), id.end(), [](char c) { return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '.' || c == '-'; });
+}
+
+/**
+ * Earlier versions of this tool kept one course in DATA/course.json, DATA/record.jsonl and
+ * DATA/active.json. Moves them to where every front end looks now; never overwrites.
+ */
+void moveOldLayout(const fs::path &data)
+{
+    const fs::path record = data / "record.jsonl";
+    if (!fs::exists(record))
+        return;
+    std::string id;
+    std::istringstream in(readFile(record));
+    for (std::string line; id.empty() && std::getline(in, line);) {
+        const json e = json::parse(line, nullptr, false);
+        if (e.is_object() && e.value("type", "") == "enrolled" && e.contains("course") && e["course"].is_string())
+            id = e["course"];
+    }
+    if (id.empty() && fs::exists(data / "course.json")) {
+        const json pack = json::parse(readFile(data / "course.json"), nullptr, false);
+        if (pack.is_object() && pack.contains("id") && pack["id"].is_string())
+            id = pack["id"];
+    }
+    const fs::path to = data / "study" / id;
+    if (!courseId(id) || fs::exists(to / "record.jsonl"))
+        return;
+    fs::create_directories(to);
+    fs::create_directories(data / "courses");
+    fs::rename(record, to / "record.jsonl");
+    if (fs::exists(data / "active.json"))
+        fs::rename(data / "active.json", to / "active.json");
+    if (fs::exists(data / "course.json") && !fs::exists(data / "courses" / (id + ".json")))
+        fs::rename(data / "course.json", data / "courses" / (id + ".json"));
+}
+
+/** The data folder: --data, else $XDG_DATA_HOME/omalearn, else ~/.local/share/omalearn. */
+fs::path dataFolder(const std::string &dataDir)
+{
+    if (!dataDir.empty())
+        return dataDir;
+    if (const char *xdg = std::getenv("XDG_DATA_HOME"); xdg && *xdg)
+        return fs::path(xdg) / "omalearn";
+    if (const char *home = std::getenv("HOME"); home && *home)
+        return fs::path(home) / ".local/share/omalearn";
+    throw Failure{"no data directory: pass --data DIR"};
+}
+
+/** The course whose record changed last, else the only course; empty if there is none. */
+std::string lastCourse(const fs::path &data)
+{
+    std::vector<std::string> ids;
+    if (fs::is_directory(data / "courses"))
+        for (const auto &f : fs::directory_iterator(data / "courses"))
+            if (f.path().extension() == ".json")
+                ids.push_back(f.path().stem().string());
+    std::string last;
+    fs::file_time_type newest;
+    for (const std::string &id : ids) {
+        const fs::path record = data / "study" / id / "record.jsonl";
+        if (fs::exists(record) && (last.empty() || fs::last_write_time(record) > newest)) {
+            last = id;
+            newest = fs::last_write_time(record);
+        }
+    }
+    return last.empty() && ids.size() == 1 ? ids[0] : last;
+}
+
+struct Study
+{
+    fs::path data;
+    json pack;
+    std::unique_ptr<omalearn::Runtime> runtime;
+
+    // spec/record-format.md, "Where the files live".
+    fs::path folder() const { return data / "study" / pack["id"].get<std::string>(); }
+    fs::path record() const { return folder() / "record.jsonl"; }
+    fs::path activeFile() const { return folder() / "active.json"; }
+
+    Study(const std::string &dataDir, const std::string &course)
+    {
+        data = dataFolder(dataDir);
+        moveOldLayout(data);
+        fs::create_directories(data / "courses");
+        if (!course.empty()) {
+            pack = loadCourse(course);
+            if (!pack.contains("id") || !pack["id"].is_string())
+                throw Failure{course + " has no course id"};
+            writeFile(data / "courses" / (pack["id"].get<std::string>() + ".json"), pack.dump() + "\n");
+        } else if (const std::string id = lastCourse(data); !id.empty()) {
+            pack = loadCourse(data / "courses" / (id + ".json"));
+        } else {
+            throw Failure{"no course yet: pass --course PACK"};
+        }
+        if (!courseId(pack["id"]))
+            throw Failure{"bad course id in " + (course.empty() ? data.string() : course)};
+        fs::create_directories(folder());
+        try {
+            // A new learner's seed; once enrolled, the record's seed is used.
+            runtime = std::make_unique<omalearn::Runtime>(pack, json{{"seed", std::random_device()() % 1000000}});
+        } catch (const omalearn::CourseError &e) {
+            throw Failure{e.issues.empty() ? "bad course pack" : omalearn::issueText(e.issues.front())};
+        }
+        std::vector<std::string> lines;
+        if (fs::exists(record())) {
+            std::istringstream in(readFile(record()));
+            for (std::string line; std::getline(in, line);)
+                lines.push_back(line);
+        }
+        try {
+            runtime->replay(lines, today());
+        } catch (const std::exception &e) {
+            throw Failure{record().string() + ": " + e.what()};
+        }
+    }
+
+    /** Appends new record lines, and keeps active.json in step with the open task. */
+    void save()
+    {
+        const std::vector<std::string> lines = runtime->takeEvents();
+        if (!lines.empty()) {
+            std::ofstream out(record(), std::ios::app | std::ios::binary);
+            for (const std::string &l : lines)
+                out << l << "\n";
+            if (!out)
+                throw Failure{"cannot write " + record().string()};
+        }
+        const json active = runtime->active();
+        if (active.is_null())
+            fs::remove(activeFile());
+        else
+            writeFile(activeFile(), active.dump() + "\n");
+    }
+};
+
+std::string text(const json &j, const char *key) { return j.contains(key) && j[key].is_string() ? j[key].get<std::string>() : ""; }
+
+bool ask(const std::string &prompt, std::string &line)
+{
+    std::cout << prompt << std::flush;
+    if (!std::getline(std::cin, line))
+        return false;
+    while (!line.empty() && (line.back() == '\r' || line.back() == ' '))
+        line.pop_back();
+    return true;
+}
+
+void showItem(const json &item)
+{
+    std::cout << "\n" << text(item, "prompt") << "\n";
+    if (item["kind"] == "choice") {
+        for (size_t i = 0; i < item["options"].size(); ++i)
+            std::cout << "  " << i + 1 << ". " << item["options"][i].get<std::string>() << "\n";
+        if (item.value("multiple", false))
+            std::cout << "  (choose all that apply, like 1,3)\n";
+    }
+}
+
+/** The learner's typed answer as the runtime takes it: option numbers become indices. */
+json answerOf(const json &item, const std::string &line)
+{
+    if (item["kind"] != "choice")
+        return line;
+    json picks = json::array();
+    std::istringstream in(line);
+    for (std::string part; std::getline(in, part, ',');) {
+        try {
+            picks.push_back(std::stoi(part) - 1);
+        } catch (const std::exception &) {
+            return line;
+        }
+    }
+    return item.value("multiple", false) ? picks : (picks.size() == 1 ? picks[0] : picks);
+}
+
+int study(const std::string &dataDir, const std::string &course)
+{
+    Study s(dataDir, course);
+    omalearn::Runtime &rt = *s.runtime;
+    json screen = fs::exists(s.activeFile()) ? rt.resume(json::parse(readFile(s.activeFile()), nullptr, false), today())
+                                             : rt.screen(today());
+    std::cout << s.pack.value("title", "") << "   (q quits; your place is kept)\n";
+    std::string line;
+    for (;;) {
+        s.save();
+        const std::string kind = screen["kind"];
+        if (screen.contains("issue"))
+            std::cout << "! " << screen["issue"].get<std::string>() << "\n";
+        auto proceed = [&] {
+            if (!ask("[enter] ", line) || line == "q")
+                return false;
+            screen = rt.proceed(today());
+            return true;
+        };
+        if (kind == "menu") {
+            const json &tasks = screen["tasks"];
+            if (tasks.empty()) {
+                std::cout << "\nNothing to do right now. Come back later.\n";
+                return 0;
+            }
+            std::cout << "\n";
+            for (size_t i = 0; i < tasks.size(); ++i) {
+                std::cout << "  " << i + 1 << ". " << text(tasks[i], "kind") << ": " << text(tasks[i], "title");
+                if (tasks[i].contains("minutes"))
+                    std::cout << " (" << int(tasks[i]["minutes"].get<double>() + 0.5) << " min)";
+                std::cout << "\n";
+            }
+            if (!ask("> ", line) || line == "q")
+                return 0;
+            size_t pick = 0;
+            try {
+                pick = size_t(std::stoul(line));
+            } catch (const std::exception &) {
+            }
+            if (pick < 1 || pick > tasks.size())
+                continue;
+            screen = rt.begin(tasks[pick - 1], today());
+        } else if (kind == "placement-question" || kind == "question" || kind == "quiz-question") {
+            const json &item = screen["item"];
+            if (kind == "placement-question")
+                std::cout << "\nPlacement question " << screen["number"] << " (? if you don't know, stop to finish)";
+            else if (kind == "quiz-question")
+                std::cout << "\nQuiz question " << screen["task"]["question"] << " of " << screen["task"]["questions"];
+            showItem(item);
+            const bool selfrated = item["kind"] == "selfrated";
+            if (!ask(selfrated ? "your answer> " : (screen.value("canShowExample", false) ? "> (ex for the example) " : "> "), line) ||
+                line == "q")
+                return 0;
+            json input;
+            if (line == "?")
+                input = {{"dontKnow", true}};
+            else if (kind == "placement-question" && line == "stop")
+                input = {{"stop", true}};
+            else if (line == "ex" && kind == "question")
+                input = {{"showExample", true}};
+            else if (kind == "placement-question" && selfrated) {
+                std::string rating;
+                std::cout << "Model answer: " << text(item, "answer") << "\n";
+                if (!ask("how did you do? again/hard/good/easy> ", rating))
+                    return 0;
+                input = {{"rating", rating}};
+            } else {
+                input = {{"answer", selfrated ? json(line) : answerOf(item, line)}};
+                if (kind != "placement-question") {
+                    std::string c;
+                    if (!ask("how sure? (s)ure, (u)nsure, (g)uessing> ", c))
+                        return 0;
+                    input["confidence"] = c == "s" ? "sure" : c == "u" ? "unsure" : c == "g" ? "guessing" : c;
+                }
+            }
+            screen = rt.answer(input, today());
+        } else if (kind == "selfrate") {
+            std::cout << "\nModel answer: " << text(screen, "answer") << "\n";
+            for (const json &r : screen["rubric"])
+                std::cout << "  - " << r.get<std::string>() << "\n";
+            if (!ask("how did you do? again/hard/good/easy> ", line) || line == "q")
+                return 0;
+            screen = rt.answer({{"rating", line}}, today());
+        } else if (kind == "feedback") {
+            std::cout << (screen["correct"].get<bool>() ? "Right." : "Not right.") << "\n";
+            if (!screen["correct"].get<bool>() && !text(screen, "expected").empty())
+                std::cout << "Answer: " << text(screen, "expected") << "\n";
+            if (screen.contains("misconception"))
+                std::cout << text(screen, "misconception") << "\n";
+            if (!text(screen, "solution").empty())
+                std::cout << text(screen, "solution") << "\n";
+            if (!proceed())
+                return 0;
+        } else if (kind == "lesson-intro") {
+            std::cout << "\n== " << text(screen["task"], "title") << " ==\n" << text(screen, "intro") << "\n";
+            if (!proceed())
+                return 0;
+        } else if (kind == "example") {
+            std::cout << "\n-- " << text(screen, "title") << " --\n" << text(screen, "explanation") << "\n";
+            if (screen.contains("example")) {
+                const json &ex = screen["example"];
+                std::cout << "Example: " << text(ex, "problem") << "\n";
+                for (const json &st : ex["steps"])
+                    std::cout << "  - " << (st.contains("goal") ? text(st, "goal") + ": " : "") << text(st, "text") << "\n";
+                std::cout << "  Answer: " << text(ex, "answer") << "\n";
+            }
+            if (!proceed())
+                return 0;
+        } else if (kind == "placed") {
+            std::cout << "\nPlaced: " << screen["learned"] << " of " << screen["topics"] << " topics known already.\n";
+            if (!proceed())
+                return 0;
+        } else if (kind == "summary") {
+            std::cout << "\n" << (screen["passed"].get<bool>() ? "Done" : "Not passed this time") << ", +" << screen["xp"] << " XP";
+            if (screen.contains("score"))
+                std::cout << ", " << screen["score"] << " of " << screen["questions"].size()
+                          << (screen.value("timeUp", false) ? " (time ran out)" : "");
+            std::cout << "\n";
+            if (screen.contains("questions"))
+                for (const json &q : screen["questions"])
+                    std::cout << "  " << (q["correct"].get<bool>() ? "right" : "wrong") << ": " << text(q, "prompt") << " "
+                              << text(q, "expected") << "\n";
+            if (!proceed())
+                return 0;
+        } else {
+            throw Failure{"unknown screen " + kind};
+        }
+    }
+}
+
+int status(const std::string &dataDir, const std::string &course, bool asJson)
+{
+    Study s(dataDir, course);
+    const json st = s.runtime->status(today());
+    if (asJson) {
+        std::cout << st.dump(2) << "\n";
+        return 0;
+    }
+    std::cout << text(st["course"], "title") << "\n";
+    if (!st["enrolled"].get<bool>()) {
+        std::cout << "Not started. Run: omalearn study\n";
+        return 0;
+    }
+    std::cout << "Learned " << st["learned"] << " of " << st["taught"] << " topics, " << st["due"] << " review(s) due. XP "
+              << st["xp"]["total"] << " (" << st["xp"]["today"] << " today).\n";
+    for (const json &t : st["topics"])
+        std::cout << "  " << text(t, "state") << "\t" << text(t, "title") << "\n";
+    const json &sure = st["calibration"]["sure"];
+    if (sure["answers"].get<int>() > 0)
+        std::cout << "When sure, wrong " << sure["wrong"] << " of " << sure["answers"] << " times.\n";
+    return 0;
+}
+
+int run(std::vector<std::string> args)
+{
+    std::string dataDir, course;
+    bool asJson = false;
+    std::vector<std::string> rest;
+    for (size_t i = 0; i < args.size(); ++i) {
+        if ((args[i] == "--data" || args[i] == "--course") && i + 1 < args.size()) {
+            std::string &option = args[i] == "--data" ? dataDir : course;
+            option = args[++i];
+        }
+        else if (args[i] == "--json")
+            asJson = true;
+        else if (args[i] == "--help" || args[i] == "-h") {
+            std::cout << USAGE;
+            return 0;
+        } else
+            rest.push_back(args[i]);
+    }
+    const size_t n = rest.size();
+    if (n >= 3 && rest[0] == "course") {
+        if (rest[1] == "check" && n == 3)
+            return courseCheck(rest[2]);
+        if (rest[1] == "build" && (n == 3 || n == 4))
+            return courseBuild(rest[2], n == 4 ? rest[3] : "");
+        if (rest[1] == "graph" && n == 3)
+            return courseGraph(rest[2]);
+        if (rest[1] == "preview" && n == 4)
+            return coursePreview(rest[2], rest[3]);
+    }
+    if (n == 1 && rest[0] == "status")
+        return status(dataDir, course, asJson);
+    if (n == 1 && rest[0] == "study")
+        return study(dataDir, course);
+    std::cerr << USAGE;
+    return 1;
+}
+
+} // namespace
+
+/** For the desktop app, which shares the data folder: moves a record kept the old way. */
+void omalearnMoveOldLayout(const std::string &data)
+{
+    try {
+        moveOldLayout(data);
+    } catch (const std::exception &e) {
+        std::cerr << "omalearn: could not move the old record in " << data << ": " << e.what() << "\n";
+    }
+}
+
+int main(int argc, char **argv)
+{
+    try {
+        return run(std::vector<std::string>(argv + 1, argv + argc));
+    } catch (const Failure &f) {
+        std::cerr << "omalearn: " << f.message << "\n";
+    } catch (const std::exception &e) {
+        std::cerr << "omalearn: " << e.what() << "\n";
+    }
+    return 1;
+}

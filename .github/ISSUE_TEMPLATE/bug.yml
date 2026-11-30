@@ -1,0 +1,16 @@
+name: Bug
+description: A verified bug you can reproduce. Ideas and questions go to Discussions.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "OmaLearn is a gift made by volunteers, not a product with support. A clear, reproducible report is the best way to get a bug fixed."
+  - type: textarea
+    attributes: {label: Steps to reproduce, description: "From a fresh start. Attach the course pack if it matters."}
+    validations: {required: true}
+  - type: textarea
+    attributes: {label: What you expected and what happened}
+    validations: {required: true}
+  - type: input
+    attributes: {label: Version and platform, placeholder: "omalearn 0.2.0, web, Firefox 140"}
+    validations: {required: true}

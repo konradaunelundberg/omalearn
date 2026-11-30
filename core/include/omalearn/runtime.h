@@ -1,0 +1,67 @@
+// The runtime: one learner studying one course. It is the whole study flow behind a JSON
+// boundary. Front ends show the screens it returns (spec/screens.md), send back what the
+// learner did, and append the record lines it hands out (spec/record-format.md).
+//
+// Time is always an argument, in days (fractions are parts of a day, any fixed origin);
+// randomness comes from the learner's seed. The runtime reads no clock and no file.
+#pragma once
+
+#include "omalearn/memory.h"
+
+#include <nlohmann/json.hpp>
+
+#include <memory>
+#include <span>
+#include <string>
+#include <vector>
+
+namespace omalearn {
+
+class Runtime
+{
+public:
+    /**
+     * `pack`: a built course pack. `learner`: what only the learner knows:
+     * `{"seed": number, "level": number}`, both optional. The seed is used when the
+     * learner enrols; afterwards the record's seed is the one that counts.
+     * Throws `CourseError` if the pack cannot be loaded.
+     */
+    explicit Runtime(const nlohmann::json &pack, const nlohmann::json &learner = {});
+    ~Runtime();
+    Runtime(const Runtime &) = delete;
+    Runtime &operator=(const Runtime &) = delete;
+
+    /** Rebuilds the learner from their whole record and returns `status(now)`. Throws std::runtime_error on a bad record. */
+    nlohmann::json replay(std::span<const std::string> recordLines, Day now);
+    /** Progress, XP, mastery per topic, due reviews and confidence calibration. */
+    nlohmann::json status(Day now) const;
+    /** The tasks on offer now, best first. */
+    nlohmann::json menu(Day now) const;
+    /** Starts a task from the menu; returns its first screen. */
+    nlohmann::json begin(const nlohmann::json &task, Day now);
+    /** What the learner did on the current screen; returns the next screen. */
+    nlohmann::json answer(const nlohmann::json &input, Day now);
+    /** Continues past a screen that asks nothing (intro, example, feedback, summary). */
+    nlohmann::json proceed(Day now);
+    /**
+     * An outside opinion on the open self-rated answer: `{"item", "rating", "reason"?}`.
+     * Ignored unless that answer's feedback is open. Returns the current screen.
+     */
+    nlohmann::json secondOpinion(const nlohmann::json &opinion, Day now);
+    /** The current screen: the open task's, or the menu. */
+    nlohmann::json screen(Day now) const;
+    /** The open task, for the front end to keep beside the record (active.json); null if none. */
+    nlohmann::json active() const;
+    /** Reopens a task saved with `active()`, after `replay`. A stale one is dropped. Returns the current screen. */
+    nlohmann::json resume(const nlohmann::json &active, Day now);
+    /** Topics, prerequisites and each topic's state, for drawing. */
+    nlohmann::json graph() const;
+    /** The record lines produced since the last call, to append in order. */
+    std::vector<std::string> takeEvents();
+
+private:
+    struct State;
+    std::unique_ptr<State> m;
+};
+
+} // namespace omalearn

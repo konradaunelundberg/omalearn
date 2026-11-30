@@ -1,0 +1,36 @@
+add_executable(core_tests
+  core/main.cpp
+  core/engine_tests.cpp
+  core/fsrs_tests.cpp
+  core/yaml_tests.cpp
+  core/course_tests.cpp
+  core/runtime_tests.cpp)
+target_link_libraries(core_tests PRIVATE omalearn::core)
+target_include_directories(core_tests PRIVATE third_party)
+target_compile_definitions(core_tests PRIVATE
+  GOLDEN_DIR="${CMAKE_CURRENT_SOURCE_DIR}/golden"
+  FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/course")
+add_test(NAME core COMMAND core_tests)
+
+add_executable(cli_tests cli/cli_tests.cpp)
+target_link_libraries(cli_tests PRIVATE omalearn::core)
+target_include_directories(cli_tests PRIVATE third_party)
+target_compile_definitions(cli_tests PRIVATE
+  OMALEARN_BIN="$<TARGET_FILE:omalearn_cli>"
+  FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/course"
+  WORK_DIR="${CMAKE_CURRENT_BINARY_DIR}/cli-work")
+add_dependencies(cli_tests omalearn_cli)
+add_test(NAME cli COMMAND cli_tests)
+
+if(OMALEARN_BUILD_DESKTOP)
+  find_package(Qt6 REQUIRED COMPONENTS Test)
+  add_executable(desktop_tests desktop/desktop_tests.cpp)
+  set_target_properties(desktop_tests PROPERTIES AUTOMOC ON)
+  target_link_libraries(desktop_tests PRIVATE omalearn_desktop Qt6::Test)
+  target_compile_definitions(desktop_tests PRIVATE
+    FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/course"
+    SCREENSHOT="${CMAKE_CURRENT_BINARY_DIR}/screenshot.png")
+  add_test(NAME desktop COMMAND desktop_tests)
+  set_tests_properties(desktop PROPERTIES ENVIRONMENT
+    "QT_QPA_PLATFORM=offscreen;OMALEARN_CLAUDE=${CMAKE_CURRENT_SOURCE_DIR}/desktop/fake-claude;LANG=C.UTF-8;LANGUAGE=en")
+endif()

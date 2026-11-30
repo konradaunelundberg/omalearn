@@ -1,0 +1,155 @@
+import QtQuick
+import QtQuick.Controls
+
+// The course as a layered graph: each topic sits below the topics it builds on.
+Column {
+    id: page
+    spacing: 16
+    readonly property var graph: study.graph
+    readonly property var nodes: graph.nodes || []
+    readonly property int nodeWidth: 128
+    readonly property int nodeHeight: 42
+    readonly property int step: nodeWidth + 14
+    readonly property int rowStep: nodeHeight + 46
+    readonly property int learned: nodes.filter(n => n.state === "learned" || n.state === "mastered").length
+
+    function primary() { window.go("study") }
+    function back() { window.go("study") }
+    function sideways(direction) { view.flick(direction * 1400, 0) }
+
+    function fill(state) {
+        return state === "mastered" ? theme.accent : state === "learned" ? Qt.alpha(theme.accent, 0.45) : theme.surface
+    }
+
+    Kicker { text: study.status.course ? study.status.course.title : "" }
+    Text {
+        text: qsTr("Overview")
+        color: theme.text
+        font.pixelSize: 28
+        font.weight: Font.DemiBold
+    }
+    Text {
+        width: parent.width
+        text: qsTr("%1 of %2 topics learned").arg(page.learned).arg(page.nodes.length)
+        color: theme.muted
+        font.pixelSize: 16
+    }
+    Rectangle {
+        width: parent.width
+        height: 6
+        radius: 3
+        color: theme.border
+        Rectangle {
+            width: parent.width * (page.nodes.length ? page.learned / page.nodes.length : 0)
+            height: parent.height
+            radius: 3
+            color: theme.accent
+        }
+    }
+    Row {
+        spacing: 20
+        Repeater {
+            model: [["mastered", qsTr("Mastered")], ["learned", qsTr("Learned")], ["in-progress", qsTr("In progress")], ["not-started", qsTr("Not started")]]
+            Row {
+                required property var modelData
+                spacing: 8
+                Rectangle {
+                    width: 16; height: 16; radius: 4
+                    color: page.fill(modelData[0])
+                    border.color: theme.border
+                }
+                Text { text: modelData[1]; color: theme.muted; font.pixelSize: 14 }
+            }
+        }
+    }
+
+    Flickable {
+        id: view
+        width: parent.width
+        height: (page.graph.rows || 1) * page.rowStep
+        contentWidth: plane.width
+        clip: true
+        boundsBehavior: Flickable.StopAtBounds
+        flickableDirection: Flickable.HorizontalFlick
+        contentX: Math.max(0, (contentWidth - width) / 2)
+        ScrollBar.horizontal: ScrollBar {}
+
+        Item {
+            id: plane
+            width: Math.max(view.width, (page.graph.widest || 1) * page.step + 40)
+            height: view.height
+            readonly property real middle: width / 2
+
+            function left(n) { return middle + n.x * page.step - page.nodeWidth / 2 }
+            function top(n) { return n.row * page.rowStep }
+
+            Canvas {
+                id: edges
+                anchors.fill: parent
+                onPaint: {
+                    const ctx = getContext("2d")
+                    ctx.reset()
+                    ctx.strokeStyle = theme.muted
+                    ctx.fillStyle = theme.muted
+                    ctx.globalAlpha = 0.5
+                    ctx.lineWidth = 1.2
+                    for (const e of (page.graph.edges || [])) {
+                        const a = page.nodes[e[0]], b = page.nodes[e[1]]
+                        const x1 = plane.left(a) + page.nodeWidth / 2, y1 = plane.top(a) + page.nodeHeight
+                        const x2 = plane.left(b) + page.nodeWidth / 2, y2 = plane.top(b) - 4
+                        const bend = (y2 - y1) / 2
+                        ctx.beginPath()
+                        ctx.moveTo(x1, y1)
+                        ctx.bezierCurveTo(x1, y1 + bend, x2, y2 - bend, x2, y2)
+                        ctx.stroke()
+                        ctx.beginPath()
+                        ctx.moveTo(x2, y2 + 4)
+                        ctx.lineTo(x2 - 4, y2 - 3)
+                        ctx.lineTo(x2 + 4, y2 - 3)
+                        ctx.closePath()
+                        ctx.fill()
+                    }
+                }
+                Connections {
+                    target: study
+                    function onChanged() { edges.requestPaint() }
+                }
+                Connections {
+                    target: theme
+                    function onChanged() { edges.requestPaint() }
+                }
+                onWidthChanged: requestPaint()
+            }
+
+            Repeater {
+                model: page.nodes
+                Rectangle {
+                    required property var modelData
+                    x: plane.left(modelData)
+                    y: plane.top(modelData)
+                    width: page.nodeWidth
+                    height: page.nodeHeight
+                    radius: theme.radius
+                    color: page.fill(modelData.state)
+                    border.color: modelData.state === "not-started" ? theme.border : theme.accent
+                    border.width: modelData.state === "in-progress" ? 2 : 1
+                    readonly property bool full: modelData.state === "mastered"
+                    Text {
+                        anchors { fill: parent; margins: 6 }
+                        text: modelData.title
+                        color: parent.full ? theme.accentText : modelData.state === "not-started" ? theme.muted : theme.text
+                        font.pixelSize: 13
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                        wrapMode: Text.Wrap
+                        elide: Text.ElideRight
+                        maximumLineCount: 2
+                    }
+                    ToolTip.visible: hover.containsMouse
+                    ToolTip.text: modelData.title
+                    MouseArea { id: hover; anchors.fill: parent; hoverEnabled: true }
+                }
+            }
+        }
+    }
+}

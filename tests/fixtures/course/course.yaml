@@ -1,0 +1,9 @@
+# A tiny made-up course for the tests. Not teaching material.
+id: test.colours
+version: 1.0.0
+title: Colour mixing (test course)
+language: en
+authors: [OmaLearn tests]
+licence: CC0-1.0
+topics: [primaries, secondaries, mixing]
+masteryFloor: []

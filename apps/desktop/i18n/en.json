@@ -1,0 +1,14 @@
+{
+ "%n review(s) due": {
+  "one": "%n review due",
+  "other": "%n reviews due"
+ },
+ "%n topic(s)": {
+  "one": "%n topic",
+  "other": "%n topics"
+ },
+ "Timed · %n question(s) · about %1 min": {
+  "one": "Timed · %n question · about %1 min",
+  "other": "Timed · %n questions · about %1 min"
+ }
+}

@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Builds the core to WebAssembly and puts omalearn.js, omalearn.wasm and the fixture
+# course pack into apps/web/public. Run from anywhere.
+set -euo pipefail
+web="$(cd "$(dirname "$0")" && pwd)"
+root="$(cd "$web/../.." && pwd)"
+out="$root/build-web"
+
+if ! command -v emcc >/dev/null; then
+  # shellcheck disable=SC1091
+  source "${EMSDK:-$HOME/.local/share/emsdk}/emsdk_env.sh" >/dev/null 2>&1
+fi
+
+emcmake cmake -S "$root" -B "$out" -DOMALEARN_BUILD_WEB=ON -DOMALEARN_BUILD_TESTS=OFF \
+  -DCMAKE_BUILD_TYPE=MinSizeRel >/dev/null
+cmake --build "$out" --target omalearn_web -j"$(nproc)"
+
+cp "$out/apps/web/omalearn.js" "$out/apps/web/omalearn.wasm" "$web/public/"
+
+# The fixture course, for ?course=fixture: from the CLI if it is built, else from the wasm.
+cli="$root/build/apps/cli/omalearn"
+if [ -x "$cli" ]; then
+  "$cli" course build "$root/tests/fixtures/course" "$web/public/fixture.json"
+else
+  node "$web/test/pack.mjs" "$root/tests/fixtures/course" > "$web/public/fixture.json"
+fi
+echo "built: $web/public (omalearn.wasm $(du -h "$web/public/omalearn.wasm" | cut -f1))"

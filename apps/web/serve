@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Serves apps/web/public on a free local port (build it first with apps/web/build).
+set -euo pipefail
+public="$(cd "$(dirname "$0")/public" && pwd)"
+[ -f "$public/omalearn.wasm" ] || { echo "run apps/web/build first" >&2; exit 1; }
+port="${PORT:-$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')}"
+echo "OmaLearn: http://localhost:$port/  (the test course: http://localhost:$port/?course=fixture)"
+exec python3 -m http.server "$port" --bind 127.0.0.1 --directory "$public"

@@ -1,0 +1,64 @@
+// The course format (spec/course-format.md): checking a course package, building it into
+// a course pack, and loading a pack for the models.
+#pragma once
+
+#include "omalearn/graph.h"
+#include "omalearn/learner.h"
+
+#include <nlohmann/json.hpp>
+
+#include <map>
+#include <stdexcept>
+#include <string>
+#include <string_view>
+#include <vector>
+
+namespace omalearn {
+
+/** The files of a course package: path relative to its folder ("course.yaml", "topics/x.yaml") to text. */
+using PackageFiles = std::map<std::string, std::string>;
+
+struct Issue
+{
+    bool error = true;
+    /** The file, e.g. "topics/fractions.yaml". */
+    std::string file;
+    /** Where in the file, e.g. "knowledgePoints[0].items[2].correct"; empty for the whole file. */
+    std::string where;
+    std::string message;
+};
+
+/** "error: topics/x.yaml: items[2]: message". */
+std::string issueText(const Issue &issue);
+
+/** Every error and warning in a package, errors first. An empty list means it is clean. */
+std::vector<Issue> validate(const PackageFiles &files);
+
+/** Thrown by `buildPack` and `loadPack` when the input is not a valid course. */
+class CourseError : public std::runtime_error
+{
+public:
+    explicit CourseError(std::vector<Issue> issues);
+    std::vector<Issue> issues;
+};
+
+/** The course pack of a package: deterministic for the same files. Throws `CourseError` on any error. */
+nlohmann::json buildPack(const PackageFiles &files);
+
+/** A pack ready for the models. */
+struct LoadedCourse
+{
+    nlohmann::json pack;
+    Graph graph;
+    CourseDef course;
+    /** The pack's topic objects, by graph index. */
+    std::vector<nlohmann::json> topics;
+};
+
+/** Throws `CourseError` if the pack is not a built pack of format 1. */
+LoadedCourse loadPack(const nlohmann::json &pack);
+
+/** The lowercase hex SHA-256 of some bytes. */
+std::string sha256(std::string_view data);
+
+} // namespace omalearn

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self'; connect-src 'self' https: http:; object-src 'none'; base-uri 'none'">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16171b" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="Free, offline mastery learning: lessons, spaced reviews and quizzes from an open course.">
+  <title>OmaLearn</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <header class="top">
+    <button class="brand" id="nav-home" type="button" title="Study">OmaLearn</button>
+    <span class="course" id="course-title"></span>
+    <nav>
+      <button type="button" id="nav-map" hidden data-t>Map <kbd>M</kbd></button>
+      <button type="button" id="nav-courses" data-t>Courses <kbd>C</kbd></button>
+      <button type="button" id="nav-help" aria-label="Keyboard shortcuts">?</button>
+    </nav>
+  </header>
+  <main id="main" tabindex="-1"><p class="loading">Loading…</p></main>
+  <p id="notice" role="alert" hidden></p>
+  <footer id="hints" aria-hidden="true"></footer>
+
+  <div id="help" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <div class="sheet">
+      <h2 id="help-title" data-t>Keys</h2>
+      <dl class="keys">
+        <dt><kbd>Enter</kbd> <kbd>Space</kbd></dt><dd data-t>Answer, continue, start the first task</dd>
+        <dt><kbd>1</kbd>–<kbd>9</kbd></dt><dd data-t>Choose an option or a task</dd>
+        <dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></dt><dd data-t>Sure, unsure, guessing</dd>
+        <dt><kbd>1</kbd>–<kbd>4</kbd></dt><dd data-t>Again, hard, good, easy</dd>
+        <dt><kbd>D</kbd></dt><dd data-t>I don't know</dd>
+        <dt><kbd>E</kbd></dt><dd data-t>Show the worked example</dd>
+        <dt><kbd>S</kbd></dt><dd data-t>Stop the placement test</dd>
+        <dt><kbd>M</kbd></dt><dd data-t>Topic map</dd>
+        <dt><kbd>C</kbd></dt><dd data-t>Courses and your record</dd>
+        <dt><kbd>Esc</kbd></dt><dd data-t>Leave a text field, go back</dd>
+        <dt><kbd>?</kbd></dt><dd data-t>This list</dd>
+      </dl>
+      <button type="button" class="primary" id="help-close" data-t>Close <kbd>Esc</kbd></button>
+    </div>
+  </div>
+
+  <input type="file" id="pick-pack" accept=".json,application/json" hidden>
+  <input type="file" id="pick-folder" webkitdirectory multiple hidden>
+  <input type="file" id="pick-record" accept=".jsonl,.ndjson,.txt,application/x-ndjson,text/plain" hidden>
+</body>
+</html>

@@ -1,0 +1,13 @@
+#!/bin/sh
+# Builds and installs OmaLearn as an Arch package (pkgbuild/PKGBUILD), so it shows up in the
+# app launcher. Elsewhere: bin/build --desktop, then cmake --install build.
+set -eu
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+if ! command -v makepkg >/dev/null 2>&1; then
+  echo "bin/install: makepkg not found. This builds an Arch package; elsewhere run" >&2
+  echo "  bin/build --desktop && sudo cmake --install $ROOT/build" >&2
+  exit 1
+fi
+cd "$ROOT/pkgbuild"
+makepkg --force --cleanbuild --syncdeps --install
+rm -rf pkg src ./*.pkg.tar.*

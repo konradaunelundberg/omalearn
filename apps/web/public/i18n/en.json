@@ -1,0 +1,6 @@
+{
+ "%n question(s)": { "one": "%n question", "other": "%n questions" },
+ "of %n topic(s)": { "one": "of %n topic", "other": "of %n topics" },
+ "review in %n day(s)": { "one": "review in %n day", "other": "review in %n days" },
+ "review(s) due": { "one": "review due", "other": "reviews due" }
+}

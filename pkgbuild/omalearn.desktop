@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=OmaLearn
+Comment=Learn at your own pace
+Comment[nb]=Lær i ditt eget tempo
+Comment[no]=Lær i ditt eget tempo
+Exec=omalearn
+Icon=omalearn
+Terminal=false
+Categories=Education;
+StartupWMClass=omalearn

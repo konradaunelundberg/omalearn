@@ -1,0 +1,37 @@
+# Working on OmaLearn as a coding agent
+
+A human reviews everything that lands. Keep changes small, tested and easy to read.
+
+## Layout
+
+- `core/`: the C++20 core. Every teaching decision lives here.
+- `apps/cli/`, `apps/desktop/` (Qt 6 Quick), `apps/web/` (WebAssembly and plain JS): the front ends.
+- `spec/`: the contracts. `course-format.md`, `screens.md` (the runtime's JSON) and
+  `record-format.md` (the record, and where the files live).
+- `docs/ARCHITECTURE.md`, `docs/models/`: how it fits together, one page per model.
+- `manual/`: for learners and authors. `tests/`: core, CLI and desktop tests, and `fixtures/course`.
+
+## Commands
+
+```
+bin/setup              # checks the tools
+bin/dev                # the desktop app on the test course, with a throwaway data folder
+bin/ci                 # builds and tests core, CLI and desktop (Qt offscreen); must pass
+apps/web/build         # the core as WebAssembly (sources ~/.local/share/emsdk if emcc is missing)
+apps/web/test/run      # the web tests, after apps/web/build
+```
+
+## Rules
+
+- The core is pure: standard library only, no clock, files, threads or network. Time and the
+  seed are arguments; JSON in, JSON out.
+- Front ends only show screens and keep files. No learning logic in QML or JavaScript.
+- One good default per job and no settings. No abstraction for a future that has not arrived.
+- A contract change updates `spec/`, and old course packs and records keep loading.
+- Tests drive whole sessions through the core (or the real app) rather than mocks.
+- Interface text is translated: `apps/desktop/i18n/` and `apps/web/public/i18n/`.
+
+## Keep context small
+
+Read files by section (`grep -n`, `sed -n 'a,bp'`), not whole. Pipe build and test output
+through `tail` or `grep`. Read only the spec section a task touches.

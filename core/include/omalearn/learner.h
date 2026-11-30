@@ -1,0 +1,233 @@
+// A learner's state and how finished tasks change it. The state holds only estimates
+// and bookkeeping derived from what the learner has done; it can always be rebuilt by
+// applying the same outcomes again in order.
+#pragma once
+
+#include "omalearn/belief.h"
+#include "omalearn/credit.h"
+#include "omalearn/graph.h"
+#include "omalearn/memory.h"
+
+
+#include <functional>
+#include <memory>
+#include <optional>
+
+namespace omalearn {
+
+// --- Courses ----------------------------------------------------------------------------
+
+struct CourseDef
+{
+    std::string id;
+    /** The topics the course takes a learner through. */
+    std::vector<TopicId> topics;
+    /** Topics assumed mastered by anyone taking the course, with all they depend on. */
+    std::vector<TopicId> masteryFloor;
+};
+
+/** A course resolved against a graph. All lists are indexed by topic. */
+struct Course
+{
+    std::string id;
+    /** The course's own topics. */
+    std::vector<bool> taught;
+    /** Under the mastery floor: taken as known, never taught or tested. */
+    std::vector<bool> assumed;
+    /**
+     * Everything a learner on this course may be given a lesson on: the course's topics
+     * and any foundations they rest on that are not assumed.
+     */
+    std::vector<bool> teachable;
+};
+
+/**
+ * Throws std::range_error if the course names an unknown topic, or one that is both
+ * taught and under the mastery floor.
+ */
+Course compileCourse(const Graph &graph, const CourseDef &def);
+
+// --- Learner state ----------------------------------------------------------------------
+
+/** What is remembered about failed attempts at a lesson not yet passed. */
+struct LessonTrouble
+{
+    int failures = 0;
+    /** The knowledge point the last attempt got stuck at. */
+    int stuckAt = 0;
+    /** How many attempts in a row got stuck at that same point. */
+    int stuckRepeats = 0;
+    Day failedAt = 0;
+    /** The learner's task count when it last failed, to tell how much work has come since. */
+    int failedAtTask = 0;
+    /**
+     * Topics to review before the lesson is tried again: the key prerequisites of the
+     * knowledge point the learner keeps getting stuck at. Empty until that has happened
+     * often enough, and again once they have all been reviewed successfully.
+     */
+    std::vector<int> remediation;
+
+    json toJson() const;
+    static LessonTrouble fromJson(const json &in);
+};
+
+/** A topic learned at a time; an entry of `LearnerState::recentlyLearned`. */
+struct RecentlyLearned
+{
+    int topic = 0;
+    Day at = 0;
+};
+
+struct LearnerState
+{
+    /** Memory per topic; empty for topics the learner does not count as knowing. */
+    MemoryStates memory;
+    /** Per topic: the probability that the learner has acquired it at all. */
+    Belief belief;
+    /** Per topic: trouble with its lesson, if any. */
+    std::vector<std::optional<LessonTrouble>> trouble;
+    /** Tasks finished so far. */
+    int tasks = 0;
+    /** Reviews finished since the last lesson attempt. */
+    int reviewsSinceLesson = 0;
+    /** The most recently learned topics, newest last. */
+    std::vector<RecentlyLearned> recentlyLearned;
+    /** Minutes of benchmark work done since the last quiz. */
+    double workSinceQuiz = 0;
+    /** Topics owed a review because their question was missed on a quiz. */
+    std::vector<int> followUps;
+    /**
+     * Per-learner seed for the planner's interval jitter and contrast draws. Absent: 0.
+     * A double because the reference's seeds are JavaScript numbers; it is cut to 32
+     * bits where it is used.
+     */
+    std::optional<double> seed;
+
+    /**
+     * The same shape as the reference's JSON: topics without memory or trouble are
+     * `null`, and `seed` is left out when absent.
+     */
+    json toJson() const;
+    static LearnerState fromJson(const json &in);
+};
+
+enum class TaskKind { Lesson, Review, Quiz };
+
+/** The reference's names: "lesson", "review", "quiz". */
+std::string taskKindName(TaskKind kind);
+/** The kind with that name; std::range_error if there is none. */
+TaskKind taskKindFromName(const std::string &name);
+
+/** One quiz question: a single timed question on one topic, without reference material. */
+struct QuizAnswer
+{
+    int topic = 0;
+    bool correct = false;
+};
+
+/**
+ * A task the learner has finished, with the verdict the mastery rules gave. Which
+ * fields mean something depends on `kind` and `passed`, as with the reference's union;
+ * the named constructors below fill in exactly the right ones.
+ */
+struct Outcome
+{
+    TaskKind kind = TaskKind::Lesson;
+    /** Lessons and reviews. */
+    int topic = 0;
+    Day at = 0;
+    /** Lessons and reviews. */
+    bool passed = false;
+    /** Passed lessons and reviews. */
+    PassGrade grade = GRADE::good;
+    /** Failed lessons: the knowledge point the learner got stuck at. */
+    int stuckAt = 0;
+    /** Reviews: the confusable topic whose questions were mixed in (a contrast review), if any. */
+    std::optional<int> mixedWith;
+    /** Quizzes. */
+    std::vector<QuizAnswer> answers;
+
+    static Outcome lessonPassed(int topic, Day at, PassGrade grade);
+    static Outcome lessonFailed(int topic, Day at, int stuckAt);
+    static Outcome reviewPassed(int topic, Day at, PassGrade grade, std::optional<int> mixedWith = std::nullopt);
+    static Outcome reviewFailed(int topic, Day at, std::optional<int> mixedWith = std::nullopt);
+    static Outcome quiz(Day at, const std::vector<QuizAnswer> &answers);
+
+    /** Only the fields the reference's variant of this outcome has. */
+    json toJson() const;
+    static Outcome fromJson(const json &in);
+};
+
+struct LearnerParams
+{
+    /** How long, in days, an assumed topic's memory is trusted to last. */
+    double assumedStability = 3650;
+    /** How many recently learned topics to keep track of. */
+    int recentlyLearnedKept = 12;
+    /** Getting stuck at the same knowledge point this many times in a row calls for remediation. */
+    int remediateAfterRepeats = 2;
+    /** Benchmark minutes of one review, for pacing quizzes. A lesson counts its own minutes. */
+    double reviewMinutes = 3.5;
+    /**
+     * How much of a review one quiz question counts as. A single question touches part
+     * of a topic, and the learner is then shown the solution.
+     */
+    double quizWeight = 0.5;
+    /** The chance of a right answer by luck, for answers given outside a diagnostic. */
+    double guess = 0.03;
+};
+
+inline constexpr LearnerParams LEARNER_DEFAULTS{};
+
+/** Everything the learner functions need: the models and their settings for one course. */
+struct LearnerContext : CreditContext
+{
+    Course course;
+    std::shared_ptr<const BeliefModel> belief;
+    BeliefParams beliefParams;
+    LearnerParams learner;
+};
+
+/**
+ * The state of a learner starting a course. `belief` is where a diagnostic left off;
+ * without one, the learner is taken to know only what the course assumes. Topics
+ * believed known get a memory that is trusted for longer the surer the belief.
+ */
+LearnerState startLearner(const LearnerContext &ctx, Day now, const std::optional<Belief> &belief = std::nullopt,
+                          double seed = 0);
+
+LearnerState applyOutcome(const LearnerContext &ctx, const LearnerState &state, const Outcome &outcome);
+
+/**
+ * The system's one prediction: the probability that the learner answers a question on
+ * `topic` correctly at `now`, unaided. Every model exists to make this number right,
+ * and it is what models are scored and fitted on.
+ */
+double predictCorrect(const LearnerContext &ctx, const LearnerState &state, int topic, Day now);
+
+/**
+ * The knowledge frontier: teachable topics not yet learned whose prerequisites all
+ * have been. These are the topics a learner is ready for.
+ */
+std::vector<int> frontier(const Graph &graph, const Course &course, const LearnerState &state);
+
+/** A task the learner can be offered. */
+struct Task
+{
+    TaskKind kind = TaskKind::Lesson;
+    /** Lessons and reviews. */
+    int topic = 0;
+    /** Reviews: a confusable, learned topic whose questions are mixed in (a contrast review). */
+    std::optional<int> mixWith;
+    /** Quizzes: one timed question on each of these topics, without reference material. */
+    std::vector<int> topics;
+
+    /** Only the fields the reference's variant of this task has. */
+    json toJson() const;
+    static Task fromJson(const json &in);
+};
+
+/** Chooses what to offer next, best first. An empty list means there is nothing to do now. */
+using Planner = std::function<std::vector<Task>(const LearnerState &state, Day now)>;
+
+} // namespace omalearn

@@ -1,0 +1,149 @@
+// Smoke tests of the omalearn command: each command run as a process on the fixture course.
+#define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN
+#include "doctest.h"
+
+#include <nlohmann/json.hpp>
+
+#include <cstdlib>
+#include <filesystem>
+#include <fstream>
+#include <sstream>
+#include <string>
+
+namespace fs = std::filesystem;
+using nlohmann::json;
+
+namespace {
+
+const fs::path WORK = WORK_DIR;
+
+std::string read(const fs::path &path)
+{
+    std::ifstream in(path, std::ios::binary);
+    std::ostringstream s;
+    s << in.rdbuf();
+    return s.str();
+}
+
+struct Run
+{
+    int status;
+    std::string out, err;
+};
+
+/** Runs `omalearn ARGS`, with `input` on stdin. */
+Run run(const std::string &args, const std::string &input = "")
+{
+    fs::create_directories(WORK);
+    std::ofstream(WORK / "stdin") << input;
+    const std::string command = "\"" OMALEARN_BIN "\" " + args + " <\"" + (WORK / "stdin").string() + "\" >\"" +
+                                (WORK / "stdout").string() + "\" 2>\"" + (WORK / "stderr").string() + "\"";
+    const int status = std::system(command.c_str());
+    return {status, read(WORK / "stdout"), read(WORK / "stderr")};
+}
+
+std::string q(const fs::path &p) { return "\"" + p.string() + "\""; }
+
+const std::string COURSE = q(FIXTURE_DIR);
+
+} // namespace
+
+TEST_CASE("cli: course check")
+{
+    const Run ok = run("course check " + COURSE);
+    CHECK(ok.status == 0);
+    CHECK(ok.out.find("ok") == 0);
+
+    const fs::path bad = WORK / "bad";
+    fs::create_directories(bad / "topics");
+    std::ofstream(bad / "course.yaml") << "id: Bad Id\n";
+    const Run fail = run("course check " + q(bad));
+    CHECK(fail.status != 0);
+    CHECK(fail.err.find("error: course.yaml: id:") != std::string::npos);
+    CHECK(run("course check " + q(WORK / "nowhere")).status != 0);
+}
+
+TEST_CASE("cli: course build is deterministic")
+{
+    const Run a = run("course build " + COURSE + " " + q(WORK / "a.json"));
+    REQUIRE(a.status == 0);
+    const Run b = run("course build " + COURSE);
+    REQUIRE(b.status == 0);
+    CHECK(read(WORK / "a.json") == b.out);
+    const json pack = json::parse(b.out);
+    CHECK(pack["id"] == "test.colours");
+    CHECK(pack["contentVersion"].get<std::string>().size() == 64);
+}
+
+TEST_CASE("cli: course graph and preview")
+{
+    const Run g = run("course graph " + COURSE);
+    CHECK(g.status == 0);
+    CHECK(g.out.find("flowchart TD") == 0);
+    CHECK(g.out.find("primaries --> secondaries") != std::string::npos);
+
+    const Run p = run("course preview " + COURSE + " primaries");
+    CHECK(p.status == 0);
+    CHECK(p.out.find("# Primary colours") == 0);
+    CHECK(p.out.find("solution: Red is one of the three.") != std::string::npos);
+    CHECK(run("course preview " + COURSE + " nothing").status != 0);
+}
+
+TEST_CASE("cli: study and status")
+{
+    const fs::path data = WORK / "data";
+    fs::remove_all(data);
+    const std::string opts = " --data " + q(data);
+    CHECK(run("status" + opts).status != 0); // no course yet
+
+    const Run fresh = run("status" + opts + " --course " + COURSE);
+    CHECK(fresh.status == 0);
+    CHECK(fresh.out.find("Not started") != std::string::npos);
+
+    // Start from the beginning, open the first lesson, read the intro and the example, quit at the question.
+    const Run study = run("study" + opts, "2\n1\n\n\nq\n");
+    CHECK(study.status == 0);
+    CHECK(study.out.find("== Primary colours ==") != std::string::npos);
+    // spec/record-format.md: DATA/courses/<id>.json and DATA/study/<id>/, as on the desktop.
+    CHECK(fs::exists(data / "courses" / "test.colours.json"));
+    const fs::path folder = data / "study" / "test.colours";
+    const std::string record = read(folder / "record.jsonl");
+    CHECK(record.find("{\"record\":\"omalearn\",\"version\":1}\n") == 0);
+    CHECK(record.find("\"type\":\"enrolled\"") != std::string::npos);
+    CHECK(fs::exists(folder / "active.json"));
+
+    // The open lesson comes back on the next run.
+    const Run again = run("study" + opts, "q\n");
+    CHECK(again.status == 0);
+    CHECK(again.out.find("Which") != std::string::npos);
+
+    const Run status = run("status --json" + opts);
+    REQUIRE(status.status == 0);
+    const json s = json::parse(status.out);
+    CHECK(s["enrolled"] == true);
+    CHECK(s["topics"].size() == 3);
+
+    // A data folder in the old layout (one course, its record at the top) is moved on first use.
+    const fs::path old = WORK / "old";
+    fs::remove_all(old);
+    fs::create_directories(old);
+    fs::copy_file(folder / "record.jsonl", old / "record.jsonl");
+    fs::copy_file(folder / "active.json", old / "active.json");
+    fs::copy_file(data / "courses" / "test.colours.json", old / "course.json");
+    const Run moved = run("status --json --data " + q(old));
+    REQUIRE(moved.status == 0);
+    CHECK(json::parse(moved.out)["enrolled"] == true);
+    CHECK(!fs::exists(old / "record.jsonl"));
+    CHECK(!fs::exists(old / "course.json"));
+    CHECK(read(old / "study" / "test.colours" / "record.jsonl") == read(folder / "record.jsonl"));
+    CHECK(fs::exists(old / "study" / "test.colours" / "active.json"));
+    CHECK(fs::exists(old / "courses" / "test.colours.json"));
+}
+
+TEST_CASE("cli: usage errors")
+{
+    const Run r = run("frobnicate");
+    CHECK(r.status != 0);
+    CHECK(r.err.find("usage:") == 0);
+    CHECK(run("--help").status == 0);
+}

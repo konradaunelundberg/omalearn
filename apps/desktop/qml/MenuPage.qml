@@ -1,0 +1,122 @@
+import QtQuick
+import QtQuick.Controls
+
+// The course's tasks, best first. Enter starts the first; a digit starts that one.
+Column {
+    id: page
+    spacing: 16
+    readonly property var tasks: study.screen.tasks || []
+    readonly property var status: study.status
+
+    function primary() { if (tasks.length > 0) study.begin(0) }
+    function digit(i) { if (i < tasks.length) study.begin(i) }
+    function letter(c) {}
+    function back() {}
+
+    function label(task) {
+        switch (task.kind) {
+        case "placement": return qsTr("Find out where I should start")
+        case "start": return qsTr("Start from the beginning")
+        case "quiz": return task.practice ? qsTr("Practice quiz") : qsTr("Quiz")
+        case "lesson": return task.topicTitle
+        case "review": return task.mixWith ? qsTr("%1, mixed with %2").arg(task.topicTitle).arg(task.mixWithTitle) : task.topicTitle
+        }
+        return task.title
+    }
+    function detail(task) {
+        switch (task.kind) {
+        case "placement": return qsTr("A short test, usually 10–30 questions. You get no answers along the way.")
+        case "start": return qsTr("Begin with the first topics, without a test.")
+        case "lesson": return qsTr("Lesson · about %1 min").arg(Math.round(task.minutes || 0))
+        case "review": return qsTr("Review · about %1 min").arg(Math.round(task.minutes || 0))
+        case "quiz": return qsTr("Timed · %n question(s) · about %1 min", "", task.questions).arg(Math.round(task.minutes || 0))
+        }
+        return ""
+    }
+
+    Kicker { text: page.status.course ? page.status.course.title : "" }
+    Text {
+        width: parent.width
+        text: page.tasks.length === 0 ? qsTr("All done for now") : page.status.enrolled ? qsTr("What next?") : qsTr("Learn at your own pace")
+        color: theme.text
+        font.pixelSize: 30
+        font.weight: Font.DemiBold
+        wrapMode: Text.Wrap
+    }
+    Text {
+        width: parent.width
+        visible: !page.status.enrolled
+        text: qsTr("Short lessons and questions that fit exactly where you are. What you have learned is reviewed until it sticks.")
+        color: theme.muted
+        font.pixelSize: 16
+        wrapMode: Text.Wrap
+    }
+    Text {
+        width: parent.width
+        visible: !!page.status.enrolled
+        text: qsTr("%1 of %2 topics learned").arg(page.status.learned || 0).arg((page.status.topics || []).length)
+              + ((page.status.due || 0) > 0 ? " · " + qsTr("%n review(s) due", "", page.status.due) : "")
+        color: theme.muted
+        font.pixelSize: 16
+        wrapMode: Text.Wrap
+    }
+    Text {
+        width: parent.width
+        visible: page.tasks.length === 0
+        text: qsTr("Nothing is due. Come back later: what you learned today will be reviewed when it is about to slip.")
+        color: theme.muted
+        font.pixelSize: 16
+        wrapMode: Text.Wrap
+    }
+
+    Item { width: 1; height: 4 }
+    Repeater {
+        model: page.tasks
+        Rectangle {
+            id: row
+            required property var modelData
+            required property int index
+            width: page.width
+            height: content.implicitHeight + 28
+            radius: theme.radius
+            color: index === 0 ? Qt.alpha(theme.accent, 0.12) : mouse.containsMouse ? Qt.alpha(theme.text, 0.04) : theme.surface
+            border.color: index === 0 ? theme.accent : theme.border
+            Text {
+                id: key
+                x: 18
+                anchors.verticalCenter: parent.verticalCenter
+                text: row.index < 9 ? row.index + 1 : ""
+                color: row.index === 0 ? theme.accent : theme.muted
+                font.pixelSize: 15
+                font.bold: true
+            }
+            Column {
+                id: content
+                anchors { left: key.right; leftMargin: 18; right: parent.right; rightMargin: 18; verticalCenter: parent.verticalCenter }
+                spacing: 4
+                Text {
+                    width: parent.width
+                    text: page.label(row.modelData)
+                    color: theme.text
+                    font.pixelSize: 18
+                    font.weight: Font.Medium
+                    wrapMode: Text.Wrap
+                }
+                Text {
+                    width: parent.width
+                    text: page.detail(row.modelData)
+                    color: theme.muted
+                    font.pixelSize: 14
+                    wrapMode: Text.Wrap
+                }
+            }
+            MouseArea {
+                id: mouse
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: study.begin(row.index)
+            }
+        }
+    }
+}

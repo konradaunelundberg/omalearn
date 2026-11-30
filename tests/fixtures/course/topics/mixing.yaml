@@ -1,0 +1,12 @@
+title: Explaining a mix
+prerequisites: [{topic: secondaries, weight: 0.5}, primaries]
+knowledgePoints:
+  - id: explain
+    title: Explain a mix
+    keyPrerequisites: [secondaries]
+    explanation: Say which two primaries make the colour.
+    items:
+      - {id: m1, kind: selfrated, prompt: Explain how to make orange., answer: Mix red and yellow., rubric: [Names red, Names yellow], solution: Red and yellow make orange.}
+      - {id: m2, kind: selfrated, prompt: Explain how to make green., answer: Mix yellow and blue., rubric: [Names yellow, Names blue], solution: Yellow and blue make green.}
+      - {id: m3, kind: choice, prompt: Red and yellow make…, options: [Orange, Green, Purple], correct: 0, solution: Orange., misconceptions: [{match: 1, feedback: Green needs blue.}]}
+provenance: {draftedBy: human, sources: [], reviewedBy: [tests]}

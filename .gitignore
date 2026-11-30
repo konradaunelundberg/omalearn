@@ -1,0 +1,13 @@
+build/
+
+# Copyrighted source material (the book PDF). Never commit or publish.
+reference/
+/pkgbuild/pkg/
+/pkgbuild/src/
+*.pkg.tar.*
+
+# Web build output (apps/web/build)
+/build-web/
+/apps/web/public/omalearn.js
+/apps/web/public/omalearn.wasm
+/apps/web/public/fixture.json

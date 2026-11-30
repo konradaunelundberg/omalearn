@@ -1,0 +1,9 @@
+#!/bin/sh
+# Builds the desktop app and opens the test course with a throwaway data folder, so nothing
+# you do here touches your own courses. Extra arguments go to the app.
+set -eu
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+"$ROOT/bin/build" --desktop
+DATA=$(mktemp -d "${TMPDIR:-/tmp}/omalearn-dev.XXXXXX")
+trap 'rm -rf "$DATA"' EXIT INT TERM
+"$ROOT/build/apps/desktop/omalearn" --data "$DATA" --course "$ROOT/tests/fixtures/course" "$@"

@@ -1,0 +1,11 @@
+title: Secondary colours
+prerequisites: [primaries]
+intro: Mixing two primaries gives a **secondary colour**.
+knowledgePoints:
+  - id: name
+    title: Name the secondaries
+    items:
+      - {id: s1, kind: choice, prompt: Which is a secondary colour?, options: [Green, Red, Blue], correct: 0, solution: Green is yellow and blue.}
+      - {id: s2, kind: text, prompt: Name the secondary colour made from red and blue., accept: [purple, violet], solution: Purple.}
+      - {id: s3, kind: number, prompt: How many secondary colours are there?, value: 3, solution: "Three: green, orange, purple."}
+provenance: {draftedBy: human, sources: [], reviewedBy: [tests]}

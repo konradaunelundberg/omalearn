@@ -1,0 +1,51 @@
+#!/usr/bin/env python3
+# Stands in for `claude -p` in the desktop tests. A draft request gets a package that fails the
+# check (a knowledge point with two items) and, once the issues come back, a valid one. A grading
+# request gets a second opinion. FAKE_CLAUDE_MODE=ratelimit answers as a usage limit would.
+import json, os, sys
+
+args = sys.argv[1:]
+schema = args[args.index("--json-schema") + 1] if "--json-schema" in args else ""
+prompt = sys.stdin.read()
+
+def reply(out):
+    print(json.dumps({"type": "result", "subtype": "success", "is_error": False,
+                      "result": json.dumps(out), "structured_output": out}))
+    sys.exit(0)
+
+if os.environ.get("FAKE_CLAUDE_MODE") == "ratelimit":
+    print(json.dumps({"type": "result", "subtype": "error", "is_error": True,
+                      "result": "Claude AI usage limit reached", "api_error_status": 429}))
+    sys.exit(1)
+
+if '"reason"' in schema:
+    reply({"rating": 1, "reason": "The answer names neither colour."})
+
+course = """id: draft.tides
+version: 0.1.0
+title: Tides
+language: en
+authors: [Claude]
+licence: LicenseRef-private
+topics: [moon, spring]
+"""
+
+def topic(title, prereqs, items):
+    lines = [f"title: {title}", f"prerequisites: {prereqs}", "intro: About the tides.",
+             "knowledgePoints:", "  - id: main", f"    title: {title}",
+             "    explanation: The moon pulls the sea.", "    items:"]
+    lines += ["      - " + i for i in items]
+    lines.append("provenance: {draftedBy: ai, sources: [], reviewedBy: []}")
+    return "\n".join(lines) + "\n"
+
+moon = ["{id: m1, kind: choice, prompt: What mostly causes the tides?, options: [The moon, The wind], correct: 0, solution: The moon's pull.}",
+        "{id: m2, kind: number, prompt: How many high tides are there in about a day?, value: 2, solution: Two.}",
+        "{id: m3, kind: text, prompt: Which body causes the tides most?, accept: [moon, the moon], solution: The moon.}"]
+spring = ["{id: s1, kind: choice, prompt: Spring tides come at…, options: [Full and new moon, Half moon], correct: 0, solution: Sun and moon line up.}",
+          "{id: s2, kind: text, prompt: The tides with the smallest range are called … tides., accept: [neap], solution: Neap.}",
+          "{id: s3, kind: number, prompt: About how many spring tides are there in a month?, value: 2, solution: Two.}"]
+fixed = "Issues found by the check" in prompt
+files = [{"path": "course.yaml", "text": course},
+         {"path": "topics/moon.yaml", "text": topic("The moon and the tides", "[]", moon if fixed else moon[:2])},
+         {"path": "topics/spring.yaml", "text": topic("Spring and neap tides", "[{topic: moon, weight: 1}]", spring)}]
+reply({"files": files})

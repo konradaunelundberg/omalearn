@@ -1,0 +1,449 @@
+// Checking a course package against spec/course-format.md.
+#include "omalearn/course.h"
+#include "omalearn/yaml.h"
+
+#include <algorithm>
+#include <cmath>
+#include <functional>
+#include <optional>
+#include <regex>
+#include <set>
+
+namespace omalearn {
+
+using json = nlohmann::json;
+
+std::string issueText(const Issue &issue)
+{
+    std::string out = issue.error ? "error: " : "warning: ";
+    out += issue.file;
+    if (!issue.where.empty())
+        out += ": " + issue.where;
+    return out + ": " + issue.message;
+}
+
+CourseError::CourseError(std::vector<Issue> list)
+    : std::runtime_error(list.empty() ? "invalid course" : issueText(list.front())), issues(std::move(list))
+{
+}
+
+namespace {
+
+enum class Type { String, Number, Bool, StringList, Other };
+
+struct Field
+{
+    const char *name;
+    Type type;
+    bool required;
+};
+
+std::string at(const std::string &where, const std::string &key)
+{
+    return where.empty() ? key : where + "." + key;
+}
+
+std::string at(const std::string &where, size_t index)
+{
+    return where + "[" + std::to_string(index) + "]";
+}
+
+bool isStringList(const json &v)
+{
+    return v.is_array() && std::all_of(v.begin(), v.end(), [](const json &x) { return x.is_string(); });
+}
+
+bool isIndex(const json &v) { return v.is_number_integer(); }
+
+const std::regex COURSE_ID("[a-z0-9][a-z0-9.-]*");
+const std::regex SEMVER("(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?(\\+[0-9A-Za-z.-]+)?");
+const std::regex LANGUAGE("[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*");
+const std::regex SPDX("[A-Za-z0-9.+-]+( (AND|OR|WITH) [A-Za-z0-9.+-]+)*");
+
+class Checker
+{
+public:
+    std::vector<Issue> issues;
+    std::string file;
+
+    void error(const std::string &where, const std::string &message) { issues.push_back({true, file, where, message}); }
+    void warn(const std::string &where, const std::string &message) { issues.push_back({false, file, where, message}); }
+
+    /** Checks the shape of an object: no unknown fields, the required ones present, simple types right. */
+    bool object(const json &v, const std::string &where, std::initializer_list<Field> fields)
+    {
+        if (!v.is_object()) {
+            error(where, "expected a mapping");
+            return false;
+        }
+        for (const auto &[key, value] : v.items()) {
+            const auto f = std::find_if(fields.begin(), fields.end(), [&](const Field &x) { return key == x.name; });
+            if (f == fields.end()) {
+                error(at(where, key), "unknown field");
+                continue;
+            }
+            const bool ok = f->type == Type::String       ? value.is_string()
+                            : f->type == Type::Number     ? value.is_number()
+                            : f->type == Type::Bool       ? value.is_boolean()
+                            : f->type == Type::StringList ? isStringList(value)
+                                                          : true;
+            static const char *names[] = {"text", "a number", "true or false", "a list of text", ""};
+            if (!ok)
+                error(at(where, key), std::string("expected ") + names[int(f->type)]);
+        }
+        for (const Field &f : fields)
+            if (f.required && !v.contains(f.name))
+                error(at(where, f.name), "missing");
+        return true;
+    }
+
+    bool str(const json &v, const char *key) { return v.contains(key) && v[key].is_string(); }
+};
+
+struct TopicRefs
+{
+    std::vector<std::pair<std::string, std::string>> prerequisites; // id, where
+    std::vector<std::pair<std::string, std::string>> keys;
+};
+
+void checkItem(Checker &c, const json &item, const std::string &w, std::set<std::string> &ids)
+{
+    if (!item.is_object()) {
+        c.error(w, "expected a mapping");
+        return;
+    }
+    const std::string kind = item.value("kind", std::string());
+    std::vector<Field> fields = {{"id", Type::String, true},       {"kind", Type::String, true},
+                                 {"prompt", Type::String, true},   {"solution", Type::String, false},
+                                 {"misconceptions", Type::Other, false}};
+    if (kind == "choice")
+        fields.insert(fields.end(), {{"options", Type::StringList, true}, {"correct", Type::Other, true}, {"shuffle", Type::Bool, false}});
+    else if (kind == "text")
+        fields.insert(fields.end(), {{"accept", Type::StringList, true}, {"caseSensitive", Type::Bool, false}, {"normalize", Type::StringList, false}});
+    else if (kind == "number")
+        fields.insert(fields.end(), {{"value", Type::Number, true}, {"tolerance", Type::Number, false},
+                                     {"relTolerance", Type::Number, false}, {"unit", Type::String, false}});
+    else if (kind == "selfrated")
+        fields.insert(fields.end(), {{"answer", Type::String, true}, {"rubric", Type::StringList, false}});
+    else if (item.contains("kind"))
+        c.error(at(w, "kind"), "unknown kind \"" + item["kind"].dump() + "\"; expected choice, text, number or selfrated");
+
+    for (const auto &[key, value] : item.items()) {
+        const auto f = std::find_if(fields.begin(), fields.end(), [&](const Field &x) { return key == x.name; });
+        if (f == fields.end()) {
+            c.error(at(w, key), "unknown field" + (kind.empty() ? std::string() : " for a " + kind + " item"));
+            continue;
+        }
+        const bool ok = f->type == Type::String       ? value.is_string()
+                        : f->type == Type::Number     ? value.is_number()
+                        : f->type == Type::Bool       ? value.is_boolean()
+                        : f->type == Type::StringList ? isStringList(value)
+                                                      : true;
+        static const char *names[] = {"text", "a number", "true or false", "a list of text", ""};
+        if (!ok)
+            c.error(at(w, key), std::string("expected ") + names[int(f->type)]);
+    }
+    for (const Field &f : fields)
+        if (f.required && !item.contains(f.name))
+            c.error(at(w, f.name), "missing");
+
+    if (c.str(item, "id") && !ids.insert(item["id"].get<std::string>()).second)
+        c.error(at(w, "id"), "duplicate item id \"" + item["id"].get<std::string>() + "\"");
+    if (!item.contains("solution"))
+        c.warn(w, "no solution: every answer should be followed by the full solution");
+
+    // Is `v` a valid answer of this item's form? Used for `correct` and misconception matches.
+    const size_t options = item.contains("options") && item["options"].is_array() ? item["options"].size() : 0;
+    auto choiceAnswer = [&](const json &v, const std::string &where) {
+        std::vector<json> list = v.is_array() ? std::vector<json>(v.begin(), v.end()) : std::vector<json>{v};
+        if (list.empty())
+            c.error(where, "expected an option index or a list of them");
+        std::set<std::int64_t> seen;
+        for (const json &x : list) {
+            if (!isIndex(x)) {
+                c.error(where, "expected an option index (counting from 0) or a list of them");
+                return;
+            }
+            const std::int64_t n = x.get<std::int64_t>();
+            if (n < 0 || size_t(n) >= options)
+                c.error(where, "option " + std::to_string(n) + " is out of range (there are " + std::to_string(options) + ")");
+            else if (!seen.insert(n).second)
+                c.error(where, "option " + std::to_string(n) + " is listed twice");
+        }
+    };
+    if (kind == "choice") {
+        if (options > 0 && options < 2)
+            c.error(at(w, "options"), "a choice needs at least 2 options");
+        if (item.contains("correct"))
+            choiceAnswer(item["correct"], at(w, "correct"));
+    }
+    if (kind == "text") {
+        if (item.contains("accept") && item["accept"].is_array() && item["accept"].empty())
+            c.error(at(w, "accept"), "expected at least one accepted answer");
+        if (item.contains("normalize") && isStringList(item["normalize"]))
+            for (const json &n : item["normalize"])
+                if (n != "whitespace" && n != "punctuation" && n != "diacritics")
+                    c.error(at(w, "normalize"), "unknown normalisation " + n.dump() + "; expected whitespace, punctuation or diacritics");
+    }
+    if (kind == "number") {
+        for (const char *key : {"value", "tolerance", "relTolerance"})
+            if (item.contains(key) && item[key].is_number() && !std::isfinite(item[key].get<double>()))
+                c.error(at(w, key), "expected a finite number");
+        for (const char *key : {"tolerance", "relTolerance"})
+            if (item.contains(key) && item[key].is_number() && item[key].get<double>() < 0)
+                c.error(at(w, key), "cannot be negative");
+        if (item.contains("tolerance") && item.contains("relTolerance"))
+            c.error(w, "give tolerance or relTolerance, not both");
+    }
+    if (item.contains("misconceptions")) {
+        const json &list = item["misconceptions"];
+        const std::string mw = at(w, "misconceptions");
+        if (!list.is_array()) {
+            c.error(mw, "expected a list of {match, feedback}");
+        } else if (kind == "selfrated") {
+            c.error(mw, "a selfrated item has no misconceptions: its answer is not checked");
+        } else {
+            for (size_t m = 0; m < list.size(); ++m) {
+                const std::string ww = at(mw, m);
+                if (!c.object(list[m], ww, {{"match", Type::Other, true}, {"feedback", Type::String, true}}) || !list[m].contains("match"))
+                    continue;
+                const json &match = list[m]["match"];
+                if (kind == "choice")
+                    choiceAnswer(match, at(ww, "match"));
+                else if (kind == "text" && !match.is_string())
+                    c.error(at(ww, "match"), "expected text, the same form as the answer");
+                else if (kind == "number" && !match.is_number())
+                    c.error(at(ww, "match"), "expected a number, the same form as the answer");
+            }
+        }
+    }
+}
+
+void checkTopic(Checker &c, const json &t, TopicRefs &refs)
+{
+    if (!c.object(t, "", {{"title", Type::String, true},       {"prerequisites", Type::Other, true},
+                          {"strand", Type::String, false},     {"module", Type::String, false},
+                          {"level", Type::Number, false},      {"lessonMinutes", Type::Number, false},
+                          {"core", Type::Bool, false},         {"intro", Type::String, false},
+                          {"knowledgePoints", Type::Other, true}, {"provenance", Type::Other, true}}))
+        return;
+    if (t.contains("lessonMinutes") && t["lessonMinutes"].is_number() &&
+        !(t["lessonMinutes"].get<double>() > 0 && std::isfinite(t["lessonMinutes"].get<double>())))
+        c.error("lessonMinutes", "expected a positive number");
+    if (t.contains("prerequisites")) {
+        const json &p = t["prerequisites"];
+        if (!p.is_array()) {
+            c.error("prerequisites", "expected a list (it may be empty: [])");
+        } else {
+            for (size_t i = 0; i < p.size(); ++i) {
+                const std::string w = at("prerequisites", i);
+                if (p[i].is_string()) {
+                    refs.prerequisites.push_back({p[i], w});
+                } else if (c.object(p[i], w, {{"topic", Type::String, true}, {"weight", Type::Number, false}})) {
+                    if (c.str(p[i], "topic"))
+                        refs.prerequisites.push_back({p[i]["topic"], w});
+                    if (p[i].contains("weight") && p[i]["weight"].is_number()) {
+                        const double weight = p[i]["weight"];
+                        if (!(weight >= 0 && weight <= 1))
+                            c.error(at(w, "weight"), "expected a number from 0 to 1");
+                    }
+                }
+            }
+        }
+    }
+    if (t.contains("provenance") && c.object(t["provenance"], "provenance",
+                                             {{"draftedBy", Type::String, true},
+                                              {"sources", Type::StringList, false},
+                                              {"reviewedBy", Type::StringList, false}})) {
+        const json &p = t["provenance"];
+        const std::string by = p.value("draftedBy", std::string());
+        if (p.contains("draftedBy") && by != "human" && by != "ai")
+            c.error("provenance.draftedBy", "expected human or ai");
+        if (by == "ai" && (!p.contains("reviewedBy") || !p["reviewedBy"].is_array() || p["reviewedBy"].empty()))
+            c.warn("provenance.reviewedBy", "drafted by AI and not yet reviewed by anyone");
+    }
+    if (!t.contains("knowledgePoints"))
+        return;
+    const json &kps = t["knowledgePoints"];
+    if (!kps.is_array() || kps.empty()) {
+        c.error("knowledgePoints", "expected a list of at least one knowledge point");
+        return;
+    }
+    std::set<std::string> pointIds, itemIds;
+    for (size_t k = 0; k < kps.size(); ++k) {
+        const std::string w = at("knowledgePoints", k);
+        const json &kp = kps[k];
+        if (!c.object(kp, w, {{"id", Type::String, true},             {"title", Type::String, true},
+                              {"keyPrerequisites", Type::StringList, false}, {"explanation", Type::String, false},
+                              {"example", Type::Other, false},        {"items", Type::Other, true}}))
+            continue;
+        if (c.str(kp, "id") && !pointIds.insert(kp["id"].get<std::string>()).second)
+            c.error(at(w, "id"), "duplicate knowledge point id \"" + kp["id"].get<std::string>() + "\"");
+        if (isStringList(kp.value("keyPrerequisites", json::array())))
+            for (const json &id : kp.value("keyPrerequisites", json::array()))
+                refs.keys.push_back({id, at(w, "keyPrerequisites")});
+        if (kp.contains("example") && c.object(kp["example"], at(w, "example"),
+                                               {{"problem", Type::String, true}, {"steps", Type::Other, false}, {"answer", Type::String, true}})) {
+            const json &steps = kp["example"].value("steps", json::array());
+            if (!steps.is_array())
+                c.error(at(w, "example.steps"), "expected a list of {goal, text}");
+            else
+                for (size_t s = 0; s < steps.size(); ++s)
+                    c.object(steps[s], at(at(w, "example.steps"), s), {{"goal", Type::String, false}, {"text", Type::String, true}});
+        }
+        if (!kp.contains("items"))
+            continue;
+        const json &items = kp["items"];
+        if (!items.is_array()) {
+            c.error(at(w, "items"), "expected a list of items");
+            continue;
+        }
+        if (items.size() < 3)
+            c.error(at(w, "items"), "a knowledge point needs at least 3 items, it has " + std::to_string(items.size()));
+        for (size_t i = 0; i < items.size(); ++i)
+            checkItem(c, items[i], at(at(w, "items"), i), itemIds);
+    }
+}
+
+/** Parses one YAML file, reporting a syntax error as an issue. */
+std::optional<json> readYaml(Checker &c, const PackageFiles &files, const std::string &path)
+{
+    c.file = path;
+    const auto found = files.find(path);
+    if (found == files.end()) {
+        c.error("", "missing file");
+        return std::nullopt;
+    }
+    try {
+        json v = parseYaml(found->second);
+        (void)v.dump(); // throws on text that is not UTF-8
+        return v;
+    } catch (const YamlError &e) {
+        c.error("line " + std::to_string(e.line) + ", column " + std::to_string(e.column), e.message);
+    } catch (const json::exception &) {
+        c.error("", "not valid UTF-8");
+    }
+    return std::nullopt;
+}
+
+} // namespace
+
+std::vector<Issue> validate(const PackageFiles &files)
+{
+    Checker c;
+    const std::optional<json> course = readYaml(c, files, "course.yaml");
+    if (!course)
+        return c.issues;
+    std::vector<std::string> topics;
+    std::set<std::string> known;
+    if (c.object(*course, "", {{"id", Type::String, true},        {"version", Type::String, true},
+                               {"title", Type::String, true},     {"description", Type::String, false},
+                               {"language", Type::String, true},  {"translationOf", Type::String, false},
+                               {"authors", Type::StringList, true}, {"licence", Type::String, true},
+                               {"topics", Type::StringList, true}, {"masteryFloor", Type::StringList, false}})) {
+        if (c.str(*course, "id") && !std::regex_match(course->at("id").get<std::string>(), COURSE_ID))
+            c.error("id", "expected lowercase letters, digits, `.` and `-`, starting with a letter or digit");
+        if (c.str(*course, "translationOf") && !std::regex_match(course->at("translationOf").get<std::string>(), COURSE_ID))
+            c.error("translationOf", "expected a course id");
+        if (c.str(*course, "version") && !std::regex_match(course->at("version").get<std::string>(), SEMVER))
+            c.error("version", "expected a semantic version such as 1.0.0");
+        if (c.str(*course, "language") && !std::regex_match(course->at("language").get<std::string>(), LANGUAGE))
+            c.error("language", "expected a BCP 47 language tag such as en, nb or pt-BR");
+        if (c.str(*course, "licence") && !std::regex_match(course->at("licence").get<std::string>(), SPDX))
+            c.error("licence", "expected an SPDX licence id such as CC-BY-4.0");
+        if (isStringList(course->value("topics", json())))
+            for (const json &id : course->at("topics")) {
+                const std::string s = id;
+                if (s.empty() || s.find('/') != std::string::npos)
+                    c.error("topics", "bad topic id \"" + s + "\"");
+                else if (!known.insert(s).second)
+                    c.error("topics", "duplicate topic id \"" + s + "\"");
+                else
+                    topics.push_back(s);
+            }
+    }
+    std::vector<std::string> floor;
+    if (isStringList(course->value("masteryFloor", json())))
+        for (const json &id : course->at("masteryFloor")) {
+            if (!known.count(id))
+                c.error("masteryFloor", "unknown topic id \"" + id.get<std::string>() + "\"");
+            else
+                floor.push_back(id);
+        }
+    for (const auto &[path, text] : files)
+        if (path.rfind("topics/", 0) == 0 && path.size() > 12 && path.substr(path.size() - 5) == ".yaml" &&
+            !known.count(path.substr(7, path.size() - 12))) {
+            c.file = path;
+            c.error("", "topic \"" + path.substr(7, path.size() - 12) + "\" is not listed in course.yaml `topics`");
+        }
+
+    // Topics, and then the graph they form.
+    std::vector<TopicDef> defs;
+    bool refsOk = true;
+    for (const std::string &id : topics) {
+        const std::optional<json> topic = readYaml(c, files, "topics/" + id + ".yaml");
+        if (!topic) {
+            refsOk = false;
+            continue;
+        }
+        TopicRefs refs;
+        const size_t before = c.issues.size();
+        checkTopic(c, *topic, refs);
+        TopicDef def;
+        def.id = id;
+        def.lessonMinutes = 5;
+        for (const auto &[ref, where] : refs.prerequisites)
+            if (!known.count(ref)) {
+                c.error(where, "unknown topic id \"" + ref + "\"");
+                refsOk = false;
+            }
+        for (const auto &[ref, where] : refs.keys)
+            if (!known.count(ref)) {
+                c.error(where, "unknown topic id \"" + ref + "\"");
+                refsOk = false;
+            }
+        const bool clean = std::none_of(c.issues.begin() + std::ptrdiff_t(before), c.issues.end(), [](const Issue &i) { return i.error; });
+        if (!clean) {
+            refsOk = false;
+            continue;
+        }
+        for (const json &p : topic->at("prerequisites"))
+            def.prerequisites.push_back(p.is_string() ? WeightedLink{p, 0} : WeightedLink{p["topic"], p.value("weight", 0.0)});
+        for (const json &kp : topic->at("knowledgePoints"))
+            def.knowledgePoints.push_back({kp["id"], kp.value("keyPrerequisites", std::vector<std::string>{})});
+        defs.push_back(def);
+    }
+    if (refsOk && !defs.empty()) {
+        for (const GraphProblem &p : validateTopics(defs)) {
+            c.file = "topics/" + p.topic + ".yaml";
+            c.error("", p.code == "cycle" ? "prerequisites form a cycle: " + p.message : p.message);
+        }
+    }
+
+    // Topics with no route from the mastery floor: nothing the learner is assumed to know leads to them.
+    if (refsOk && !floor.empty()) {
+        std::map<std::string, const TopicDef *> byId;
+        for (const TopicDef &d : defs)
+            byId[d.id] = &d;
+        std::map<std::string, bool> reach;
+        std::function<bool(const std::string &)> reached = [&](const std::string &id) {
+            if (auto r = reach.find(id); r != reach.end())
+                return r->second;
+            reach[id] = false; // guards against cycles, which are reported above
+            bool r = std::find(floor.begin(), floor.end(), id) != floor.end();
+            for (const WeightedLink &p : byId.count(id) ? byId[id]->prerequisites : std::vector<WeightedLink>{})
+                r = r || reached(p.topic);
+            return reach[id] = r;
+        };
+        for (const TopicDef &d : defs)
+            if (!reached(d.id)) {
+                c.file = "topics/" + d.id + ".yaml";
+                c.warn("", "unreachable from the mastery floor: none of its prerequisites leads back to it");
+            }
+    }
+
+    std::stable_sort(c.issues.begin(), c.issues.end(), [](const Issue &a, const Issue &b) { return a.error && !b.error; });
+    return c.issues;
+}
+
+} // namespace omalearn

@@ -1,0 +1,21 @@
+title: Primary colours
+prerequisites: []
+lessonMinutes: 3
+intro: |
+  In paint, the **primary colours** are red, yellow and blue.
+
+  ![Red, yellow and blue](media/primaries.svg)
+knowledgePoints:
+  - id: name
+    title: Name the primaries
+    example:
+      problem: Is green a primary colour?
+      steps:
+        - {goal: Recall, text: "The primaries are red, yellow and blue."}
+      answer: "No."
+    items:
+      - {id: p1, kind: choice, prompt: Which is a primary colour?, options: [Red, Green, Orange], correct: 0, solution: Red is one of the three.}
+      - {id: p2, kind: text, prompt: Name the primary colour that is not red or blue., accept: [yellow], solution: Yellow.}
+      - {id: p3, kind: number, prompt: How many primary colours are there?, value: 3, solution: Three.}
+      - {id: p4, kind: choice, prompt: Which is not a primary colour?, options: [Blue, Purple, Yellow], correct: 1, solution: Purple is mixed.}
+provenance: {draftedBy: human, sources: [], reviewedBy: [tests]}

@@ -1,0 +1,25 @@
+pkgname=omalearn
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Learn at your own pace: short lessons, practice and spaced review'
+arch=('x86_64' 'aarch64')
+# The licence is not decided yet; this package is for local installs only.
+license=('LicenseRef-undecided')
+depends=('qt6-base' 'qt6-declarative' 'qt6-svg' 'qt6-wayland')
+makedepends=('gcc' 'cmake' 'ninja')
+optdepends=('claude-code: draft courses and get second opinions' 'poppler: draft from PDFs')
+source=()
+sha256sums=()
+
+build() {
+  cmake -S "$startdir/.." -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+    -DOMALEARN_BUILD_DESKTOP=ON -DOMALEARN_BUILD_TESTS=OFF
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  install -Dm644 "$startdir/../NOTICE" "$pkgdir/usr/share/licenses/$pkgname/NOTICE"
+  install -Dm644 "$startdir/omalearn.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/omalearn.svg"
+  install -Dm644 "$startdir/omalearn.desktop" "$pkgdir/usr/share/applications/omalearn.desktop"
+}

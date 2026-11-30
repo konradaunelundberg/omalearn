@@ -1,0 +1,148 @@
+// The knowledge graph: topics, the links between them, and how far practice on one
+// topic reaches into others. Specification: docs/models/graph.md.
+#pragma once
+
+#include <optional>
+#include <stdexcept>
+#include <string>
+#include <unordered_map>
+#include <vector>
+
+namespace omalearn {
+
+/** A topic's id, UTF-8. Ids are ordered by UTF-16 code unit, as the reference orders them. */
+using TopicId = std::string;
+
+/** A link to another topic, by id, as written by an author. */
+struct WeightedLink
+{
+    TopicId topic;
+    /** In [0, 1]. See `TopicDef::prerequisites` for what the number means. */
+    double weight = 0;
+};
+
+/** One step of a lesson: a worked example plus practice on that one case. */
+struct KnowledgePointDef
+{
+    std::string id;
+    /**
+     * The earlier topics this step leans on most directly. They may lie several links
+     * back. Used for remediation when a learner is stuck on this step.
+     */
+    std::vector<TopicId> keyPrerequisites;
+};
+
+struct TopicDef
+{
+    TopicId id;
+    /** Broad area, e.g. "numbers" or "algebra". Used to spread work across areas. */
+    std::string strand;
+    /** A group of closely related topics within a strand, e.g. "fractions". */
+    std::string module;
+    /** Position on a common difficulty scale. For school maths this is the grade. */
+    double level = 0;
+    /** Core topics are the ones much later material depends on; they are taught first. */
+    bool core = false;
+    /** Minutes of focused work a typical serious learner needs for the lesson. */
+    double lessonMinutes = 0;
+    /**
+     * Topics that must be known before this one can be learned.
+     *
+     * The weight is the encompassing weight: the fraction of the prerequisite that is
+     * exercised when this topic is practised. 1 means every problem here practises the
+     * prerequisite in full; 0 means the prerequisite is needed to understand this topic
+     * but is not practised by it.
+     */
+    std::vector<WeightedLink> prerequisites;
+    /**
+     * Implicit-practice links that are not direct prerequisites: a topic that practises
+     * another without requiring it, or a correction of the weight that would otherwise be
+     * inferred for an indirect prerequisite. Empty when absent.
+     */
+    std::vector<WeightedLink> encompasses;
+    std::vector<KnowledgePointDef> knowledgePoints;
+    /** Topics easily confused with this one; they should not be taught close together. */
+    std::vector<TopicId> interferesWith;
+};
+
+/** A link to another topic by its index in `Graph::topics`. */
+struct Link
+{
+    int topic = 0;
+    double weight = 0;
+};
+
+using LinkRows = std::vector<std::vector<Link>>;
+
+/**
+ * A validated graph, ready for the models. Topics are referred to by index into
+ * `topics`, which is in topological order: every topic comes after all its
+ * prerequisites and after everything it encompasses.
+ */
+struct Graph
+{
+    std::vector<TopicDef> topics;
+    /** Only ever looked up, never iterated, so its order does not matter. */
+    std::unordered_map<TopicId, int> indexOf;
+    /** Direct prerequisites of each topic. */
+    LinkRows prerequisites;
+    /** Topics that list each topic as a direct prerequisite. */
+    LinkRows dependents;
+    /**
+     * Credit reach, downward: for each topic, every topic that practising it implicitly
+     * exercises, with the fraction exercised. Direct and indirect; never the topic itself.
+     */
+    LinkRows encompassed;
+    /** Credit reach, upward: for each topic, every topic whose practice exercises it. */
+    LinkRows encompassing;
+
+    int size() const { return static_cast<int>(topics.size()); }
+    /** The index of a topic, or nothing if the graph has no such topic. */
+    std::optional<int> find(const TopicId &id) const;
+};
+
+/**
+ * What is wrong with a set of topic definitions. `code` is one of: "duplicate-id",
+ * "unknown-topic", "self-link", "duplicate-link", "weight-out-of-range", "bad-number",
+ * "no-knowledge-points", "duplicate-knowledge-point", "cycle",
+ * "key-prerequisite-not-ancestor".
+ */
+struct GraphProblem
+{
+    std::string code;
+    TopicId topic;
+    std::string message;
+};
+
+/** Thrown by `buildGraph` when the definitions are invalid. */
+class GraphError : public std::runtime_error
+{
+public:
+    explicit GraphError(const std::vector<GraphProblem> &problems);
+    std::vector<GraphProblem> problems;
+};
+
+struct GraphOptions
+{
+    /** Implicit credit below this fraction is treated as none. Absent: the default. */
+    std::optional<double> reachCutoff;
+};
+
+constexpr double DEFAULT_REACH_CUTOFF = 0.05;
+
+/** Every way in which a set of topic definitions fails to form a usable graph. */
+std::vector<GraphProblem> validateTopics(const std::vector<TopicDef> &defs);
+
+/** Validates the definitions and compiles them. Throws `GraphError` if they are invalid. */
+Graph buildGraph(const std::vector<TopicDef> &defs, const GraphOptions &options = {});
+
+/**
+ * For each node, the strongest path to every node it can reach, where the strength of
+ * a path is the product of its link weights. Paths weaker than `cutoff` are dropped.
+ *
+ * `direct[i]` must only link to indices below `i` (std::range_error otherwise).
+ * `pinned[i]`, if given, fixes the result for those pairs regardless of what the paths say.
+ */
+LinkRows maxProductClosure(const LinkRows &direct, double cutoff, const LinkRows &pinned = {});
+
+} // namespace omalearn

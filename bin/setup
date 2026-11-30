@@ -1,0 +1,43 @@
+#!/bin/sh
+# Checks the tools OmaLearn needs and says how to install what is missing.
+set -u
+missing=""
+have() { command -v "$1" >/dev/null 2>&1; }
+check() {
+  if have "$2"; then
+    printf '  ok       %s\n' "$1"
+  else
+    printf '  missing  %s\n' "$1"
+    missing="$missing $1"
+  fi
+}
+
+echo "OmaLearn needs:"
+check "C++20 compiler" c++
+check "CMake 3.21+" cmake
+check "Ninja (optional, faster builds)" ninja
+if have qtpaths6 || have qmake6 || pkg-config --exists Qt6Quick 2>/dev/null; then
+  printf '  ok       Qt 6 (desktop app)\n'
+else
+  printf '  missing  Qt 6 (only for the desktop app)\n'
+  missing="$missing qt6"
+fi
+check "Emscripten (only for the web app)" emcc
+check "Claude Code (optional: drafting courses, second opinions)" claude
+check "pdftotext (optional: drafting from PDFs)" pdftotext
+
+[ -z "$missing" ] && { echo "All set. Try bin/dev."; exit 0; }
+
+cat <<'HINTS'
+
+To install them:
+  Arch:           sudo pacman -S --needed base-devel cmake ninja qt6-base qt6-declarative qt6-svg poppler emscripten
+  Debian/Ubuntu:  sudo apt install build-essential cmake ninja-build qt6-base-dev qt6-declarative-dev \
+                    qml6-module-qtquick-controls qml6-module-qtquick-dialogs qml6-module-qtquick-layouts poppler-utils
+  Fedora:         sudo dnf install gcc-c++ cmake ninja-build qt6-qtbase-devel qt6-qtdeclarative-devel poppler-utils
+  macOS (brew):   brew install cmake ninja qt poppler emscripten
+  Windows:        install Visual Studio 2022 (C++), CMake and Qt 6 (qt.io online installer),
+                  then: cmake -S . -B build -DOMALEARN_BUILD_DESKTOP=ON -DCMAKE_PREFIX_PATH=C:\Qt\6.x\msvc2022_64
+  Claude Code:    https://claude.com/claude-code
+HINTS
+exit 1

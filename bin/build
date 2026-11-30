@@ -1,0 +1,32 @@
+#!/bin/sh
+# Builds the core and the command-line tool into build/; --desktop adds the Qt app
+# (build/apps/desktop/omalearn), --web the browser app (apps/web/public).
+set -eu
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+BUILD="$ROOT/build"
+desktop=OFF
+web=no
+for arg in "$@"; do
+  case "$arg" in
+    --desktop) desktop=ON ;;
+    --web) web=yes ;;
+    *) echo "usage: bin/build [--desktop] [--web]" >&2; exit 2 ;;
+  esac
+done
+
+generator=""
+if [ ! -f "$BUILD/CMakeCache.txt" ] && command -v ninja >/dev/null 2>&1; then
+  generator="-G Ninja"
+fi
+# shellcheck disable=SC2086
+cmake -S "$ROOT" -B "$BUILD" $generator -DCMAKE_BUILD_TYPE=Release -DOMALEARN_BUILD_DESKTOP=$desktop >/dev/null
+cmake --build "$BUILD" --parallel | tail -n 1
+
+if [ "$web" = yes ]; then
+  if [ -x "$ROOT/apps/web/build" ]; then
+    "$ROOT/apps/web/build"
+  else
+    echo "bin/build: apps/web/build is missing" >&2
+    exit 1
+  fi
+fi

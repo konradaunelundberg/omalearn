@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Runs the web tests in Node against the built module (apps/web/build first).
+set -euo pipefail
+web="$(cd "$(dirname "$0")/.." && pwd)"
+if [ ! -f "$web/public/omalearn.wasm" ]; then
+  echo "apps/web/public/omalearn.wasm is missing: run apps/web/build" >&2
+  exit 1
+fi
+exec node --test --test-reporter=dot "$web"/test/*.test.mjs

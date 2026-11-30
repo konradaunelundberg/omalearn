@@ -1,0 +1,14 @@
+OmaLearn
+Copyright 2026 the OmaLearn authors
+
+Licensed under the MIT License (see LICENSE).
+Parts merged from minne (MIT, Copyright (c) 2026 the minne authors): the FSRS-6
+scheduler, self-rated items, and the Claude call and
+material reader (apps/desktop/claude).
+
+Third-party code
+
+core/third_party/nlohmann/json.hpp: nlohmann/json, MIT, Copyright (c) 2013-2025 Niels Lohmann.
+tests/third_party/doctest.h: doctest, MIT, Copyright (c) 2016-2023 Viktor Kirilov.
+
+The desktop app links dynamically against Qt 6 (LGPL-3.0), which is installed separately.
