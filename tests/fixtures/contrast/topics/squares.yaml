@@ -1,0 +1,12 @@
+title: Squares
+prerequisites: [{topic: area, weight: 0.5}]
+# Its questions ask for the perimeter too, without needing it first.
+encompasses: [{topic: perimeter, weight: 0.4}]
+knowledgePoints:
+  - id: squares
+    title: Area and perimeter of a square
+    items:
+      - {id: s1, kind: number, prompt: What is the area of a square with side 3?, value: 9, solution: 3 × 3 = 9.}
+      - {id: s2, kind: number, prompt: What is the perimeter of a square with side 3?, value: 12, solution: 4 × 3 = 12.}
+      - {id: s3, kind: number, prompt: What is the area of a square with side 5?, value: 25, solution: 5 × 5 = 25.}
+provenance: {draftedBy: human, sources: [], reviewedBy: [tests]}

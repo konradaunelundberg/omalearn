@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 export const web = fileURLToPath(new URL('..', import.meta.url));
 export const root = join(web, '..', '..');
 export const fixture = join(root, 'tests', 'fixtures', 'course');
+export const contrastFixture = join(root, 'tests', 'fixtures', 'contrast');
 
 export const loadCore = async () => (await import('../public/js/core.js')).loadCore();
 

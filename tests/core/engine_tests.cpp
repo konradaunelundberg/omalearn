@@ -1190,6 +1190,20 @@ TEST_CASE_FIXTURE(EngineTests, "masteryReview")
     }
     COMPARE(runReview("CC").verdict, Verdict::Continue);
     COMPARE(runReview("CCC").grade, GRADE::good);
+    // Right answers that could be luck count for less: with two options a guess is right
+    // half the time, so three right are not enough (1/8 > 0.05) and five are (1/32).
+    ReviewProgress progress = REVIEW_START;
+    std::vector<Verdict> verdicts;
+    for (int i = 0; i < 5; i++) {
+        const ReviewStep step = reviewAnswer(progress, Answer{true, 0.5}, MASTERY_DEFAULTS);
+        verdicts.push_back(step.verdict);
+        progress = step.progress;
+    }
+    COMPARE(verdicts[2], Verdict::Continue);
+    COMPARE(verdicts[3], Verdict::Continue);
+    COMPARE(verdicts[4], Verdict::Pass);
+    // Saved progress from before the guess was kept still loads.
+    COMPARE(ReviewProgress::fromJson(json{{"correct", 2}, {"misses", 0}}).guess, 1.0);
 }
 
 // ========================================================================================
@@ -1721,6 +1735,30 @@ TEST_CASE_FIXTURE(EngineTests, "learnerOutcomes")
     COMPARE(toJson(w.after(outcomes)), toJson(w.after(outcomes)));
 }
 
+TEST_CASE_FIXTURE(EngineTests, "learnerGuessAndPlacement")
+{
+    const LearnerWorld w;
+    const int A = w.at("a"), B = w.at("b");
+
+    // A pass that luck could explain says less about whether the topic is known.
+    const LearnerState base = w.after({w.passLesson("a", 1)});
+    Outcome typed = w.review("a", 3, true), choice = typed;
+    choice.guess = 0.5;
+    VERIFY(applyOutcome(w.ctx, base, choice).belief[A] < applyOutcome(w.ctx, base, typed).belief[A]);
+    QuizAnswer quizTyped{A, true, 0}, quizChoice{A, true, 0.5};
+    VERIFY(applyOutcome(w.ctx, base, Outcome::quiz(2, {quizChoice})).belief[A]
+           < applyOutcome(w.ctx, base, Outcome::quiz(2, {quizTyped})).belief[A]);
+
+    // Placed as knowing a topic means placed as knowing what it rests on.
+    Belief placed(w.graph.topics.size(), 0.0);
+    placed[B] = 0.95;
+    placed[A] = 0.4;
+    const LearnerState start = startLearner(w.ctx, 0, placed);
+    VERIFY(start.memory[B].has_value());
+    VERIFY(start.memory[A].has_value());
+    VERIFY(start.belief[A] >= start.belief[B]);
+}
+
 TEST_CASE_FIXTURE(EngineTests, "learnerPeelBack")
 {
     const LearnerWorld w;
@@ -1957,6 +1995,15 @@ TEST_CASE_FIXTURE(EngineTests, "plannerQuizzes")
         for (int t : quiz.topics)
             VERIFY(twelve.memory[t].has_value());
         COMPARE(toJson(valueAt(w.plan(twelve, 1), 0)), toJson(quiz));
+
+        // Learners with different seeds do not all get the same draw at the same point.
+        std::set<std::vector<int>> draws;
+        for (double seed : {1.0, 2.0, 3.0, 4.0, 5.0}) {
+            LearnerState seeded = twelve;
+            seeded.seed = seed;
+            draws.insert(valueAt(w.plan(seeded, 1), 0).topics);
+        }
+        VERIFY(draws.size() > 1);
     }
 
     // Nothing but the quiz is offered once it is well overdue.

@@ -72,12 +72,19 @@ A task ended. `xp` (integer) and `outcome`:
 
 - lesson: `{kind: "lesson", topic, passed, grade}` when passed, `{…, passed: false, stuckAt}`
   (knowledge point index) when not;
-- review: `{kind: "review", topic, passed, grade?, mixedWith?}`;
-- quiz: `{kind: "quiz", answers: [{topic, correct}]}`.
+- review: `{kind: "review", topic, passed, grade?, mixedWith?, mixedPassed?, mixedGuess?}`:
+  in a contrast review, `passed` judges the topic's own questions and `mixedPassed` the
+  partner's (by the review's miss limit), with `mixedGuess` their mean guess chance;
+- quiz: `{kind: "quiz", answers: [{topic, correct, guess?}]}`.
+
+Lessons and reviews also carry `guess` when above 0: the mean chance of a lucky right answer
+over the topic's questions (spec/course-format.md, "Item"). Absent fields read as 0 (guess) or
+as before they were kept (`mixedPassed`: see docs/models/selection.md).
 
 ## Replay
 
-Events apply in order. Before `enrolled` only the header may appear; `placement-answered` is
+Blank lines are skipped anywhere, also before the header. Events apply in order. Before
+`enrolled` only the header may appear; `placement-answered` is
 valid only between `enrolled` with a placement and `placed`; `finished` only after the learner
 is placed. A topic id the course does not have fails the replay: the course changed in a way
 the record cannot follow.

@@ -1,0 +1,8 @@
+# A tiny made-up course for the tests of confusable and encompassing topics. Not teaching material.
+id: test.rectangles
+version: 1.0.0
+title: Rectangles (test course)
+language: en
+authors: [OmaLearn tests]
+licence: CC0-1.0
+topics: [area, perimeter, squares]

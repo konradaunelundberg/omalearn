@@ -77,9 +77,13 @@ mastered and that uses all its prerequisites (the book's rule, a matter for cont
 
 - **Placement.** Topics with p at least 0.8 count as known and get a memory whose stability runs
   from 7 days at p = 0.8 to 365 days at p = 0.999, evenly on the log-odds scale. Barely credited
-  topics therefore come up for review within a week.
+  topics therefore come up for review within a week. A topic placed as known lifts what it
+  rests on (its prerequisites, transitively) to at least its own belief, so the placement never
+  credits a topic while leaving its foundations untaught.
 - **Every later answer updates the same belief**: a passed lesson (which also sets the topic's
-  own belief to at least 0.97), each review verdict, each quiz answer.
+  own belief to at least 0.97), each review verdict, each quiz answer. Each observation uses
+  the questions' own guess chance (a quiz answer its item's; a lesson or review the mean over
+  its questions), at least 0.03.
 - **Peel-back.** A topic whose belief falls below 0.5 loses its memory and so returns to the
   lessons the learner can be given. What builds on it is lowered by the same answer and may follow.
   Topics the course assumes are never peeled back.

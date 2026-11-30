@@ -53,7 +53,13 @@ provenance: {draftedBy: human, sources: [], reviewedBy: [tests]}
 small: if a lesson needs more than a few minutes, split it. Each knowledge point needs at least
 three questions, and every question a solution that shows the reasoning.
 
-Questions come in four kinds. `choice`, `text` and `number` are checked exactly. `selfrated`
+Two optional lists say more about how topics relate. `encompasses: [{topic: area, weight: 0.4}]`
+says a topic's questions also practise another one, in part, without needing it first: passing
+it counts as some practice of that topic. `interferesWith: [area]` says two topics are easily
+mixed up; their reviews then sometimes ask both, so the learner practises telling them apart.
+
+Questions come in four kinds. `choice`, `text` and `number` are checked exactly. A `choice`
+needs at least three options: with two, a guess is right half the time. `selfrated`
 asks for an explanation and shows a model answer and a rubric, as in `mixing.yaml`:
 
 ```yaml

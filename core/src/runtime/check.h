@@ -35,7 +35,7 @@ Checked checkAnswer(const json &item, const json &answer, const std::vector<int>
 /** The correct answer as it should be shown. */
 std::string expectedText(const json &item, bool comma);
 
-/** The chance of answering right by luck: 1/options for a choice, otherwise none. */
+/** The chance of answering right by luck: spec/course-format.md, "Item". None for typed answers. */
 double guessChance(const json &item);
 
 } // namespace omalearn::detail

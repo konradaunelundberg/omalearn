@@ -104,6 +104,8 @@ struct TopicRefs
 {
     std::vector<std::pair<std::string, std::string>> prerequisites; // id, where
     std::vector<std::pair<std::string, std::string>> keys;
+    std::vector<std::pair<std::string, std::string>> encompasses;
+    std::vector<std::pair<std::string, std::string>> interferesWith;
 };
 
 void checkItem(Checker &c, const json &item, const std::string &w, std::set<std::string> &ids)
@@ -172,8 +174,9 @@ void checkItem(Checker &c, const json &item, const std::string &w, std::set<std:
         }
     };
     if (kind == "choice") {
-        if (options > 0 && options < 2)
-            c.error(at(w, "options"), "a choice needs at least 2 options");
+        // Two options are too guessable to pass fairly: spec/course-format.md, "Item".
+        if (options > 0 && options < 3)
+            c.error(at(w, "options"), "a choice needs at least 3 options (with 2, a guess is right half the time)");
         if (item.contains("correct"))
             choiceAnswer(item["correct"], at(w, "correct"));
     }
@@ -225,7 +228,8 @@ void checkTopic(Checker &c, const json &t, TopicRefs &refs)
                           {"strand", Type::String, false},     {"module", Type::String, false},
                           {"level", Type::Number, false},      {"lessonMinutes", Type::Number, false},
                           {"core", Type::Bool, false},         {"intro", Type::String, false},
-                          {"knowledgePoints", Type::Other, true}, {"provenance", Type::Other, true}}))
+                          {"knowledgePoints", Type::Other, true}, {"provenance", Type::Other, true},
+                          {"encompasses", Type::Other, false}, {"interferesWith", Type::StringList, false}}))
         return;
     if (t.contains("lessonMinutes") && t["lessonMinutes"].is_number() &&
         !(t["lessonMinutes"].get<double>() > 0 && std::isfinite(t["lessonMinutes"].get<double>())))
@@ -249,6 +253,33 @@ void checkTopic(Checker &c, const json &t, TopicRefs &refs)
                     }
                 }
             }
+        }
+    }
+    if (t.contains("encompasses")) {
+        const json &e = t["encompasses"];
+        if (!e.is_array()) {
+            c.error("encompasses", "expected a list of {topic, weight}");
+        } else {
+            for (size_t i = 0; i < e.size(); ++i) {
+                const std::string w = at("encompasses", i);
+                if (!c.object(e[i], w, {{"topic", Type::String, true}, {"weight", Type::Number, true}}))
+                    continue;
+                if (c.str(e[i], "topic"))
+                    refs.encompasses.push_back({e[i]["topic"], w});
+                if (e[i].contains("weight") && e[i]["weight"].is_number()) {
+                    const double weight = e[i]["weight"];
+                    if (!(weight > 0 && weight <= 1))
+                        c.error(at(w, "weight"), "expected a number above 0 and at most 1");
+                }
+            }
+        }
+    }
+    if (isStringList(t.value("interferesWith", json()))) {
+        std::set<std::string> seen;
+        for (const json &id : t["interferesWith"]) {
+            refs.interferesWith.push_back({id, "interferesWith"});
+            if (!seen.insert(id).second)
+                c.error("interferesWith", "\"" + id.get<std::string>() + "\" is listed twice");
         }
     }
     if (t.contains("provenance") && c.object(t["provenance"], "provenance",
@@ -397,11 +428,15 @@ std::vector<Issue> validate(const PackageFiles &files)
                 c.error(where, "unknown topic id \"" + ref + "\"");
                 refsOk = false;
             }
-        for (const auto &[ref, where] : refs.keys)
-            if (!known.count(ref)) {
-                c.error(where, "unknown topic id \"" + ref + "\"");
-                refsOk = false;
-            }
+        for (const auto *list : {&refs.keys, &refs.encompasses, &refs.interferesWith})
+            for (const auto &[ref, where] : *list)
+                if (!known.count(ref)) {
+                    c.error(where, "unknown topic id \"" + ref + "\"");
+                    refsOk = false;
+                } else if (ref == id) {
+                    c.error(where, "a topic cannot list itself");
+                    refsOk = false;
+                }
         const bool clean = std::none_of(c.issues.begin() + std::ptrdiff_t(before), c.issues.end(), [](const Issue &i) { return i.error; });
         if (!clean) {
             refsOk = false;
@@ -409,6 +444,9 @@ std::vector<Issue> validate(const PackageFiles &files)
         }
         for (const json &p : topic->at("prerequisites"))
             def.prerequisites.push_back(p.is_string() ? WeightedLink{p, 0} : WeightedLink{p["topic"], p.value("weight", 0.0)});
+        for (const json &e : topic->value("encompasses", json::array()))
+            def.encompasses.push_back({e["topic"], e["weight"]});
+        def.interferesWith = topic->value("interferesWith", std::vector<std::string>{});
         for (const json &kp : topic->at("knowledgePoints"))
             def.knowledgePoints.push_back({kp["id"], kp.value("keyPrerequisites", std::vector<std::string>{})});
         defs.push_back(def);
@@ -416,7 +454,7 @@ std::vector<Issue> validate(const PackageFiles &files)
     if (refsOk && !defs.empty()) {
         for (const GraphProblem &p : validateTopics(defs)) {
             c.file = "topics/" + p.topic + ".yaml";
-            c.error("", p.code == "cycle" ? "prerequisites form a cycle: " + p.message : p.message);
+            c.error("", p.message);
         }
     }
 

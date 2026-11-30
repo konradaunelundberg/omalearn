@@ -182,8 +182,15 @@ Course compileCourse(const Graph &graph, const CourseDef &def)
 
 LearnerState startLearner(const LearnerContext &ctx, Day now, const std::optional<Belief> &belief, double seed)
 {
-    const Belief start = belief ? *belief : ctx.belief->prior(-std::numeric_limits<double>::infinity());
+    Belief start = belief ? *belief : ctx.belief->prior(-std::numeric_limits<double>::infinity());
     const int n = ctx.graph.size();
+    // Placement's inference down to prerequisites is partial, so a topic can end up known
+    // while one it rests on is not. Knowing a topic needs its prerequisites: lift them to
+    // it, dependents first (the graph is in topological order), so none is taught under it.
+    for (int i = n - 1; i >= 0; i--)
+        if (start[i] >= ctx.beliefParams.knownAbove)
+            for (const Link &link : ctx.graph.prerequisites[i])
+                start[link.topic] = std::max(start[link.topic], start[i]);
     LearnerState state;
     for (int i = 0; i < n; i++) {
         if (ctx.course.assumed[i]) {
@@ -208,12 +215,12 @@ LearnerState applyOutcome(const LearnerContext &ctx, const LearnerState &state, 
 
     // What an answer on a topic says about whether it is known, given how fresh its
     // memory was. The freshness is always read from the state before this outcome.
-    const auto seen = [&](const Belief &belief, int topic, Response response) {
+    const auto seen = [&](const Belief &belief, int topic, Response response, double guess) {
         const std::optional<MemoryState> &memory = state.memory[topic];
         Observation observation;
         observation.topic = topic;
         observation.response = response;
-        observation.guess = params.guess;
+        observation.guess = std::max(params.guess, guess);
         observation.mayDecline = false;
         observation.retrievability = memory ? ctx.memory.retrievability(*memory, at) : 1;
         return ctx.belief->observe(belief, observation);
@@ -231,7 +238,7 @@ LearnerState applyOutcome(const LearnerContext &ctx, const LearnerState &state, 
             if (!detail::contains(unique, owed))
                 unique.push_back(owed);
         for (const QuizAnswer &answer : outcome.answers) {
-            belief = seen(belief, answer.topic, answer.correct ? Response::Correct : Response::Incorrect);
+            belief = seen(belief, answer.topic, answer.correct ? Response::Correct : Response::Incorrect, answer.guess);
             if (answer.correct) {
                 memory = creditPass(ctx, memory, answer.topic, GRADE::good, at, params.quizWeight);
             } else {
@@ -252,21 +259,25 @@ LearnerState applyOutcome(const LearnerContext &ctx, const LearnerState &state, 
         next.reviewsSinceLesson = state.reviewsSinceLesson + 1;
         next.workSinceQuiz = state.workSinceQuiz + REVIEW_MINUTES;
         detail::removeAll(next.followUps, topic);
-        if (!outcome.passed) {
-            next.belief = seen(state.belief, topic, Response::Incorrect);
-            next.memory = peeled(ctx, creditFail(ctx, state.memory, topic, at), next.belief);
-            return next;
-        }
-        MemoryStates memory = creditPass(ctx, state.memory, topic, outcome.grade, at);
-        Belief belief = seen(state.belief, topic, Response::Correct);
-        if (outcome.mixedWith && state.memory[*outcome.mixedWith]) {
-            // A contrast review: passing it also shows the partner topic, but only in part.
+        MemoryStates memory = outcome.passed ? creditPass(ctx, state.memory, topic, outcome.grade, at)
+                                             : creditFail(ctx, state.memory, topic, at);
+        Belief belief = seen(state.belief, topic, outcome.passed ? Response::Correct : Response::Incorrect, outcome.guess);
+        // A contrast review: the partner's questions show the partner topic, but only in part.
+        // Older records did not judge them apart; then a passed review counts for both.
+        const std::optional<bool> mateShown = outcome.mixedPassed ? outcome.mixedPassed
+                                              : outcome.passed    ? std::optional<bool>(true)
+                                                                  : std::nullopt;
+        if (outcome.mixedWith && state.memory[*outcome.mixedWith] && mateShown) {
             const int mate = *outcome.mixedWith;
-            memory = creditPass(ctx, memory, mate, GRADE::good, at, ctx.credit.contrastWeight);
-            belief = seen(belief, mate, Response::Correct);
+            memory = *mateShown ? creditPass(ctx, memory, mate, GRADE::good, at, ctx.credit.contrastWeight)
+                                : creditFail(ctx, memory, mate, at, ctx.credit.contrastWeight);
+            belief = seen(belief, mate, *mateShown ? Response::Correct : Response::Incorrect, outcome.mixedGuess);
         }
-        next.memory = memory;
         next.belief = belief;
+        // A wrong verdict lowers belief, which may peel back what was taken as known.
+        next.memory = outcome.passed && mateShown != false ? memory : peeled(ctx, memory, belief);
+        if (!outcome.passed)
+            return next;
         next.trouble = remediated(state.trouble, topic);
         return next;
     }
@@ -312,7 +323,7 @@ LearnerState applyOutcome(const LearnerContext &ctx, const LearnerState &state, 
                                        next.recentlyLearned.end() - params.recentlyLearnedKept);
     }
     // Passing a lesson shows the topic is known, and with it what the topic rests on.
-    Belief belief = seen(state.belief, topic, Response::Correct);
+    Belief belief = seen(state.belief, topic, Response::Correct, outcome.guess);
     belief[topic] = std::max(belief[topic], ctx.beliefParams.learnedBelief);
     next.memory = creditPass(ctx, state.memory, topic, outcome.grade, at);
     next.belief = belief;

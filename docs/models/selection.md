@@ -47,10 +47,13 @@ Once both topics of an authored `interferesWith` pair are learned, a review of e
 probability `contrastShare` (0.5, a hash of seed, topic and task count), a *contrast review*: the
 task carries `mixWith`, the partner topic, and its questions alternate between the two so the
 learner must first decide which procedure applies. This is interleaving of similar categories
-(Rohrer & Taylor 2007; Rohrer, Dedrick & Stershic 2015; Brunmair & Richter 2019). Passing it
-credits the partner as a review of weight `credit.contrastWeight` (0.5), and the planner counts
-that share of the partner's debt as cleared; failing it lapses only the reviewed topic, since the
-miss cannot be placed. A quiz, with the same probability, draws one confusable learned pair and
+(Rohrer & Taylor 2007; Rohrer, Dedrick & Stershic 2015; Brunmair & Richter 2019). Each answer
+counts for the topic it belongs to: the review's verdict rests on its own topic's questions only,
+and the partner's questions are judged apart by the review's miss limit (outcome `mixedPassed`).
+Passing them credits the partner as a review of weight `credit.contrastWeight` (0.5), and the
+planner counts that share of the partner's debt as cleared; missing them lapses the partner by
+the same weight. Records from before `mixedPassed` replay as before: the partner shares a passed
+review's credit and is left alone by a failed one. A quiz, with the same probability, draws one confusable learned pair and
 puts its two topics next to each other. The simulated worlds contain no confusion between similar
 topics, so the simulation can show only that this costs nothing (it does not: within about one
 hour); the benefit rests on the cited trials. The lesson player must draw a contrast review's
@@ -100,7 +103,9 @@ Rules on top:
 - **Quizzes.** After 150 minutes of benchmark work (a lesson counts its authored minutes, a review
   3.5), with at least 10 course topics learned, a quiz is offered first. Past 225 minutes it is the
   only thing offered. Its 10 topics are drawn evenly at random from the course topics learned, by
-  a draw that depends only on the learner's state.
+  a draw that depends only on the learner's state (its seed and task count, so learners at the
+  same point get different quizzes). It counts as 15/8 minutes per question
+  (`QUIZ_QUESTION_MINUTES`): its time limit, its cost to the planner and its XP agree.
 
 Every task on the menu carries its score and its parts (minutes, debt cleared, progress, remedial
 value), so the interface can always say why a task is offered.

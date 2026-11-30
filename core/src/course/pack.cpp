@@ -179,6 +179,10 @@ LoadedCourse loadPack(const json &pack)
             def.lessonMinutes = t.at("lessonMinutes");
             for (const json &p : t.at("prerequisites"))
                 def.prerequisites.push_back({p.at("topic"), p.at("weight")});
+            // Optional: packs built before these fields existed have neither.
+            for (const json &e : t.value("encompasses", json::array()))
+                def.encompasses.push_back({e.at("topic"), e.at("weight")});
+            def.interferesWith = t.value("interferesWith", std::vector<std::string>{});
             for (const json &kp : t.at("knowledgePoints"))
                 def.knowledgePoints.push_back({kp.at("id"), kp.at("keyPrerequisites")});
             defs.push_back(def);

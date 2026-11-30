@@ -112,6 +112,8 @@ struct QuizAnswer
 {
     int topic = 0;
     bool correct = false;
+    /** The question's chance of being answered right by luck (spec/course-format.md, "Item"). */
+    double guess = 0;
 };
 
 /**
@@ -131,8 +133,17 @@ struct Outcome
     PassGrade grade = GRADE::good;
     /** Failed lessons: the knowledge point the learner got stuck at. */
     int stuckAt = 0;
+    /** Lessons and reviews: the mean chance of a lucky right answer over the topic's questions. */
+    double guess = 0;
     /** Reviews: the confusable topic whose questions were mixed in (a contrast review), if any. */
     std::optional<int> mixedWith;
+    /**
+     * Contrast reviews: whether the partner's own questions passed, by the review rule's
+     * miss limit, and their mean guess chance. Absent in records from before it was kept:
+     * the partner then shares a passed review's credit and is left alone by a failed one.
+     */
+    std::optional<bool> mixedPassed;
+    double mixedGuess = 0;
     /** Quizzes. */
     std::vector<QuizAnswer> answers;
 
@@ -149,6 +160,12 @@ struct Outcome
  */
 inline constexpr double REVIEW_MINUTES = 3.5;
 
+/**
+ * Minutes per quiz question: the quiz's time limit (15 minutes for 8 questions), what the
+ * menu and planner count it as costing, and the XP a right answer earns.
+ */
+inline constexpr double QUIZ_QUESTION_MINUTES = 15.0 / 8.0;
+
 struct LearnerParams
 {
     /** How long, in days, an assumed topic's memory is trusted to last. */
@@ -162,7 +179,10 @@ struct LearnerParams
      * of a topic, and the learner is then shown the solution.
      */
     double quizWeight = 0.5;
-    /** The chance of a right answer by luck, for answers given outside a diagnostic. */
+    /**
+     * The least chance of a right answer by luck, for answers given outside a diagnostic:
+     * an outcome's own guess chance counts when it is higher (a choice question).
+     */
     double guess = 0.03;
 };
 

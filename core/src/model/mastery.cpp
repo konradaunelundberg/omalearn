@@ -64,8 +64,7 @@ LessonProgress LessonProgress::fromJson(const json &in)
 
 json ReviewProgress::toJson() const
 {
-    return {{"correct", correct},
-            {"misses", misses}};
+    return {{"correct", correct}, {"misses", misses}, {"guess", guess}};
 }
 
 ReviewProgress ReviewProgress::fromJson(const json &in)
@@ -73,6 +72,8 @@ ReviewProgress ReviewProgress::fromJson(const json &in)
     ReviewProgress p;
     p.correct = detail::toInt(detail::field(in, "correct"));
     p.misses = detail::toInt(detail::field(in, "misses"));
+    // Saved before reviews bounded guessing: nothing known, so assume the worst.
+    p.guess = detail::toDouble(detail::field(in, "guess"), 1);
     return p;
 }
 
@@ -137,13 +138,14 @@ ReviewStep reviewAnswer(const ReviewProgress &progress, const Answer &answer, co
     ReviewProgress next;
     next.correct = progress.correct + (answer.correct ? 1 : 0);
     next.misses = progress.misses + (answer.correct ? 0 : 1);
+    next.guess = answer.correct ? progress.guess * answer.guess : progress.guess;
 
     ReviewStep out;
     if (next.misses >= params.reviewFailMisses) {
         out.verdict = Verdict::Fail;
         return out;
     }
-    if (next.correct >= params.reviewPassCorrect) {
+    if (next.correct >= params.reviewPassCorrect && next.guess <= params.reviewGuessBound) {
         out.verdict = Verdict::Pass;
         out.grade = gradeFor(next.misses == 0);
         return out;

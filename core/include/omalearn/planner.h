@@ -54,8 +54,6 @@ struct PlannerParams
     /** No quiz until at least this many of the course's topics are learned. */
     int quizMinTopics = 10;
     int quizQuestions = 10;
-    /** Expected minutes per quiz question. */
-    double quizQuestionMinutes = 1.2;
     /**
      * Random spread of when each review falls due, as a fraction of the interval (0.2:
      * plus or minus 20%). Deterministic given the learner's seed, topic and last review.
@@ -91,6 +89,12 @@ struct RankedTask : Task
  * separate handling.
  */
 double reviewDebt(double retrievability, double target);
+
+/**
+ * The retrievability a learned topic is reviewed at: `target`, spread by `jitter` with a
+ * draw from the learner's seed, the topic and its memory. A topic is due once below it.
+ */
+double reviewTarget(const PlannerParams &params, const Ladder &memory, const MemoryState &state, double seed, int topic);
 
 /** The tasks to offer a learner now, best first. */
 using RankingPlanner = std::function<std::vector<RankedTask>(const LearnerState &state, Day now)>;

@@ -30,6 +30,8 @@ struct MasteryParams
     int pointMaxMisses = 3;
     /** A review is passed at this many correct answers ... */
     int reviewPassCorrect = 3;
+    /** ... once the chance that every one of them was guessed is at most this ... */
+    double reviewGuessBound = 0.05;
     /** ... and failed at this many wrong ones. */
     int reviewFailMisses = 2;
     /** A lesson with at most this many wrong answers in total still counts as clean. */
@@ -106,6 +108,8 @@ struct ReviewProgress
 {
     int correct = 0;
     int misses = 0;
+    /** The chance that all the correct answers so far were guessed. */
+    double guess = 1;
 
     json toJson() const;
     static ReviewProgress fromJson(const json &in);

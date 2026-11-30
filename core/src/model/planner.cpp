@@ -90,8 +90,8 @@ bool quizDue(const Fixed &f, const LearnerState &state)
 /**
  * Draws the quiz's topics evenly from the course topics learned so far. An even draw
  * did as well in simulation as aiming at the topics checked least recently, and it
- * gives unbiased data for fitting. The draw depends only on the learner's state, so
- * the same state always gives the same quiz.
+ * gives unbiased data for fitting. The draw depends only on the learner's state (its seed
+ * included), so the same state always gives the same quiz.
  */
 RankedTask composeQuiz(const Fixed &f, const LearnerState &state)
 {
@@ -100,7 +100,8 @@ RankedTask composeQuiz(const Fixed &f, const LearnerState &state)
         if (f.course.taught[i] && state.memory[i])
             pool.push_back(i);
     const int size = std::min<int>(f.params.quizQuestions, int(pool.size()));
-    Rng rng = createRng(static_cast<std::uint32_t>(state.tasks));
+    // Seeded by the learner too, so two learners at the same point do not get the same quiz.
+    Rng rng = createRng(static_cast<std::uint32_t>(unit(state.seed.value_or(0), state.tasks, 0) * 4294967296.0));
     std::vector<int> topics;
     // Contrast: with a learned confusable pair available, one slot in `contrastShare` of
     // quizzes goes to a pair, drawn next to each other so the choice of method is the test.
@@ -126,7 +127,7 @@ RankedTask composeQuiz(const Fixed &f, const LearnerState &state)
     quiz.kind = TaskKind::Quiz;
     quiz.topics = topics;
     quiz.score = std::numeric_limits<double>::infinity();
-    quiz.minutes = size * f.params.quizQuestionMinutes;
+    quiz.minutes = size * QUIZ_QUESTION_MINUTES;
     return quiz;
 }
 
@@ -149,10 +150,7 @@ std::vector<RankedTask> plan(const Fixed &f, const LearnerState &state, Day now)
         if (!m)
             continue;
         retr[i] = f.memory.retrievability(*m, now);
-        if (params.jitter > 0) {
-            const double u = unit(seed, i, std::round(f.memory.dueAt(*m, params.target) * 1e4));
-            targets[i] = 1 - (1 - params.target) * (1 + params.jitter * (2 * u - 1));
-        }
+        targets[i] = reviewTarget(params, f.memory, *m, seed, i);
         debt[i] = reviewDebt(retr[i], targets[i]);
         share[i] = f.memory.implicitShare(*m);
     }
@@ -314,6 +312,14 @@ std::vector<RankedTask> plan(const Fixed &f, const LearnerState &state, Day now)
 }
 
 } // namespace
+
+double reviewTarget(const PlannerParams &params, const Ladder &memory, const MemoryState &state, double seed, int topic)
+{
+    if (!(params.jitter > 0))
+        return params.target;
+    const double u = unit(seed, topic, std::round(memory.dueAt(state, params.target) * 1e4));
+    return 1 - (1 - params.target) * (1 + params.jitter * (2 * u - 1));
+}
 
 double reviewDebt(double retrievability, double target)
 {

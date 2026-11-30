@@ -1,0 +1,12 @@
+title: Perimeter of a rectangle
+prerequisites: []
+# Easily mixed up with area: reviews of either may ask both.
+interferesWith: [area]
+knowledgePoints:
+  - id: perimeter
+    title: Twice length plus width
+    items:
+      - {id: p1, kind: number, prompt: What is the perimeter of a 2 by 3 rectangle?, value: 10, solution: 2 × (2 + 3) = 10.}
+      - {id: p2, kind: number, prompt: What is the perimeter of a 4 by 5 rectangle?, value: 18, solution: 2 × (4 + 5) = 18.}
+      - {id: p3, kind: choice, prompt: Which rectangles have a perimeter of 12?, options: [2 by 4, 1 by 5, 3 by 4], correct: [0, 1], solution: 2 × (2 + 4) = 12 and 2 × (1 + 5) = 12.}
+provenance: {draftedBy: human, sources: [], reviewedBy: [tests]}

@@ -255,7 +255,11 @@ double guessChance(const json &item)
 {
     if (item.value("kind", "") != "choice")
         return 0;
-    return 1.0 / double(std::max<size_t>(1, item["options"].size()));
+    const double n = double(item["options"].size());
+    // Several correct: the learner is told so, and a guess is any set of two or more options.
+    if (item["correct"].is_array() && item["correct"].size() > 1)
+        return 1.0 / std::max(1.0, std::pow(2.0, n) - n - 1);
+    return 1.0 / std::max(1.0, n);
 }
 
 Checked checkAnswer(const json &item, const json &answer, const std::vector<int> &order, bool comma)

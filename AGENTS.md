@@ -9,7 +9,8 @@ A human reviews everything that lands. Keep changes small, tested and easy to re
 - `spec/`: the contracts. `course-format.md`, `screens.md` (the runtime's JSON) and
   `record-format.md` (the record, and where the files live).
 - `docs/ARCHITECTURE.md`, `docs/models/`: how it fits together, one page per model.
-- `manual/`: for learners and authors. `tests/`: core, CLI and desktop tests, and `fixtures/course`.
+- `manual/`: for learners and authors. `tests/`: core, CLI and desktop tests, and `fixtures/course`
+  (plus `fixtures/contrast` for confusable and encompassing topics).
 
 ## Commands
 

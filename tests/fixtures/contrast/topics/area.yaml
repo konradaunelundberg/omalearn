@@ -1,0 +1,10 @@
+title: Area of a rectangle
+prerequisites: []
+knowledgePoints:
+  - id: area
+    title: Length times width
+    items:
+      - {id: a1, kind: number, prompt: What is the area of a 2 by 3 rectangle?, value: 6, solution: 2 × 3 = 6.}
+      - {id: a2, kind: number, prompt: What is the area of a 4 by 5 rectangle?, value: 20, solution: 4 × 5 = 20.}
+      - {id: a3, kind: choice, prompt: What is the area of a 1 by 7 rectangle?, options: ["7", "8", "16"], correct: 0, solution: 1 × 7 = 7.}
+provenance: {draftedBy: human, sources: [], reviewedBy: [tests]}

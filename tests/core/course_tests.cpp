@@ -21,7 +21,7 @@ std::string topic(const std::string &prerequisites, const std::string &items)
            "provenance: {draftedBy: human, sources: [], reviewedBy: [t]}\n";
 }
 
-const char *const ITEMS = "      - {id: i1, kind: choice, prompt: P, options: [x, y], correct: 0, solution: S}\n"
+const char *const ITEMS = "      - {id: i1, kind: choice, prompt: P, options: [x, y, z], correct: 0, solution: S}\n"
                           "      - {id: i2, kind: text, prompt: P, accept: [x], solution: S}\n"
                           "      - {id: i3, kind: number, prompt: P, value: 2.5, tolerance: 0.1, solution: S}\n";
 
@@ -68,7 +68,9 @@ TEST_CASE("course: errors")
         const auto issues = texts(small("      - {id: i1, kind: choice, prompt: P, options: [x], correct: 3}\n"
                                         "      - {id: i3, kind: number, prompt: P, value: 1, tolerance: -1}\n"));
         CHECK(has(issues, "at least 3 items"));
-        CHECK(has(issues, "at least 2 options"));
+        CHECK(has(issues, "at least 3 options"));
+        CHECK(has(texts(small(std::string(ITEMS) + "      - {id: i4, kind: choice, prompt: P, options: [x, y], correct: 0}\n")),
+                  "at least 3 options"));
         CHECK(has(issues, "out of range"));
         CHECK(has(issues, "cannot be negative"));
     }
@@ -78,6 +80,29 @@ TEST_CASE("course: errors")
         auto files = small();
         files["topics/a.yaml"] = topic("[b]", ITEMS);
         CHECK(has(texts(files), "cycle"));
+    }
+    SUBCASE("encompasses and interferesWith: unknown ids, self-links, weights, cycles")
+    {
+        const auto withLinks = [](const std::string &links) {
+            auto files = small();
+            files["topics/b.yaml"] = links + topic("[a]", ITEMS);
+            return texts(files);
+        };
+        CHECK(withLinks("encompasses: [{topic: a, weight: 0.5}]\ninterferesWith: [a]\n").size() == 1); // duplicate-link only
+        CHECK(has(withLinks("encompasses: [{topic: a, weight: 0.5}]\n"), "linked more than once"));
+        CHECK(has(withLinks("encompasses: [{topic: nowhere, weight: 0.5}]\n"),
+                  "error: topics/b.yaml: encompasses[0]: unknown topic id \"nowhere\""));
+        CHECK(has(withLinks("encompasses: [{topic: b, weight: 0.5}]\n"), "encompasses[0]: a topic cannot list itself"));
+        CHECK(has(withLinks("encompasses: [{topic: a}]\n"), "encompasses[0].weight: missing"));
+        CHECK(has(withLinks("encompasses: [{topic: a, weight: 2}]\n"), "above 0 and at most 1"));
+        CHECK(has(withLinks("interferesWith: [nowhere]\n"), "interferesWith: unknown topic id \"nowhere\""));
+        CHECK(has(withLinks("interferesWith: [b]\n"), "interferesWith: a topic cannot list itself"));
+        CHECK(has(withLinks("interferesWith: [a, a]\n"), "listed twice"));
+        CHECK(withLinks("interferesWith: [a]\n").empty());
+        // a encompasses b while b rests on a: a cycle through both kinds of link.
+        auto files = small();
+        files["topics/a.yaml"] = "encompasses: [{topic: b, weight: 0.5}]\n" + topic("[]", ITEMS);
+        CHECK(has(texts(files), "form a cycle"));
     }
     SUBCASE("topic file not listed, listed topic file missing")
     {
@@ -113,7 +138,7 @@ TEST_CASE("course: errors")
 
 TEST_CASE("course: warnings")
 {
-    auto files = small("      - {id: i1, kind: choice, prompt: P, options: [x, y], correct: 0}\n"
+    auto files = small("      - {id: i1, kind: choice, prompt: P, options: [x, y, z], correct: 0}\n"
                        "      - {id: i2, kind: text, prompt: P, accept: [x], solution: S}\n"
                        "      - {id: i3, kind: number, prompt: P, value: 2, solution: S}\n");
     files["topics/a.yaml"] = topic("[]", ITEMS);

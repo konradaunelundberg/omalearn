@@ -19,12 +19,20 @@ passing, or at the 3rd wrong answer.
 - Typed answers: two in a row pass. Passing sequences (C correct, X wrong): CC, XCC, CXCC, XXCC,
   XCXCC, CXXCC.
 - Four-option choice (guess 0.25): three in a row are needed (0.25² = 0.0625 is too guessable).
-- True or false (guess 0.5): five in a row, so a single slip fails the point.
+- True or false (guess 0.5): five in a row, so a single slip fails the point. Courses no longer
+  allow two-option choices (spec/course-format.md), but saved records may hold them.
 
 **Lesson.** The knowledge points in order. Passing one moves to the next; failing one fails the
 lesson and records which point the learner got stuck at. Passing the last passes the lesson.
 
-**Review.** Mixed questions on one topic. Pass at 3 correct, fail at 2 wrong; at most 4 questions.
+**Review.** Mixed questions on one topic. Pass at 3 correct once the chance that all the correct
+answers were guessed (the product of their `guess` values) is at most 0.05; fail at 2 wrong. Three
+right answers always pass with typed answers or choices of three or more options (1/27 ≤ 0.05),
+so a review takes at most 4 questions; only two-option answers (from older records) need five.
+
+In a contrast review (docs/models/selection.md) only the topic's own questions count towards its
+verdict; the partner's questions are judged apart, by the same miss limit, and credit or lapse
+the partner.
 The first question is the only one answered before any feedback, so it is the observation the
 memory model is scored and fitted on.
 
@@ -67,6 +75,7 @@ question type.
 | `pointMaxQuestions` | Questions after which a point is failed | 5 | Book |
 | `pointMaxMisses` | Wrong answers at which a point is failed | 3 | Judgement |
 | `reviewPassCorrect` | Correct answers to pass a review | 3 | Book: about 4 questions per review |
+| `reviewGuessBound` | Largest acceptable chance that a review's correct answers were all guessed | 0.05 | Same bound as for knowledge points |
 | `reviewFailMisses` | Wrong answers to fail a review | 2 | Judgement |
 | `lessonCleanMisses` | Wrong answers a lesson may have and still be clean | 1 | Judgement |
 
@@ -83,7 +92,8 @@ and one answer, and returns the new progress or a verdict.
 - The full decision table for typed answers, over every sequence of up to five answers.
 - Order sensitivity; longer runs for guessable questions.
 - Lessons advance, fail at the right point, and grade by mistakes.
-- Reviews pass at three correct and fail at two wrong within four questions.
+- Reviews pass at three correct and fail at two wrong within four questions; guessable answers
+  need more (five right two-option answers).
 
 ## Known weaknesses and open questions
 

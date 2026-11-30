@@ -8,7 +8,8 @@ and one `topics/<topic-id>.yaml` per topic.
 - Split it into small topics, one idea each, with real prerequisites, so the graph climbs from the
   basics. A typical course has 8 to 40 topics.
 - Each topic: a short intro, and knowledge points with an explanation, a worked example with
-  steps, and at least 3 items. Prefer items with one checkable answer (choice, text, number). Use
+  steps, and at least 3 items. Prefer items with one checkable answer (choice with at least 3
+  options, text, number). Use
   `selfrated` for explanations and derivations, with a model answer and a rubric.
 - Every item has a solution that shows the reasoning, not only the result.
 - Every topic has `provenance: {draftedBy: ai, sources: [<names of the files it came from>],
