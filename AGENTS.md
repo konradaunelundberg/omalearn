@@ -10,6 +10,7 @@ A human reviews everything that lands. Keep changes small, tested and easy to re
   `record-format.md` (the record, and where the files live) and `lesson-style.md` (how lessons
   are written).
 - `docs/ARCHITECTURE.md`, `docs/models/`: how it fits together, one page per model.
+  `docs/problems/`: the open hard problems, one file each; decisions are made there first.
 - `manual/`: for learners and authors. `tests/`: core, CLI and desktop tests, and `fixtures/course`
   (plus `fixtures/contrast` for confusable and encompassing topics).
 
