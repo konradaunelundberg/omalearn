@@ -4,6 +4,16 @@ The queue for the clean-room rewrite (process: `cleanroom/README.md`). Each sess
 first open task whose inputs exist. Mark `[x]` when done and add a line to the log.
 Roles: **S** = spec agent (sees the sources), **I** = implementation agent (never sees them).
 
+## A1 Fidelity audit (owner priority, `cleanroom/factory.md`; before the queue)
+
+Re-check every row of `spec/method/decisions.md` and every `gap:` in `spec/method/` against the
+sources; restore any sourced behaviour a gap dropped or narrowed (spec first, then I tasks).
+One area per job; tick each when audited.
+
+- [ ] graph · [ ] lessons · [ ] repetition · [ ] fire · [ ] selection · [ ] reviews ·
+  [ ] quizzes · [ ] placement · [ ] speed · [ ] remediation · [ ] xp · [ ] content
+  (start with content, xp: CONT.35 multistep, CONT.40 feedback, XP.24 goal are named examples)
+
 ## Areas
 
 `graph` knowledge graph: topics, knowledge points, prerequisites, key prerequisites, encompassings ·
@@ -107,7 +117,7 @@ and I5.20 is the simulation.
   GRAPH.34 foundations), and effective weights W by FIRE.6-8: explicit weights take
   precedence and there is no cutoff. Add these as new functions, keeping the old closure until
   I5.19. Files: `core/src/model/graph.cpp`, `graph.h`, new tests `tests/core/method_graph_tests.cpp`.
-- [ ] **I5.4** Content formats (CONT.22, CONT.24-27, CONT.13, CONT.31 as format-2 errors):
+- [x] **I5.4** Content formats (CONT.22, CONT.24-27, CONT.13, CONT.31 as format-2 errors):
   single-answer choice, exact numeric value, an `expression` kind checked at sample points,
   `stepped` items, and selfrated and multi-answer items marked unserved. Files:
   `core/src/runtime/check.cpp`, `core/src/course/validate.cpp`, `spec/course-format.md`, tests.
@@ -241,6 +251,19 @@ by changing the spec and ticking the question.
   a shared topic keeps its one module (GRAPH.32, G-GRAPH.11 amended, glossary; course-format.md
   module row says so). I5.3's behaviour matches.
 
+- [ ] Q6 (from I5.4) CONT.38: the runtime still serves format-1 selfrated and multi-answer
+  items (removing them breaks the selfrate tests in core, desktop and web); `served()` exists
+  and I5.16-I5.18 plan to drop them. Confirm that staging, or must they stop now?
+- [ ] Q7 (from I5.4) CONT.22: is the `text` kind (free answer matched against a list of accepted
+  answers) an allowed format-2 format? I5.4 kept it.
+- [ ] Q8 (from I5.4) CONT.26: how strict is a "required form"? I5.4 compares the text with
+  spaces removed and operator signs unified, so `x(x+2)` matches but `(x+2)x` does not unless
+  listed.
+- [ ] Q9 (from I5.4) CONT.25: format 1 still honours `shuffle: false` (right option fixed in
+  place). Should format-1 packs ignore it?
+- [ ] Q10 (from I5.4) CONT.27: stepped items need screens 2 (I5.17) to show part by part; until
+  then the runtime serves a stepped item only when its KP has nothing else. Acceptable?
+
 ## Owner
 
 Not blocking; defaults chosen, skim and overrule if wanted (from S3.cross):
@@ -274,3 +297,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-01 Q3 answered: modules partition the whole graph; course topics must name one, outside topics (foundations) may, none = a module of its own with no mates (GRAPH.32, G-GRAPH.11 amended, PLACE.18, SPEED.13, glossary; course-format.md module row says so). I5.2 code already matches. Open doubt: a topic shared by two courses of one graph has one module, not one per course.
 - 2026-12-01 I5.3 graph queries and effective weights (a85e373): learnedTopics (GRAPH.12, 33), isReady, knowledgeFrontier, topicDistance, topicKeyPrerequisites, moduleOf/isLeaf (GRAPH.32, Q3), courseFoundations (GRAPH.34), effectiveWeights W with explicit weights pinned and no cutoff (FIRE.6-8); 10 tests in tests/core/method_graph_tests.cpp on real format-2 packs; old closure untouched, goldens unchanged. Doubts filed as Q4 (GRAPH.13 direction) and Q5 (module name scope); frontier restriction to course scope left to selection (I5.13).
 - 2026-12-01 Q4 Q5 answered: distance exists only between a topic and its ancestor, along directed prerequisite links, none for siblings (GRAPH.13, G-GRAPH.7, PLACE.9 "however far away"); module names are graph-wide, a shared topic has one module (GRAPH.32, G-GRAPH.11, course-format.md module row). I5.3 code already matches; no code change.
+- 2026-12-01 I5.4 content formats (991a3c3): single-answer choice, exact numbers (fractions), new `expression` (12 sample points, optional forms) and `stepped` kinds, `served()`; format-2 errors for CONT.31/24/21/26/27, format-1 warnings (CONT.37-40); misconception notes no longer shown or recorded (CONT.40, may be revisited by A1); goldens unchanged. Q6-Q10 filed; A1 tracker added from the owner's factory.md.
