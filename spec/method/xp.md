@@ -1,0 +1,332 @@
+# XP
+
+**Status:** complete
+
+Scope: XP as the measure of work: what one XP stands for, how many XP each kind of task is worth,
+how the quality of a finished task scales its award, penalties for blowing off a task and the
+newcomer ramp, the learner's XP totals per day, the daily goal, pace, the estimated completion
+date and course progress. Pass and fail of each task are owned by its own area (`lessons`,
+`reviews`, `quizzes`, `placement`); what happens after a failure is `remediation`; the XP
+clocks that make a quiz due are `quizzes` (QUIZ.6, QUIZ.8); the share of lessons is `selection`.
+
+Terms used here:
+
+- **Task**: a lesson attempt, a review (scheduled or remedial, including a review after a quiz),
+  a quiz (original or retake), or a diagnostic.
+- **Finished**: a task has ended with an outcome under its area's rules: a lesson attempt passed
+  or failed (LES.16, LES.18), a review passed or failed (REV.16, REV.17), a quiz ended (QUIZ.22,
+  QUIZ.23), a diagnostic ended (PLACE.12). An unfinished task (LES.22, REV.22, PLACE.33) is not.
+- **Nominal XP**: the XP a task is worth when done well, fixed before the learner starts it.
+- **Award**: the XP a finished task actually gives; negative for a penalty.
+- **Answer time**: for one question, the time from the question being shown to the answer being
+  given, as the app records it.
+- **Rushed answer**: a wrong answer with an answer time under 15 seconds (XP.13).
+- **Blown-off task**: a finished task that counts as not seriously attempted (XP.14).
+- **Local day**: a calendar day in the learner's own time zone.
+
+## Statements
+
+### What XP measures
+
+**XP.1** XP is the method's unit of work: one XP stands for about one minute of fully focused,
+productive work by an average serious learner. It is an average over many learners and tasks, not
+a stopwatch: a given learner on a given task may take more or less time per XP. [book p. 49;
+book p. 309; book p. 435; book p. 480; jm:the-math-academy-way-faq; jm:record-for-most-work-done-on-math-academy-on-a-single-date-as-of-july-2024]
+
+**XP.2** XP serves two ends: a daily amount of work can be set and checked in XP, and the size of
+awards steers the learner towards behaviour that helps learning, rewarding both the amount and
+the quality of work. [book p. 307–309; book p. 311; jm:the-utility-of-gamification-in-learning]
+
+**XP.3** A task gives XP only once it is finished, and its award is settled at that moment and
+never revised afterwards. An unfinished task gives nothing until it is finished. [book p. 309;
+gap: G-XP.9]
+
+### Nominal XP per task
+
+**XP.4** Every task has a nominal XP, fixed when it is offered and known before the learner starts
+it. It comes from the task's kind and size alone: it does not depend on the learner, the learner's
+speed or past results, the topic's measured difficulty, or how long the task ends up taking.
+[jm:record-for-most-work-done-on-math-academy-on-a-single-date-as-of-july-2024; jm:math-academy-podcast-9; book p. 435; gap: G-XP.1]
+
+**XP.5** A lesson attempt's nominal XP is 4 per knowledge point of the lesson (LES.3): 12 for a
+3-KP lesson, 16 for a 4-KP lesson. A re-attempt has the same nominal XP as the first attempt.
+[book p. 49; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures; gap: G-XP.1]
+
+**XP.6** A review's nominal XP is 4, the same for a scheduled review, a remedial review and a
+review after a quiz (REV.3, REV.4, REV.27). [jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures; gap: G-XP.1]
+
+**XP.7** A quiz's nominal XP is 1.5 per question, rounded to the nearest whole number with halves
+rounded up: 15 for a 10-question quiz (QUIZ.14), 8 for 5 questions. A retake (QUIZ.27) is worth
+the same as an original quiz of the same length. It does not change when the time per question
+is recalibrated (QUIZ.25). [book p. 223; book p. 467; gap: G-XP.1]
+
+**XP.8** A diagnostic gives 1 XP per question asked, an "I don't know" answer (PLACE.14)
+included, awarded in one amount when the diagnostic ends. Quality bands (XP.10) and penalties
+(XP.14) do not apply to it. A diagnostic paused part way (PLACE.33) gives nothing until it ends.
+[book p. 309; gap: G-XP.2]
+
+### Quality of work
+
+**XP.9** Awards for lessons, reviews and quizzes are scaled by how well the task went, in six
+bands from best to worst: a bonus above nominal for perfect work, the full nominal for nearly
+perfect work, most of it for work that passes otherwise, a little for work that falls just short
+of passing, nothing for poor work, and a penalty for a blown-off task. A learner must clear a bar
+to earn any XP, and doing a stellar job pays clearly more than doing just enough. [book p. 311;
+jm:math-academy-podcast-2]
+
+**XP.10** The band of a finished lesson attempt, review or quiz is decided from its right and
+wrong answers alone, taking the first that applies: (1) blown off (XP.14): penalty; (2) passed
+with no wrong answer: bonus; (3) passed with exactly 1 wrong answer: full; (4) passed with 2 or
+more wrong answers: most; (5) failed with at least half of its answers right: a little; (6) failed
+otherwise: zero. For a quiz, a question left unanswered when the time ran out counts as a wrong
+answer here. Pass and fail are those of the task's own area (LES.16, LES.18, REV.16, REV.17,
+QUIZ.24). [book p. 311; jm:math-academy-podcast-2; jm:math-academy-podcast-6-part-3; gap: G-XP.3]
+
+**XP.11** The award for each band, as a share of the nominal XP n, rounded to the nearest whole
+number with halves rounded up: bonus 1.5 n, full n, most 0.75 n, a little 0.25 n, zero 0. So a
+12-XP lesson gives 18, 12, 9, 3 or 0; a 4-XP review 6, 4, 3, 1 or 0; a 15-XP quiz 23, 15, 11, 4
+or 0. [book p. 311; gap: G-XP.4]
+
+**XP.12** The XP band never decides anything about learning: whether a task passed, what credit
+and schedule changes it makes, and whether remediation follows depend only on the task's own
+rules. A lesson passed with less than full XP is a full pass and needs no remedial work.
+[book p. 419; book p. 433; jm:the-math-academy-way-faq]
+
+### Penalties
+
+**XP.13** Mistakes as such never cost XP: a failed task done with honest effort earns a little or
+nothing (XP.10), and the help that follows a failure comes from `remediation`. A penalty answers
+only a pattern that signals lack of effort, which the method describes as rushing and guessing.
+The only evidence of it is right or wrong plus answer time: an answer is rushed when it is wrong
+and its answer time is under 15 seconds. A right answer is never rushed, however fast.
+[book p. 431; book p. 435–436; jm:the-math-academy-way-faq; gap: G-XP.6]
+
+**XP.14** A lesson attempt, review or quiz is blown off when it failed and holds at least 3 rushed
+answers. A passed task is never blown off. [book p. 311–312; book p. 431; book p. 436;
+jm:the-math-academy-way-faq; gap: G-XP.6]
+
+**XP.15** The full penalty grows while the learner keeps blowing off tasks. A run is a sequence of
+finished lessons, reviews and quizzes that are all blown off, with no other finished lesson,
+review or quiz between them; diagnostics neither extend nor end a run. The first blown-off task
+of a run carries a full penalty of -10 XP, and each later one in the same run -20 XP. The run
+ends at the first finished lesson, review or quiz that is not blown off. [book p. 313;
+jm:math-academy-podcast-2; gap: G-XP.7]
+
+**XP.16** Newcomers get a ramp: counting every blown-off task since the learner began (the
+current one included), the 1st to 3rd penalty is capped at 0 XP, the 4th to 6th at -1 XP, the
+7th to 9th at -2 XP, and from the 10th on the full penalty of XP.15 applies. Capped penalties
+still count towards the ramp and towards the run of XP.15. This later rule (2025) softens the
+book's penalties from the first offence. [jm:math-academy-podcast-2; book p. 313]
+
+**XP.17** When a task is blown off, its result says so and gives the XP applied; while the ramp
+caps the penalty, the result also gives the full penalty the task would otherwise have carried.
+[jm:math-academy-podcast-2; gap: G-XP.8]
+
+**XP.18** A penalty changes XP only. It adds no failure, removes no credit and moves no schedule
+beyond what the failed task itself already does under its own area's rules. [book p. 312–313;
+book p. 435–436; jm:the-math-academy-way-faq]
+
+**XP.19** Taken together, the rules make honest effort the cheapest way to earn XP: a learner who
+rushes and guesses through hard tasks, failing them, earns less XP than one who works carefully,
+and a re-attempt asks new questions (LES.24, QUIZ.27), so failing on purpose wins nothing.
+[book p. 312–313; jm:the-utility-of-gamification-in-learning]
+
+### Time and XP
+
+**XP.20** Apart from the rushed-answer rule (XP.13), time never changes an award: slow work does
+not earn more and fast correct work does not earn less. How often the learner reopens a worked
+example or lesson plays no part either. [book p. 435; jm:the-math-academy-way-faq; gap: G-XP.1]
+
+**XP.21** XP per minute worked is a check for the learner and the people helping them, not an
+input: no award and no teaching decision uses it. The method's warning signs are earning about
+half an XP per minute or less over sessions, receiving penalties, and failing more than about 1
+lesson in 10. [book p. 431–432; book p. 434–435; jm:the-math-academy-way-faq; jm:self-reported-study-time-is-incredibly-unreliable]
+
+### Totals, goal and pace
+
+**XP.22** The learner's XP total is the sum of every award, penalties included, so it can go down
+and has no floor. A local day's XP is the sum of the awards of the tasks finished on that local
+day. [book p. 309; book p. 387; jm:timescales-for-tracking; gap: G-XP.9]
+
+**XP.23** XP counted by other areas as a clock (the 100 XP of QUIZ.6 and the 30 XP of QUIZ.8)
+is the sum of the positive awards in the span concerned; penalties neither add to nor take from
+it. [book p. 467; jm:math-academy-podcast-9; gap: G-XP.10]
+
+**XP.24** The learner has a daily goal in XP, which the learner (or a parent or teacher) may
+change, and which is 40 XP until changed. A local day's XP is shown against the goal. Meeting or
+missing the goal changes no award and no teaching decision. [book p. 309; book p. 388;
+book p. 440–441; jm:the-math-academy-way-faq; jm:we-are-working-on-streaks; gap: G-XP.11]
+
+**XP.25** Pace is the learner's XP per weekday on average. It is worked out over the 28 local
+days ending today: the XP of that span (XP.22) divided by its 20 weekdays. For a learner whose
+first finished task was fewer than 28 days ago, the span starts on that task's local day and the
+divisor is the number of Monday-to-Friday days in it, at least 1. Work done at weekends counts in
+the XP. [book p. 387–389; book p. 476; gap: G-XP.12]
+
+**XP.26** The estimated completion date of the enrolled course is today plus R / D days, rounded
+up, where D is the XP of the pace span divided by its number of days, and R is the XP still
+needed: the sum of the nominal lesson XP (XP.5) of every course topic not yet learned (GRAPH.12),
+times the learner's recent ratio of all positive awards to positive lesson awards over the same
+span, or times 2 when that span holds no positive lesson award. With D at or below 0 there is no
+estimate. The date moves with performance and pace, and moves later when conditional credit is
+lost (PLACE.29). [book p. 440; book p. 313–314; jm:the-math-academy-way-faq; gap: G-XP.13]
+
+**XP.27** Course progress is the share of the enrolled course's topics that are learned
+(GRAPH.12). It is never worked out from XP. During ordinary learning it rises only when a lesson
+is passed; a diagnostic sets it, and lost conditional credit (PLACE.29) lowers it. Since reviews
+grow as more is learned, progress per XP is fast early in a course and slower later.
+[book p. 313–315; gap: G-XP.13]
+
+**XP.28** There are no leaderboards, leagues or streaks: leagues compare learners and are
+optional, and the sources describe streaks only as planned, with no rules. [book p. 152–153;
+book p. 310; book p. 499; jm:we-are-working-on-streaks; jm:math-academy-podcast-1; gap: G-XP.14]
+
+## Gaps
+
+**G-XP.1** XP per task type. Sources: every task has an XP value meaning its expected minutes for
+an average serious learner, calibrated on a population of learners; a lesson is roughly 10
+questions with worked examples, a review 3 to 5 questions (about 4), problems take 1 to 2
+minutes, a quiz of 10 questions has 15 minutes. No numbers per task. Default chosen: fixed values
+from the task's size: lesson 4 per KP, review 4, quiz 1.5 per question; no per-learner or
+per-topic calibration and no dependence on time taken (XP.4 to XP.7, XP.20). Why: a single
+learner gives no population to calibrate on; these sizes match the described question counts
+at about a minute per question plus a worked example per KP, and give the illustrated quiz
+length.
+
+**G-XP.2** Whether the diagnostic earns XP. Sources are silent. Default chosen: 1 XP per question
+asked, "I don't know" included, no bands, no penalty, awarded at the end (XP.8). Why: the
+diagnostic is real work, but paying more for right answers or for guesses than for an honest
+"I don't know" would push the learner away from what PLACE.14 asks.
+
+**G-XP.3** Where the bands lie. Sources name six bands with no thresholds; one missed question
+loses the bonus; the bar for any XP lies below the pass bar ("nearly passable" earns a little).
+Default chosen: the band follows from pass or fail and the count of wrong answers: none, one,
+more; a failed task earns a little when at least half its answers were right (XP.10). Why: the
+same rule fits every task kind, uses only right/wrong data, and matches the one concrete hint
+(bonus lost after a single miss).
+
+**G-XP.4** How big the band awards are. Sources: a bonus, full, "most", "a little", zero.
+Default chosen: 1.5, 1, 0.75, 0.25 and 0 times nominal, rounded half up (XP.11). Why: a bonus of
+half again is a clearly larger reward than a bare pass, "most" and "a little" read naturally as
+three quarters and one quarter, and whole numbers keep totals readable.
+
+**G-XP.5** Whether a re-attempt or retake earns differently. Sources: re-attempts use new
+questions and may wait for a delay; nothing on their XP. Default chosen: the same rules and
+nominal as a first attempt (XP.5, XP.7). Why: no source describes a difference, and the delay and
+new questions already stop farming.
+
+**G-XP.6** What counts as rushing and guessing, from our data. Sources: penalties follow a
+pattern of rushing and guessing; adversarial learners guess to fail out of hard tasks; mistakes
+alone are not penalised. Default chosen: a wrong answer in under 15 seconds is rushed; a failed
+task with at least 3 rushed answers is blown off; passed tasks never are (XP.13, XP.14). Why:
+problems take 1 to 2 minutes, so a wrong answer in a quarter of the shortest time is not a real
+attempt; requiring 3 such answers and a failure makes it a pattern that defeats the task, which
+is the behaviour the sources describe, and an honest slip never triggers it.
+
+**G-XP.7** Penalty size and escalation. Sources: take some XP, more if blowing off continues;
+one illustration of -10 for a task. Default chosen: -10 for the first blown-off task in a run,
+-20 for each further one, the run ending at the first task that is not blown off (XP.15). Why:
+uses the one number given and the simplest form of "more if it continues".
+
+**G-XP.8** Warnings. Both speakers want learners told about penalties, including what the full
+penalty would be during the ramp; no rule given. Default chosen: the task's result says it was
+blown off and gives the applied and, while capped, the full penalty (XP.17). Why: the smallest
+form of the warning the source asks for.
+
+**G-XP.9** When an award is settled and how totals are kept. Sources: XP is earned on completing
+a task; no floor or day boundary given. Default chosen: awarded at finish, never revised; total
+with no floor; days in the learner's local time (XP.3, XP.22). Why: simplest consistent
+bookkeeping.
+
+**G-XP.10** Whether penalties count against the XP clocks of quizzes. Sources are silent.
+Default chosen: those clocks count positive awards only (XP.23). Why: a penalty should not move
+quizzes later, and blown-off tasks earn nothing towards them either way.
+
+**G-XP.11** The daily goal. Sources: set by the learner, parent or teacher; suggested amounts
+from 15 XP per weekday (minimum) through about 40 (school programme and baseline pace) to 50.
+Default chosen: 40 XP until changed; reaching it has no effect beyond being shown (XP.24). Why:
+40 is the method's baseline pace and its school-programme figure.
+
+**G-XP.12** The window for pace. Sources: XP per weekday on average, "recent" pace for the
+completion date, no length. Default chosen: the last 28 local days, divided by their weekdays
+(XP.25). Why: four whole weeks give every weekday equal weight and smooth day-to-day swings.
+
+**G-XP.13** How the completion date estimates the XP remaining. Sources: from recent performance
+(lower accuracy means more reviews), then divided by recent XP per day; progress counts topics,
+not XP. Default chosen: remaining lesson XP times the learner's recent ratio of all XP to lesson
+XP, 2 by default (XP.26); progress is the learned share of the course, which a diagnostic sets
+and lost conditional credit lowers (XP.27). Why: the simplest estimate that grows when reviews take more of
+the learner's work; 2 assumes about half the work is lessons, inside the sources' lessons-at-
+least-a-quarter rule, until the learner has history.
+
+**G-XP.14** Leagues and streaks. Leagues need other learners; streaks are planned but have no
+rules in any source. Default chosen: neither (XP.28). Why: a single-learner app has no league,
+and inventing streak rules would add a mechanism the sources do not describe.
+
+## Tests
+
+- XP.1: given any course, then no rule converts XP to time for a single task; a task's award is
+  the same whether it took 2 or 20 minutes (see XP.20).
+- XP.2: given two learners passing the same lesson, one with no wrong answer and one with three,
+  then the first earns more XP.
+- XP.3: given a lesson left unfinished after its first KP, then the learner's XP is unchanged;
+  when the attempt is later finished and passed, then its award is added once, and a later
+  review on the topic does not change it.
+- XP.4: given two learners with different speeds and histories offered the same 4-KP lesson, then
+  both see a nominal of 16.
+- XP.5: given a 3-KP lesson failed once and re-attempted, then both attempts have nominal 12.
+- XP.6: given a scheduled review, a remedial review and a review after a quiz, then each has
+  nominal 4.
+- XP.7: given quizzes of 10, 7 and 5 questions, then nominals are 15, 11 and 8; after the time per
+  question moves from 90 to 80 seconds, a 10-question quiz is still 15.
+- XP.8: given a diagnostic of 12 questions with 4 "I don't know" answers and some fast wrong
+  answers, when it ends, then exactly 12 XP is added; while paused after 6 questions, 0 is added.
+- XP.9: given the five non-penalty bands, then their awards are strictly decreasing from bonus
+  to zero.
+- XP.10: given a 3-KP lesson passed with answers RR, RR, RR, then band bonus; RR, WRR, RR then
+  full; WRR, WRR, RR then most; RR, RR, RWWWW (failed, 5 of 9 right) then a little; WWWW then
+  zero; a 10-question quiz timed out with 9 answered, all right, then full.
+- XP.11: given a 12-XP lesson in each band, then 18, 12, 9, 3, 0; a 4-XP review gives 6, 4, 3, 1,
+  0; a 15-XP quiz 23, 15, 11, 4, 0.
+- XP.12: given two learners who pass the same lesson, one with bonus and one with "most", then
+  both topics get the same credit and schedule and neither gets remedial work.
+- XP.13: given a failed review with wrong answers at 40, 50 and 70 seconds, then no penalty; a
+  right answer in 3 seconds is not rushed; a wrong answer at 14 seconds is rushed and one at 15
+  seconds is not.
+- XP.14: given a failed lesson whose failing KP had four wrong answers in 5, 6, 8 and 30 seconds,
+  then it is blown off; given a passed review with three wrong answers in 5 seconds each, then
+  it is not.
+- XP.15: given a learner past the ramp who blows off three tasks in a row, then penalties are
+  -10, -20, -20; after a passed review, the next blown-off task is -10 again; a diagnostic between
+  two blown-off tasks leaves the second at -20.
+- XP.16: given a new learner blowing off 11 tasks, each separated by a passed review, then the
+  penalties are 0, 0, 0, -1, -1, -1, -2, -2, -2, -10, -10; given 4 blown-off tasks in one run
+  from the start, then the 4th is -1.
+- XP.17: given a new learner's 2nd blown-off task, directly after the 1st, then the result reports blown off, 0 XP
+  applied and a full penalty of -20.
+- XP.18: given two learners failing the same lesson the same way, one blown off and one not,
+  then credit, schedules and remediation are identical; only XP differs.
+- XP.19: given a simulated learner who guesses fast through every lesson after the ramp, and one
+  who answers carefully, then after 20 tasks the guesser's XP total is lower than the careful
+  learner's.
+- XP.20: given two learners with identical right/wrong sequences on a review, one taking 1 minute
+  per question and one 3 minutes, with no rushed answers, then their awards are equal.
+- XP.21: given two learners with identical results but one taking twice as long overall, then
+  their menus, credit and awards are identical.
+- XP.22: given a day with awards 12, 4, -10, then the day's XP is 6; a learner with total 5 who
+  gets -10 has total -5; a task finished at 23:50 local time counts on that local day.
+- XP.23: given 95 XP of positive awards since the last quiz and then a -10 penalty and a 4-XP
+  review, then the quiz clock reads 99 and the quiz becomes due only after the next positive
+  award (with enough eligible topics).
+- XP.24: given a new learner, then the daily goal is 40; after it is set to 25, a 30-XP day is
+  shown as met; menus are the same as for a learner with goal 100.
+- XP.25: given 800 XP over the last 28 days, then pace is 40; given a learner who began on a
+  Monday 3 days ago with 90 XP, then pace is 30; given one who began on a Saturday this weekend
+  with 20 XP, then pace is 20.
+- XP.26: given 840 XP over 28 days (D = 30) of which 420 from lessons, and 10 unlearned 3-KP
+  topics, then R = 240 and the estimate is today plus 8 days; given no lesson XP in the span, then
+  R = 240 uses the factor 2; given D = 0, then no estimate.
+- XP.27: given a course of 100 topics with 30 learned, then progress is 30%; finishing reviews
+  leaves it at 30%; passing one lesson makes it 31%; losing conditional credit on 2 topics lowers
+  it.
+- XP.28: given any learner state, then no output holds a league, rank or streak.

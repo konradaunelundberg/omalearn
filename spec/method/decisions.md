@@ -108,3 +108,37 @@ choice can be overturned here and the spec follows.
 | G-PLACE.16 | Conditional credit becomes firm at the topic's first passed review or right quiz answer | First direct evidence after the diagnostic | 2026-12-01 |
 | G-PLACE.17 | Supplemental diagnostic replays stored diagnostic answers on the new graph; asks only never-asked topics | Sources do not say how later task answers feed balances | 2026-12-01 |
 | G-PLACE.18 | No re-checking of suspect diagnostic answers | No trigger or form given; weak credit is undone fast anyway | 2026-12-01 |
+| G-CONT.1 | The introduction leads into KP 1, teaches no later KP and asks no question | sources name an introduction but not its contents; smallest "minimum dose" reading | 2026-12-01 |
+| G-CONT.2 | Questions in one KP bank are equally hard and interchangeable; difficulty rises only between KPs | no ordering inside a KP is described; makes every pick fair | 2026-12-01 |
+| G-CONT.3 | Among the questions an area's rules allow, the pick is uniform at random with the session seed | sources silent; simplest fair and reproducible choice | 2026-12-01 |
+| G-CONT.4 | A bank under 10 questions still runs (reuse per LES.24/REV.7) with an authoring warning | sources give only "10+"; small courses keep working | 2026-12-01 |
+| G-CONT.5 | One full solution per question, the same for right and wrong answers; no per-option messages | sources describe only the full solution after every answer | 2026-12-01 |
+| G-CONT.6 | Multiple choice: any count of options from 2, exactly one right | no source fixes an option count | 2026-12-01 |
+| G-CONT.7 | Options are shuffled with the session seed each time shown | sources describe an offline check that right answers are randomly placed; shuffling gives the same guarantee | 2026-12-01 |
+| G-CONT.8 | Free response: exact value for numbers, sample-point agreement for expressions, plus a listed-forms match when the question names a form | sample points are the only check described; no tolerance or form rule given | 2026-12-01 |
+| G-CONT.9 | A stepped (dynamic select) question is one question: right only if every part is right, ends at the first wrong part | keeps one right/wrong result per question | 2026-12-01 |
+| G-CONT.10 | No separately authored diagnostic question; the last KP's bank is written to meet the diagnostic criteria | sources give criteria, not a place; PLACE.13 already uses that KP | 2026-12-01 |
+| G-CONT.11 | Missing structure (no worked example, empty bank, no solution or right answer, not exactly one right option) fails loading; numeric guidelines only warn | the engine cannot run the former but can run the latter | 2026-12-01 |
+| G-REM.1 | A failed lesson waits 24 hours from its last answer, no exception | "another day" in the sources; same wait as G-SEL.3 and G-REV.5 | 2026-12-01 |
+| G-REM.2 | A paused lesson whose conditions hold is put on the menu outside the lesson places, stays until attempted; learner picks when | return is certain without being forced | 2026-12-01 |
+| G-REM.3 | Plateau = failed again with reach equal or lower than the attempt just before; target = latest failed KP; higher reach counts as a first failure | later FAQ wording "without getting any further" | 2026-12-01 |
+| G-REM.4 | Only scheduled key prerequisites get remedial reviews; none left means the plateau is handled as a first failure | floor topics are never reviewed; no fallback target described | 2026-12-01 |
+| G-REM.5 | Lesson returns after the 24-hour pause, all remedial reviews finished and every key prerequisite of the failed KP learned | one pause rule; foundations before the re-attempt | 2026-12-01 |
+| G-REM.6 | Failed remedial review on P: P alone loses credit and schedule, P's lesson goes on the menu, a new pass gives a fresh schedule from reps 0 | slowest form of "peeling back" the sources allow | 2026-12-01 |
+| G-REM.7 | Third and later failures follow the same rules, no cap, no other escalation | sources say only "and so on" | 2026-12-01 |
+| G-REM.8 | An existing review of the topic on the menu serves as the remedial one; a review failed under 24 hours ago delays it until the wait ends | no duplicate tasks; REV.23 applies to all reviews | 2026-12-01 |
+| G-REM.9 | Misuse warning signs trigger no engine action | sources give them as advice only | 2026-12-01 |
+| G-XP.1 | Nominal XP fixed by task size: lesson 4 per KP, review (any kind) 4, quiz 1.5 per question rounded half up; no per-learner calibration, time taken never changes it | no per-task numbers in the sources; matches described question counts at about a minute each | 2026-12-01 |
+| G-XP.2 | Diagnostic gives 1 XP per question asked, "I don't know" included, no bands or penalty, awarded at the end | real work, but must not pay guesses over honest "I don't know" | 2026-12-01 |
+| G-XP.3 | Band from pass/fail and wrong count: passed with 0 / 1 / 2+ wrong = bonus / full / most; failed with at least half right = a little; else zero | six bands named without thresholds; one miss loses the bonus | 2026-12-01 |
+| G-XP.4 | Band awards 1.5, 1, 0.75, 0.25, 0 times nominal, rounded half up | natural readings of bonus, full, most, a little | 2026-12-01 |
+| G-XP.5 | Re-attempts and retakes earn by the same rules and nominal | no source describes a difference; new questions already stop farming | 2026-12-01 |
+| G-XP.6 | Rushed = wrong answer under 15 s; blown off = failed task with at least 3 rushed answers; passed tasks never | only right/wrong plus time; a pattern that defeats the task, never an honest slip | 2026-12-01 |
+| G-XP.7 | Full penalty -10 for the first blown-off task in a run, -20 for each further one; run ends at a task not blown off | one "-10" illustration; simplest "more if it continues" | 2026-12-01 |
+| G-XP.8 | Result of a blown-off task says so and gives applied and, while capped, full penalty | sources want warnings, give no rule | 2026-12-01 |
+| G-XP.9 | Award settled at finish, never revised; total has no floor; days are local days | simplest bookkeeping | 2026-12-01 |
+| G-XP.10 | Quiz XP clocks (QUIZ.6, QUIZ.8) count positive awards only | a penalty should not delay quizzes | 2026-12-01 |
+| G-XP.11 | Daily goal 40 XP until the learner changes it; no effect beyond display | method's baseline pace and school figure | 2026-12-01 |
+| G-XP.12 | Pace = XP of the last 28 local days / their weekdays (shorter span for new learners) | four whole weeks weigh every weekday equally | 2026-12-01 |
+| G-XP.13 | Completion date: unlearned topics' lesson XP x recent all-XP/lesson-XP ratio (2 without history), divided by recent XP per day; progress = learned share of course topics | simplest estimate that grows with review load | 2026-12-01 |
+| G-XP.14 | No leagues, leaderboards or streaks | single learner; streaks have no rules in any source | 2026-12-01 |

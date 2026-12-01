@@ -32,7 +32,7 @@ personalisation · `remediation` what happens after failure · `xp` effort accou
 
 - [x] **S3.graph** · [x] **S3.lessons** · [x] **S3.repetition** · [x] **S3.fire** ·
   [x] **S3.selection** · [x] **S3.reviews** · [x] **S3.quizzes** · [x] **S3.placement** ·
-  [x] **S3.speed** · [ ] **S3.remediation** · [ ] **S3.xp** · [ ] **S3.content**
+  [x] **S3.speed** · [x] **S3.remediation** · [x] **S3.xp** · [x] **S3.content**
 - [ ] **S3.cross** Read all areas together: consistent terms (`spec/method/glossary.md`), no
   contradictions, every gap in `spec/method/decisions.md`. Carry-overs: G-LES.5 vs content's
   pool-picking gap; GRAPH.23 needs fire to define derived weights; GRAPH gap 8 (conditionally
@@ -62,6 +62,19 @@ personalisation · `remediation` what happens after failure · `xp` effort accou
   record format must hold placed/conditional marks, all diagnostic answers and a paused
   diagnostic; whether diagnostic questions count as already answered (REV.6, G-LES.5); glossary
   terms: accuracy record, assessment answer, practice answer.
+  From S3.remediation/xp/content: SEL.5 must exclude a topic whose returned or remedial lesson
+  remediation already offers (REM.7, G-REM.2, outside SEL.4's places); REP.5 "first" lesson pass
+  vs REM.19 re-creating a schedule after lost credit; SEL.19 counter reset by returned/remedial
+  lessons; QUIZ.6/QUIZ.8 should cite XP.23 (positive awards only), say whether retakes and the
+  diagnostic's XP (XP.8) move the quiz counters; XP.27 progress set by the diagnostic vs book
+  "rises only on lessons"; G-XP.11 learner-editable daily goal vs the project's no-settings rule;
+  multistep tasks (CONT.30) have no owner area (serve, pass) or should be dropped; CONT.12 seeded
+  random pick on top of LES.10/24, REV.6-7; diagnostic questions now drawn from the last KP's
+  bank (G-CONT.10) and REV.6/LES.24 "already answered"; small banks (G-CONT.4) make G-REV.4 reuse
+  likelier; record format must hold XP award, band, answer times, penalty counters, daily goal;
+  glossary: waiting lesson, failed KP, plateau, returned lesson, remedial lesson, base XP, band.
+  spec/lesson-style.md contradicts the method (2.1 KP cap 4 vs 5, 2.6 >= 6 items vs 10, 3.5 no
+  intro images vs CONT.9, 5.2 first-two-items pair vs adaptive picking): fix it in I4.1/I6.
 
 ## Phase 4: Gap analysis (I)
 
@@ -103,3 +116,4 @@ Nothing yet.
 - 2026-12-01 S3.graph S3.lessons S3.repetition specs written (GRAPH.1-36, LES.1-25, REP.1-26; 31 gap rows in decisions.md). Lessons: KP passes at 2nd correct, fails at 4th wrong, any KP fail fails the lesson, no partial credit. Repetition: reps/memory/last per topic, interval ladder 1/7/14/30/60 days then doubling, due at memory <= 0.5. Departures worth the owner's skim: G-REP.7 (early-pass discount applies to passes only, the source discounts both), G-REP.2 (ladder from an informal reply), G-GRAPH.1 (key prerequisites must be ancestors), G-LES.7 (resume unfinished attempt). Cross-area doubts added to S3.cross.
 - 2026-12-01 S3.fire S3.selection S3.reviews specs written (FIRE.1-27, SEL.1-25, REV.1-27; 29 gap rows, 60 total). Fire: derived weight = explicit pair weight else strongest path product (G-FIRE.1), implicit raw credit = W x source raw credit, speed < 1 blocks incoming credit only, flow never creates a schedule. Selection: menu of up to 3 lessons and 3 reviews, greedy cover of due topics by knock-out, lesson forced after 3 reviews during a backlog, 24 h prerequisite throttle and 24 h wait after a failed review. Reviews: 3-5 questions, pass = 3 correct with the last two correct, stop when settled, q = fraction right. Owner skim: G-FIRE.1, G-SEL.1, G-SEL.6, G-REV.1. Doubts added to S3.cross.
 - 2026-12-01 S3.quizzes S3.placement S3.speed specs written (QUIZ.1-36, PLACE.1-34, SPEED.1-25; 43 gap rows, 103 total). Quizzes: due after 100 XP outside quizzes with >= 5 eligible topics, 10 questions one per topic, one clock at 90 s/question calibrated 60-120 s toward 80-85%, pass 0.8 else one retake; each answer is a repetition event. Placement: minimal-cover pool, ask the least-settled topic, stop when nothing can inform a topic at 0, balance >= 1 placed, (0,1) conditional, reps = balance; conditional credit lost on any failure at or above it, firm at first passed review or right quiz answer. Speed: per topic, max(0.5, accuracy/0.8), accuracy = mean of quiz and practice running averages spread by W, default 1, difficulty neutral. Owner skim: G-QUIZ.1, G-QUIZ.5, G-PLACE.4-6, G-PLACE.9, G-SPEED.1, G-SPEED.7. Doubts added to S3.cross.
+- 2026-12-01 S3.remediation S3.xp S3.content specs written (REM.1-28, XP.1-28, CONT.1-34; 34 gap rows, 137 total). Remediation: failed lesson waits 24 h, plateau = reach not above the previous attempt, then remedial reviews on scheduled key prerequisites; failed remedial review strips that topic's credit and brings its lesson back; no attempt cap. XP: lesson 4/KP, review 4, quiz 1.5/question, diagnostic 1/question; bands 1.5/1/0.75/0.25/0 from pass and wrong count; rushed = wrong under 15 s, 3 in a failed task = penalty -10 then -20 with newcomer ramp; goal 40/day. Content: banks >= 10 (warning below), seeded random pick, one solution per question, stepped questions = one answer, free response by value or sample points. Phase 3 area specs complete. Owner skim: G-REM.6, G-REM.7, G-XP.1, G-XP.4, G-XP.6, G-XP.11, G-CONT.8, G-CONT.9. Doubts added to S3.cross.
