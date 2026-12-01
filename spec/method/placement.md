@@ -193,7 +193,8 @@ its schedule back slowly, as for every learned topic (REV.24). [book p. 417; boo
 diagnostic on their current course, all diagnostic answers the learner has given on that course
 are replayed under PLACE.15 to PLACE.20 on the new graph and the new pool. If some pool topic may
 then be asked by PLACE.10, counting only scope topics with replayed balance 0 that no earlier
-diagnostic asked directly, the learner gets a supplemental diagnostic. [book p. 380; book p. 479; book p. 448–449; jm:the-math-academy-way-faq; gap: G-PLACE.17]
+diagnostic asked directly, the learner gets a supplemental diagnostic. Switching holistic mode on
+(GRAPH.40) widens the scope and is handled the same way. [book p. 380; book p. 479; book p. 448–449; jm:the-math-academy-way-faq; gap: G-PLACE.17]
 
 **PLACE.32** A supplemental diagnostic runs by the same rules as any diagnostic, starting from the
 replayed balances instead of 0 and asking only about topics not asked before; it usually needs no

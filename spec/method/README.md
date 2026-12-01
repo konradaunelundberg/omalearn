@@ -60,14 +60,17 @@ Record, per learner:
 - Speed: two accuracies per topic (SPEED.6).
 - XP: per finished task its nominal XP, band, award and finish time (XP.4, XP.10, XP.22); answer
   times (XP.13); the count of blown-off tasks and the current run (XP.15, XP.16).
-- The enrolled course (SEL.5). The daily goal, once set (XP.24).
+- The enrolled course (SEL.5), changed by promotion (GRAPH.37); holistic mode on or off per
+  course (GRAPH.40). The daily goal, once set (XP.24).
 - Multisteps: the XP since the last multistep was added (CONT.35), the waiting or open multistep
   with its answers so far (CONT.43, CONT.44), and the multisteps finished (CONT.46).
 - Leagues: whether the learner has opted out, and their tier (XP.29, XP.30). Showing and settling
   a league also needs the week XP of its other members (XP.31, XP.32), which one learner's record
   does not hold.
 
-Course pack: the core or supplemental mark (GRAPH.35), the mastery floor (GRAPH.33), modules
+Course pack: several courses over one graph, each with an optional next course, a promotion-only
+mark and a not-holistic mark (GRAPH.37, GRAPH.38, GRAPH.40); the core or supplemental mark on any
+topic of the graph (GRAPH.35), the mastery floor (GRAPH.33), modules
 (GRAPH.32), key prerequisites per KP (GRAPH.15), explicit weights (GRAPH.22), the four answer
 formats with select questions' drop-down blanks (CONT.22, CONT.42), typed answers with no value
 (CONT.26), optional wrong-answer notes per foreseen wrong answer (CONT.41); no separate diagnostic

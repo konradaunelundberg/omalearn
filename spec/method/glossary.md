@@ -46,8 +46,15 @@ these senses; where an area's own term list repeats one, the statement named her
 - **mastery floor**: topics outside a course treated as mastered for it; never reviewed or quizzed
   there (GRAPH.33, SEL.6, QUIZ.10).
 - **foundations**: ancestors of a course's topics outside the course and its floor (GRAPH.34).
-- **core / supplemental**: the two tiers of course topics (GRAPH.35); the first ranking tier of
-  lessons (SEL.17).
+- **core / supplemental**: the two kinds of topic, marked per graph topic and closed under
+  ancestors (GRAPH.35), with some of each in a course (GRAPH.41); the first ranking tier of lessons
+  (SEL.17).
+- **next course / promotion**: the course a course leads on to, and the move to it when the
+  enrolled course is complete (every topic learned) (GRAPH.37); a promotion-only course is entered
+  no other way (GRAPH.38).
+- **lower courses**: the courses that lead to a course through next-course links (GRAPH.39).
+- **holistic mode / holistic topics**: a course mode the learner switches on, adding lower-course
+  topics the course does not need, treated as foundations (GRAPH.40).
 
 ## Lessons and remediation
 

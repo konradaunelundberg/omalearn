@@ -10,7 +10,7 @@ Re-check every row of `spec/method/decisions.md` and every `gap:` in `spec/metho
 sources; restore any sourced behaviour a gap dropped or narrowed (spec first, then I tasks).
 One area per job; tick each when audited.
 
-- [ ] graph · [ ] lessons · [ ] repetition · [ ] fire · [ ] selection · [ ] reviews ·
+- [x] graph · [ ] lessons · [ ] repetition · [ ] fire · [ ] selection · [ ] reviews ·
   [ ] quizzes · [ ] placement · [ ] speed · [ ] remediation · [x] xp · [x] content
   (start with content, xp: CONT.35 multistep, CONT.40 feedback, XP.24 goal are named examples)
 
@@ -233,6 +233,26 @@ and I5.20 is the simulation.
   new `core/include/omalearn/multistep.h`, `core/src/model/multistep.cpp`,
   `core/src/runtime/`, `apps/`, i18n, tests and a fixture course with multisteps. Depends on
   I5.5, I5.6, I5.7, I5.9, I5.10, I5.13, I5.15, I5.17, I5.18.
+- [ ] **I5.33** Core marks over the whole graph (A1 audit; GRAPH.35, GRAPH.30, GRAPH.41): the core
+  closure covers every ancestor of a core topic, foundations and floor topics included, not only
+  the course's own topics (format-2 error, format-1 warning); a format-2 course of two or more
+  topics that is all core or all supplemental loads with a warning naming the course (format 1: no
+  warning). Files: `spec/course-format.md` (`core` row and validation list),
+  `core/src/course/validate.cpp`, `tests/core/course_tests.cpp`. Depends on I5.2.
+- [ ] **I5.34** Course sequences, promotion and holistic mode (A1 audit; GRAPH.37-40, PLACE.31,
+  G-GRAPH.14, G-GRAPH.15): a package that defines several courses over its one graph, each with an
+  optional next course, a promotion-only mark and a not-holistic mark (decide the shape in
+  `spec/course-format.md`; one-course packages load unchanged); validation of next-course links (no
+  cycle, a course of the graph); graph queries for lower courses and holistic topics; foundations
+  widened by the holistic topics while the mode is on, so the diagnostic scope, lesson candidates
+  and the foundation tier follow; completion and promotion in the reducer (on along the sequence,
+  none while test-prep mode is on once selection defines it, G-SEL.11); direct enrolment refused for
+  a promotion-only course; switching holistic mode on runs the PLACE.31 check. Record: one profile
+  per graph across its courses, the enrolled course, holistic mode per course. Screens: choosing a
+  course, switching holistic mode, the promotion shown. Files: `spec/course-format.md`,
+  `spec/record-format.md`, `spec/screens.md`, `core/src/course/`, `core/src/model/graph.cpp`,
+  `graph.h`, `core/src/runtime/`, `apps/`, i18n, tests and a fixture package with two courses.
+  Depends on I5.3, I5.10, I5.13, I5.14, I5.15, I5.17, I5.18.
 - [ ] **I5.20** Simulation (Owner request): a seeded whole-course run through the runtime
   with simulated learners at several accuracies (around 0.8 especially). Report: review load
   per lesson and storms from implicit penalties (REP.20, FIRE.9), from harsh quiz misses
@@ -316,7 +336,11 @@ A1 fidelity audit outcome (the sources decide; nothing here needs the owner):
 - content: multistep tasks restored (CONT.30, 35, 43-47, G-CONT.12, 18-20); per-wrong-answer
   notes restored, format-1 misconception notes shown (CONT.41, CONT.40, G-CONT.5, 16); select
   questions added (CONT.42); format-1 tolerance honoured (CONT.48). Code: I5.31, I5.32.
-- Still to audit: graph, lessons, repetition, fire, selection, reviews, quizzes, placement,
+- graph: course sequences with automatic promotion and promotion-only courses restored (GRAPH.37-38,
+  G-GRAPH.14); holistic mode restored (GRAPH.39-40, G-GRAPH.15); core marks now closed over the
+  whole graph with the per-course balance as a warning (GRAPH.35, GRAPH.41, G-GRAPH.12, G-GRAPH.16);
+  other G-GRAPH rows kept with sourced reasons. Code: I5.33, I5.34.
+- Still to audit: lessons, repetition, fire, selection, reviews, quizzes, placement,
   speed, remediation (the review-storm concern, REP.20/QUIZ.33/REV.27, goes to the I5.20
   simulation).
 
@@ -348,3 +372,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-01 I5.4 content formats (991a3c3): single-answer choice, exact numbers (fractions), new `expression` (12 sample points, optional forms) and `stepped` kinds, `served()`; format-2 errors for CONT.31/24/21/26/27, format-1 warnings (CONT.37-40); misconception notes no longer shown or recorded (CONT.40, may be revisited by A1); goldens unchanged. Q6-Q10 filed; A1 tracker added from the owner's factory.md.
 - 2026-12-01 A1 audit xp (committed separately, recovered from an interrupted job): daily goal setting (XP.24), weekly leagues XP.29-33 restored, G-XP.7/9/10/13 kept with sourced reasons; I5.9 widened, I5.30 filed.
 - 2026-12-01 A1 audit content: multisteps restored (CONT.30/35/43-47, G-CONT.12/18-20), wrong-answer notes (CONT.41, G-CONT.5/16), select questions (CONT.42, G-CONT.17), fixed option order per question (CONT.25, G-CONT.7), typed short answers (CONT.26), format-1 tolerance (CONT.48); SPEED.7, PLACE.28/30 touched; other G-CONT rows kept with reasons. I5.31, I5.32 filed; Q11 filed. Doubts: multistep 80% pass and 1.5 XP/question borrowed from quizzes; next multistep can be due at once after a long-waiting one; I5.31 must reconcile `text` caseSensitive/normalize with CONT.26 (see Q7, Q8).
+- 2026-12-01 A1 audit graph: restored course sequences and promotion (GRAPH.37-38; FAQ, book pp. 409/451, podcast 4-1), holistic mode (GRAPH.39-40; book p. 457, FAQ) with PLACE.31 widened, core marks closed over all ancestors plus a balance warning (GRAPH.35, GRAPH.41, GRAPH.30); G-GRAPH.12 changed, G-GRAPH.14-16 added, G-GRAPH.1-11/13 kept with sourced reasons; glossary and README contract needs updated. I5.33, I5.34 filed. Test-prep mode (G-SEL.11) left for the selection audit; GRAPH.37 only refers to it.
