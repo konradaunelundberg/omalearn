@@ -51,8 +51,11 @@ applied to a starting state of
 `reps` = 0 and `memory` = 0 with the lesson's own pass and quality; so the lesson's quality and
 the learner's speed set the first interval. [book p. 410; jm:the-math-academy-way-faq; gap: G-REP.1]
 
-**REP.7** Schedules span the learner's whole knowledge profile: a topic stays scheduled for
-review after the learner moves to another course. [book p. 409; jm:the-math-academy-way-faq]
+**REP.7** Schedules span the learner's whole knowledge profile on one graph (GRAPH.3): a topic
+stays scheduled for review after the learner moves to another course of the same graph. A
+graph the learner is not taking a course of keeps its schedules as they are; none of its topics
+is offered until the learner takes a course of that graph again, and then the usual due rules
+apply. [book p. 409; jm:the-math-academy-way-faq; gap: G-REP.11]
 
 ### Interval and memory
 
@@ -200,6 +203,18 @@ mechanism for the trigger is described.
 **G-REP.10** Thresholds on `reps` for showing baseline versus full mastery. Not given. Default
 chosen: none in this area (REP.25). Why: display only; nothing in the method's decisions uses it.
 
+**G-REP.11** Learners who use more than one graph. The sources assume a single graph holding every
+course, so one profile covers all of a learner's courses, and reviews of an earlier course go on
+in the background, mostly cleared implicitly by later courses that build on it. They say nothing
+about separate graphs that share no topics. Default chosen: each graph is a world of its own,
+with its own profile (GRAPH.3); everything the method says about earlier courses (REP.7,
+FIRE.17, SEL.8, QUIZ.10) applies to courses of the same graph; a graph not being studied keeps
+its schedules and offers nothing until the learner comes back to it, when overdue topics are
+handled by the ordinary rules (REP.10, REP.22, SEL.8). Why: with no shared topics or links,
+nothing in one graph can credit the other, so mixing its reviews into an unrelated course's
+menu is a mechanism the sources never describe; courses meant to build on one another belong
+in one graph, as the sources intend. A learner-wide menu over several graphs is left open.
+
 ## Tests
 
 Unless stated, speed 1, `reps` and `memory` from the stated state, times in days.
@@ -215,8 +230,10 @@ Unless stated, speed 1, `reps` and `memory` from the stated state, times in days
 - REP.6: a perfect lesson at time 0 gives `reps` 1, `memory` 1, due at day 1; a lesson passed with
   `q` 0.6 gives `reps` 0.6, `memory` 0.6, due at day log2(1.2) ≈ 0.263; at speed 3 a perfect lesson
   gives `reps` 3 and due at day 14.
-- REP.7: after the learner switches course, a topic from the old course still becomes due on
-  schedule.
+- REP.7: after the learner switches to another course of the same graph, a topic from the old
+  course still becomes due on schedule and is offered; while the learner takes a course of a
+  different graph, no topic of the first graph is offered, and on the learner's return a topic
+  whose due date passed meanwhile is due.
 - REP.8: interval(0) = interval(1) = 1; interval(2) = 7; interval(5) = 60; interval(7) = 240;
   interval(2.5) = 7 · 2^0.5 ≈ 9.90; interval(1.5) = 7^0.5 ≈ 2.65.
 - REP.9: `reps` 2, `memory` 1, `last` 0: current memory at day 7 is 0.5, at day 14 is 0.25, at

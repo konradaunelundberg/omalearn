@@ -31,7 +31,8 @@ these senses; where an area's own term list repeats one, the statement named her
 - **learned**: the lesson was passed, or a diagnostic placed or conditionally placed the topic, or it
   is on the mastery floor; stops only on lost credit (GRAPH.12, PLACE.29, REM.16).
 - **knowledge frontier**: topics not learned but ready (GRAPH.11).
-- **knowledge profile**: the learner's state for every topic of the graph (GRAPH.3).
+- **knowledge profile**: the learner's state for every topic of one graph; a learner has one per
+  graph used, and graphs share nothing (GRAPH.3, REP.7).
 - **course**: a set of topics drawn from the graph (GRAPH.2). **Enrolled course**: the one course
   the learner is taking now (selection terms; SEL.5).
 - **hole**: a topic missing from a course on a prerequisite path between two of its topics

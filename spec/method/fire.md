@@ -93,9 +93,9 @@ effective weights do not depend on the learner (FIRE.8). [jm:individualized-spac
 included, is untouched. Any weight above 0 is applied, however small; small credit still moves
 the next due date later even when it cannot clear a due review. [book p. 413; jm:the-math-academy-way-faq; gap: G-FIRE.7]
 
-**FIRE.17** Receivers span the learner's whole knowledge profile, including topics of earlier
-courses and topics joined to the source only by a weight between equivalent topics of different
-courses (GRAPH.27). [book p. 368–369, 409; jm:the-math-academy-way-faq]
+**FIRE.17** Receivers span the learner's whole knowledge profile on the graph, including topics
+of earlier courses of that graph and topics joined to the source only by a weight between equivalent topics of different
+courses (GRAPH.27). Separate graphs never credit each other (REP.7). [book p. 368–369, 409; jm:the-math-academy-way-faq]
 
 ### Learning speed below 1
 

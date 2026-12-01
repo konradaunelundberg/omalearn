@@ -114,7 +114,7 @@ stepped question (CONT.27) or rewritten. [jm:math-academy-podcast-4-part-2; jm:m
 **CONT.18** Each question has one full worked solution, written to the same standard as a worked
 example (CONT.6). It is the same whatever the learner answered and is shown after every graded
 answer, right or wrong (LES.8, REV.11; at the end of a quiz, QUIZ.20). Content has no separate
-message per wrong answer. [book p. 165; book p. 428;
+message per wrong answer; a format-1 pack's per-answer notes are dropped (CONT.40). [book p. 165; book p. 428;
 jm:the-biggest-lever-you-can-pull-to-make-learning-fun-is-to-not-overwhelm-the-learner;
 jm:the-math-academy-way-faq; gap: G-CONT.5]
 
@@ -129,7 +129,7 @@ the learner. The learner's only input is an answer to a question. [book p. 466; 
 
 **CONT.21** Every question is graded by the engine as right or wrong from the learner's answer
 alone. No question is graded by the learner themselves, and none asks for the learner's working.
-[book p. 466; jm:the-biggest-lever-you-can-pull-to-make-learning-fun-is-to-not-overwhelm-the-learner;
+Format-1 packs: CONT.38. [book p. 466; jm:the-biggest-lever-you-can-pull-to-make-learning-fun-is-to-not-overwhelm-the-learner;
 jm:the-math-academy-way-faq]
 
 **CONT.22** A question uses one of three answer formats: multiple choice, free response, or
@@ -141,7 +141,7 @@ do neither and typing the answer would be a burden (long or bulky answers); a co
 [jm:math-academy-podcast-7-part-1]
 
 **CONT.24** A multiple-choice question has at least 2 options and exactly one right option. The
-method fixes no option count. [gap: G-CONT.6]
+method fixes no option count. Format-1 packs: CONT.38. [gap: G-CONT.6]
 
 **CONT.25** The position of the right option cannot be predicted: each time a multiple-choice
 question is shown, its options are put in an order drawn from the session seed. [book p. 436;
@@ -186,7 +186,7 @@ book p. 218; book p. 288; book p. 448]
 worked example or an empty bank, a question has no solution or no right answer, or a
 multiple-choice question does not have exactly one right option. The numeric guidelines of this
 area (KP count, bank size, question length, answer size) are authoring warnings only.
-[gap: G-CONT.11]
+Format-1 packs: CONT.36. [gap: G-CONT.11]
 
 **CONT.32** Content is judged by learners' results at the level of topic, KP and question. When
 more than a small share of learners fail somewhere (the yardsticks are in LES.25), the content is
@@ -206,6 +206,33 @@ jm:what-is-the-limiting-factor-to-producing-more-courses-more-quickly]
 **CONT.35** Multistep tasks (CONT.30) are not served: no area offers them as a task, and they give
 no repetition events, XP or speed answers. A pack holding them still loads.
 [jm:the-future-of-multistep-tasks-on-math-academy; gap: G-CONT.12]
+
+### Older course packs (format 1)
+
+**CONT.36** A pack in the older course format 1 keeps loading when it breaks the rules listed in
+CONT.37–CONT.40: each such break is a load warning naming the item, not an error, and is handled
+as those statements say. Every other rule of CONT.31 still fails the load, including a KP left with
+no question that can be served. A pack in any later format is held to CONT.18, CONT.21, CONT.24,
+CONT.31 and GRAPH.16 in full. [gap: G-CONT.13]
+
+**CONT.37** In a format-1 pack, a KP with no worked example runs without one: its questions follow
+the screen before it directly. A question with no solution shows, once graded, only whether the
+answer was right and what the right answer is. [jm:the-biggest-lever-you-can-pull-to-make-learning-fun-is-to-not-overwhelm-the-learner;
+gap: G-CONT.13]
+
+**CONT.38** In a format-1 pack, a question graded by the learner and a multiple-choice question with
+more than one right option are never served, as with CONT.35: no task asks them, they are not part
+of their KP's bank (so not counted by CONT.13), and they give no repetition events, XP or speed
+answers. [book p. 466; jm:the-math-academy-way-faq; gap: G-CONT.14]
+
+**CONT.39** In a format-1 pack, a KP of a topic with direct prerequisites may list no key
+prerequisites. Every rule that reads key prerequisites treats its list as empty: a plateau on that
+KP creates no remedial review (REM.11), and the waiting lesson returns once the 24-hour pause and
+readiness of REM.15 hold. [book p. 467; gap: G-CONT.15]
+
+**CONT.40** In a format-1 pack, a note written for a particular wrong answer (a misconception
+message) is never shown; after a graded answer the learner sees the question's one solution as
+CONT.18 says, whatever the answer was. [book p. 165; book p. 428; gap: G-CONT.16]
 
 ## Gaps
 
@@ -265,6 +292,31 @@ rolled out, with no rule for when one is served, how it passes or what it credit
 not served (CONT.35). Why: any serving or scoring rule would be a new mechanism; quizzes already
 give mixed practice across topics. (listed in decisions.md)
 
+**G-CONT.13** What happens to older (format 1) packs that break the structure rules. Sources:
+silent; the project requires old packs to keep loading. Default chosen: warnings, not errors; a KP
+without a worked example goes straight to its questions; a question without a solution shows right
+or wrong and the right answer. A KP with nothing servable still fails. Why: the least the engine
+can do and still run the pack; the sources ask at minimum for feedback on whether an answer was
+right. (listed in decisions.md)
+
+**G-CONT.14** Self-graded and multi-answer questions in format-1 packs. Sources: every answer is
+checked by the system, one right or wrong result per question. Default chosen: loaded with a
+warning, never served, no credit, as multistep tasks (CONT.35). Why: neither yields an
+engine-graded right or wrong answer; any partial-credit or self-rating rule would be a new
+mechanism. (listed in decisions.md)
+
+**G-CONT.15** Format-1 KPs that list no key prerequisites although their topic has prerequisites.
+Sources: every KP has key prerequisites, used to target remediation. Default chosen: treat the list
+as empty; a plateau gives no remedial reviews and the lesson returns on time and readiness alone.
+Why: guessing key prerequisites (for example all direct prerequisites) would invent links the
+author did not make. (listed in decisions.md)
+
+**G-CONT.16** Per-answer misconception notes in format-1 packs. Sources: feedback is the full
+worked solution after every answer, right or wrong; no per-answer message is described, and
+feedback that adapts to the learner is set against the method. Default chosen: dropped with a load
+warning. Why: the full solution already shows what to do differently next time, and showing notes
+by answer would add a mechanism the sources do not have. (listed in decisions.md)
+
 ## Tests
 
 - CONT.1: given a course pack, then every topic has one lesson with an introduction and at least one
@@ -303,12 +355,12 @@ give mixed practice across topics. (listed in decisions.md)
 - CONT.19: a question screen in any task shows no hint and no alternative explanation.
 - CONT.20: given the same content and the same answers, the same screens and texts are shown.
 - CONT.21: every question type in a course pack is graded by the engine to right or wrong; a pack
-  with a self-graded question fails to load.
+  with a self-graded question fails to load (in a format-1 pack: CONT.38).
 - CONT.22: given one question of each format, then each loads and is graded right or wrong.
 - CONT.23: authoring review: a free-response question has no options; a multiple-choice question's
   right option cannot be found by substituting each option back into the problem.
 - CONT.24: a multiple-choice question with 2 options loads; one with 1 option or with two right
-  options fails to load.
+  options fails to load (in a format-1 pack the two-right one loads with a warning: CONT.38).
 - CONT.25: given one question shown under many seeds, the right option appears in every position.
 - CONT.26: expected 1/2: answers 0.5 and 2/4 are right, 0.51 is wrong; expected x^2 + 2x: answer
   x(x + 2) is right; with a required form that lists only x^2 + 2x, answer x(x + 2) is wrong.
@@ -328,3 +380,17 @@ give mixed practice across topics. (listed in decisions.md)
 - CONT.34: no task offers a "skip, I know this" choice, a timed fact drill, or a coding question.
 - CONT.35: given a pack with a multistep task, then it loads, and no menu over any learner state
   offers the multistep task.
+- CONT.36: a format-1 pack with a KP lacking a worked example loads with one warning naming it; the
+  same pack in a later format fails to load; a format-1 KP whose only questions are self-graded
+  fails to load.
+- CONT.37: in a format-1 pack, a lesson on a KP with no worked example shows its first question
+  with no example screen before it; a question with no solution, answered wrong, shows "wrong" and
+  the right answer and nothing else.
+- CONT.38: a format-1 KP with 8 engine-graded questions, 1 self-graded and 1 with two right options
+  loads with 2 warnings; over many seeds and tasks only the 8 are ever asked; CONT.13 counts a bank
+  of 8.
+- CONT.39: a format-1 topic T with prerequisite P, KP2 listing no key prerequisite: T plateaus at
+  KP2; then no remedial review is created, and T's lesson returns 24 hours after the last failure
+  while T is ready.
+- CONT.40: a format-1 question with a note for wrong option B, answered B, then shows the same
+  solution as when answered right, and not the note; the pack loads with a warning.

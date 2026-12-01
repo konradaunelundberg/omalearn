@@ -257,7 +257,8 @@ helpers. Default chosen: nothing. Why: no engine action is described. (listed in
 - REM.14: given a remedial review on P that is not due, when it passes, then P's schedule is
   updated as an early event (REP.15).
 - REM.15: given a plateau with remedial reviews on P and Q, when P's passes after 2 hours and Q's
-  passes after 30 hours, then T returns at 30 hours, not at 24.
+  passes after 30 hours, then T returns at 30 hours, not at 24. Given a plateau on a format-1 KP
+  with no key prerequisites (CONT.39), then T returns at 24 hours if it is ready.
 - REM.16: given B→P and P→X both learned, when a remedial review on P from a plateau fails, then
   P has no schedule and is not learned, and X keeps its schedule and stays learned.
 - REM.17: given P lost credit by REM.16 and P's prerequisites learned, then P's lesson is on the

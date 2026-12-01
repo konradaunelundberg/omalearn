@@ -201,13 +201,13 @@ and I5.20 is the simulation.
 Format: `- [ ] Q<n> (from I<task>) <statement id>: <question>`; the spec agent answers
 by changing the spec and ticking the question.
 
-- [ ] Q1 (from I4.1) GRAPH.2, REP.7, FIRE.17, SEL.8, QUIZ.10: these assume one profile per
+- [x] Q1 (from I4.1) GRAPH.2, REP.7, FIRE.17, SEL.8, QUIZ.10: these assume one profile per
   learner across courses on one graph. OmaLearn keeps one record per course, and each pack is
   its own graph, so topic ids are not shared between packs. Does the method conform when each
   course pack is a separate graph and profile, so that "earlier courses" exist only inside one
   pack? Or must a learner-wide profile over a shared graph be built? The plan (I5.2 to I5.20)
   assumes the first, and leaves the second for a later phase.
-- [ ] Q2 (from I4.1) CONT.31, CONT.21, CONT.24, CONT.18, GRAPH.16: existing format-1 packs
+- [x] Q2 (from I4.1) CONT.31, CONT.21, CONT.24, CONT.18, GRAPH.16: existing format-1 packs
   break several of these. They have KPs without a worked example, items without a solution,
   `selfrated` items, multi-answer `choice`, KPs without key prerequisites, and
   `misconceptions` feedback. The project rule says old packs keep loading. Should the spec
@@ -223,6 +223,7 @@ Not blocking; defaults chosen, skim and overrule if wanted (from S3.cross):
 - Daily goal fixed at 40 XP with no setting (XP.24, G-XP.11); the sources let learner/parent/teacher change it.
 - Multistep tasks dropped (CONT.35, G-CONT.12).
 - Implicit penalties lower memory (REP.20, sourced) and may cause review storms; one wrong quiz answer = raw credit -1 plus a remedial review (QUIZ.33, REV.27), may be harsh. A simulation in Phase 5 should check both.
+- Format-1 packs: authored per-wrong-answer `misconceptions` feedback is dropped (CONT.40, G-CONT.16); the sources show only the one full solution. Self-graded items are never served (CONT.38).
 
 ## Log
 
@@ -240,3 +241,4 @@ Not blocking; defaults chosen, skim and overrule if wanted (from S3.cross):
 - 2026-12-01 S3.remediation S3.xp S3.content specs written (REM.1-28, XP.1-28, CONT.1-34; 34 gap rows, 137 total). Remediation: failed lesson waits 24 h, plateau = reach not above the previous attempt, then remedial reviews on scheduled key prerequisites; failed remedial review strips that topic's credit and brings its lesson back; no attempt cap. XP: lesson 4/KP, review 4, quiz 1.5/question, diagnostic 1/question; bands 1.5/1/0.75/0.25/0 from pass and wrong count; rushed = wrong under 15 s, 3 in a failed task = penalty -10 then -20 with newcomer ramp; goal 40/day. Content: banks >= 10 (warning below), seeded random pick, one solution per question, stepped questions = one answer, free response by value or sample points. Phase 3 area specs complete. Owner skim: G-REM.6, G-REM.7, G-XP.1, G-XP.4, G-XP.6, G-XP.11, G-CONT.8, G-CONT.9. Doubts added to S3.cross.
 - 2026-12-01 S3.cross spec made consistent: spec/method/glossary.md added (placement "reach" renamed "span"); all carry-over doubts resolved in place (new LES.26 shared question history, SEL.26 menu slots for diagnostic/quiz/remedial tasks, CONT.35 no multistep tasks; G-REV.8 retired; new gaps G-LES.9, G-SEL.12, G-CONT.12); all waits 24 h; "Contract needs" list for record/course format and spec/lesson-style.md fixes in spec/method/README.md (for I4.1). Owner skim items under Owner. Doubts for I: FIRE.18 flips often at speed ~1, post-diagnostic review backlog, LES.26 needs record support.
 - 2026-12-01 I4.1 gap analysis in cleanroom/gap-analysis.md (5999d1f): graph, lessons, content change; repetition, fire, selection, reviews, quizzes, placement, speed (new), remediation, xp rewrite; runtime shell keeps. Contract changes: course format 2, record version 2 (v1 replays), screens version 2, lesson-style fixes. 20 Phase 5 tasks (I5.1-I5.20: new pure modules beside the old, then one reducer, switch-over, removal, simulation). Q1 (one profile per course vs shared graph) and Q2 (format-1 packs: warnings vs errors, unserved items) filed for the spec agent.
+- 2026-12-01 Q1 Q2 answered. Q1: one profile per graph, separate graphs share no state and never credit each other; "earlier courses" = earlier courses of the same graph; an unstudied graph keeps its schedules and offers nothing (REP.7, GRAPH.2, FIRE.17, SEL.8, QUIZ.10, glossary; G-REP.11). Plan I5.2-I5.20 stands. Q2: format-1 packs load with warnings (CONT.36-40): missing example/solution tolerated, selfrated and multi-answer items never served, no key prerequisites = no remedial reviews (REM.15 waits on time and readiness), misconception notes dropped; a KP with nothing servable still fails (G-CONT.13-16). Doubts for I: check whether any real format-1 pack has a KP with only selfrated/multi-answer items (would stop loading); one-course packs leave GRAPH.33's mastery floor without lower-course topics.

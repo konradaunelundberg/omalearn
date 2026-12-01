@@ -37,7 +37,8 @@ neither is derived from the other. [book p. 69; book p. 78; jm:individualized-sp
 
 **GRAPH.2** A course is a set of topics drawn from the one graph. Courses may share topics. A
 learner's state is held per topic, so a topic learned while taking one course counts as learned
-in every other course that contains it. [book pp. 72–73; book p. 471; book p. 474]
+in every other course that contains it. Courses of different graphs share no topics and so no
+state (REP.7). [book pp. 72–73; book p. 471; book p. 474]
 
 **GRAPH.3** A learner's knowledge profile is one state per topic of the graph. The method keeps no
 state per combination of topics (no enumeration of knowledge states). [book p. 474; book pp. 502–503]
@@ -94,7 +95,7 @@ topic. [book p. 75; book p. 301; book p. 474]
 
 **GRAPH.16** A knowledge point of a topic that has at least one direct prerequisite lists one or
 more key prerequisites. A knowledge point of a topic with no direct prerequisites may list none.
-[book p. 75; jm:how-math-academy-creates-its-knowledge-graph; gap: G-GRAPH.2]
+Format-1 packs: CONT.39. [book p. 75; jm:how-math-academy-creates-its-knowledge-graph; gap: G-GRAPH.2]
 
 **GRAPH.17** A key prerequisite may be a direct prerequisite of the knowledge point's topic or an
 ancestor several links further back; it must be one or the other. A key prerequisite that is
@@ -249,7 +250,8 @@ topic shows up as new topics that the learner meets again.
 - GRAPH.1: given a graph where A is a direct prerequisite of B and no weight is set, when the
   weight of (B, A) is read, then it is 0 (prerequisite link and weight are independent).
 - GRAPH.2: given courses C1 = {A, B} and C2 = {B, D} and a learner who passed B in C1, when the
-  learner takes C2, then B is learned there.
+  learner takes C2, then B is learned there. Given C3 = {B'} in a different graph, passing B in C1
+  leaves B' not learned.
 - GRAPH.3: given a graph of n topics, when a new learner's profile is created, then it has exactly
   n entries, one per topic.
 - GRAPH.4: given a topic, when its lesson is loaded, then there is exactly one lesson with an
@@ -273,7 +275,8 @@ topic shows up as new topics that the learner meets again.
 - GRAPH.15: given KP 1 of T keyed to A and KP 2 keyed to B, when KP 2 is inspected, then its key
   prerequisites are {B} only.
 - GRAPH.16: given T with a direct prerequisite and a KP with no key prerequisite, then the graph is
-  rejected; given a topic with no prerequisites and KPs with no key prerequisites, it is accepted.
+  rejected; given a topic with no prerequisites and KPs with no key prerequisites, it is accepted;
+  the first case in a format-1 pack is accepted with a warning (CONT.39).
 - GRAPH.17: given A→B→C and a KP of C keyed to A, then accepted; keyed to an unrelated topic Z,
   then rejected.
 - GRAPH.18: given A→B→C, a KP of C keyed to A, and a learner with B learned but A reset to not

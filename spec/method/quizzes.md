@@ -64,8 +64,8 @@ advises starting a quiz only when there is time to finish it. [book p. 467; jm:t
 
 ### Which topics and questions
 
-**QUIZ.10** A topic is eligible for a quiz when it has a schedule (REP.5), from any course in the
-learner's profile, is not on the mastery floor of the enrolled course (GRAPH.33), and got its
+**QUIZ.10** A topic is eligible for a quiz when it has a schedule (REP.5), from any course of the
+enrolled course's graph (REP.7), is not on the mastery floor of the enrolled course (GRAPH.33), and got its
 schedule at least 24 hours before the quiz is started. [book p. 293, 403, 415; jm:the-math-academy-way-faq; jm:frequent-low-stakes-quizzes-are-such-a-powerful-learning-tool; gap: G-QUIZ.6]
 
 **QUIZ.11** A topic does not need an explicit review before it can appear on a quiz; implicit
@@ -270,7 +270,7 @@ exists; the `speed` area owns topic difficulty.
 - QUIZ.9: a quiz on the menu for a week without being started stays unstarted, produces no events
   and no remedial reviews.
 - QUIZ.10: a topic whose lesson was passed 2 hours before the quiz starts is never drawn; one
-  passed 25 hours before can be; a mastery-floor topic never is.
+  passed 25 hours before can be; a mastery-floor topic never is; a topic of another graph never is.
 - QUIZ.11: a topic learned 3 days ago with no review yet can be drawn.
 - QUIZ.12: with 20 eligible topics of which 15 were learned before the previous quiz, those 15 are
   drawn with the same probability as the other 5.
