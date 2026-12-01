@@ -55,8 +55,8 @@ speed or past results, the topic's measured difficulty, or how long the task end
 3-KP lesson, 16 for a 4-KP lesson. A re-attempt has the same nominal XP as the first attempt.
 [book p. 49; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures; gap: G-XP.1]
 
-**XP.6** A review's nominal XP is 4, the same for a scheduled review, a remedial review and a
-review after a quiz (REV.3, REV.4, REV.27). [jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures; gap: G-XP.1]
+**XP.6** A review's nominal XP is 4, the same for a scheduled review, a remedial review, a
+review after a quiz and an early review (REV.3, REV.4, REV.27). [jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures; gap: G-XP.1]
 
 **XP.7** A quiz's nominal XP is 1.5 per question, rounded to the nearest whole number with halves
 rounded up: 15 for a 10-question quiz (QUIZ.14), 8 for 5 questions. A retake (QUIZ.27) is worth

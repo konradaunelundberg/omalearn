@@ -133,7 +133,8 @@ these senses; where an area's own term list repeats one, the statement named her
 - **review period**: the reviews-only phase from a course's completion to its passed final exam
   (SEL.31).
 - **review**: a task testing one learned topic with no teaching (REV.1).
-- **scheduled review**: a review served because its topic is due (REV.2, SEL.16).
+- **scheduled review**: a review served to clear a due topic, on it or on a topic that knocks it
+  out (REV.2, SEL.16). Reviews are scheduled, remedial or early (REV.3).
 - **remedial review**: a review served after a plateau (REM.11) or a missed quiz question (REV.27).
 - **answer sequence**: a review's answers in order; the outcome depends on it (REV.15 to REV.17).
 - **quiz / original quiz**: a timed mixed test; an original one is served when due (QUIZ.6, QUIZ.13).

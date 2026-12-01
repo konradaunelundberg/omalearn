@@ -10,7 +10,7 @@ Re-check every row of `spec/method/decisions.md` and every `gap:` in `spec/metho
 sources; restore any sourced behaviour a gap dropped or narrowed (spec first, then I tasks).
 One area per job; tick each when audited.
 
-- [x] graph · [x] lessons · [x] repetition · [x] fire · [x] selection · [ ] reviews ·
+- [x] graph · [x] lessons · [x] repetition · [x] fire · [x] selection · [x] reviews ·
   [ ] quizzes · [ ] placement · [ ] speed · [ ] remediation · [x] xp · [x] content
   (start with content, xp: CONT.35 multistep, CONT.40 feedback, XP.24 goal are named examples)
 
@@ -303,8 +303,10 @@ and I5.20 is the simulation.
   lessons. Close lessons (same module or `interferesWith`, against lessons on the menu or passed
   within 3 days) go last when places are filled. No promotion while test-prep mode is on. Screens
   for marking topics and the mode switch; `spec/record-format.md`, `spec/screens.md`, both i18n
-  folders, tests. Depends on I5.10, I5.13, I5.34. SEL.31 (review period) is out of scope until the
-  quizzes audit defines final exams.
+  folders, tests. Early reviews are a third review kind (REV.3): marked early on the menu and in
+  the record, run by the ordinary review rules (REV.4-REV.18), priced as early events (REV.21),
+  worth 4 XP (XP.6), and a failed one never brings back the lesson (REV.24). Depends on I5.10,
+  I5.13, I5.34. SEL.31 (review period) is out of scope until the quizzes audit defines final exams.
 
 ## Phase 6: Sweep (I)
 
@@ -431,10 +433,17 @@ A1 fidelity audit outcome (the sources decide; nothing here needs the owner):
   first); a reviews-only period before a course's final exam specified, waiting on the quizzes
   audit (SEL.31, G-SEL.14); related lessons spread by module and confusion marks over 3 days
   (SEL.24, G-SEL.10 changed); G-SEL.1-9 and 12 kept with sourced reasons. Code: I5.37.
-- Still to audit: reviews, quizzes, placement, speed, remediation. Carried from selection:
+- reviews: early reviews (test-prep mode, review period) are now a third review kind under the
+  same rules (REV.2-4, REV.21, REV.24, G-REV.6-7 widened; XP.6, glossary aligned); G-REV.1-5 and
+  9-11 kept with sourced reasons (the sources give order, "not just once", guessing, 3-5 questions
+  and a retry delay, never a threshold, stop rule, KP weighting or delay length). No source mixes
+  confusable topics inside a review (one topic per review, book pp. 279, 413), so that part of the
+  selection carry-over goes to quizzes only. Code: I5.37 widened.
+- Still to audit: quizzes, placement, speed, remediation. Carried from selection:
   quizzes must specify final exams and midterms (SEL.31, GRAPH.37 hold depend on them; synthetic
-  exams spread across modules); reviews must acknowledge early reviews (SEL.30, REV.2) and back
-  the `interferesWith` mixing of confusable topics in reviews and quizzes; speed: throttle
+  exams spread across modules) and check the `interferesWith` mixing of confusable topics in
+  quizzes; remediation: REM.13 holds a quiz follow-up review 24 hours after a failed review of the
+  same topic although the sources say "immediately" (G-REM.8); speed: throttle
   loosening by accuracy is a plan only; placement: FAQ "clean slate" reset. The
   review-storm concern (REP.20/QUIZ.33/REV.27) goes to the I5.20 simulation.
 
@@ -472,3 +481,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-01 A1 audit repetition: early discount covers fails (REP.15-16, G-REP.7 changed); reviews across graphs (REP.7, SEL.8, REV.21, FIRE.22; G-REP.11 reversed); mastery shading restored (REP.27, G-REP.10); REP.13 adds remedial and multistep events; G-REP.1-6/8/9 kept with sourced reasons. I5.5 widened, I5.36 filed.
 - 2026-12-01 A1 audit fire: knock-outs need W = 1 and partial credit leaves a due topic due (FIRE.25, new FIRE.28, G-FIRE.8; book p. 413); FIRE.10 covers every REP.13 event (G-FIRE.5 widened); G-FIRE.1-7 kept; SEL.10/11/16 tests and REP.20 aligned; I5.7, I5.13 widened
 - 2026-12-01 A1 audit selection: gravity (SEL.27-28, G-SEL.11 reversed), test-prep mode (SEL.29-30, G-SEL.13), review period before final exams (SEL.31, G-SEL.14, inactive until quizzes audit), non-interference by module/confusion marks over 3 days (SEL.24, G-SEL.10 changed); SEL.14/17/18/22/23/25 widened, GRAPH.37 holds; G-SEL.1-9/12 kept with sourced reasons. I5.37 filed.
+- 2026-12-01 A1 audit reviews: early reviews of test-prep mode and the review period made a third review kind under the same rules (REV.2-4, REV.21, REV.24; G-REV.6-7 widened; glossary, XP.6 aligned); G-REV.1-5/9-11 kept with sourced reasons; no source mixes confusable topics inside a review. I5.37 widened.

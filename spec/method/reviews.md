@@ -16,6 +16,8 @@ Terms used here:
   covered by other work.
 - **Remedial review**: a review served as a response to a failure elsewhere (a plateau on a lesson,
   REM.9, or a missed quiz question), whether or not its topic is due.
+- **Early review**: a review served on a topic that is not yet due to keep a course fully fresh,
+  in test-prep mode or a course's review period (SEL.30).
 
 Every term is defined once in `glossary.md`.
 - **Answer sequence**: the review's answers in the order given, each right (✔) or wrong (✖).
@@ -29,14 +31,17 @@ learned (one with a schedule, REP.5). It teaches nothing new; it asks the learne
 topic. [book p. 415; jm:the-math-academy-way-faq; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures]
 
 **REV.2** An explicit review is the fallback for a due topic that other work could not cover;
-deciding that is `selection` and `fire` (REP.11). Once a review is served, this area runs it.
-[book p. 405, 421; jm:the-math-academy-way-faq]
+deciding that is `selection` and `fire` (REP.11), and the review chosen may be on a newer topic
+not yet due that knocks the due one out (SEL.16). Early reviews (SEL.30) are the one other way a
+review is offered from the schedule. Once a review is served, this area runs it.
+[book p. 405, 409, 410, 421; jm:the-math-academy-way-faq]
 
-**REV.3** Reviews come in two kinds: scheduled and remedial. Remedial reviews are triggered by the
-`remediation` area (on key prerequisites after a plateau, REM.11) and by a missed quiz question
-(REV.27). [book p. 300, 404–405, 417, 467; jm:the-math-academy-way-faq]
+**REV.3** Reviews come in three kinds: scheduled, remedial and early. Remedial reviews are
+triggered by the `remediation` area (on key prerequisites after a plateau, REM.11) and by a missed
+quiz question (REV.27); early reviews by test-prep mode or a review period (SEL.30).
+[book p. 300, 404–405, 409, 417, 451, 467; jm:the-math-academy-way-faq]
 
-**REV.4** Both kinds run by the same rules for question choice, length, pass and fail
+**REV.4** All three kinds run by the same rules for question choice, length, pass and fail
 (REV.5–REV.18); they differ only in why they were served and in what a failure leads to
 (REV.24–REV.25). [gap: G-REV.7]
 
@@ -110,8 +115,8 @@ last answer. [book p. 252, 372–373; jm:individualized-spaced-repetition-in-hie
 the review applies no extra reward or penalty of its own. Its flow to other topics is `fire`, and
 its effect on learning speed is `speed`. [book p. 263, 364–365, 370–371; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures; jm:math-academy-podcast-6-part-3]
 
-**REV.21** A review on a topic that is not yet due, including any remedial review, is an ordinary
-event: its credit, pass or fail, is discounted as early by REP.15 and REP.16.
+**REV.21** A review on a topic that is not yet due, including any remedial or early review, is an
+ordinary event: its credit, pass or fail, is discounted as early by REP.15 and REP.16.
 [book p. 410, 413; jm:the-math-academy-way-faq; gap: G-REV.7]
 
 **REV.22** A review the learner leaves unfinished produces no event. It is kept, and resumes where
@@ -124,10 +129,11 @@ passed since its last answer; meanwhile the learner goes on with other tasks. Th
 fresh questions by REV.7. The topic is usually still due during the wait (REP.22).
 [book p. 313, 417; jm:the-math-academy-way-faq; gap: G-REV.5]
 
-**REV.24** A failed scheduled review never brings back the topic's lesson by itself; repeated
-failures only lower `reps` and shorten the wait (REP.18, REP.22, REP.24). The same holds for a
-failed remedial review served after a quiz. The one exception is a conditionally placed topic,
-which loses its credit at its first failure (REV.26); once firm (PLACE.30) it follows this rule. [book p. 417; jm:the-math-academy-way-faq; gap: G-REV.6]
+**REV.24** A failed scheduled or early review never brings back the topic's lesson by itself;
+repeated failures only lower `reps` and shorten the wait (REP.18, REP.22, REP.24). The same holds
+for a failed remedial review served after a quiz. The one exception is a conditionally placed
+topic, which loses its credit at its first failure (REV.26); once firm (PLACE.30) it follows this
+rule. [book p. 417; jm:the-math-academy-way-faq; gap: G-REV.6]
 
 **REV.25** A failed remedial review on a key prerequisite, served after a plateau (REM.11), sends
 that prerequisite topic back to its lesson; `remediation` removes its credit and serves the lesson
@@ -161,7 +167,8 @@ perfect learner answers 3, a struggling one up to 5, averaging near 4.
 **G-REV.3** How questions spread over the topic's KPs. Sources: mixed across several KPs, no
 weighting given. Default chosen: least-used KP first, never the same KP twice in a row when there
 is a choice, seed breaks ties (REV.8). Why: the simplest even, interleaved spread; with 3 to 4 KPs
-and 3 to 5 questions every KP is usually covered.
+and 3 to 5 questions every KP is usually covered; it is the founder's breadth-first advice for a
+question bank (one problem per category before any repeats) applied inside one review.
 
 **G-REV.4** Repeats of questions across reviews, and what happens when a bank runs out. Sources:
 never a question answered in the lesson; tasks re-attempted use changed questions. Default chosen:
@@ -173,14 +180,16 @@ re-attempted after a delay with new questions; no length is given for reviews. D
 hours. Why: equals the shortest interval (REP.8) and the delay the sources use for lessons; it keeps
 the learner from retrying from short-term memory without leaving a due topic waiting long.
 
-**G-REV.6** Whether failing scheduled or quiz-remedial reviews ever brings back the lesson. Only
-a failed remedial review on a key prerequisite (after lesson failures) is said to. Default chosen:
-no (REV.24). Why: no source describes such a trigger; it matches G-REP.9.
+**G-REV.6** Whether failing scheduled, early or quiz-remedial reviews ever brings back the lesson.
+Only a failed remedial review on a key prerequisite (after lesson failures) is said to. Default
+chosen: no (REV.24). Why: no source describes such a trigger, and the sources say the profile is
+peeled back slowly on purpose, so that failing tasks on purpose cannot buy easy work; it matches
+G-REP.9.
 
-**G-REV.7** Whether remedial reviews differ from scheduled ones. Sources call both reviews and
-mention no difference. Default chosen: same length, questions and pass rule; a remedial review on a
-topic that is not due is an early event (REV.4, REV.21). Why: no difference is described; the
-early-review discount already covers reviews served before the due date.
+**G-REV.7** Whether remedial and early reviews differ from scheduled ones. Sources call all of them
+reviews and mention no difference. Default chosen: same length, questions and pass rule; a remedial
+or early review on a topic that is not due is an early event (REV.4, REV.21). Why: no difference is
+described; the early-review discount already covers reviews served before the due date.
 
 **G-REV.8** (retired: a quiz asks one question per topic, QUIZ.13, so the question of one review
 per missed question or per topic does not arise; see REV.27.)
@@ -204,9 +213,10 @@ last answer is when the outcome is known.
 - REV.2: given a due topic that selection hands to this area, then a review on it runs by
   REV.5–REV.18.
 - REV.3: given a plateau (remediation trigger) or a quiz miss (quiz trigger), then the
-  review served is marked remedial; a review served for a due topic is marked scheduled.
-- REV.4: given a scheduled and a remedial review with the same answer sequence, then both ask the
-  same number of questions and get the same outcome.
+  review served is marked remedial; a review served for a due topic is marked scheduled; a review
+  served by test-prep mode on a topic not due is marked early.
+- REV.4: given a scheduled, a remedial and an early review with the same answer sequence, then all
+  three ask the same number of questions and get the same outcome.
 - REV.5: every question in a review belongs to a bank of one of the topic's KPs.
 - REV.6: given a learner who answered questions Q1–Q4 in the lesson of a KP whose bank has 10
   questions, then a review never asks Q1–Q4 from that KP.
@@ -244,7 +254,8 @@ last answer is when the outcome is known.
 - REV.23: given a review failed at time T, then no explicit review on that topic is served before
   T + 24 hours, other tasks are, and the next review asks questions not asked in the failed one.
 - REV.24: given a topic whose scheduled reviews fail three times in a row, then its lesson is never
-  served again by this area and `reps` falls each time (floor 0).
+  served again by this area and `reps` falls each time (floor 0); the same for a failed early
+  review in test-prep mode.
 - REV.25: given a remedial review on key prerequisite P after a plateau, when it fails,
   then P's lesson is due to be served by remediation.
 - REV.26: given a conditionally placed topic whose review fails, then the placement rules are
