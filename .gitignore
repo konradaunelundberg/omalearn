@@ -12,3 +12,6 @@ reference/
 /apps/web/public/omalearn.wasm
 /apps/web/public/fixture.json
 __pycache__/
+
+# Clean-room notes quote the sources. Never commit or publish.
+cleanroom/notes/

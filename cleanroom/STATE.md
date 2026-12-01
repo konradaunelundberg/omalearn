@@ -1,0 +1,64 @@
+# Clean-room state
+
+The queue for the clean-room rewrite (process: `cleanroom/README.md`). Each session takes the
+first open task whose inputs exist. Mark `[x]` when done and add a line to the log.
+Roles: **S** = spec agent (sees the sources), **I** = implementation agent (never sees them).
+
+## Areas
+
+`graph` knowledge graph: topics, knowledge points, prerequisites, key prerequisites, encompassings ·
+`lessons` lessons and in-lesson mastery, failure handling · `repetition` the spaced-repetition
+model per topic · `fire` implicit repetition: credit down, penalties up, weights, discounts ·
+`selection` task selection, learning frontier, review compression · `reviews` review tasks ·
+`quizzes` quizzes · `placement` diagnostic placement · `speed` learning speed and
+personalisation · `remediation` what happens after failure · `xp` effort accounting, XP, goals ·
+`content` how lessons and problems are written
+
+## Phase 1: Sources
+
+- [ ] **S1.1** Index the book: chapter and section titles with page ranges into `cleanroom/sources.md`.
+- [ ] **S1.2** Run `tools/cleanroom/justinmath.py list`; pick every post about the method,
+  learning science behind it, or Math Academy's system; list them in `cleanroom/sources.md`
+  with a one-line summary each; fetch them.
+- [ ] **S1.3** Map sources to areas: for each area, which book sections and posts cover it.
+
+## Phase 2: Notes (one task per area, any order)
+
+- [ ] **S2.graph** · [ ] **S2.lessons** · [ ] **S2.repetition** · [ ] **S2.fire** ·
+  [ ] **S2.selection** · [ ] **S2.reviews** · [ ] **S2.quizzes** · [ ] **S2.placement** ·
+  [ ] **S2.speed** · [ ] **S2.remediation** · [ ] **S2.xp** · [ ] **S2.content**
+
+## Phase 3: Method spec (one per area, after its notes)
+
+- [ ] **S3.graph** · [ ] **S3.lessons** · [ ] **S3.repetition** · [ ] **S3.fire** ·
+  [ ] **S3.selection** · [ ] **S3.reviews** · [ ] **S3.quizzes** · [ ] **S3.placement** ·
+  [ ] **S3.speed** · [ ] **S3.remediation** · [ ] **S3.xp** · [ ] **S3.content**
+- [ ] **S3.cross** Read all areas together: consistent terms (`spec/method/glossary.md`), no
+  contradictions, every gap in `spec/method/decisions.md`.
+
+## Phase 4: Gap analysis (I)
+
+- [ ] **I4.1** Compare `core/` with `spec/method/` area by area. For each area: keep, change or
+  rewrite, with the statement ids involved. Add the resulting Phase 5 tasks below, smallest
+  safe order first. Also list what in `spec/` contracts (course format, record format, screens)
+  must change.
+
+## Phase 5: Implementation (I; filled in by I4.1)
+
+Each task: conformance tests first (from the spec), then code, `bin/ci` green, `bin/golden` only
+for intended changes.
+
+## Phase 6: Sweep (I)
+
+- [ ] **I6.1** Rewrite `docs/ARCHITECTURE.md` and `docs/models/` from the new code; remove what no
+  longer applies; point `docs/problems/` readers to `spec/method/`.
+- [ ] **I6.2** Update `manual/` and `README.md`.
+
+## Questions from implementation to spec
+
+None yet. Format: `- [ ] Q<n> (from I<task>) <statement id>: <question>`; the spec agent answers
+by changing the spec and ticking the question.
+
+## Log
+
+- 2026-12-01 Set up the clean-room process. Prior work committed in be87988 and frozen.

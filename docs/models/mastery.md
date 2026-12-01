@@ -62,8 +62,7 @@ the task ends when every topic has a verdict, with one outcome per topic.
 
 ## Why this one
 
-The book says only that a learner must answer "sufficiently many questions correctly (with
-sufficiently few mistakes)", that the order of right and wrong answers matters, and that a
+The book says only that a learner needs enough correct answers and few enough mistakes, that the order of right and wrong answers matters, and that a
 knowledge point takes 2-5 questions. A run-based rule gives exactly that with nothing to fit:
 recent answers decide, so wrong-right-wrong-right-right passes and right-wrong-right-wrong-right
 fails on the same score.

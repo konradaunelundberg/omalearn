@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+"""Clean-room checks. Exit 1 on any failure.
+
+    tools/cleanroom/check
+
+1. Spec format: every statement in spec/method/*.md has a unique id and cites a source
+   (book p. N, podcast, jm:<slug> listed in cleanroom/sources.md) or a gap (gap: G-...),
+   and every cited gap is defined.
+2. Our words: no run of 10 or more words shared between the sources in reference/ and the
+   public text (spec/, docs/ except the frozen docs/problems/, manual/, core/, apps/, tests/,
+   cleanroom/*.md). Skipped with a notice where reference/ does not exist (an implementation
+   worktree).
+"""
+import glob, os, re, sys
+
+ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+N = 10
+fail = []
+
+def words(text):
+    return re.findall(r"[a-z0-9']+", text.lower())
+
+# 1. Spec format
+sources = open(os.path.join(ROOT, "cleanroom/sources.md")).read()
+known_jm = set(re.findall(r"\|\s*`?jm:([a-z0-9-]+)`?\s*\|", sources))
+ids = {}
+for path in sorted(glob.glob(os.path.join(ROOT, "spec/method/*.md"))):
+    name = os.path.basename(path)
+    if name in ("README.md", "decisions.md", "glossary.md"):
+        continue
+    text = open(path).read()
+    gaps = set(re.findall(r"^\*\*(G-[A-Z]+\.\d+)\*\*", text, re.M))
+    for m in re.finditer(r"^\*\*([A-Z]+\.\d+)\*\*(.*?)(?=\n\n|\Z)", text, re.M | re.S):
+        sid, body = m.group(1), m.group(2)
+        if sid in ids:
+            fail.append(f"{name}: {sid} also defined in {ids[sid]}")
+        ids[sid] = name
+        cites = re.findall(r"\[([^\]]+)\]\s*$", body.strip())
+        if not cites:
+            fail.append(f"{name}: {sid} cites nothing")
+            continue
+        for c in re.split(r";\s*", cites[-1]):
+            c = c.strip()
+            if re.fullmatch(r"book pp?\. [0-9–,\- ]+|podcast", c):
+                continue
+            if c.startswith("jm:"):
+                if c[3:] not in known_jm:
+                    fail.append(f"{name}: {sid} cites {c}, not listed in cleanroom/sources.md")
+            elif c.startswith("gap: "):
+                if c[5:] not in gaps:
+                    fail.append(f"{name}: {sid} cites {c}, not defined in the file")
+            else:
+                fail.append(f"{name}: {sid} has an unknown citation '{c}'")
+
+# 2. Our words
+ref = os.path.join(ROOT, "reference")
+if not os.path.isdir(ref):
+    print("note: reference/ not present here; copy check skipped (run it in the main checkout)")
+else:
+    shingles = set()
+    for path in glob.glob(os.path.join(ref, "**/*.txt"), recursive=True) + glob.glob(os.path.join(ref, "**/*.md"), recursive=True):
+        w = words(open(path, errors="replace").read())
+        shingles.update(" ".join(w[i:i + N]) for i in range(len(w) - N + 1))
+    public = []
+    for pat in ("spec/**/*.md", "docs/**/*.md", "manual/**/*.md", "cleanroom/*.md", "README.md", "AGENTS.md",
+                "core/**/*.cpp", "core/**/*.h", "apps/**/*.cpp", "apps/**/*.qml", "apps/**/*.js", "tests/**/*.cpp"):
+        public += glob.glob(os.path.join(ROOT, pat), recursive=True)
+    for path in sorted(set(public)):
+        rel = os.path.relpath(path, ROOT)
+        if rel.startswith(("docs/problems/", "core/vendor", "apps/web/public/omalearn")) or "/vendor/" in rel:
+            continue
+        w = words(open(path, errors="replace").read())
+        hits = [" ".join(w[i:i + N]) for i in range(len(w) - N + 1) if " ".join(w[i:i + N]) in shingles]
+        if hits:
+            fail.append(f"{rel}: {len(hits)} runs of {N}+ words copied from a source, first: \"{hits[0]}\"")
+
+for f in fail:
+    print(f)
+print(f"{len(ids)} statements; {'FAILED' if fail else 'ok'}")
+sys.exit(1 if fail else 0)

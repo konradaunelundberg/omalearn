@@ -1,5 +1,8 @@
 # Open problems
 
+> **Frozen 2026-12-01.** Superseded by the clean-room method spec in `spec/method/`
+> (process: `cleanroom/README.md`). Kept as history; not updated.
+
 The hard questions behind OmaLearn, one file each. The goal for every one is the best answer we
 can show, not a plausible one. A problem is closed only by its own test.
 

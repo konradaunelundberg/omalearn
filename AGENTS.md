@@ -28,6 +28,14 @@ bin/golden             # rewrites tests/golden/engine.json from the current engi
 The golden snapshots catch any change in what the engine computes. Run `bin/golden` only after
 an intended change to a model, and check that every changed value follows from it.
 
+## The clean-room rewrite
+
+The teaching engine is being rebuilt from a clean-room spec of the published method
+(`cleanroom/README.md`; queue in `cleanroom/STATE.md`). Code is written only from
+`spec/method/` and the contracts in `spec/`. Never read `reference/` or `cleanroom/notes/` while
+writing code, and cite spec statement ids (`REP.4`), never sources. `docs/problems/` is frozen
+history. `tools/cleanroom/check` must pass alongside `bin/ci`.
+
 ## Rules
 
 - The core is pure: standard library only, no clock, files, threads or network. Time and the
