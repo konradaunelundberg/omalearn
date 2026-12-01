@@ -13,10 +13,12 @@ these senses; where an area's own term list repeats one, the statement named her
 - **introduction**: the short explanation that opens a lesson (LES.2, CONT.2).
 - **asked question**: a question shown to the learner in any task; one history for all areas
   (LES.26).
-- **multiple choice / free response / stepped question**: the three answer formats (CONT.22 to
-  CONT.28).
-- **multistep task**: a context split into questions on many topics; may sit in a pack, never
-  served (CONT.30, CONT.35).
+- **multiple choice / free response / select question / stepped question**: the four answer
+  formats (CONT.22 to CONT.28, CONT.42).
+- **wrong-answer note**: an authored note for one foreseen wrong answer, shown with the solution
+  after that answer is graded (CONT.41).
+- **multistep task**: a context worked through in ordered questions, each linked to a different
+  learned topic; offered every 100 XP when one can be taken (CONT.30, CONT.35 to CONT.47).
 - **direct prerequisite**: a topic that must be learned before another is ready (GRAPH.8).
 - **post-requisite**: a topic that has the given topic as a direct prerequisite (GRAPH.8).
 - **ancestor / descendant**: reachable backwards / forwards through direct prerequisites (GRAPH.9).

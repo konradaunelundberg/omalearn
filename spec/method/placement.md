@@ -170,7 +170,8 @@ can open that prerequisite's lesson for reference; viewing it changes no state. 
 
 **PLACE.28** Conditional credit is taken back fast. After the diagnostic, each of these is a
 failure on a topic Z: a failed review on Z (scheduled or remedial); a quiz question on Z answered
-wrong, whatever the quiz's overall result; and a lesson attempt that fails at a knowledge point,
+wrong, whatever the quiz's overall result; a multistep question on Z answered wrong, in the same
+way (CONT.45); and a lesson attempt that fails at a knowledge point,
 which counts as a failure on each key prerequisite (GRAPH.15) of that knowledge point. On a failure
 on Z, every conditionally placed topic that is Z or a descendant of Z loses its credit (PLACE.29).
 How this meets remediation after a failed lesson is REM.21.
@@ -183,7 +184,7 @@ topics learned through a lesson are never removed this way. [book p. 377; book p
 
 **PLACE.30** A topic stops being conditional, and is from then on treated like any learned topic,
 the first time it passes an explicit repetition event of its own: a passed review on it, or a quiz
-question on it answered right. Implicit credit does not confirm it. After that, failures only move
+or multistep question on it answered right (CONT.45). Implicit credit does not confirm it. After that, failures only move
 its schedule back slowly, as for every learned topic (REV.24). [book p. 417; book p. 448; jm:the-math-academy-way-faq; gap: G-PLACE.16]
 
 ### Supplemental diagnostics

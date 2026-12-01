@@ -61,14 +61,19 @@ Record, per learner:
 - XP: per finished task its nominal XP, band, award and finish time (XP.4, XP.10, XP.22); answer
   times (XP.13); the count of blown-off tasks and the current run (XP.15, XP.16).
 - The enrolled course (SEL.5). The daily goal, once set (XP.24).
+- Multisteps: the XP since the last multistep was added (CONT.35), the waiting or open multistep
+  with its answers so far (CONT.43, CONT.44), and the multisteps finished (CONT.46).
 - Leagues: whether the learner has opted out, and their tier (XP.29, XP.30). Showing and settling
   a league also needs the week XP of its other members (XP.31, XP.32), which one learner's record
   does not hold.
 
 Course pack: the core or supplemental mark (GRAPH.35), the mastery floor (GRAPH.33), modules
-(GRAPH.32), key prerequisites per KP (GRAPH.15), explicit weights (GRAPH.22), answer formats
-(CONT.22); no separate diagnostic question (CONT.29); multistep tasks may be present but are not
-served (CONT.35).
+(GRAPH.32), key prerequisites per KP (GRAPH.15), explicit weights (GRAPH.22), the four answer
+formats with select questions' drop-down blanks (CONT.22, CONT.42), typed answers with no value
+(CONT.26), optional wrong-answer notes per foreseen wrong answer (CONT.41); no separate diagnostic
+question (CONT.29); multistep tasks in course order, each a context and ordered questions linked to
+one topic each, with their own answers and solutions (CONT.30, CONT.35). Format 1 only: a
+not-to-be-reordered mark on options (CONT.25) and a number tolerance (CONT.48).
 
 Contradictions with `spec/lesson-style.md`, resolved in I5.1 (kept as a record):
 

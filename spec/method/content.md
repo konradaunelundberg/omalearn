@@ -13,13 +13,17 @@ repeated. This area writes no real course material.
 Terms used here:
 
 - **Bank**: the set of questions that belongs to one knowledge point (LES.4).
-- **Multiple choice**: a question answered by picking one option from a list shown with it,
-  including a pick from a drop-down list.
-- **Free response**: a question answered by typing a number or an expression.
+- **Multiple choice**: a question answered by picking one option from a list shown with it.
+- **Free response**: a question answered by typing: a number, an expression, or a short answer
+  with no value (CONT.26).
+- **Select question**: a question whose text holds one or more drop-down blanks, all shown and
+  answered together (the sources' "static select").
 - **Stepped question**: a question made of ordered parts, where each part is shown only after the
   previous part was answered right (the sources' "dynamic select").
-- **Multistep task**: a task built around one context and split into many questions, each on a
-  different, already learned topic.
+- **Wrong-answer note**: a short authored note for one foreseen wrong answer, shown with the
+  solution when that answer is given (CONT.41).
+- **Multistep task**: a task built around one context and split into many questions, each linked
+  to a different, already learned topic (CONT.30).
 
 ## Statements
 
@@ -113,8 +117,8 @@ stepped question (CONT.27) or rewritten. [jm:math-academy-podcast-4-part-2; jm:m
 
 **CONT.18** Each question has one full worked solution, written to the same standard as a worked
 example (CONT.6). It is the same whatever the learner answered and is shown after every graded
-answer, right or wrong (LES.8, REV.11; at the end of a quiz, QUIZ.20). Content has no separate
-message per wrong answer; a format-1 pack's per-answer notes are dropped (CONT.40). [book p. 165; book p. 428;
+answer, right or wrong (LES.8, REV.11; at the end of a quiz, QUIZ.20). A wrong answer may also get
+a wrong-answer note (CONT.41), shown beside the solution, never instead of it. [book p. 165; book p. 428;
 jm:the-biggest-lever-you-can-pull-to-make-learning-fun-is-to-not-overwhelm-the-learner;
 jm:the-math-academy-way-faq; gap: G-CONT.5]
 
@@ -125,6 +129,16 @@ and there is no second explanation to fall back on. Each KP has one explanation,
 **CONT.20** All explanations are written in advance and fixed; nothing is composed in response to
 the learner. The learner's only input is an answer to a question. [book p. 466; jm:the-math-academy-way-faq]
 
+**CONT.41** A question may carry wrong-answer notes, each written in advance for one wrong answer
+the author foresees: a wrong option of a multiple-choice question or of a drop-down blank, or a
+typed answer equal to a given value by the rule of CONT.26. A note says briefly what that answer
+points to and what to do differently. When a graded answer matches a note, the note is shown with
+the solution (CONT.18); a wrong answer that matches no note gets the solution alone. A note is
+never shown before the answer is graded, so it gives nothing away (CONT.19); in a quiz it comes
+with the solutions at the end (QUIZ.20). In a stepped question, notes belong to its parts. Notes
+are optional. [jm:the-biggest-lever-you-can-pull-to-make-learning-fun-is-to-not-overwhelm-the-learner;
+book p. 466; book pp. 299–300; gap: G-CONT.5]
+
 ### Answer formats
 
 **CONT.21** Every question is graded by the engine as right or wrong from the learner's answer
@@ -132,30 +146,39 @@ alone. No question is graded by the learner themselves, and none asks for the le
 Format-1 packs: CONT.38. [book p. 466; jm:the-biggest-lever-you-can-pull-to-make-learning-fun-is-to-not-overwhelm-the-learner;
 jm:the-math-academy-way-faq]
 
-**CONT.22** A question uses one of three answer formats: multiple choice, free response, or
-stepped. [jm:math-academy-podcast-7-part-1]
+**CONT.22** A question uses one of four answer formats: multiple choice, free response, select
+(CONT.42), or stepped. [jm:math-academy-podcast-7-part-1]
 
 **CONT.23** The author picks the format per question. Free response is used where options would
 tip the learner off or could be tried one by one against the problem; multiple choice where they
 do neither and typing the answer would be a burden (long or bulky answers); a course mixes formats.
 [jm:math-academy-podcast-7-part-1]
 
-**CONT.24** A multiple-choice question has at least 2 options and exactly one right option. The
-method fixes no option count. Format-1 packs: CONT.38. [gap: G-CONT.6]
+**CONT.24** A multiple-choice question, and each drop-down blank of a select question, has at
+least 2 options and exactly one right option. The method fixes no option count. Format-1 packs:
+CONT.38. [book p. 436; jm:the-math-academy-way-faq; gap: G-CONT.6]
 
-**CONT.25** The position of the right option cannot be predicted: each time a multiple-choice
-question is shown, its options are put in an order drawn from the session seed. [book p. 436;
-jm:the-math-academy-way-faq; gap: G-CONT.7]
+**CONT.25** The position of the right option cannot be predicted. Each multiple-choice question
+and each drop-down blank has one order of its options, the same every time and in every task it
+is shown in. That order is drawn at random once, from the question's identity (and the place of
+the blank or part within it), not from the session seed and not from the order the author wrote,
+so across a course the right options fall at random over the positions. In a format-1 pack a
+question the author marked as not to be reordered keeps its written order. [book p. 436;
+jm:the-math-academy-way-faq; gap: G-CONT.7; gap: G-CONT.13]
 
 **CONT.26** A free-response answer is right when it has the same value as the expected answer:
 numbers are compared exactly (so equal fractions and decimals match), and expressions by
 evaluating both at several sample points inside their domain. When the question states a required
-form, the answer must also be written in one of the forms the author lists. Expected answers are
-kept small: a polynomial answer has at most 3 terms, and numbers are tidy. [jm:math-academy-podcast-7-part-1;
-gap: G-CONT.8]
+form, the answer must also be written as one of the forms the author lists; an answer matches a
+listed form when the two read the same once spacing and the way an operator sign is typed are set
+aside, so an author lists every ordering they accept. An expected answer that has no value (a
+word, a name, a label) is matched against the author's listed answers by that same rule, the
+author listing every written variant they accept. Expected
+answers are kept small: a polynomial answer has at most 3 terms, and numbers are tidy.
+[jm:math-academy-podcast-7-part-1; gap: G-CONT.8]
 
-**CONT.27** A stepped question shows its parts one at a time; each part is a multiple-choice or
-free-response answer graded right or wrong, and the next part appears only after a right one. The
+**CONT.27** A stepped question shows its parts one at a time; each part is a multiple-choice,
+free-response or select answer graded right or wrong, and the next part appears only after a right one. The
 whole counts as a single question: right when every part is right, wrong as soon as one part is
 wrong, at which point it ends and its full solution is shown. [jm:math-academy-podcast-7-part-1;
 gap: G-CONT.9]
@@ -163,6 +186,12 @@ gap: G-CONT.9]
 **CONT.28** Stepped questions are for skills whose final answer is easy to recall or guess, or where
 the learner must be held to the intended method; each part is short enough to be a question of its
 own. [jm:math-academy-podcast-7-part-1]
+
+**CONT.42** A select question's text holds one or more blanks, each a drop-down list of options
+with one right option, placed inside the text where the missing piece belongs (in a sentence, an
+equation, a system or a matrix). All blanks are shown together and answered at once. The question
+is graded as one: right when every blank holds its right option, wrong otherwise, and it then
+gets its one solution like any other. [jm:math-academy-podcast-7-part-1; gap: G-CONT.17]
 
 ### Diagnostic questions
 
@@ -174,19 +203,65 @@ gap: G-CONT.10]
 
 ### Multistep tasks
 
-**CONT.30** A course may hold multistep tasks. Each is built on one context and split into
-roughly 8 to 12 questions, each on a different topic and each solvable from that topic's lesson;
-each question is graded right or wrong on its own like any other. A course pack may hold them, but
-they are not served as tasks (CONT.35). [jm:the-future-of-multistep-tasks-on-math-academy;
-book p. 218; book p. 288; book p. 448]
+**CONT.30** A course may hold multistep tasks. Each sets out one context, a richer applied or
+problem-solving scenario than a single question, and walks through it in an ordered series of
+questions, roughly 8 to 12 (a later source puts the usual range at 8 to 13). Each question is
+linked to one topic, a different topic for every question, and applies a skill that topic's lesson
+teaches to the context; the series is scaffolded so that each question is one such step. A
+multistep's questions are its own, not drawn from KP banks, and each has a format of CONT.22, a
+right answer and a full solution like any other question. [jm:the-future-of-multistep-tasks-on-math-academy;
+jm:math-academy-podcast-1; book p. 218; book pp. 243–244; book p. 288; book p. 448]
+
+**CONT.35** A multistep becomes due when two things hold: the learner has earned 100 XP, counted
+as XP.23 says, since the last multistep was added to their menu (or since they began learning, if
+none has been), and the enrolled course holds a multistep they can take, meaning one they have
+not finished whose linked topics are all learned (GRAPH.12). The first such multistep in the
+course's order is then added to the menu as an added task (SEL.26). A course with no multistep
+the learner can take serves none. [jm:the-future-of-multistep-tasks-on-math-academy;
+jm:math-academy-podcast-1; gap: G-CONT.12]
+
+**CONT.43** A waiting multistep is an offer: the learner may do other tasks first, and nothing
+hides the rest of the menu for it. It stays on the menu until it is finished, and no other
+multistep becomes due while one waits or is under way. [jm:math-academy-podcast-1; gap: G-CONT.12]
+
+**CONT.44** A multistep shows its context, then its questions one at a time in order. Every
+question is asked, whatever the earlier answers were; after each graded answer the learner is told
+whether it was right and sees its solution (CONT.18, CONT.41) before the next question. There is
+no clock, no hint and no "I don't know". When stuck, the learner may open the lesson of the
+question's linked topic for reference; this is not recorded and changes nothing (as REV.10). A
+multistep left unfinished resumes at its next unanswered question. [book p. 218; book p. 448;
+book p. 464; jm:the-math-academy-way-faq; gap: G-CONT.18]
+
+**CONT.45** Each answer in a multistep gives one repetition event on the question's linked topic
+(REP.13): passed with quality 1 when right, failed with quality 0 when wrong, at the time of the
+answer. As with a quiz (QUIZ.31), the events are applied when the multistep is finished, in answer
+order, each at its own time; an unfinished multistep applies none yet. Each event sends implicit credit or penalty as QUIZ.32 says, and a wrong answer on a topic
+credited only conditionally removes that credit (PLACE.28) as QUIZ.33 says, while the rest of the
+multistep still counts; a right answer on such a topic makes its credit firm as PLACE.30 says
+for a quiz question. The answers are practice answers for `speed` (SPEED.7). [book p. 448;
+jm:the-math-academy-way-faq; gap: G-CONT.18]
+
+**CONT.46** A multistep passes overall when at least 80 percent of its questions are right (the
+quiz bar of QUIZ.24). Passed or not, a finished multistep is done: it is not offered again, earns
+no retake and creates no remedial review. It is neither a lesson nor a review for SEL.19, it
+knocks out no due topic for `selection` (SEL.11), and it does not count toward course completion
+or progress (XP.26, XP.27). [book p. 448; jm:math-academy-podcast-1;
+gap: G-CONT.19]
+
+**CONT.47** A multistep's nominal XP is 1.5 per question, rounded as XP.7 rounds a quiz's. Its
+award follows XP.10, XP.11 and XP.14 as for a quiz, with pass and fail as CONT.46 says. Its award
+counts toward the XP clocks of QUIZ.6 and CONT.35 like any other positive award (XP.23).
+[book p. 309; book p. 311; gap: G-CONT.20]
 
 ### Checking and repairing content
 
 **CONT.31** A course fails to load when a lesson has no knowledge point, a knowledge point has no
 worked example or an empty bank, a question has no solution or no right answer, or a
-multiple-choice question does not have exactly one right option. The numeric guidelines of this
-area (KP count, bank size, question length, answer size) are authoring warnings only.
-Format-1 packs: CONT.36. [gap: G-CONT.11]
+multiple-choice question or drop-down blank does not have exactly one right option. It also fails
+when a multistep has no question, links a question to a topic that is not in the graph, or links
+two of its questions to the same topic. The numeric guidelines of this area (KP count, bank size,
+question length, answer size, a multistep's question count outside 8 to 13) are authoring
+warnings only. Format-1 packs: CONT.36. [book p. 448; gap: G-CONT.11]
 
 **CONT.32** Content is judged by learners' results at the level of topic, KP and question. When
 more than a small share of learners fail somewhere (the yardsticks are in LES.25), the content is
@@ -203,25 +278,22 @@ no "I already know this" shortcut, no timed fact drills, no coding questions.
 [jm:the-future-of-proof-based-courses-on-math-academy; jm:the-future-of-math-facts-practice-on-math-academy;
 jm:what-is-the-limiting-factor-to-producing-more-courses-more-quickly]
 
-**CONT.35** Multistep tasks (CONT.30) are not served: no area offers them as a task, and they give
-no repetition events, XP or speed answers. A pack holding them still loads.
-[jm:the-future-of-multistep-tasks-on-math-academy; gap: G-CONT.12]
-
 ### Older course packs (format 1)
 
 **CONT.36** A pack in the older course format 1 keeps loading when it breaks the rules listed in
-CONT.37–CONT.40: each such break is a load warning naming the item, not an error, and is handled
+CONT.37 to CONT.39: each such break is a load warning naming the item, not an error, and is handled
 as those statements say. Every other rule of CONT.31 still fails the load, including a KP left with
 no question that can be served. A pack in any later format is held to CONT.18, CONT.21, CONT.24,
-CONT.31 and GRAPH.16 in full. [gap: G-CONT.13]
+CONT.25, CONT.26, CONT.31 and GRAPH.16 in full. Format-1 items that later formats do not allow but
+that still give a right-or-wrong answer are served as CONT.25 and CONT.48 say. [gap: G-CONT.13]
 
 **CONT.37** In a format-1 pack, a KP with no worked example runs without one: its questions follow
-the screen before it directly. A question with no solution shows, once graded, only whether the
-answer was right and what the right answer is. [jm:the-biggest-lever-you-can-pull-to-make-learning-fun-is-to-not-overwhelm-the-learner;
+the screen before it directly. A question with no solution shows, once graded, whether the answer
+was right, what the right answer is, and a matching wrong-answer note if it has one (CONT.40). [jm:the-biggest-lever-you-can-pull-to-make-learning-fun-is-to-not-overwhelm-the-learner;
 gap: G-CONT.13]
 
 **CONT.38** In a format-1 pack, a question graded by the learner and a multiple-choice question with
-more than one right option are never served, as with CONT.35: no task asks them, they are not part
+more than one right option are never served: no task asks them, they are not part
 of their KP's bank (so not counted by CONT.13), and they give no repetition events, XP or speed
 answers. [book p. 466; jm:the-math-academy-way-faq; gap: G-CONT.14]
 
@@ -231,91 +303,181 @@ KP creates no remedial review (REM.11), and the waiting lesson returns once the 
 readiness of REM.15 hold. [book p. 467; gap: G-CONT.15]
 
 **CONT.40** In a format-1 pack, a note written for a particular wrong answer (a misconception
-message) is never shown; after a graded answer the learner sees the question's one solution as
-CONT.18 says, whatever the answer was. [book p. 165; book p. 428; gap: G-CONT.16]
+message) is a wrong-answer note (CONT.41): after a graded answer it matches, it is shown with the
+question's solution, or with the right answer where CONT.37 applies. It loads without a warning.
+[jm:the-biggest-lever-you-can-pull-to-make-learning-fun-is-to-not-overwhelm-the-learner;
+book p. 466; gap: G-CONT.16]
+
+**CONT.48** In a format-1 pack, a number question may carry a tolerance the author set, absolute or
+relative; an answer whose value lies within it is right. A number question without one is
+compared exactly (CONT.26). [jm:math-academy-podcast-7-part-1; gap: G-CONT.13]
 
 ## Gaps
 
 **G-CONT.1** What the introduction holds. Sources: a lesson opens with an introduction, then the
 first worked example; its contents are not described. Default chosen: it introduces the topic,
 leads into KP 1, teaches no later KP and asks no question. Why: the smallest reading of "minimum
-effective dose" before KP 1's own worked example. (listed in decisions.md)
+effective dose" before KP 1's own worked example, which is where the sources put the first
+explanation of the skill. (A1 audit: kept; reason restated.) (listed in decisions.md)
 
 **G-CONT.2** Whether questions in one bank differ in difficulty. Sources: KPs rise in difficulty;
 within a KP every question is like the worked example. Default chosen: equal and interchangeable.
-Why: the sources describe no ordering inside a KP, and equal questions make every pick fair.
-(listed in decisions.md)
+Why: the sources describe no ordering inside a KP, and say its questions are all of the worked
+example's kind and that a review may use any question of the pool (book p. 464), which only holds
+if they are alike. (A1 audit: kept; reason restated.) (listed in decisions.md)
 
-**G-CONT.3** How a question is picked among those allowed. Sources: silent. Default chosen:
-uniformly at random with the session seed. Why: simplest fair choice that is still reproducible.
-(listed in decisions.md)
+**G-CONT.3** How a question is picked among those allowed. Sources: review questions come from the
+same pool as the lesson's (book p. 464), and no order of picking is described. Default chosen:
+uniformly at random with the session seed. Why: rests on CONT.11 (the questions of a bank are
+interchangeable), so no question is favoured, and the seed keeps runs reproducible as the core
+requires. (A1 audit: kept; reason restated.) (listed in decisions.md)
 
 **G-CONT.4** What happens when a bank has fewer than 10 questions. Sources give only "10+".
 Default chosen: run it, reusing questions as LES.24 and REV.7 allow, and warn the author. Why:
-small test courses keep working, and the source number stays the target. (listed in decisions.md)
+"10+" describes the courses as built, not a rule that stops a smaller bank; the source number stays
+the target, and nothing sourced is held back. (A1 audit: kept; reason restated; it narrows
+nothing.) (listed in decisions.md)
 
-**G-CONT.5** Whether feedback differs by the wrong answer given. Sources: a full solution after
-every graded answer, right or wrong. Default chosen: one solution per question, no per-option
-messages. Why: the sources describe nothing more, and the full solution already shows what to do.
+**G-CONT.5** What feedback carries beyond the solution. Sources: a full solution after every graded
+answer (book p. 165, p. 428); feedback on every problem says whether it was right and, if not, what
+to do differently (jm:the-biggest-lever-you-can-pull-to-make-learning-fun-is-to-not-overwhelm-the-learner);
+explanations are written in advance and served at the right moment (book p. 466); what lowers the
+bar is help before the answer (book pp. 299–300). No source says how a wrong answer's feedback is
+tied to the answer. Default chosen: one solution per question, the same for every answer, plus
+optional authored notes, each for one foreseen wrong answer, shown with the solution after grading
+(CONT.41). Why: the closest reading of the "if not, what to do differently" clause that stays
+within fixed, pre-written content. (A1 audit: changed; it had ruled out per-answer notes, dropping
+the "what to do differently" part of sourced feedback.)
 (listed in decisions.md)
 
 **G-CONT.6** How many options a multiple-choice question has. Sources give no number. Default
-chosen: any count from 2 up, exactly one right. Why: no source fixes a count. (listed in decisions.md)
+chosen: any count from 2 up, exactly one right. Why: no source fixes a count; one right option is
+what grading right or wrong by the engine needs (book p. 466), and the answer-letter remark (book
+p. 436) assumes several letters. (A1 audit: kept; reason restated; any count the author writes
+is allowed.) (listed in decisions.md)
 
-**G-CONT.7** How the right option's position is kept unpredictable. Sources: a check over the
-question store that right answers are spread at random over the positions. Default chosen: shuffle
-the options with the session seed each time they are shown. Why: gives the same guarantee with no
-separate check. (listed in decisions.md)
+**G-CONT.7** How the right option's position is kept unpredictable. Sources: answer choices carry
+letters, and a check over the stored questions makes sure right answers are spread at random over
+the positions (book p. 436); nothing says the order changes between showings. Default chosen: one
+fixed order per question (and per drop-down blank), drawn at random once from the question's
+identity, so the stored positions are random by construction; format-1 items marked not to be
+reordered keep their order. Why: keeps the sources' picture of a fixed order per question and
+reaches the random spread without a separate statistical check, whose threshold the sources do not
+give. (A1 audit: changed; it had reshuffled with the session seed at every showing, which the
+sources do not describe.)
+(listed in decisions.md)
 
 **G-CONT.8** When a free-response answer counts as right. Sources: compare by evaluating at sample
-points; no tolerance or form rule. Default chosen: exact value equality for numbers, sample-point
-agreement for expressions, plus a match against the author's listed forms when the question names a
-required form. Why: the only checking method the sources describe, and a form demand must be
-visible in the question. (listed in decisions.md)
+points (jm:math-academy-podcast-7-part-1); no tolerance or form rule. Default chosen: exact value
+equality for numbers, sample-point agreement for expressions, plus a match against the author's
+listed forms when the question names a required form, where a match ignores only spacing and how
+an operator sign is typed; an answer with no value is matched against listed answers by the same
+rule. Why: value checking is the only method the sources describe; a form demand (and a
+value-less answer) cannot be judged by value, and a written-form match is the least extra needed
+to grade such a question right or wrong from the answer alone (CONT.21), with the demand visible
+in the question. (A1 audit: kept, widened to value-less typed answers so no authored question goes
+unserved.) (listed in decisions.md)
 
 **G-CONT.9** How a stepped question is scored. Sources: each part unfolds after a right answer to
 the previous one; scoring unstated. Default chosen: one question, right only when every part is
 right, ending at the first wrong part. Why: keeps one right-or-wrong result per question, which
-every pass rule assumes. (listed in decisions.md)
+every pass rule assumes; the sources show a part only after the one before was right, so a wrong
+part leaves nothing more to show. (A1 audit: kept; reason restated; parts may now also be select
+answers.) (listed in decisions.md)
 
 **G-CONT.10** Whether the diagnostic question is authored separately. Sources give criteria, not a
 place. Default chosen: none is authored; the diagnostic uses the last KP's bank, written to meet the
-criteria. Why: no extra content type, and PLACE.13 already points at that KP. (listed in decisions.md)
+criteria. Why: the book asks for the most advanced question type of each topic (book p. 379) and,
+within it, the simplest question that convinces an expert and uses every prerequisite (book pp.
+380–381); the last KP is that type, and its bank is written to the criteria. (A1 audit: kept;
+reason restated.) (listed in decisions.md)
 
 **G-CONT.11** What the engine does with content that breaks the rules. Sources: silent. Default
 chosen: missing structure is an error; numeric guidelines are warnings. Why: the engine cannot run a
-KP without a worked example or a question without an answer, but it can run a short bank.
-(listed in decisions.md)
+KP without a worked example or a question without an answer, but it can run a short bank; the
+sources require the structure (book p. 74, p. 165) and give the numbers only as typical values.
+(A1 audit: kept; reason restated; the multistep checks are added.) (listed in decisions.md)
 
-**G-CONT.12** Whether and how multistep tasks are served. Sources: described as a format being
-rolled out, with no rule for when one is served, how it passes or what it credits. Default chosen:
-not served (CONT.35). Why: any serving or scoring rule would be a new mechanism; quizzes already
-give mixed practice across topics. (listed in decisions.md)
+**G-CONT.12** When a multistep is served. Sources: one is served every time the learner completes
+100 XP, in courses that have enough of them (jm:the-future-of-multistep-tasks-on-math-academy,
+2024-11, "right now, I think"); a later podcast calls them supplemental and recalls "every 120,
+150 XP, however much" (jm:math-academy-podcast-1, 2025-10), without fixing a number. Which
+multistep, and what happens while one waits, are not described. Default chosen: due after 100 XP
+(counted as XP.23) since the last was added; only when one is takable (unfinished, every linked
+topic learned, since each question uses a skill learned before); the first takable one in course
+order; an offer that stays until finished, with no second one due meanwhile. Why: 100 is the only
+value given as the setting, and the later remark is an explicit guess; "learned" is the condition
+the sources state; course order is the author's own sequence; the one-at-a-time rule is the one
+QUIZ.6 uses for quizzes. (A1 audit: changed; it had not served multisteps at all, dropping a task
+type the sources describe as served.)
+(listed in decisions.md)
 
 **G-CONT.13** What happens to older (format 1) packs that break the structure rules. Sources:
 silent; the project requires old packs to keep loading. Default chosen: warnings, not errors; a KP
 without a worked example goes straight to its questions; a question without a solution shows right
-or wrong and the right answer. A KP with nothing servable still fails. Why: the least the engine
-can do and still run the pack; the sources ask at minimum for feedback on whether an answer was
-right. (listed in decisions.md)
+or wrong and the right answer. A KP with nothing servable still fails. Items that a later format
+forbids but that still grade to right or wrong are served: options marked not to be reordered keep
+their order (CONT.25), and a number tolerance the author set is honoured (CONT.48). Why: the least
+the engine can do and still run the pack; the sources ask at minimum for feedback on whether an
+answer was right, and a fixed option order or an author's tolerance still gives an engine-graded
+answer (CONT.21). (A1 audit: kept; reason restated; the two served item kinds are stated.)
+(listed in decisions.md)
 
 **G-CONT.14** Self-graded and multi-answer questions in format-1 packs. Sources: every answer is
-checked by the system, one right or wrong result per question. Default chosen: loaded with a
-warning, never served, no credit, as multistep tasks (CONT.35). Why: neither yields an
-engine-graded right or wrong answer; any partial-credit or self-rating rule would be a new
-mechanism. (listed in decisions.md)
+checked by the system, one right or wrong result per question (book p. 466), and the answer formats
+are the four of CONT.22 (jm:math-academy-podcast-7-part-1); none is graded by the learner and none
+asks for a set of options. Default chosen: loaded with a warning, never served, no credit. Why: a
+self-graded question breaks the sourced rule that the system grades every answer; a pick-several
+question is a format no source describes, and serving it would add one. Nothing sourced is
+dropped. (A1 audit: kept; reason restated; it no longer leans on multisteps being unserved.)
+(listed in decisions.md)
 
 **G-CONT.15** Format-1 KPs that list no key prerequisites although their topic has prerequisites.
 Sources: every KP has key prerequisites, used to target remediation. Default chosen: treat the list
 as empty; a plateau gives no remedial reviews and the lesson returns on time and readiness alone.
 Why: guessing key prerequisites (for example all direct prerequisites) would invent links the
-author did not make. (listed in decisions.md)
+author did not make, and remediation in the sources always goes to the KP's own key prerequisites
+(book p. 467). (A1 audit: kept; reason restated.) (listed in decisions.md)
 
-**G-CONT.16** Per-answer misconception notes in format-1 packs. Sources: feedback is the full
-worked solution after every answer, right or wrong; no per-answer message is described, and
-feedback that adapts to the learner is set against the method. Default chosen: dropped with a load
-warning. Why: the full solution already shows what to do differently next time, and showing notes
-by answer would add a mechanism the sources do not have. (listed in decisions.md)
+**G-CONT.16** Per-answer misconception notes in format-1 packs. Sources: as G-CONT.5. Default chosen:
+they are wrong-answer notes (CONT.41) and are shown after a matching graded answer, with the
+solution. Why: they are what CONT.41 describes, already authored. (A1 audit: changed; it had
+dropped them with a load warning.) (listed in decisions.md)
+
+**G-CONT.17** How a select question with several blanks is graded. Sources: static and dynamic
+select questions with drop-downs set inside text and equations (jm:math-academy-podcast-7-part-1);
+no scoring rule. Default chosen: one question, right only when every blank is right. Why: the same
+rule as a stepped question (G-CONT.9), keeping one right-or-wrong result per question as every
+pass rule assumes. (A1 audit: added.) (listed in decisions.md)
+
+**G-CONT.18** How a multistep runs and what its answers do. Sources: one part at a time (book p.
+218); every question tied to a different topic, a wrong one costing that topic credit while the
+task can still pass (book p. 448); when stuck, open the lesson in reference mode (book p. 464).
+Clock, skipping, feedback timing, unfinished runs and the speed use of answers are not described.
+Default chosen: all questions asked in order; right/wrong and solution after each, as in reviews
+(REV.11); no clock; reference allowed; resume where it stopped (as LES.22, REV.22); one repetition
+event per answer as quiz answers give (QUIZ.31 to QUIZ.33); answers count as practice answers.
+Why: each piece is the rule the sources give for the nearest task: reviews for an open-book task
+with feedback, quizzes for per-topic events in a mixed task (book p. 448 puts the two together).
+(A1 audit: added.) (listed in decisions.md)
+
+**G-CONT.19** When a multistep passes and what follows. Sources: it can pass "overall" (book p.
+448); multisteps were supplemental and a course could be completed without them
+(jm:math-academy-podcast-1); no threshold, retake or remediation is described. Default chosen: pass
+at 80 percent right, the bar QUIZ.24 uses for the other mixed task; finished either way, no retake,
+no remedial review, no count toward completion or progress; it knocks out no due topic. Why: a
+number the spec already uses for a mixed assessment; anything after a failure would be a mechanism
+the sources do not describe; and as an optional offer it must not hold back due reviews. The later
+podcast also describes projects becoming required units that count toward completion; it says this
+of the coding-project courses, which a still later source (jm:math-academy-podcast-7-part-1,
+2026-02) gives as not yet released, so it is treated as planned, like coding questions (CONT.34).
+(A1 audit: added.) (listed in decisions.md)
+
+**G-CONT.20** What a multistep earns in XP. Sources: XP stands for minutes of focused work (book p.
+309) and is banded by how well a task went (book p. 311); no figure for a multistep is given.
+Default chosen: 1.5 XP per question, banded as a quiz, with CONT.46's pass. Why: a multistep is
+scored like a quiz (CONT.46), so it is paid by the quiz's per-question rule rather than a new
+figure. (A1 audit: added.) (listed in decisions.md)
 
 ## Tests
 
@@ -351,46 +513,81 @@ by answer would add a mechanism the sources do not have. (listed in decisions.md
 - CONT.16: authoring review: no question needs arithmetic beyond what its KP teaches.
 - CONT.17: authoring review: the right answers of a bank are not all the same value or shape.
 - CONT.18: given a question answered right and the same question answered wrong, then the same
-  solution is shown both times.
+  solution is shown both times; with a wrong-answer note matching the wrong answer, the note is
+  shown as well and the solution is still there.
 - CONT.19: a question screen in any task shows no hint and no alternative explanation.
 - CONT.20: given the same content and the same answers, the same screens and texts are shown.
 - CONT.21: every question type in a course pack is graded by the engine to right or wrong; a pack
   with a self-graded question fails to load (in a format-1 pack: CONT.38).
-- CONT.22: given one question of each format, then each loads and is graded right or wrong.
+- CONT.22: given one question of each of the four formats, then each loads and is graded right or
+  wrong.
 - CONT.23: authoring review: a free-response question has no options; a multiple-choice question's
   right option cannot be found by substituting each option back into the problem.
 - CONT.24: a multiple-choice question with 2 options loads; one with 1 option or with two right
-  options fails to load (in a format-1 pack the two-right one loads with a warning: CONT.38).
-- CONT.25: given one question shown under many seeds, the right option appears in every position.
+  options fails to load, and so does a select question with a blank of two right options (in a
+  format-1 pack the two-right multiple-choice one loads with a warning: CONT.38).
+- CONT.25: one question shown in a lesson, a review and a quiz under different seeds has the same
+  option order each time; over 200 questions of 4 options, each written with its right option
+  first, the right option lands in every position; a format-1 question marked not to be reordered
+  is shown in its written order.
 - CONT.26: expected 1/2: answers 0.5 and 2/4 are right, 0.51 is wrong; expected x^2 + 2x: answer
-  x(x + 2) is right; with a required form that lists only x^2 + 2x, answer x(x + 2) is wrong.
+  x(x + 2) is right; with a required form that lists only x^2 + 2x, answer x(x + 2) is wrong and
+  x^2+2x is right; expected answer "rhombus" listed: "rhombus " is right, "square" wrong.
 - CONT.27: a stepped question of 3 parts answered R,R,R is one right answer; answered R,W it ends
-  after part 2, shows its solution and counts as one wrong answer.
+  after part 2, shows its solution and counts as one wrong answer; a part that is a select answer
+  is graded as CONT.42.
 - CONT.28: authoring review: each part of a stepped question asks for one result of the method.
 - CONT.29: given a topic with 3 KPs, then the diagnostic question on it comes from KP 3's bank and no
   separate diagnostic item is read from the pack.
-- CONT.30: given a multistep task of 10 questions, then each question names a different topic and
-  each is graded right or wrong.
-- CONT.31: a pack with a KP that has no worked example fails to load; a pack with a 4-question bank
-  or a 6-KP lesson loads with warnings.
+- CONT.30: given a multistep task of 10 questions, then it loads with its context, each question
+  names a different topic, has its own solution and is graded right or wrong, and none of them is
+  ever drawn into a lesson, review or quiz.
+- CONT.31: a pack with a KP that has no worked example fails to load, as does one with a multistep
+  linking two questions to the same topic; a pack with a 4-question bank, a 6-KP lesson or a
+  multistep of 5 questions loads with warnings.
 - CONT.32: authoring review: a fix for a KP with a low pass rate adds an explanation, an example, a
   KP or a split, and does not make its questions easier than the topic needs.
 - CONT.33: authoring review: after a fix, review and quiz accuracy on the topic are compared with
   before, not only the lesson pass rate.
 - CONT.34: no task offers a "skip, I know this" choice, a timed fact drill, or a coding question.
-- CONT.35: given a pack with a multistep task, then it loads, and no menu over any learner state
-  offers the multistep task.
+- CONT.35: a course with multisteps M1 then M2, M1 linked to an unlearned topic, M2 to learned
+  ones: at 99 XP no multistep is on the menu; at 100 XP M2 is added as an added task; a course
+  with no takable multistep never adds one, and adds M1 once its topics are all learned and 100 XP
+  have been earned.
 - CONT.36: a format-1 pack with a KP lacking a worked example loads with one warning naming it; the
   same pack in a later format fails to load; a format-1 KP whose only questions are self-graded
-  fails to load.
+  fails to load; a format-2 pack with a tolerance or a not-to-be-reordered mark fails to load.
 - CONT.37: in a format-1 pack, a lesson on a KP with no worked example shows its first question
   with no example screen before it; a question with no solution, answered wrong, shows "wrong" and
-  the right answer and nothing else.
+  the right answer and nothing else, or also its note when a wrong-answer note matches.
 - CONT.38: a format-1 KP with 8 engine-graded questions, 1 self-graded and 1 with two right options
   loads with 2 warnings; over many seeds and tasks only the 8 are ever asked; CONT.13 counts a bank
   of 8.
 - CONT.39: a format-1 topic T with prerequisite P, KP2 listing no key prerequisite: T plateaus at
   KP2; then no remedial review is created, and T's lesson returns 24 hours after the last failure
   while T is ready.
-- CONT.40: a format-1 question with a note for wrong option B, answered B, then shows the same
-  solution as when answered right, and not the note; the pack loads with a warning.
+- CONT.40: a format-1 question with a note for wrong option B loads with no warning; answered B,
+  it shows the solution and the note; answered C, the solution alone.
+- CONT.41: a multiple-choice question with a note on option B: answered B, the note is shown with
+  the solution after grading, never before; answered right, no note; a free-response question with
+  a note on value 4: answered 8/2, the note is shown; in a quiz the note appears only in the
+  results at the end; a stepped question shows the note of the part answered wrong.
+- CONT.42: a select question with 3 blanks answered right, right, wrong is one wrong answer and
+  shows its one solution; all three right is one right answer; all blanks are on one screen.
+- CONT.43: with a multistep waiting, the menu still offers its lessons and reviews; after another
+  200 XP no second multistep is added; once it is finished, the next takable one is added at once,
+  since more than 100 XP have been earned since the first was added.
+- CONT.44: a multistep of 10 questions answered with question 2 wrong still asks questions 3 to
+  10, showing right or wrong and the solution after each; left after question 4 and reopened, it
+  shows question 5; no screen of it has a clock or an "I don't know".
+- CONT.45: a multistep answered right on topic A and wrong on topic B, when finished, gives A a
+  passed event and B a failed one at their answer times; B, credited conditionally by placement,
+  loses that credit; a multistep left unfinished has changed no schedule; its answers count in
+  the speed accuracies as practice.
+- CONT.46: a multistep of 10 questions with 8 right passes and one with 7 right fails; either way
+  it is never offered again, no retake or remedial review is created, SEL.19's count is unchanged
+  and course progress is the same as before it.
+- CONT.47: a multistep of 10 questions has nominal 15 XP; all right earns 23, 9 right 15, 8 right
+  11, 6 right 4, 3 right 0; the award counts toward the next quiz's 100 XP.
+- CONT.48: a format-1 number question expecting 3.14 with tolerance 0.01: 3.15 is right, 3.16
+  wrong; with no tolerance, 3.15 is wrong.

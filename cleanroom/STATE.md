@@ -11,7 +11,7 @@ sources; restore any sourced behaviour a gap dropped or narrowed (spec first, th
 One area per job; tick each when audited.
 
 - [ ] graph · [ ] lessons · [ ] repetition · [ ] fire · [ ] selection · [ ] reviews ·
-  [ ] quizzes · [ ] placement · [ ] speed · [ ] remediation · [x] xp · [ ] content
+  [ ] quizzes · [ ] placement · [ ] speed · [ ] remediation · [x] xp · [x] content
   (start with content, xp: CONT.35 multistep, CONT.40 feedback, XP.24 goal are named examples)
 
 ## Areas
@@ -202,6 +202,37 @@ and I5.20 is the simulation.
   `spec/record-format.md` where the other league members' week XP comes from (one record holds
   one learner; XP.32 settles nothing in a league of one). Files: `spec/record-format.md`,
   `spec/screens.md`, `core/src/runtime/`, `apps/`, i18n, tests. Depends on I5.9, I5.15, I5.17.
+- [ ] **I5.31** Content formats restored by the A1 audit (CONT.18, CONT.22, CONT.24-27,
+  CONT.36-37, CONT.40-42, CONT.48): a `select` item kind with drop-down blanks inside the
+  prompt, graded as one (CONT.42), also allowed as a `stepped` part (CONT.27); wrong-answer
+  notes on any item or part, matched by option or by value (CONT.41), in format 2 too, with
+  format-1 `misconceptions` read as notes and no longer warned about (CONT.40), shown after
+  grading beside the solution (at quiz end for quizzes; with the right answer when a format-1
+  item has no solution, CONT.37); one fixed option order per item and per blank, drawn from the
+  item's identity, not the session seed, with format-1 `shuffle: false` kept (CONT.25);
+  value-less typed answers and form matching that ignores spacing and operator-sign typing
+  (CONT.26; reconcile the `text` kind's `caseSensitive`/`normalize` as ways of listing
+  variants); format-1 `tolerance`/`relTolerance` honoured (CONT.48) and refused in format 2
+  (CONT.36). Files: `spec/course-format.md` (drop "the only feedback an answer gets"),
+  `spec/screens.md` and `spec/record-format.md` (the `misconception` field is shown and
+  written again), `core/src/course/validate.cpp`, `core/src/course/pack.cpp`,
+  `core/src/runtime/check.cpp`, `core/src/runtime/screens.cpp`, `apps/desktop/`, `apps/web/`,
+  i18n, tests and `tests/fixtures/course`. Depends on I5.4, I5.8 (picker), I5.17 and I5.18 for
+  the screens.
+- [ ] **I5.32** Multistep tasks (A1 audit; CONT.30, CONT.31, CONT.35, CONT.43-47, SPEED.7,
+  PLACE.28, PLACE.30): a `multisteps` list in the course pack, in course order, each a context
+  and ordered questions of any item kind with a linked topic, an answer and a solution; load
+  errors and warnings of CONT.31; the due rule on the positive-XP clock since the last one was
+  added (XP.23), only when one is takable, added to the menu as an added task that knocks out
+  nothing (CONT.46, an exception to SEL.26's knock-out counting) and does not move SEL.19; the
+  run (context, every question in order, right/wrong and solution after each, lesson reference,
+  no clock, resume); per-answer events applied at the end as a quiz's (QUIZ.31-33) with
+  conditional loss and firming; practice answers for speed; pass at 80 percent; XP 1.5 per
+  question banded as a quiz. Record: the multistep XP clock, the open multistep with answers,
+  the finished ones. Files: `spec/course-format.md`, `spec/record-format.md`, `spec/screens.md`,
+  new `core/include/omalearn/multistep.h`, `core/src/model/multistep.cpp`,
+  `core/src/runtime/`, `apps/`, i18n, tests and a fixture course with multisteps. Depends on
+  I5.5, I5.6, I5.7, I5.9, I5.10, I5.13, I5.15, I5.17, I5.18.
 - [ ] **I5.20** Simulation (Owner request): a seeded whole-course run through the runtime
   with simulated learners at several accuracies (around 0.8 especially). Report: review load
   per lesson and storms from implicit penalties (REP.20, FIRE.9), from harsh quiz misses
@@ -272,14 +303,22 @@ by changing the spec and ticking the question.
   place). Should format-1 packs ignore it?
 - [ ] Q10 (from I5.4) CONT.27: stepped items need screens 2 (I5.17) to show part by part; until
   then the runtime serves a stepped item only when its KP has nothing else. Acceptable?
+- [ ] Q11 (from A1 content) CONT.46: jm:math-academy-podcast-1 (2025-10) says projects become
+  required units counting toward completion; the audit read this as planned (coding-project
+  courses, unreleased per a 2026-02 source). Re-check whether required multisteps/projects are
+  current; if so, CONT.46 and G-CONT.19 change.
 
 ## Owner
 
-Not blocking; defaults chosen, skim and overrule if wanted (from S3.cross):
-- Daily goal fixed at 40 XP with no setting (XP.24, G-XP.11); the sources let learner/parent/teacher change it.
-- Multistep tasks dropped (CONT.35, G-CONT.12).
-- Implicit penalties lower memory (REP.20, sourced) and may cause review storms; one wrong quiz answer = raw credit -1 plus a remedial review (QUIZ.33, REV.27), may be harsh. A simulation in Phase 5 should check both.
-- Format-1 packs: authored per-wrong-answer `misconceptions` feedback is dropped (CONT.40, G-CONT.16); the sources show only the one full solution. Self-graded items are never served (CONT.38).
+A1 fidelity audit outcome (the sources decide; nothing here needs the owner):
+- xp: the daily goal is a setting again (XP.24, G-XP.11, 40 until set); weekly leagues restored
+  (XP.29-33, G-XP.15); only streaks stay out (no sourced rules). Code: I5.9, I5.30.
+- content: multistep tasks restored (CONT.30, 35, 43-47, G-CONT.12, 18-20); per-wrong-answer
+  notes restored, format-1 misconception notes shown (CONT.41, CONT.40, G-CONT.5, 16); select
+  questions added (CONT.42); format-1 tolerance honoured (CONT.48). Code: I5.31, I5.32.
+- Still to audit: graph, lessons, repetition, fire, selection, reviews, quizzes, placement,
+  speed, remediation (the review-storm concern, REP.20/QUIZ.33/REV.27, goes to the I5.20
+  simulation).
 
 From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items" per KP (it has 8; LES.4, CONT.13).
   The factory may not write course content, so it was left as is: add 2 items per KP (or change `tools/lessons/dividing_fractions.py`, `KINDS` and the 9s in `_pick`) when course work opens.
@@ -307,3 +346,5 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-01 I5.3 graph queries and effective weights (a85e373): learnedTopics (GRAPH.12, 33), isReady, knowledgeFrontier, topicDistance, topicKeyPrerequisites, moduleOf/isLeaf (GRAPH.32, Q3), courseFoundations (GRAPH.34), effectiveWeights W with explicit weights pinned and no cutoff (FIRE.6-8); 10 tests in tests/core/method_graph_tests.cpp on real format-2 packs; old closure untouched, goldens unchanged. Doubts filed as Q4 (GRAPH.13 direction) and Q5 (module name scope); frontier restriction to course scope left to selection (I5.13).
 - 2026-12-01 Q4 Q5 answered: distance exists only between a topic and its ancestor, along directed prerequisite links, none for siblings (GRAPH.13, G-GRAPH.7, PLACE.9 "however far away"); module names are graph-wide, a shared topic has one module (GRAPH.32, G-GRAPH.11, course-format.md module row). I5.3 code already matches; no code change.
 - 2026-12-01 I5.4 content formats (991a3c3): single-answer choice, exact numbers (fractions), new `expression` (12 sample points, optional forms) and `stepped` kinds, `served()`; format-2 errors for CONT.31/24/21/26/27, format-1 warnings (CONT.37-40); misconception notes no longer shown or recorded (CONT.40, may be revisited by A1); goldens unchanged. Q6-Q10 filed; A1 tracker added from the owner's factory.md.
+- 2026-12-01 A1 audit xp (committed separately, recovered from an interrupted job): daily goal setting (XP.24), weekly leagues XP.29-33 restored, G-XP.7/9/10/13 kept with sourced reasons; I5.9 widened, I5.30 filed.
+- 2026-12-01 A1 audit content: multisteps restored (CONT.30/35/43-47, G-CONT.12/18-20), wrong-answer notes (CONT.41, G-CONT.5/16), select questions (CONT.42, G-CONT.17), fixed option order per question (CONT.25, G-CONT.7), typed short answers (CONT.26), format-1 tolerance (CONT.48); SPEED.7, PLACE.28/30 touched; other G-CONT rows kept with reasons. I5.31, I5.32 filed; Q11 filed. Doubts: multistep 80% pass and 1.5 XP/question borrowed from quizzes; next multistep can be due at once after a long-waiting one; I5.31 must reconcile `text` caseSensitive/normalize with CONT.26 (see Q7, Q8).

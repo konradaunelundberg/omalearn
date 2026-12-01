@@ -49,7 +49,7 @@ plain mean of the two, so that the few quiz answers are not swamped by the many 
 answers. [jm:math-academy-podcast-6-part-3; gap: G-SPEED.3]
 
 **SPEED.7** Answers that count are every graded answer in a lesson, a review (remedial reviews
-included) or a quiz (original or retake); a quiz question left unanswered counts as a wrong assessment answer.
+included), a multistep (practice answers, CONT.45) or a quiz (original or retake); a quiz question left unanswered counts as a wrong assessment answer.
 Placement (diagnostic) answers do not count, and worked examples are not answers.
 [book p. 370; jm:math-academy-podcast-6-part-3; gap: G-SPEED.3]
 
