@@ -4,6 +4,9 @@
 #include <charconv>
 #include <cmath>
 #include <cstdint>
+#include <map>
+#include <numbers>
+#include <numeric>
 #include <optional>
 #include <set>
 
@@ -133,8 +136,11 @@ std::string trim(std::string_view s)
     return encode(u.substr(a, b - a));
 }
 
-/** A decimal in the course's notation: digits with one decimal mark, optional sign; spaces group thousands. */
-std::optional<double> decimal(std::string_view text, bool comma, std::string &issue)
+/**
+ * A decimal in the course's notation: digits with one decimal mark, optional sign; spaces group
+ * thousands. Returned as plain ASCII text with a point, such as "-12.5".
+ */
+std::optional<std::string> decimalText(std::string_view text, bool comma, std::string &issue)
 {
     std::string s;
     for (char32_t c : decode(text)) {
@@ -177,11 +183,112 @@ std::optional<double> decimal(std::string_view text, bool comma, std::string &is
         issue = "not a number";
         return std::nullopt;
     }
+    return s;
+}
+
+/** The value of plain decimal text such as "-12.5". */
+double decimalValue(const std::string &s)
+{
+    double v = 0;
+    std::from_chars(s.data(), s.data() + s.size(), v);
     return v;
 }
 
+/** A rational number in lowest terms with a positive denominator, for exact comparison (CONT.26). */
+struct Ratio
+{
+    std::int64_t n = 0;
+    std::int64_t d = 1;
+    bool operator==(const Ratio &) const = default;
+};
+
+/** Larger numbers are not compared exactly; 10^18 leaves an int64 room for the checks below. */
+constexpr std::int64_t RATIO_LIMIT = 1'000'000'000'000'000'000;
+
+std::optional<std::int64_t> times(std::int64_t a, std::int64_t b)
+{
+    if (a == 0 || b == 0)
+        return 0;
+    if ((a < 0 ? -a : a) > RATIO_LIMIT / (b < 0 ? -b : b))
+        return std::nullopt;
+    return a * b;
+}
+
+std::optional<Ratio> ratio(std::int64_t n, std::int64_t d)
+{
+    if (d == 0)
+        return std::nullopt;
+    const std::int64_t g = std::gcd(n, d);
+    n /= g;
+    d /= g;
+    return d < 0 ? Ratio{-n, -d} : Ratio{n, d};
+}
+
+std::optional<Ratio> divided(const std::optional<Ratio> &a, const std::optional<Ratio> &b)
+{
+    if (!a || !b || b->n == 0)
+        return std::nullopt;
+    const auto n = times(a->n, b->d), d = times(a->d, b->n);
+    return n && d ? ratio(*n, *d) : std::nullopt;
+}
+
+/** The exact value of plain decimal text such as "-12.5". */
+std::optional<Ratio> exactDecimal(std::string_view s)
+{
+    const bool negative = !s.empty() && s[0] == '-';
+    std::int64_t n = 0, d = 1;
+    int digits = 0;
+    bool after = false;
+    for (char c : s.substr(negative ? 1 : 0)) {
+        if (c == '.') {
+            after = true;
+            continue;
+        }
+        if (c < '0' || c > '9' || ++digits > 18)
+            return std::nullopt;
+        n = n * 10 + (c - '0');
+        if (after)
+            d *= 10;
+    }
+    return ratio(negative ? -n : n, d);
+}
+
+/** The exact value of a number as JSON holds it, read by its shortest decimal form. */
+std::optional<Ratio> exactNumber(double v)
+{
+    char buffer[400];
+    const auto r = std::to_chars(buffer, buffer + sizeof buffer, v, std::chars_format::fixed);
+    return r.ec == std::errc() ? exactDecimal(std::string_view(buffer, size_t(r.ptr - buffer))) : std::nullopt;
+}
+
+/** The exact value of a number item's `value`: a number, or a fraction of whole numbers "a/b". */
+std::optional<Ratio> exactValue(const json &value)
+{
+    if (value.is_number())
+        return exactNumber(value.get<double>());
+    if (!value.is_string())
+        return std::nullopt;
+    const std::string s = value;
+    const size_t slash = s.find('/');
+    if (slash == std::string::npos)
+        return std::nullopt;
+    const std::string a = s.substr(0, slash), b = s.substr(slash + 1);
+    auto whole = [](const std::string &x) {
+        const size_t start = !x.empty() && x[0] == '-' ? 1 : 0;
+        return x.size() > start && x.find_first_not_of("0123456789", start) == std::string::npos;
+    };
+    return whole(a) && whole(b) ? divided(exactDecimal(a), exactDecimal(b)) : std::nullopt;
+}
+
+/** A typed number: its value, and its exact value when it has one. */
+struct Typed
+{
+    double value = 0;
+    std::optional<Ratio> exact;
+};
+
 /** A number as typed: a decimal or a fraction `a/b`, optionally followed by the item's unit. */
-std::optional<double> number(std::string text, const json &item, bool comma, std::string &issue)
+std::optional<Typed> number(std::string text, const json &item, bool comma, std::string &issue)
 {
     text = trim(text);
     const std::string unit = item.value("unit", "");
@@ -192,17 +299,20 @@ std::optional<double> number(std::string text, const json &item, bool comma, std
         return std::nullopt;
     }
     if (const size_t slash = text.find('/'); slash != std::string::npos) {
-        const auto a = decimal(text.substr(0, slash), comma, issue);
-        const auto b = a ? decimal(text.substr(slash + 1), comma, issue) : std::nullopt;
+        const auto a = decimalText(text.substr(0, slash), comma, issue);
+        const auto b = a ? decimalText(text.substr(slash + 1), comma, issue) : std::nullopt;
         if (!b)
             return std::nullopt;
-        if (*b == 0) {
+        if (decimalValue(*b) == 0) {
             issue = "cannot divide by zero";
             return std::nullopt;
         }
-        return *a / *b;
+        return Typed{decimalValue(*a) / decimalValue(*b), divided(exactDecimal(*a), exactDecimal(*b))};
     }
-    return decimal(text, comma, issue);
+    const auto a = decimalText(text, comma, issue);
+    if (!a)
+        return std::nullopt;
+    return Typed{decimalValue(*a), exactDecimal(*a)};
 }
 
 bool near(double x, const json &item, double target)
@@ -237,6 +347,210 @@ std::string numberText(double v, bool comma)
     return s;
 }
 
+/**
+ * Reads an expression and computes its value (CONT.26): numbers in the course's notation, single
+ * letters as variables, π, + − * · × / ÷ ^ ² ³, brackets, `sqrt` and √, and a product written by
+ * putting two factors side by side, as in 2x or x(x + 2).
+ */
+class Expression
+{
+public:
+    Expression(std::string_view text, bool comma, const std::map<char32_t, double> &values)
+        : text(decode(text)), mark(comma ? ',' : '.'), values(values)
+    {
+    }
+
+    /** The value, or nothing when the text is not an expression; NaN or infinite outside its domain. */
+    std::optional<double> value()
+    {
+        const double v = sum();
+        return ok && peek() == 0 ? std::optional<double>(v) : std::nullopt;
+    }
+
+    /** The variables met while reading. */
+    std::set<char32_t> names;
+
+private:
+    std::u32string text;
+    char32_t mark;
+    const std::map<char32_t, double> &values;
+    size_t at = 0;
+    int depth = 0;
+    bool ok = true;
+
+    double fail()
+    {
+        ok = false;
+        return std::nan("");
+    }
+    char32_t peek()
+    {
+        while (at < text.size() && isSpace(text[at]))
+            ++at;
+        return at < text.size() ? text[at] : 0;
+    }
+    static bool isLetter(char32_t c) { return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z'); }
+    bool startsFactor(char32_t c) const
+    {
+        return (c >= '0' && c <= '9') || c == mark || isLetter(c) || c == '(' || c == 0x3C0 || c == 0x221A;
+    }
+
+    double sum()
+    {
+        double v = product();
+        for (char32_t c = peek(); ok && (c == '+' || c == '-' || c == 0x2212); c = peek()) {
+            ++at;
+            v = c == '+' ? v + product() : v - product();
+        }
+        return v;
+    }
+    double product()
+    {
+        double v = unary();
+        for (char32_t c = peek(); ok; c = peek()) {
+            if (c == '*' || c == 0xB7 || c == 0xD7 || c == 0x22C5) {
+                ++at;
+                v *= unary();
+            } else if (c == '/' || c == 0xF7) {
+                ++at;
+                v /= unary();
+            } else if (startsFactor(c)) {
+                v *= power();
+            } else {
+                break;
+            }
+        }
+        return v;
+    }
+    double unary()
+    {
+        const char32_t c = peek();
+        if (c == '-' || c == 0x2212 || c == '+') {
+            ++at;
+            return c == '+' ? unary() : -unary();
+        }
+        return power();
+    }
+    double power()
+    {
+        double base = factor();
+        for (char32_t c = peek(); ok && (c == 0xB2 || c == 0xB3); c = peek()) {
+            ++at;
+            base = std::pow(base, c == 0xB2 ? 2 : 3);
+        }
+        if (peek() == '^') {
+            ++at;
+            return std::pow(base, unary());
+        }
+        return base;
+    }
+    double factor()
+    {
+        if (++depth > 100)
+            return fail();
+        const double v = factorWithin();
+        --depth;
+        return v;
+    }
+    double factorWithin()
+    {
+        const char32_t c = peek();
+        if (c == '(') {
+            ++at;
+            const double v = sum();
+            if (peek() != ')')
+                return fail();
+            ++at;
+            return v;
+        }
+        if (c == 0x221A) {
+            ++at;
+            return std::sqrt(power());
+        }
+        if (c == 0x3C0) {
+            ++at;
+            return std::numbers::pi;
+        }
+        if (text.compare(at, 4, U"sqrt") == 0) {
+            at += 4;
+            if (peek() != '(')
+                return fail();
+            return std::sqrt(factor());
+        }
+        if (isLetter(c)) {
+            ++at;
+            names.insert(c);
+            const auto found = values.find(c);
+            return found == values.end() ? 1.0 : found->second;
+        }
+        std::string digits;
+        while (at < text.size() && ((text[at] >= '0' && text[at] <= '9') || text[at] == mark)) {
+            digits += text[at] == mark ? '.' : char(text[at]);
+            ++at;
+        }
+        double v = 0;
+        const auto r = std::from_chars(digits.data(), digits.data() + digits.size(), v);
+        if (digits.empty() || r.ec != std::errc() || r.ptr != digits.data() + digits.size())
+            return fail();
+        return v;
+    }
+};
+
+/** Where an expression is evaluated: values spread over both signs, none of them special. */
+constexpr double SAMPLES[] = {0.37, 1.61, -0.83, 2.29, -1.47, 0.71, 3.13, -2.57, 1.09, 0.53, -0.29, 1.93};
+constexpr size_t SAMPLE_COUNT = sizeof SAMPLES / sizeof SAMPLES[0];
+
+/** The variables of an expression, or nothing when it does not read as one. */
+std::optional<std::set<char32_t>> variables(const std::string &text, bool comma)
+{
+    const std::map<char32_t, double> none;
+    Expression e(text, comma, none);
+    if (!e.value())
+        return std::nullopt;
+    return e.names;
+}
+
+/**
+ * CONT.26: does `answer` have the value of `expected` at the sample points inside the expected
+ * expression's domain (where it has a finite value)? False when there is no such point.
+ */
+bool sameValue(const std::string &expected, const std::string &answer, bool comma)
+{
+    const auto a = variables(expected, comma), b = variables(answer, comma);
+    if (!a || !b)
+        return false;
+    std::set<char32_t> names = *a;
+    names.insert(b->begin(), b->end());
+    int used = 0;
+    for (size_t i = 0; i < SAMPLE_COUNT; ++i) {
+        std::map<char32_t, double> values;
+        size_t j = 0;
+        for (char32_t name : names)
+            values[name] = SAMPLES[(i + 5 * j++) % SAMPLE_COUNT];
+        const std::optional<double> e = Expression(expected, comma, values).value();
+        if (!e || !std::isfinite(*e))
+            continue;
+        const std::optional<double> x = Expression(answer, comma, values).value();
+        // Room for rounding in binary, never for a real difference.
+        if (!x || !std::isfinite(*x) || std::abs(*x - *e) > 1e-9 * std::max(1.0, std::abs(*e)))
+            return false;
+        ++used;
+    }
+    return used > 0;
+}
+
+/** An expression as written, for comparing with an author's listed forms: no spaces, one sign for each operation. */
+std::string written(const std::string &text)
+{
+    std::u32string out;
+    for (char32_t c : decode(text)) {
+        if (isSpace(c))
+            continue;
+        out += c == 0x2212 ? U'-' : (c == 0xB7 || c == 0xD7 || c == 0x22C5) ? U'*' : c == 0xF7 ? U'/' : c;
+    }
+    return encode(out);
+}
+
 } // namespace
 
 bool decimalComma(const std::string &language)
@@ -262,11 +576,22 @@ double guessChance(const json &item)
     return 1.0 / std::max(1.0, n);
 }
 
+bool served(const json &item)
+{
+    const std::string kind = item.value("kind", "");
+    if (kind == "selfrated") // CONT.21, CONT.38
+        return false;
+    if (kind == "choice") { // CONT.24, CONT.38: exactly one right option
+        const json &correct = item.value("correct", json());
+        return correct.is_number_integer() || (correct.is_array() && correct.size() == 1);
+    }
+    return true;
+}
+
 Checked checkAnswer(const json &item, const json &answer, const std::vector<int> &order, bool comma)
 {
     Checked out;
     const std::string kind = item.value("kind", "");
-    const json &misconceptions = item.value("misconceptions", json::array());
     auto unreadable = [&](const std::string &issue) {
         out.readable = false;
         out.issue = issue;
@@ -285,11 +610,10 @@ Checked checkAnswer(const json &item, const json &answer, const std::vector<int>
         for (int p : picked)
             out.response += (out.response.empty() ? "" : "; ") + options[size_t(p)].get<std::string>();
         out.correct = picked == chosen(item["correct"]);
-        for (const json &m : misconceptions)
-            if (!out.correct && chosen(m["match"]) == picked)
-                out.misconception = m["feedback"];
         return out;
     }
+    if (kind == "stepped")
+        return unreadable("answer the parts one at a time");
     if (!answer.is_string() && !(kind == "number" && answer.is_number()))
         return unreadable("type an answer");
     if (kind == "text") {
@@ -302,25 +626,77 @@ Checked checkAnswer(const json &item, const json &answer, const std::vector<int>
         const std::string mine = normalised(typed, caseSensitive, rules);
         for (const json &a : item["accept"])
             out.correct = out.correct || normalised(a.get<std::string>(), caseSensitive, rules) == mine;
-        for (const json &m : misconceptions)
-            if (!out.correct && normalised(m["match"].get<std::string>(), caseSensitive, rules) == mine)
-                out.misconception = m["feedback"];
         return out;
     }
     if (kind == "number") {
         std::string issue;
-        const std::optional<double> x = answer.is_number() ? std::optional<double>(answer.get<double>())
-                                                           : number(answer.get<std::string>(), item, comma, issue);
+        const std::optional<Typed> x = answer.is_number()
+                                           ? std::optional<Typed>(Typed{answer.get<double>(), exactNumber(answer.get<double>())})
+                                           : number(answer.get<std::string>(), item, comma, issue);
         if (!x)
             return unreadable(issue);
-        out.response = answer.is_number() ? numberText(*x, comma) : trim(answer.get<std::string>());
-        out.correct = near(*x, item, item["value"].get<double>());
-        for (const json &m : misconceptions)
-            if (!out.correct && near(*x, item, m["match"].get<double>()))
-                out.misconception = m["feedback"];
+        out.response = answer.is_number() ? numberText(x->value, comma) : trim(answer.get<std::string>());
+        // A format-1 item keeps its tolerance; otherwise the value must be the same exactly (CONT.26).
+        if (item.contains("tolerance") || item.contains("relTolerance")) {
+            out.correct = near(x->value, item, item["value"].get<double>());
+        } else {
+            const std::optional<Ratio> expected = exactValue(item["value"]);
+            out.correct = x->exact && expected && *x->exact == *expected;
+        }
+        return out;
+    }
+    if (kind == "expression") {
+        const std::string typed = answer;
+        out.response = trim(typed);
+        if (out.response.empty())
+            return unreadable("type an answer");
+        if (!variables(typed, comma))
+            return unreadable("not an expression");
+        // CONT.26: the same value at the sample points, and one of the listed forms when there are some.
+        out.correct = sameValue(item["value"], typed, comma);
+        if (out.correct && item.contains("forms")) {
+            bool listed = false;
+            for (const json &form : item["forms"])
+                listed = listed || written(form) == written(typed);
+            out.correct = listed;
+        }
         return out;
     }
     return unreadable("this item is not checked by rule");
+}
+
+Checked checkPart(const json &item, size_t part, const json &answer, const std::vector<int> &order, bool comma)
+{
+    const json &parts = item.value("parts", json::array());
+    if (part >= parts.size()) {
+        Checked out;
+        out.readable = false;
+        out.issue = "this question has no such part";
+        return out;
+    }
+    return checkAnswer(parts[part], answer, order, comma);
+}
+
+Step stepAfter(const json &item, size_t part, bool correct)
+{
+    // CONT.27: a wrong part ends the question as wrong; the last part right makes it right.
+    const bool last = part + 1 >= item.value("parts", json::array()).size();
+    return {!correct || last, correct && last};
+}
+
+std::string expressionIssue(const json &item, bool comma)
+{
+    if (!item.contains("value") || !item["value"].is_string())
+        return "";
+    const std::string value = item["value"];
+    if (!variables(value, comma))
+        return "value: not an expression" + std::string(comma ? " (decimals are written with a comma)" : "");
+    if (!sameValue(value, value, comma))
+        return "value: has no value at any sample point";
+    for (const json &form : item.value("forms", json::array()))
+        if (form.is_string() && !sameValue(value, form, comma))
+            return "forms: " + form.get<std::string>() + " does not have the value of " + value;
+    return "";
 }
 
 std::string expectedText(const json &item, bool comma)
@@ -336,7 +712,17 @@ std::string expectedText(const json &item, bool comma)
         return item["accept"][0];
     if (kind == "number") {
         const std::string unit = item.value("unit", "");
-        return numberText(item["value"].get<double>(), comma) + (unit.empty() ? "" : " " + unit);
+        const json &value = item["value"];
+        return (value.is_string() ? value.get<std::string>() : numberText(value.get<double>(), comma)) +
+               (unit.empty() ? "" : " " + unit);
+    }
+    if (kind == "expression") // the required form when there is one
+        return item.contains("forms") && !item["forms"].empty() ? item["forms"][0] : item["value"];
+    if (kind == "stepped") {
+        std::string out;
+        for (const json &part : item["parts"])
+            out += (out.empty() ? "" : "; ") + expectedText(part, comma);
+        return out;
     }
     return item.value("answer", "");
 }

@@ -54,7 +54,7 @@ also says how much of it the topic practises: a bare id counts as 0.3 of a revie
 topic is practised. Write `{topic: primaries, weight: 1}` when every question uses it in full,
 and `{topic: primaries, weight: 0}` when it is needed only to understand the topic. Keep topics
 small: if a lesson needs more than a few minutes, split it. Each knowledge point needs at least
-three questions, and every question a solution that shows the reasoning.
+three questions (format 2: at least one, aiming at ten), and every question a solution that shows the reasoning.
 
 The example above is course format 1. A new course writes `format: 2` in `course.yaml`, and then
 a few things change (`spec/course-format.md`): `topics` lists only the course's own topics, and
@@ -67,16 +67,23 @@ says a topic's questions also practise another one, in part, without needing it 
 it counts as some practice of that topic. `interferesWith: [area]` says two topics are easily
 mixed up; their reviews then sometimes ask both, so the learner practises telling them apart.
 
-Questions come in four kinds. `choice`, `text` and `number` are checked exactly. A `choice`
-needs at least three options: with two, a guess is right half the time. `selfrated`
-asks for an explanation and shows a model answer and a rubric, as in `mixing.yaml`:
+Every question is checked by a rule, never by the learner. A `choice` has at least two options
+and one right one. A `text` answer matches one of the accepted answers. A `number` must be the
+same value exactly, however it is written (`0.5`, `1/2`); write a value like a third as
+`value: "1/3"`. An `expression` answer is checked by its value, so `x(x+2)` and `x^2+2x` are
+both right, unless you list the `forms` it must be written in:
 
 ```yaml
-- {id: m1, kind: selfrated, prompt: Explain how to make orange., answer: Mix red and yellow., rubric: [Names red, Names yellow], solution: Red and yellow make orange.}
+- {id: f1, kind: expression, prompt: Factor $x^2+2x$., value: "x^2+2x", forms: ["x(x+2)"], solution: "Both terms have $x$: $x(x+2)$."}
 ```
 
-A knowledge point can also have an `explanation` and a worked `example` with steps, as in
-`primaries.yaml`. Name a common wrong answer in `misconceptions` to answer it directly.
+A `stepped` question has `parts`, each a question of its own answered in turn; it is right
+only when every part is.
+
+In format 2 every knowledge point has a worked `example` with steps, as in `primaries.yaml`,
+and every question a full solution: the solution is the feedback for every answer. Format-1
+courses may still have `selfrated` questions, questions with several right options and
+`misconceptions`; they load with warnings, and those questions are not asked.
 
 ## Text and pictures
 

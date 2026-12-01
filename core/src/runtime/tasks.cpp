@@ -267,7 +267,6 @@ json Runtime::State::answer(const json &input, Day now)
             return withIssue(screen(now), c.issue);
         p.correct = c.correct;
         p.response = c.response;
-        p.misconception = c.misconception;
     }
     active->pending = p;
     if (active->task.kind == TaskKind::Quiz)

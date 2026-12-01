@@ -24,11 +24,18 @@ Runtime::State::Candidate Runtime::State::pick(int topic, int point, bool keepPo
         const auto at = std::find(seen.rbegin(), seen.rend(), item["id"].get<std::string>());
         return at == seen.rend() ? -1 : int(seen.rend() - at) - 1;
     };
+    // A stepped item (CONT.27) is answered part by part, which these screens cannot show yet:
+    // it is left out while the scope has anything else.
     std::vector<Candidate> scope;
-    for (int k = 0; k < points(topic); ++k)
-        if (k == point || !keepPoint)
-            for (const json &item : pointJson(topic, k)["items"])
-                scope.push_back({k, &item});
+    for (const bool withStepped : {false, true}) {
+        if (!scope.empty())
+            break;
+        for (int k = 0; k < points(topic); ++k)
+            if (k == point || !keepPoint)
+                for (const json &item : pointJson(topic, k)["items"])
+                    if (withStepped || item["kind"] != "stepped")
+                        scope.push_back({k, &item});
+    }
     auto choose = [&](const std::vector<Candidate> &pool) {
         return inOrder ? pool.front() : pool[size_t(r.intBelow(std::int64_t(pool.size())))];
     };

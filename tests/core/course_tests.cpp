@@ -20,13 +20,18 @@ std::string topic(const std::string &prerequisites, const std::string &items, st
     if (keys.empty())
         keys = prerequisites;
     return "title: T\nprerequisites: " + prerequisites +
-           "\nknowledgePoints:\n  - id: k\n    title: K\n    keyPrerequisites: " + keys + "\n    items:\n" + items +
+           "\nknowledgePoints:\n  - id: k\n    title: K\n    keyPrerequisites: " + keys + "\n    example: {problem: E, answer: A}\n    items:\n" + items +
            "provenance: {draftedBy: human, sources: [], reviewedBy: [t]}\n";
 }
 
 const char *const ITEMS = "      - {id: i1, kind: choice, prompt: P, options: [x, y, z], correct: 0, solution: S}\n"
                           "      - {id: i2, kind: text, prompt: P, accept: [x], solution: S}\n"
                           "      - {id: i3, kind: number, prompt: P, value: 2.5, tolerance: 0.1, solution: S}\n";
+
+/** The same in format 2, where a number is exact (CONT.26). */
+const char *const ITEMS2 = "      - {id: i1, kind: choice, prompt: P, options: [x, y, z], correct: 0, solution: S}\n"
+                           "      - {id: i2, kind: text, prompt: P, accept: [x], solution: S}\n"
+                           "      - {id: i3, kind: number, prompt: P, value: 2.5, solution: S}\n";
 
 PackageFiles small(const std::string &bItems = ITEMS, const std::string &bPrereq = "[a]")
 {
@@ -61,7 +66,7 @@ PackageFiles two(const std::string &course, const std::string &floor, const std:
 /** A format-2 topic in module m, its one knowledge point keyed to its prerequisites unless `keys` says otherwise. */
 std::string t2(const std::string &prerequisites, const std::string &keys = "", const std::string &extra = "")
 {
-    return "module: m\n" + extra + topic(prerequisites, ITEMS, keys);
+    return "module: m\n" + extra + topic(prerequisites, ITEMS2, keys);
 }
 
 std::vector<std::string> errors(const PackageFiles &files)
@@ -78,10 +83,13 @@ std::vector<std::string> errors(const PackageFiles &files)
 TEST_CASE("course: a valid package has no issues")
 {
     CHECK(texts(small()).empty());
-    // The test course is format 1: its one warning is a KP without key prerequisites (CONT.39).
+    // The test course is format 1: it warns of a KP without key prerequisites (CONT.39), two
+    // self-rated items never asked (CONT.38) and a misconception note never shown (CONT.40).
     const auto issues = texts(fixture::package());
-    REQUIRE(issues.size() == 1);
+    REQUIRE(issues.size() == 4);
     CHECK(has(issues, "warning: topics/secondaries.yaml: knowledge point \"name\" lists no key prerequisites"));
+    CHECK(has(issues, "warning: topics/mixing.yaml: knowledgePoints[0].items[0]: graded by the learner, so never asked (CONT.38)"));
+    CHECK(has(issues, "warning: topics/mixing.yaml: knowledgePoints[0].items[2].misconceptions: never shown"));
 }
 
 TEST_CASE("course: errors")
@@ -100,9 +108,9 @@ TEST_CASE("course: errors")
         const auto issues = texts(small("      - {id: i1, kind: choice, prompt: P, options: [x], correct: 3}\n"
                                         "      - {id: i3, kind: number, prompt: P, value: 1, tolerance: -1}\n"));
         CHECK(has(issues, "at least 3 items"));
-        CHECK(has(issues, "at least 3 options"));
-        CHECK(has(texts(small(std::string(ITEMS) + "      - {id: i4, kind: choice, prompt: P, options: [x, y], correct: 0}\n")),
-                  "at least 3 options"));
+        CHECK(has(issues, "at least 2 options")); // CONT.24
+        CHECK(!has(texts(small(std::string(ITEMS) + "      - {id: i4, kind: choice, prompt: P, options: [x, y], correct: 0, solution: S}\n")),
+                   "options"));
         CHECK(has(issues, "out of range"));
         CHECK(has(issues, "cannot be negative"));
     }
@@ -417,7 +425,7 @@ TEST_CASE("course format 2: holes (GRAPH.31) and every violation listed (GRAPH.3
 TEST_CASE("course format 2: modules (GRAPH.32)")
 {
     // Every course topic names its module in format 2; an outside topic need not.
-    const std::string bare = topic("[]", ITEMS);
+    const std::string bare = topic("[]", ITEMS2);
     CHECK(has(errors(two("[a]", "[]", {{"a", bare}})), "error: topics/a.yaml: module: missing"));
     CHECK(texts(two("[b]", "[]", {{"a", bare}, {"b", t2("[a]")}})).empty());
     json pack = buildPack(two("[a]", "[]", {{"a", t2("[]")}}));

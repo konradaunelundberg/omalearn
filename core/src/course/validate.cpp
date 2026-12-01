@@ -2,6 +2,8 @@
 #include "omalearn/course.h"
 #include "omalearn/yaml.h"
 
+#include "../runtime/check.h"
+
 #include <algorithm>
 #include <cmath>
 #include <functional>
@@ -58,6 +60,7 @@ bool isIndex(const json &v) { return v.is_number_integer(); }
 const std::regex COURSE_ID("[a-z0-9][a-z0-9.-]*");
 const std::regex SEMVER("(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?(\\+[0-9A-Za-z.-]+)?");
 const std::regex LANGUAGE("[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*");
+const std::regex FRACTION("-?[0-9]+/[0-9]*[1-9][0-9]*");
 const std::regex SPDX("[A-Za-z0-9.+-]+( (AND|OR|WITH) [A-Za-z0-9.+-]+)*");
 
 class Checker
@@ -108,27 +111,51 @@ struct TopicRefs
     std::vector<std::pair<std::string, std::string>> interferesWith;
 };
 
-void checkItem(Checker &c, const json &item, const std::string &w, std::set<std::string> &ids)
+/**
+ * Checks an item, or with `ids` null one part of a stepped item (CONT.27), which has no id,
+ * solution or parts of its own and is held to format 2. `comma`: the course writes decimals with a comma.
+ */
+void checkItem(Checker &c, const json &item, const std::string &w, std::set<std::string> *ids, int format, bool comma)
 {
     if (!item.is_object()) {
         c.error(w, "expected a mapping");
         return;
     }
+    const bool part = ids == nullptr;
+    if (part)
+        format = 2;
     const std::string kind = item.value("kind", std::string());
-    std::vector<Field> fields = {{"id", Type::String, true},       {"kind", Type::String, true},
-                                 {"prompt", Type::String, true},   {"solution", Type::String, false},
-                                 {"misconceptions", Type::Other, false}};
-    if (kind == "choice")
-        fields.insert(fields.end(), {{"options", Type::StringList, true}, {"correct", Type::Other, true}, {"shuffle", Type::Bool, false}});
-    else if (kind == "text")
+    std::vector<Field> fields = {{"kind", Type::String, true}, {"prompt", Type::String, true}};
+    if (!part)
+        fields.insert(fields.end(), {{"id", Type::String, true}, {"solution", Type::String, format == 2}});
+    // Format 1 only: misconception notes (dropped, CONT.40), choice `shuffle` (CONT.25 always
+    // draws the order), number tolerances (CONT.26 compares exactly) and self-graded items (CONT.21).
+    if (format == 1)
+        fields.push_back({"misconceptions", Type::Other, false});
+    if (kind == "choice") {
+        fields.insert(fields.end(), {{"options", Type::StringList, true}, {"correct", Type::Other, true}});
+        if (format == 1)
+            fields.push_back({"shuffle", Type::Bool, false});
+    } else if (kind == "text") {
         fields.insert(fields.end(), {{"accept", Type::StringList, true}, {"caseSensitive", Type::Bool, false}, {"normalize", Type::StringList, false}});
-    else if (kind == "number")
-        fields.insert(fields.end(), {{"value", Type::Number, true}, {"tolerance", Type::Number, false},
-                                     {"relTolerance", Type::Number, false}, {"unit", Type::String, false}});
-    else if (kind == "selfrated")
+    } else if (kind == "number") {
+        fields.insert(fields.end(), {{"value", format == 1 ? Type::Number : Type::Other, true}, {"unit", Type::String, false}});
+        if (format == 1)
+            fields.insert(fields.end(), {{"tolerance", Type::Number, false}, {"relTolerance", Type::Number, false}});
+    } else if (kind == "expression") {
+        fields.insert(fields.end(), {{"value", Type::String, true}, {"forms", Type::StringList, false}});
+    } else if (kind == "stepped" && !part) {
+        fields.push_back({"parts", Type::Other, true});
+    } else if (kind == "selfrated" && !part) {
         fields.insert(fields.end(), {{"answer", Type::String, true}, {"rubric", Type::StringList, false}});
-    else if (item.contains("kind"))
-        c.error(at(w, "kind"), "unknown kind \"" + item["kind"].dump() + "\"; expected choice, text, number or selfrated");
+        if (format == 2)
+            c.error(at(w, "kind"), "selfrated is not allowed in format 2: every question is graded by the engine (CONT.21)");
+        else
+            c.warn(w, "graded by the learner, so never asked (CONT.38)" + std::string(FORMAT_1_NOTE));
+    } else if (item.contains("kind")) {
+        c.error(at(w, "kind"), "unknown kind \"" + item["kind"].dump() + (part ? "\"; a part is choice, text, number or expression"
+                                                                              : "\"; expected choice, text, number, expression or stepped"));
+    }
 
     for (const auto &[key, value] : item.items()) {
         const auto f = std::find_if(fields.begin(), fields.end(), [&](const Field &x) { return key == x.name; });
@@ -149,10 +176,14 @@ void checkItem(Checker &c, const json &item, const std::string &w, std::set<std:
         if (f.required && !item.contains(f.name))
             c.error(at(w, f.name), "missing");
 
-    if (c.str(item, "id") && !ids.insert(item["id"].get<std::string>()).second)
+    if (!part && c.str(item, "id") && !ids->insert(item["id"].get<std::string>()).second)
         c.error(at(w, "id"), "duplicate item id \"" + item["id"].get<std::string>() + "\"");
-    if (!item.contains("solution"))
+    // CONT.31: every question has a solution (format 1: CONT.37, a warning).
+    const bool blank = c.str(item, "solution") && item["solution"].get<std::string>().find_first_not_of(" \t\r\n") == std::string::npos;
+    if (!part && format == 1 && (!item.contains("solution") || blank))
         c.warn(w, "no solution: every answer should be followed by the full solution");
+    else if (!part && blank)
+        c.error(at(w, "solution"), "empty: every question has a full solution (CONT.31)");
 
     // Is `v` a valid answer of this item's form? Used for `correct` and misconception matches.
     const size_t options = item.contains("options") && item["options"].is_array() ? item["options"].size() : 0;
@@ -174,11 +205,17 @@ void checkItem(Checker &c, const json &item, const std::string &w, std::set<std:
         }
     };
     if (kind == "choice") {
-        // Two options are too guessable to pass fairly: spec/course-format.md, "Item".
-        if (options > 0 && options < 3)
-            c.error(at(w, "options"), "a choice needs at least 3 options (with 2, a guess is right half the time)");
-        if (item.contains("correct"))
-            choiceAnswer(item["correct"], at(w, "correct"));
+        // CONT.24: at least 2 options and exactly one right option.
+        if (options > 0 && options < 2)
+            c.error(at(w, "options"), "a choice needs at least 2 options (CONT.24)");
+        if (item.contains("correct")) {
+            const json &correct = item["correct"];
+            choiceAnswer(correct, at(w, "correct"));
+            if (format == 2 && !isIndex(correct))
+                c.error(at(w, "correct"), "expected the index of the one right option (CONT.24)");
+            else if (format == 1 && correct.is_array() && correct.size() > 1)
+                c.warn(w, "more than one right option, so never asked (CONT.24, CONT.38)" + std::string(FORMAT_1_NOTE));
+        }
     }
     if (kind == "text") {
         if (item.contains("accept") && item["accept"].is_array() && item["accept"].empty())
@@ -197,8 +234,26 @@ void checkItem(Checker &c, const json &item, const std::string &w, std::set<std:
                 c.error(at(w, key), "cannot be negative");
         if (item.contains("tolerance") && item.contains("relTolerance"))
             c.error(w, "give tolerance or relTolerance, not both");
+        // CONT.26: compared by exact value, so a value that is not a decimal is a fraction "a/b".
+        if (format == 2 && item.contains("value") && !item["value"].is_number() &&
+            !(item["value"].is_string() && std::regex_match(item["value"].get<std::string>(), FRACTION)))
+            c.error(at(w, "value"), "expected a number or a fraction of whole numbers such as 1/3");
     }
-    if (item.contains("misconceptions")) {
+    if (kind == "expression") {
+        const std::string issue = detail::expressionIssue(item, comma);
+        if (!issue.empty())
+            c.error(at(w, issue.substr(0, issue.find(':'))), issue.substr(issue.find(':') + 2) + " (CONT.26)");
+    }
+    if (kind == "stepped" && !part && item.contains("parts")) {
+        // CONT.27: ordered parts, each a multiple-choice or free-response answer.
+        const json &parts = item["parts"];
+        if (!parts.is_array() || parts.size() < 2)
+            c.error(at(w, "parts"), "expected a list of at least 2 parts (CONT.27)");
+        else
+            for (size_t i = 0; i < parts.size(); ++i)
+                checkItem(c, parts[i], at(at(w, "parts"), i), nullptr, 2, comma);
+    }
+    if (format == 1 && item.contains("misconceptions")) {
         const json &list = item["misconceptions"];
         const std::string mw = at(w, "misconceptions");
         if (!list.is_array()) {
@@ -206,6 +261,8 @@ void checkItem(Checker &c, const json &item, const std::string &w, std::set<std:
         } else if (kind == "selfrated") {
             c.error(mw, "a selfrated item has no misconceptions: its answer is not checked");
         } else {
+            if (!list.empty())
+                c.warn(mw, "never shown: the solution is the feedback for every answer (CONT.18, CONT.40)" + std::string(FORMAT_1_NOTE));
             for (size_t m = 0; m < list.size(); ++m) {
                 const std::string ww = at(mw, m);
                 if (!c.object(list[m], ww, {{"match", Type::Other, true}, {"feedback", Type::String, true}}) || !list[m].contains("match"))
@@ -258,8 +315,11 @@ void checkStyle(Checker &c, const json &t)
         const json items = kp.value("items", json::array());
         if (!items.is_array())
             continue;
-        if (items.size() < 10)  // LES.4, CONT.13: a bank holds 10 or more; under 10 is a warning
-            c.warn(at(w, "items"), "style: a knowledge point has at least 10 items, this one has " + std::to_string(items.size()));
+        // LES.4, CONT.13: a bank holds 10 or more; under 10 is a warning. Items never asked are
+        // not in the bank (CONT.38).
+        const auto bank = std::count_if(items.begin(), items.end(), [](const json &i) { return i.is_object() && detail::served(i); });
+        if (bank < 10)
+            c.warn(at(w, "items"), "style: a knowledge point has at least 10 items, this one has " + std::to_string(bank));
         for (size_t i = 0; i < items.size(); ++i) {
             const json &item = items[i];
             const std::string iw = at(at(w, "items"), i);
@@ -284,8 +344,11 @@ void checkStyle(Checker &c, const json &t)
     }
 }
 
-/** `format` is the package's (1 or 2); `inCourse` is false for a format-2 topic outside the course. */
-void checkTopic(Checker &c, const json &t, TopicRefs &refs, int format, bool inCourse)
+/**
+ * `format` is the package's (1 or 2); `inCourse` is false for a format-2 topic outside the
+ * course; `comma`: the course writes decimals with a comma.
+ */
+void checkTopic(Checker &c, const json &t, TopicRefs &refs, int format, bool inCourse, bool comma)
 {
     if (!c.object(t, "", {{"title", Type::String, true},       {"prerequisites", Type::Other, true},
                           {"strand", Type::String, false},     {"module", Type::String, false},
@@ -391,6 +454,9 @@ void checkTopic(Checker &c, const json &t, TopicRefs &refs, int format, bool inC
                 for (size_t s = 0; s < steps.size(); ++s)
                     c.object(steps[s], at(at(w, "example.steps"), s), {{"goal", Type::String, false}, {"text", Type::String, true}});
         }
+        // CONT.31: every knowledge point has its worked example (format 1: CONT.37, a style warning below).
+        if (format == 2 && !kp.contains("example"))
+            c.error(at(w, "example"), "missing: every knowledge point has one worked example (CONT.31)");
         if (!kp.contains("items"))
             continue;
         const json &items = kp["items"];
@@ -398,10 +464,13 @@ void checkTopic(Checker &c, const json &t, TopicRefs &refs, int format, bool inC
             c.error(at(w, "items"), "expected a list of items");
             continue;
         }
-        if (items.size() < 3)
+        if (format == 1 && items.size() < 3)
             c.error(at(w, "items"), "a knowledge point needs at least 3 items, it has " + std::to_string(items.size()));
         for (size_t i = 0; i < items.size(); ++i)
-            checkItem(c, items[i], at(at(w, "items"), i), itemIds);
+            checkItem(c, items[i], at(at(w, "items"), i), &itemIds, format, comma);
+        // CONT.31, CONT.36: a bank with no question that can be asked (CONT.38) fails in any format.
+        if (std::none_of(items.begin(), items.end(), [](const json &i) { return i.is_object() && detail::served(i); }))
+            c.error(at(w, "items"), "no question that can be asked (CONT.31)");
     }
     checkStyle(c, t);
 }
@@ -500,6 +569,8 @@ std::vector<Issue> validate(const PackageFiles &files)
     // Topics, and then the graph they form.
     std::vector<TopicDef> defs;
     bool refsOk = true;
+    const json language = course->is_object() ? course->value("language", json()) : json();
+    const bool comma = language.is_string() && detail::decimalComma(language.get<std::string>());
     for (const std::string &id : topics) {
         const std::optional<json> topic = readYaml(c, files, "topics/" + id + ".yaml");
         if (!topic) {
@@ -509,7 +580,7 @@ std::vector<Issue> validate(const PackageFiles &files)
         TopicRefs refs;
         const size_t before = c.issues.size();
         const bool inCourse = std::find(courseTopics.begin(), courseTopics.end(), id) != courseTopics.end();
-        checkTopic(c, *topic, refs, format, inCourse);
+        checkTopic(c, *topic, refs, format, inCourse, comma);
         TopicDef def;
         def.id = id;
         def.lessonMinutes = 5;

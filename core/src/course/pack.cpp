@@ -2,6 +2,8 @@
 #include "omalearn/course.h"
 #include "omalearn/yaml.h"
 
+#include "../runtime/check.h"
+
 #include <algorithm>
 
 namespace omalearn {
@@ -11,10 +13,26 @@ using json = nlohmann::json;
 namespace {
 
 
-/** An item with its defaults written out, so a pack needs no defaulting to be read. */
-json normalItem(json item)
+/**
+ * An item, or a part of a stepped item, with its defaults written out, so a pack needs no
+ * defaulting to be read. Format 2 has no fields that only format 1 knows, and a choice keeps
+ * its one right option as a single index (CONT.24).
+ */
+json normalItem(json item, int format)
 {
     const std::string kind = item["kind"];
+    if (format == 2) {
+        if (kind == "text") {
+            if (!item.contains("caseSensitive"))
+                item["caseSensitive"] = false;
+            if (!item.contains("normalize"))
+                item["normalize"] = {"whitespace"};
+        } else if (kind == "stepped") {
+            for (json &part : item["parts"])
+                part = normalItem(part, 2);
+        }
+        return item;
+    }
     if (kind == "choice") {
         json correct = item["correct"].is_array() ? item["correct"] : json::array({item["correct"]});
         std::vector<int> sorted = correct.get<std::vector<int>>();
@@ -71,7 +89,7 @@ json normalTopic(const std::string &id, json topic, int format)
         if (kp.contains("example") && !kp["example"].contains("steps"))
             kp["example"]["steps"] = json::array();
         for (json &item : kp["items"])
-            item = normalItem(item);
+            item = normalItem(item, format);
     }
     return topic;
 }
@@ -135,6 +153,42 @@ void embedMedia(json &value, const PackageFiles &files)
     }
     if (changed)
         value = text;
+}
+
+/**
+ * The content rules a pack is held to when it loads (CONT.31, CONT.36): errors in format 2;
+ * in format 1 load warnings naming the item (CONT.37, CONT.38, CONT.40), except a knowledge
+ * point with no question that can be asked, which fails in any format.
+ */
+std::vector<Issue> contentProblems(const json &topic, int format)
+{
+    std::vector<Issue> out;
+    const std::string file = "topics/" + topic.at("id").get<std::string>() + ".yaml";
+    auto report = [&](const std::string &where, const std::string &message) {
+        out.push_back({format == 2, file, where, format == 2 ? message : message + FORMAT_1_NOTE});
+    };
+    const json &kps = topic.at("knowledgePoints");
+    for (size_t k = 0; k < kps.size(); ++k) {
+        const std::string w = "knowledgePoints[" + std::to_string(k) + "]";
+        if (!kps[k].contains("example"))
+            report(w, "no worked example, so its questions follow the screen before it (CONT.37)");
+        const json &items = kps[k].at("items");
+        bool asked = false;
+        for (size_t i = 0; i < items.size(); ++i) {
+            const json &item = items[i];
+            const std::string iw = w + ".items[" + std::to_string(i) + "]";
+            asked = asked || detail::served(item);
+            if (!detail::served(item))
+                report(iw, "never asked: graded by the learner or not exactly one right option (CONT.38)");
+            if (item.value("solution", "").find_first_not_of(" \t\r\n") == std::string::npos)
+                report(iw, "no solution, so only right or wrong and the right answer are shown (CONT.37)");
+            if (!item.value("misconceptions", json::array()).empty())
+                report(iw, "misconception notes are never shown (CONT.40)");
+        }
+        if (!asked)
+            out.push_back({true, file, w + ".items", "no question that can be asked (CONT.31, CONT.36)"});
+    }
+    return out;
 }
 
 CourseError packError(const std::string &message)
@@ -244,12 +298,19 @@ LoadedCourse loadPack(const json &pack)
                 loaded.course.topics.push_back(t["id"]);
     }
 
-    // Errors in format 2, load warnings in format 1 (CONT.36, CONT.39).
+    // Errors in format 2, load warnings in format 1 (CONT.36, CONT.39), then the content rules.
     std::vector<Issue> problems;
     for (const GraphProblem &p : validateCourse(defs, loaded.course.topics, loaded.course.masteryFloor))
         problems.push_back({format == json(2), "topics/" + p.topic + ".yaml", "",
                             format == json(2) ? p.message : p.message + FORMAT_1_NOTE});
-    if (format == json(2) && !problems.empty())
+    try {
+        for (const json &t : pack["topics"])
+            for (Issue &i : contentProblems(t, format.get<int>()))
+                problems.push_back(i);
+    } catch (const json::exception &e) {
+        throw packError(std::string("malformed pack: ") + e.what());
+    }
+    if (std::any_of(problems.begin(), problems.end(), [](const Issue &i) { return i.error; }))
         throw CourseError(problems);
     loaded.warnings = problems;
     return loaded;

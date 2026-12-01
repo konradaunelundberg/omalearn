@@ -60,7 +60,7 @@ The placement test ended; the learner starts from what it found.
 
 A question in a lesson, review or quiz. `task` (`lesson`, `review`, `quiz`), `topic`, `item`,
 `correct` (as it counted), `seconds` (from showing the question), `response` (text), and when
-present: `confidence` (`sure`, `unsure`, `guessing`), `misconception` (the feedback given),
+present: `confidence` (`sure`, `unsure`, `guessing`), `misconception` (the feedback given; older records only, no longer written, CONT.40),
 `selfRating` and `rating` (selfrated: the learner's and the one that counted), `secondOpinion`
 and `kept` (a second opinion was given; whether the learner kept their own rating), and
 `predicted` (number in (0, 1)): the engine's chance that the answer would be right, worked out

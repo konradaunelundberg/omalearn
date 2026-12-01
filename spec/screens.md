@@ -130,7 +130,7 @@ Shown after every lesson and review answer:
 | `response` | text | the learner's answer as text |
 | `expected` | text | the correct answer, in the course's notation |
 | `solution` | text | the full solution |
-| `misconception` | text | feedback for the mistake made, if the course names it |
+| `misconception` | text | no longer sent: the solution is the feedback for every answer (CONT.40) |
 | `selfRating`, `rating` | rating | selfrated: the learner's rating, and the one that counts |
 | `secondOpinion` | `{rating, reason, used}` | selfrated, after `secondOpinion()` |
 | `canKeep` | boolean | the second opinion replaced the learner's rating |

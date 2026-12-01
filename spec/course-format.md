@@ -73,29 +73,31 @@ voice) is in [`lesson-style.md`](lesson-style.md).
 | `title` | string | yes | |
 | `keyPrerequisites` | list of topic ids | yes when the topic has prerequisites | The earlier topics this point uses most directly; remediation for this point goes there (GRAPH.15, GRAPH.20). Each is a direct prerequisite of the topic or rests behind one (GRAPH.17). A topic with prerequisites lists at least one for every point (GRAPH.16); one with none may list none. Format 1: optional, a warning when missing |
 | `explanation` | Markdown | no | |
-| `example` | `{problem, steps: [{goal?, text}], answer}` | no | A worked example |
-| `items` | list, ≥3 | yes | Questions; lessons use the first ones, reviews and quizzes draw from all |
+| `example` | `{problem, steps: [{goal?, text}], answer}` | yes (CONT.31) | Its one worked example. Format 1: optional, a load warning when missing (CONT.37) |
+| `items` | list | yes | Questions; lessons use the first ones, reviews and quizzes draw from all. At least one must be one that can be asked (CONT.31); a bank of 10 or more is the aim, and fewer is a style warning counting only items that can be asked (CONT.13). Format 1: at least 3 items |
 
 ### Item
 
-Every item has `id` (unique within the topic), `kind`, `prompt` (Markdown), `solution`
-(Markdown, shown after every answer, right or wrong) and optionally `misconceptions`: a list of
-`{match, feedback}` where `match` is a wrong answer in the same form as the correct one.
+Every item has `id` (unique within the topic), `kind`, `prompt` (Markdown) and `solution`
+(Markdown, required and not blank: the full solution, shown after every answer, right or wrong,
+and the only feedback an answer gets; CONT.18, CONT.31, CONT.40). Every kind is checked by rule
+(CONT.22).
 
 | `kind` | Extra fields | Checked by |
 |---|---|---|
-| `choice` | `options: [Markdown]` (at least 3), `correct: index or [indices]`, `shuffle: bool` (default true) | Exact match of the chosen set |
+| `choice` | `options: [Markdown]` (at least 2), `correct: index` (one right option) | The chosen option is the right one. Options are shown in a varying order (CONT.24, CONT.25) |
 | `text` | `accept: [string]`, `caseSensitive: bool` (default false), `normalize: [whitespace, punctuation, diacritics]` (default `[whitespace]`) | Normalised exact match against any accepted answer |
-| `number` | `value: number`, `tolerance: number` (absolute, default 0) or `relTolerance`, `unit: string` | Parsed in the course language's notation (`,` or `.`), within tolerance |
-| `selfrated` | `answer: Markdown` (model answer), `rubric: [string]` | The learner compares their answer with the model and rates Again/Hard/Good/Easy; Claude may give a second opinion when installed |
+| `number` | `value: number or "a/b"` (a fraction of whole numbers, for a value no decimal writes), `unit: string` | The same value exactly, written in the course language's notation (`,` or `.`) as a decimal or a fraction: for `0.5`, `0.5`, `1/2` and `2/4` are right and `0.51` is not (CONT.26) |
+| `expression` | `value: string` (the expected expression), `forms: [string]` (optional) | The same value as `value` at fixed sample points of its variables (single letters), at the points where `value` has one; with `forms`, the answer must also be written as one of them, compared without spaces (CONT.26). Expressions use `+ - * / ^`, `·` `×` `÷` `−`, `²` `³`, brackets, `sqrt(…)` or `√`, `π`, numbers in the course notation and implicit products (`2x`, `x(x+1)`). Each form must have the value of `value` |
+| `stepped` | `parts: [item]` (at least 2), each a `choice`, `text`, `number` or `expression` item without `id` or `solution` | One question in parts answered in order: right only if every part is right, and it ends at the first wrong part (CONT.27) |
 
-`choice` items count a guessing chance in the models: `1/len(options)` with one correct option,
-and with several (the learner is told to choose every right answer, so a guess is any set of
-two or more options) `1/(2^n − n − 1)` for `n` options. The other kinds count none. A choice
-needs at least 3 options: with 2, guessing alone is right half the time, so the mastery rules
-would need five right in a row and a single slip would fail the knowledge point; three options
-lose little against more (Rodriguez 2005, a meta-analysis of 80 years of item research) and
-need only three in a row.
+An `expression` item is shown like a `text` item, its answer typed. Screens show the parts of a
+`stepped` item from screens version 2; until then the runtime checks parts but does not serve a
+stepped item while its knowledge point has another. Until the serving rules are rebuilt the
+runtime still serves the format-1 items that are never to be asked (below).
+
+`choice` items count a guessing chance in the models: `1/len(options)`. The other kinds count
+none.
 
 ## Media
 
@@ -117,9 +119,13 @@ media to the core's `buildPack` as bytes (the WebAssembly binding takes them bas
 Errors: unknown fields, missing required fields, unknown topic ids, a `format` other than 1 or 2,
 a topic linking to itself, cycles (through `prerequisites` and `encompasses`), a topic linked
 twice, a weight out of range, a topic encompassing one that rests on it (GRAPH.29), a key
-prerequisite that is neither a prerequisite nor behind one (GRAPH.17), a knowledge point with
-fewer than 3 items, a choice item with fewer than 3 options or whose `correct` is out of range,
-duplicate ids.
+prerequisite that is neither a prerequisite nor behind one (GRAPH.17), a choice item with fewer
+than 2 options or whose `correct` is out of range, a stepped item with fewer than 2 parts, an
+expression that does not read or a form without its value, a knowledge point with no item that
+can be asked, duplicate ids. In format 2 also: a knowledge point without its worked example, an
+item without a solution or with a blank one (CONT.31), a choice with other than one right
+option (CONT.24), a `number` value that is neither a number nor a fraction, and the format-1
+fields and kinds below (`selfrated`, `misconceptions`, `shuffle`, `tolerance`, `relTolerance`).
 
 The graph rules (errors in format 2, warnings in format 1):
 
@@ -134,8 +140,15 @@ An invalid graph is refused whole, with every problem listed (GRAPH.30). Loading
 the same rules: a format-2 pack that breaks one does not load, and a format-1 pack loads with
 them as load warnings.
 
-Warnings: topics of the course unreachable from the masteryFloor, items without a solution,
-`provenance.reviewedBy` empty while `draftedBy: ai`.
+Warnings: topics of the course unreachable from the masteryFloor, items without a solution
+(format 1), `provenance.reviewedBy` empty while `draftedBy: ai`, and the style warning for a
+bank of fewer than 10 items that can be asked (CONT.13).
+
+Loading a pack applies the content rules too (CONT.36): a format-2 pack with a knowledge point
+without its example does not load; a format-1 pack loads with a load warning naming each
+knowledge point without an example (CONT.37), each item without a solution (CONT.37), each item
+that is never asked (CONT.38) and each misconception list (CONT.40). A knowledge point with no
+item that can be asked does not load in any format.
 
 ## The pack
 
@@ -159,3 +172,15 @@ unchanged (`format: 1`, the same `contentVersion`). It differs from format 2 in 
 - `encompasses` weights are above 0.
 - The graph rules above are warnings, and the pack loads with them as load warnings (CONT.36,
   CONT.39: a point without key prerequisites gets no remedial reviews).
+- A knowledge point has at least 3 items; its `example` and its items' `solution` are optional,
+  with load warnings when missing (CONT.37).
+- `choice` may list several right options (`correct: [indices]`) and `shuffle: false`. A choice
+  with other than one right option is never asked (CONT.24, CONT.38), and the pack writes
+  `correct` as a list. The models count a guessing chance of `1/(2^n − n − 1)` for `n` options
+  when an item has several right options.
+- `number` items may have `tolerance` (absolute, default 0) or `relTolerance`; an item with
+  either is right within it, one without is checked exactly (CONT.26).
+- `selfrated` items (`answer: Markdown`, `rubric: [string]`, graded by the learner) load but are
+  never asked (CONT.21, CONT.38), with a load warning.
+- Items may list `misconceptions` (`{match, feedback}`); they load with a warning and the note is
+  never shown: the solution is the feedback for every answer (CONT.18, CONT.40).

@@ -20,7 +20,7 @@ std::string kp(const std::string &id, const std::string &keys)
     std::string items;
     for (const char *n : {"1", "2", "3"})
         items += "      - {id: " + id + n + ", kind: text, prompt: P, accept: [x" + n + "], solution: S}\n";
-    return "  - id: " + id + "\n    title: K\n    keyPrerequisites: " + keys + "\n    items:\n" + items;
+    return "  - id: " + id + "\n    title: K\n    keyPrerequisites: " + keys + "\n    example: {problem: E, answer: A}\n    items:\n" + items;
 }
 
 /**

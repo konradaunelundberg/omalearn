@@ -4,9 +4,10 @@ add_executable(core_tests
   core/yaml_tests.cpp
   core/course_tests.cpp
   core/runtime_tests.cpp
-  core/method_graph_tests.cpp)
+  core/method_graph_tests.cpp
+  core/content_tests.cpp)
 target_link_libraries(core_tests PRIVATE omalearn::core)
-target_include_directories(core_tests PRIVATE third_party)
+target_include_directories(core_tests PRIVATE third_party ${CMAKE_SOURCE_DIR}/core/src)
 target_compile_definitions(core_tests PRIVATE
   GOLDEN_DIR="${CMAKE_CURRENT_SOURCE_DIR}/golden"
   FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/course")

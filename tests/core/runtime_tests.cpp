@@ -232,7 +232,7 @@ TEST_CASE("runtime: an unreadable answer is not marked; decimal commas in Norweg
     CHECK(s["expected"] == "2,5");
 }
 
-TEST_CASE("runtime: a misconception gets its feedback")
+TEST_CASE("runtime: a format-1 misconception note is never shown (CONT.40)")
 {
     Learner l;
     l.begin({{"kind", "start"}});
@@ -256,8 +256,35 @@ TEST_CASE("runtime: a misconception gets its feedback")
             green = int(k);
     l.answer({{"answer", green}, {"confidence", "unsure"}});
     CHECK(l.screen["correct"] == false);
-    CHECK(l.screen["misconception"] == "Green needs blue.");
-    CHECK(events(l, "answered").back().find("\"misconception\":\"Green needs blue.\"") != std::string::npos);
+    // CONT.40: the solution is the feedback for every answer; the authored note is dropped.
+    CHECK(!l.screen.contains("misconception"));
+    CHECK(l.screen.dump().find("Green needs blue.") == std::string::npos);
+    CHECK(events(l, "answered").back().find("misconception") == std::string::npos);
+}
+
+TEST_CASE("runtime: the right option is not always in the same place (CONT.25)")
+{
+    // CONT.25: over many learners the right option of the first choice question shows in every position.
+    std::set<size_t> places;
+    for (int seed = 1; seed <= 40; ++seed) {
+        Learner l({{"seed", seed}});
+        l.begin({{"kind", "start"}});
+        l.begin(l.task("lesson", "primaries"));
+        for (int guard = 0; guard < 20 && !(l.screen["kind"] == "question" && l.screen["item"].contains("options")); ++guard)
+            if (l.screen["kind"] == "question")
+                l.answer(l.input(true));
+            else
+                l.proceed();
+        REQUIRE(l.screen["item"].contains("options"));
+        const json &item = l.item(l.screen["item"]["id"]);
+        const json &correct = item["correct"].is_array() ? item["correct"][0] : item["correct"]; // format 1 keeps a list
+        const json &right = item["options"][correct.get<size_t>()];
+        const json &shown = l.screen["item"]["options"];
+        for (size_t k = 0; k < shown.size(); ++k)
+            if (shown[k] == right)
+                places.insert(k);
+    }
+    CHECK(places.size() == 3);
 }
 
 TEST_CASE("runtime: a self-rated answer and a second opinion")
