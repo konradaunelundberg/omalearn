@@ -11,7 +11,7 @@ sources; restore any sourced behaviour a gap dropped or narrowed (spec first, th
 One area per job; tick each when audited.
 
 - [ ] graph · [ ] lessons · [ ] repetition · [ ] fire · [ ] selection · [ ] reviews ·
-  [ ] quizzes · [ ] placement · [ ] speed · [ ] remediation · [ ] xp · [ ] content
+  [ ] quizzes · [ ] placement · [ ] speed · [ ] remediation · [x] xp · [ ] content
   (start with content, xp: CONT.35 multistep, CONT.40 feedback, XP.24 goal are named examples)
 
 ## Areas
@@ -137,10 +137,13 @@ and I5.20 is the simulation.
   LES.24, LES.26, REV.6-8, QUIZ.15, PLACE.13, CONT.12, CONT.25). These are new functions
   beside `mastery.h`. Files: `core/include/omalearn/mastery.h` (new section) or a new
   `tasks.h`, `core/src/model/`, tests.
-- [ ] **I5.9** XP (XP.3-27): nominal XP, bands, rushed and blown-off tasks, penalty runs and
-  the ramp, the positive-award clock, daily goal, pace, completion and progress. Local days
-  are given as an offset argument. Pure. Files: new `core/include/omalearn/xp.h`,
-  `core/src/model/xp.cpp`, tests.
+- [ ] **I5.9** XP (XP.3-33): nominal XP, bands, rushed and blown-off tasks, penalty runs and
+  the ramp, the positive-award clock, pace, completion and progress. A1 audit additions: the
+  daily goal as a setting (XP.24: whole number from 1, 40 until set, change holds at once,
+  invalid values refused), and the weekly leagues (XP.29-33: opt-out, tiers from 1, week XP
+  net of penalties over Monday-Sunday local days, settlement of a league from its members'
+  week XP with top/bottom quarter rounded up). Local days are given as an offset argument.
+  Pure. Files: new `core/include/omalearn/xp.h`, `core/src/model/xp.cpp`, tests.
 - [ ] **I5.10** Placement (PLACE.4-34): scope, minimal-cover pool, span, next topic, stopping,
   balances with time weights, crediting, conditional loss and firming, and supplemental
   replay. Pure. Files: new `core/include/omalearn/placement.h`,
@@ -193,6 +196,12 @@ and I5.20 is the simulation.
   `planner`, and the old parts of `mastery`, `learner` and `engine`) and their tests, and
   make the remaining comments cite statement ids. Rerun `bin/golden` only if a snapshot still
   pointed at removed code. `tools/cleanroom/check` green.
+- [ ] **I5.30** Daily goal and leagues in the contracts and front ends (A1 audit, XP.24,
+  XP.29-33): record fields for the goal, the league opt-out and the tier; an input to set the
+  goal and to opt out or back in; `status()` showing the goal and the leaderboard. Decide in
+  `spec/record-format.md` where the other league members' week XP comes from (one record holds
+  one learner; XP.32 settles nothing in a league of one). Files: `spec/record-format.md`,
+  `spec/screens.md`, `core/src/runtime/`, `apps/`, i18n, tests. Depends on I5.9, I5.15, I5.17.
 - [ ] **I5.20** Simulation (Owner request): a seeded whole-course run through the runtime
   with simulated learners at several accuracies (around 0.8 especially). Report: review load
   per lesson and storms from implicit penalties (REP.20, FIRE.9), from harsh quiz misses

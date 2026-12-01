@@ -5,7 +5,7 @@
 Scope: XP as the measure of work: what one XP stands for, how many XP each kind of task is worth,
 how the quality of a finished task scales its award, penalties for blowing off a task and the
 newcomer ramp, the learner's XP totals per day, the daily goal, pace, the estimated completion
-date and course progress. Pass and fail of each task are owned by its own area (`lessons`,
+date, course progress and the weekly leagues. Pass and fail of each task are owned by its own area (`lessons`,
 `reviews`, `quizzes`, `placement`); what happens after a failure is `remediation`; the XP
 clocks that make a quiz due are `quizzes` (QUIZ.6, QUIZ.8); the share of lessons is `selection`.
 
@@ -23,6 +23,9 @@ Terms used here:
 - **Rushed answer**: a wrong answer with an answer time under 15 seconds (XP.13).
 - **Blown-off task**: a finished task that counts as not seriously attempted (XP.14).
 - **Local day**: a calendar day in the learner's own time zone.
+- **Week**: Monday to Sunday, in local days.
+- **Tier**: a learner's level in the weekly leagues, 1 being the lowest (XP.30).
+- **League**: for one week, the learners of one tier who take part (XP.30).
 
 ## Statements
 
@@ -152,11 +155,13 @@ day. [book p. 309; book p. 387; jm:timescales-for-tracking; gap: G-XP.9]
 is the sum of the positive awards in the span concerned; penalties neither add to nor take from
 it. [book p. 467; jm:math-academy-podcast-9; gap: G-XP.10]
 
-**XP.24** The learner has a daily goal of 40 XP, and a local day's XP is shown against it. The
-sources let the learner, a parent or a teacher change the goal; since the goal moves no award and
-no decision, the method needs no setting for it and keeps the one value. Meeting or
-missing the goal changes no award and no teaching decision. [book p. 309; book p. 388;
-book p. 440–441; jm:the-math-academy-way-faq; jm:we-are-working-on-streaks; gap: G-XP.11]
+**XP.24** The learner has a daily goal: an amount of XP to earn each local day, against which the
+current local day's XP is shown. The goal is a setting. The learner can change it, and so can a
+parent or teacher who directs the learner's work; a change counts the same whoever makes it. The
+goal is a whole number of XP, 1 or more, and is 40 for a learner who has never set it. A change
+holds at once, for the current local day too. Meeting or missing the goal changes no award and
+no teaching decision. [book p. 309; book p. 388; book p. 440–441; jm:the-math-academy-way-faq;
+jm:we-are-working-on-streaks; gap: G-XP.11]
 
 **XP.25** Pace is the learner's XP per weekday on average. It is worked out over the 28 local
 days ending today: the XP of that span (XP.22) divided by its 20 weekdays. For a learner whose
@@ -179,9 +184,36 @@ learning, with no diagnostic running, this means it rises only on lessons, as th
 grow as more is learned, progress per XP is fast early in a course and slower later.
 [book p. 313–315; gap: G-XP.13]
 
-**XP.28** There are no leaderboards, leagues or streaks: leagues compare learners and are
-optional, and the sources describe streaks only as planned, with no rules. [book p. 152–153;
-book p. 310; book p. 499; jm:we-are-working-on-streaks; jm:math-academy-podcast-1; gap: G-XP.14]
+**XP.28** There are no streaks: the sources describe them only as planned, with no rules for
+what counts or how one is kept. [book p. 499; jm:we-are-working-on-streaks;
+jm:math-academy-podcast-1; gap: G-XP.14]
+
+### Weekly leagues
+
+**XP.29** The weekly leaderboard is optional. A learner takes part unless they have opted out,
+and may opt out or back in at any time. A learner who has opted out belongs to no league, is
+shown on no leaderboard and keeps their tier for when they return. [book p. 152–153;
+book p. 310; book p. 475; gap: G-XP.15]
+
+**XP.30** Tiers are numbered from 1, the lowest, upward with no top limit, and a learner starts
+in tier 1. Each week, the learners taking part who share a tier form that tier's league, so a
+league groups learners whose past weeks have put them at a like level. [book p. 310;
+book p. 475; gap: G-XP.15]
+
+**XP.31** A learner's week XP is the sum of the XP of the seven local days of the week (XP.22),
+penalties included. While the week runs, the leaderboard lists every member of the learner's
+league with their week XP, highest first, and their rank. [book p. 152–153; book p. 310;
+gap: G-XP.15]
+
+**XP.32** A league is settled once the week has ended for all its members. With n members, n at
+least 2, let k be n / 4 rounded up. A member is near the top when fewer than k members have more
+week XP, and near the bottom when fewer than k members have less. A member near the top, not
+near the bottom and with more than 0 week XP moves up one tier. A member near the bottom and not
+near the top moves down one tier, unless already in tier 1. Every other member stays, and a
+league of one member settles with no move. [book p. 310; book p. 475; gap: G-XP.15]
+
+**XP.33** Leagues and leaderboards change no award and no teaching decision: they only rank XP
+already earned. [book p. 152–153; book p. 310; gap: G-XP.15]
 
 ## Gaps
 
@@ -197,7 +229,7 @@ length.
 
 **G-XP.2** Whether the diagnostic earns XP. Sources are silent. Default chosen: 1 XP per question
 asked, "I don't know" included, no bands, no penalty, awarded at the end (XP.8). Why: the
-diagnostic is real work, but paying more for right answers or for guesses than for an honest
+diagnostic is real work and XP counts work done on finished tasks (XP.1, XP.3), but paying more for right answers or for guesses than for an honest
 "I don't know" would push the learner away from what PLACE.14 asks.
 
 **G-XP.3** Where the bands lie. Sources name six bands with no thresholds; one missed question
@@ -228,7 +260,10 @@ is the behaviour the sources describe, and an honest slip never triggers it.
 **G-XP.7** Penalty size and escalation. Sources: take some XP, more if blowing off continues;
 one illustration of -10 for a task. Default chosen: -10 for the first blown-off task in a run,
 -20 for each further one, the run ending at the first task that is not blown off (XP.15). Why:
-uses the one number given and the simplest form of "more if it continues".
+-10 is the one size the sources give for a penalty past the ramp; "more if it continues" asks
+for a larger amount on a repeat, and twice the first is the smallest whole step that is clearly
+more; the run ends where the learner stops blowing off tasks, which is where "continues" ends.
+(A1 audit: kept; reason restated.)
 
 **G-XP.8** Warnings. Both speakers want learners told about penalties, including what the full
 penalty would be during the ramp; no rule given. Default chosen: the task's result says it was
@@ -237,18 +272,27 @@ form of the warning the source asks for.
 
 **G-XP.9** When an award is settled and how totals are kept. Sources: XP is earned on completing
 a task; no floor or day boundary given. Default chosen: awarded at finish, never revised; total
-with no floor; days in the learner's local time (XP.3, XP.22). Why: simplest consistent
-bookkeeping.
+with no floor; days in the learner's local time (XP.3, XP.22). Why: the sources award XP on
+completing a task, so the award belongs to that moment; a penalty takes XP away, so a floor would
+cancel penalties for a learner with a low total; and a daily target only makes sense in the
+learner's own days. (A1 audit: kept; reason restated.)
 
 **G-XP.10** Whether penalties count against the XP clocks of quizzes. Sources are silent.
-Default chosen: those clocks count positive awards only (XP.23). Why: a penalty should not move
-quizzes later, and blown-off tasks earn nothing towards them either way.
+Default chosen: those clocks count positive awards only (XP.23). Why: the clocks stand for work
+done since the last quiz, and a penalty is no work done; letting it subtract would push quizzes
+later, a further effect the sources do not give penalties (XP.18). (A1 audit: kept; reason
+restated.)
 
-**G-XP.11** The daily goal. Sources: set by the learner, parent or teacher; suggested amounts
-from 15 XP per weekday (minimum) through about 40 (school programme and baseline pace) to 50.
-Default chosen: a fixed 40 XP with no setting; reaching it has no effect beyond being shown
-(XP.24). Why: 40 is the method's baseline pace and its school-programme figure, and since the goal
-changes nothing the engine decides, a setting would add a choice with no teaching effect.
+**G-XP.11** The daily goal (A1 audit: changed; it had been fixed at 40 XP with no setting, which
+dropped the setting the sources describe). Sources: parents and teachers set a daily target in
+XP, and learners are told to choose a daily goal they can keep up; suggested amounts run from 15
+XP per weekday (the lowest recommended pace) through 40 (baseline pace, the school programme) to
+about 50. Not given: a starting value, bounds, when a change applies, any effect of meeting it.
+Default chosen: a setting the learner, a parent or a teacher may change; any whole number of XP
+from 1 up; 40 until first set; a change holds at once; no effect beyond being shown (XP.24). Why:
+the setting and who changes it come from the sources; 40 is the figure they give for baseline
+pace and for the school programme; they name no bounds, so only a goal of no work is ruled out;
+and no source ties an award or a decision to meeting the goal.
 
 **G-XP.12** The window for pace. Sources: XP per weekday on average, "recent" pace for the
 completion date, no length. Default chosen: the last 28 local days, divided by their weekdays
@@ -258,13 +302,32 @@ completion date, no length. Default chosen: the last 28 local days, divided by t
 (lower accuracy means more reviews), then divided by recent XP per day; progress counts topics,
 not XP. Default chosen: remaining lesson XP times the learner's recent ratio of all XP to lesson
 XP, 2 by default (XP.26); progress is the learned share of the course, which a diagnostic sets
-and lost conditional credit lowers (XP.27). Why: the simplest estimate that grows when reviews take more of
-the learner's work; 2 assumes about half the work is lessons, inside the sources' lessons-at-
+and lost conditional credit lowers (XP.27). Why: it follows the sources' two steps (XP remaining
+from recent performance, then divided by recent XP per day) and grows when reviews take more of
+the learner's work, as the sources say lower accuracy does; 2 assumes about half the work is lessons, inside the sources' lessons-at-
 least-a-quarter rule, until the learner has history.
 
-**G-XP.14** Leagues and streaks. Leagues need other learners; streaks are planned but have no
-rules in any source. Default chosen: neither (XP.28). Why: a single-learner app has no league,
-and inventing streak rules would add a mechanism the sources do not describe.
+**G-XP.14** Streaks (A1 audit: changed; leagues were dropped here and are now restored by
+G-XP.15). Sources: streaks are named as a future addition and as being worked on, and learners
+still ask for them later; no rule for them is given anywhere. Default chosen: none (XP.28). Why:
+the sources describe no streak behaviour to build, only an intention.
+
+**G-XP.15** Weekly leagues (A1 audit: restored; they had been left out as needing other learners).
+Sources: optional weekly leaderboards; learners grouped in smaller leagues of similar competitive
+ability; earning enough XP to finish the week near the top of the league moves a learner up a
+league, finishing near the bottom moves them down; some learners choose not to take part. Not
+given: how ability is judged, the tiers, league size, the week's bounds, how near is near, the
+default. Default chosen: taking part unless opted out; tiers from 1 upward with no cap, starting
+at 1; one league per tier per week; Monday to Sunday local days, week XP net of penalties; the
+top and bottom quarter, rounded up, move one tier, moving up needing more than 0 week XP; no
+move in a league of one or for a member both near the top and near the bottom (a full tie); no
+effect on teaching (XP.29 to XP.33). Why: moving up and down is the sources' own way of sorting
+learners by ability, so the tier is the ability measure and no other is added; opting out is
+described as the choice of some learners, so taking part is the starting state; "near" is read
+as a minority at each end, a quarter, rounded up so that any league of two can move; "enough XP"
+rules out moving up on no work; net XP matches the learner's total (XP.22), so a penalty also
+costs rank as penalties are meant to; the local week follows the local day of every other XP
+count.
 
 ## Tests
 
@@ -321,8 +384,10 @@ and inventing streak rules would add a mechanism the sources do not describe.
 - XP.23: given 95 XP of positive awards since the last quiz and then a -10 penalty and a 4-XP
   review, then the quiz clock reads 99 and the quiz becomes due only after the next positive
   award (with enough eligible topics).
-- XP.24: given any learner, then the daily goal is 40; a 30-XP day is shown as not met and a 45-XP
-  day as met, and the menus that follow are the same in both cases.
+- XP.24: given a learner who never set a goal, then the goal is 40; a 30-XP day is shown as not
+  met and a 45-XP day as met, and the menus that follow are the same in both cases. Given a
+  learner with 30 XP today who sets the goal to 25, then today shows as met; a goal of 0 is
+  refused; goals of 15 and 200 are accepted.
 - XP.25: given 800 XP over the last 28 days, then pace is 40; given a learner who began on a
   Monday 3 days ago with 90 XP, then pace is 30; given one who began on a Saturday this weekend
   with 20 XP, then pace is 20.
@@ -332,4 +397,17 @@ and inventing streak rules would add a mechanism the sources do not describe.
 - XP.27: given a course of 100 topics with 30 learned, then progress is 30%; finishing reviews
   leaves it at 30%; passing one lesson makes it 31%; losing conditional credit on 2 topics lowers
   it to 29%; a diagnostic crediting 5 more raises it to 34%.
-- XP.28: given any learner state, then no output holds a league, rank or streak.
+- XP.28: given any learner state, then no output holds a streak.
+- XP.29: given a new learner, then they take part; after opting out in tier 3, they are on no
+  leaderboard; after opting back in, they are in tier 3.
+- XP.30: given a new learner, then they are in tier 1; given participants in tiers 1, 2 and 2 and
+  one opted-out learner in tier 2, then the tier-2 league holds exactly the two participants.
+- XP.31: given awards of 12 on Monday, -10 on Wednesday and 30 on Sunday, then the week XP is 32;
+  a task finished at 00:05 local time on the next Monday counts in the next week.
+- XP.32: given a tier-3 league of 8 with week XP 90, 80, 70, 60, 50, 40, 30, 20, then 90 and 80
+  move to tier 4, 30 and 20 to tier 2, the rest stay; given a tier-1 league of 5, then the bottom
+  two stay in tier 1; given a tier-2 league of 4 all at 40, then no one moves; given a league of
+  one, then no move; given a tier-2 league of 3 at 0, -10, -10, then the 0 stays and both -10
+  move to tier 1.
+- XP.33: given two learners with identical answers, one opted out of leagues and one promoted,
+  then their awards, credit and menus are identical.

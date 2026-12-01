@@ -60,7 +60,10 @@ Record, per learner:
 - Speed: two accuracies per topic (SPEED.6).
 - XP: per finished task its nominal XP, band, award and finish time (XP.4, XP.10, XP.22); answer
   times (XP.13); the count of blown-off tasks and the current run (XP.15, XP.16).
-- The enrolled course (SEL.5). The daily goal is fixed (XP.24) and needs no field.
+- The enrolled course (SEL.5). The daily goal, once set (XP.24).
+- Leagues: whether the learner has opted out, and their tier (XP.29, XP.30). Showing and settling
+  a league also needs the week XP of its other members (XP.31, XP.32), which one learner's record
+  does not hold.
 
 Course pack: the core or supplemental mark (GRAPH.35), the mastery floor (GRAPH.33), modules
 (GRAPH.32), key prerequisites per KP (GRAPH.15), explicit weights (GRAPH.22), answer formats

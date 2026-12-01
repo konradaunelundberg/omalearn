@@ -148,7 +148,9 @@ these senses; where an area's own term list repeats one, the statement named her
 - **blown-off task**: a failed task not seriously attempted (XP.14).
 - **run**: consecutive blown-off tasks (XP.15).
 - **ramp**: the softer penalties for a newcomer's first blown-off tasks (XP.16).
-- **daily goal**: a fixed 40 XP shown against a local day (XP.24).
+- **daily goal**: the XP the learner aims for each local day; a setting, 40 until set (XP.24).
+- **league**: for one week, the learners of one tier who take part; tiers move up and down on the
+  week's XP (XP.29 to XP.32).
 - **pace**: XP per weekday over 28 local days (XP.25).
 - **completion date**: the estimate for finishing the enrolled course (XP.26).
 - **progress**: share of the enrolled course's topics learned (XP.27).
