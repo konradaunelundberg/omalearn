@@ -216,12 +216,15 @@ by changing the spec and ticking the question.
   prerequisites gives a plateau no remedial reviews, so REM.15 waits only on time and
   readiness. Is showing an authored misconception note beside the one solution allowed by
   CONT.18 and CONT.20, or dropped?
-- [ ] Q3 (from I5.2) GRAPH.32, GRAPH.34, PLACE.18, SPEED.13: GRAPH.32 partitions only a
+- [x] Q3 (from I5.2) GRAPH.32, GRAPH.34, PLACE.18, SPEED.13: GRAPH.32 partitions only a
   course's topics into modules, but foundations (GRAPH.34) are in the diagnostic's scope, where
   PLACE.18 spreads credit among the leaf topics of a module, and SPEED.13 counts a topic's
   module mates. Do topics outside the course belong to modules? I5.2 lets a format-2 topic
   outside the course name a `module` optionally (not required), and the plan treats one without
   a module as a module of its own, as format 1 does for every topic.
+  Answer: yes, optionally. GRAPH.32 now partitions the graph's topics; course topics must name a
+  module, outside topics may, and one with none is a module on its own (G-GRAPH.11; PLACE.18 and
+  SPEED.13 say so). I5.2's behaviour matches.
 
 ## Owner
 
@@ -253,3 +256,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-01 Q1 Q2 answered. Q1: one profile per graph, separate graphs share no state and never credit each other; "earlier courses" = earlier courses of the same graph; an unstudied graph keeps its schedules and offers nothing (REP.7, GRAPH.2, FIRE.17, SEL.8, QUIZ.10, glossary; G-REP.11). Plan I5.2-I5.20 stands. Q2: format-1 packs load with warnings (CONT.36-40): missing example/solution tolerated, selfrated and multi-answer items never served, no key prerequisites = no remedial reviews (REM.15 waits on time and readiness), misconception notes dropped; a KP with nothing servable still fails (G-CONT.13-16). Doubts for I: check whether any real format-1 pack has a KP with only selfrated/multi-answer items (would stop loading); one-course packs leave GRAPH.33's mastery floor without lower-course topics.
 - 2026-12-01 I5.1 spec/lesson-style.md matches the method (2-5 KPs, >= 10 items, diagrams allowed, KP bank served at random to lessons/reviews/quizzes, new 5.8 last-KP items work as diagnostic questions); validate.cpp style warnings moved to 2-5 KPs and 10 items, with a limits test. The agent's edit to courses/math-6-en was reverted (no course production); the warning is noted for the owner. spec/method/README.md marks the lesson-style contradictions resolved.
 - 2026-12-01 I5.2 course format 2 and graph validation (f23e6aa): format 2 lists only course topics (others are floor or foundations), modules required, no weight = no explicit weight; new weight-reversed check (GRAPH.29) and validateCourse (GRAPH.16, 31, 33, 35), errors in format 2, warnings in format 1 (CONT.36, CONT.39). Goldens unchanged. Q3 filed (modules for topics outside the course).
+- 2026-12-01 Q3 answered: modules partition the whole graph; course topics must name one, outside topics (foundations) may, none = a module of its own with no mates (GRAPH.32, G-GRAPH.11 amended, PLACE.18, SPEED.13, glossary; course-format.md module row says so). I5.2 code already matches. Open doubt: a topic shared by two courses of one graph has one module, not one per course.

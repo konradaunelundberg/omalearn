@@ -80,8 +80,9 @@ by SPEED.8. [book p. 302, 371; gap: G-SPEED.5]
 **SPEED.13** The starting prediction is the mean accuracy (SPEED.6) over the topic's
 neighbourhood that already has accuracy records: its direct prerequisites, its key prerequisites,
 the topics joined to it by an explicit encompassing weight greater than 0 in either direction,
-and the other topics of its module, each counted once. When none of them has a record, it is the
-mean accuracy over all of the learner's records; when the learner has none, it is 0.8.
+and the other topics of its module (GRAPH.32; none for a module on its own), each counted once.
+When none of them has a record, it is the mean accuracy over all of the learner's records; when
+the learner has none, it is 0.8.
 [book p. 302, 371; jm:math-academy-podcast-6-part-3; gap: G-SPEED.5]
 
 ### From accuracy to speed
@@ -239,6 +240,9 @@ a formula for a figure the method only reports. (listed in decisions.md)
 - SPEED.13: given neighbours with accuracies 0.6 and 1.0 and a same-module topic without a record,
   then the prediction is 0.8; with no neighbour records and learner records of mean 0.7, it is
   0.7; with no records at all, 0.8.
+- SPEED.13: given topic T in no module, with no prerequisite, key prerequisite or encompassing
+  record and other topics of accuracy 0.5 that also lie in no module, then T's neighbourhood is
+  empty and its prediction is the learner's mean over all records, 0.5.
 - SPEED.14: given accuracy 0.4, then speedup is 0.5; given 1.0, 1.25.
 - SPEED.15: given any topic, then the slowdown is 1 regardless of the course pack.
 - SPEED.16: given accuracy 0.2, then speed is 0.5; given 0.6, 0.75; given 1.0, 1.25.

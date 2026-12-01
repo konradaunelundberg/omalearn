@@ -55,7 +55,7 @@ voice) is in [`lesson-style.md`](lesson-style.md).
 | `title` | string | yes | |
 | `prerequisites` | list of topic ids or `{topic, weight}` | yes (may be empty) | The direct prerequisites: topics of the graph, in the course or outside it; the links must not form a cycle (GRAPH.9). `weight` (0 to 1) is an explicit encompassing weight: the share of the prerequisite a problem of this topic exercises, so that work here credits it by that share (GRAPH.22). Without `weight` the pair has no explicit weight and this link passes no credit (GRAPH.26); write 0 for a prerequisite that is needed but deliberately never credited (GRAPH.25). Format 1: a prerequisite without `weight` has weight 0.3, and the pack writes it out |
 | `strand` | string | no | Broad area; the planner spreads work across strands |
-| `module` | string | yes for a topic of the course | Its module: the course's topics are partitioned into modules (GRAPH.32). A topic outside the course needs none. Format 1: optional, and a topic without one is a module of its own |
+| `module` | string | yes for a topic of the course | Its module: the course's topics are partitioned into modules (GRAPH.32). A topic outside the course (such as a foundation) may name one; a topic without a module is a module of its own. Format 1: optional, and a topic without one is a module of its own |
 | `level` | number | no, default 0 | Position on the course's difficulty scale |
 | `lessonMinutes` | number | no, default 5 | Expected time for the lesson |
 | `core` | bool | no, default true | False for a supplemental topic. Every topic of the course that a core topic of the course rests on, directly or not, is core too (GRAPH.35) |

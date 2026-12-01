@@ -37,8 +37,9 @@ these senses; where an area's own term list repeats one, the statement named her
   the learner is taking now (selection terms; SEL.5).
 - **hole**: a topic missing from a course on a prerequisite path between two of its topics
   (GRAPH.31).
-- **module / leaf topic**: a part of a course's topics, and a topic of a module that nothing else in
-  the module builds on (GRAPH.32).
+- **module / leaf topic**: a part of the graph's topics (each course topic named in one, any other
+  topic in one or on its own), and a topic of a module that nothing else in the module builds on
+  (GRAPH.32).
 - **mastery floor**: topics outside a course treated as mastered for it; never reviewed or quizzed
   there (GRAPH.33, SEL.6, QUIZ.10).
 - **foundations**: ancestors of a course's topics outside the course and its floor (GRAPH.34).

@@ -119,7 +119,8 @@ of P that is in scope, at full size however far back. A wrong answer of weight w
 the balance of P and of every descendant of P in scope, at full size however far ahead. [book p. 379; book p. 375–376; gap: G-PLACE.9]
 
 **PLACE.18** A right answer of weight w on a leaf topic of a module (GRAPH.32) also adds w / 2 to
-each other leaf topic of the same module that is in scope. This spread reaches only those leaf
+each other leaf topic of the same module that is in scope, course topic or foundation alike; a
+topic that is a module on its own spreads nothing this way. This spread reaches only those leaf
 topics, not their ancestors, and wrong answers spread nothing this way. [book p. 375–376; book p. 447; jm:the-math-academy-way-faq; gap: G-PLACE.11]
 
 **PLACE.19** Encompassing weights carry evidence too. A right answer of weight w on P adds
@@ -344,6 +345,9 @@ it from; PLACE.28 already undoes weak credit quickly. (listed in decisions.md)
 - PLACE.18: given module {P, L1, L2} with all three leaf topics and L1's prerequisite K, when P is
   answered right with weight 1, then L1 and L2 are at +0.5 and K is unchanged; when P is answered
   wrong, then L1 and L2 are unchanged.
+- PLACE.18: given course {C} with foundations F and G in module {F, G}, both leaf topics, and
+  foundation E in no module, when F is answered right with weight 1, then G is at +0.5; when E is
+  answered right, then no other topic gains through a module.
 - PLACE.19: given W(P, B) = 0.4 with B not an ancestor of P, when P is answered right with weight 1,
   then B gains 0.4; given W(A, P) = 0.5 with A not a descendant, when P is answered wrong, then A
   loses 0.5.

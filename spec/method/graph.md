@@ -159,8 +159,12 @@ topic on a direct prerequisite path from X to Y is not in the course. [jm:math-a
 
 ### Course structures
 
-**GRAPH.32** A course's topics are partitioned into modules. A leaf topic of a module is a topic of
-that module that is not a direct prerequisite of any other topic in the same module. [book p. 371; book p. 376; gap: G-GRAPH.11]
+**GRAPH.32** Modules partition the topics of the graph: each topic belongs to exactly one module,
+whether it is in a course or not. The author places every topic of a course in a named module; a
+topic outside the course (a foundation, say) may be placed in one too, and a topic placed in none
+is a module on its own, with no module mates. A leaf topic of a module is a topic of that module
+that is not a direct prerequisite of any other topic in the same module, so a module on its own is
+its own single leaf topic. [book p. 371; book p. 376; gap: G-GRAPH.11]
 
 **GRAPH.33** A course may name a mastery floor: topics outside the course that every learner taking
 the course is treated as having fully learned, with no further practice or review ever scheduled
@@ -231,9 +235,14 @@ ancestors. Why: no computable rule is given; anything below a floor topic is fur
 outside the course, minus the floor. Why: matches the book's description of lower-grade
 prerequisites, cut where the floor says no assessment is needed.
 
-**G-GRAPH.11** What a module is and what a leaf topic is. Default chosen: modules are an authored
-partition of a course's topics; a leaf topic is one with no post-requisite inside its module. Why:
-the sources use both terms without defining them; this is the plain reading.
+**G-GRAPH.11** What a module is, what a leaf topic is, and whether topics outside a course have
+modules. Default chosen: modules are an authored partition of the graph's topics, required for a
+course's topics and optional elsewhere, a topic with none being a module on its own; a leaf topic
+is one with no post-requisite inside its module. Why: the sources use both terms without defining
+them; they compress a course together with its foundations for the diagnostic and spread leaf
+credit within modules there, and foundations come from lower courses that have modules of their
+own. A missing module on an outside topic gives it no module mates, which spreads no credit and
+borrows no speed, the cautious reading.
 
 **G-GRAPH.12** How core topics are found (the sources keep the algorithm private). Default chosen:
 authored flag, a topic not marked supplemental is core, and the set must be closed under ancestors
@@ -306,6 +315,9 @@ topic shows up as new topics that the learner meets again.
 - GRAPH.31: given A→M→B and course {A, B}, then the course has a hole at M; course {A, M, B} has
   none.
 - GRAPH.32: given module {A, B, C} with A→B and A→C, then B and C are leaf topics and A is not.
+- GRAPH.32: given course {C} in module M and outside topics F→C with F in module N = {F, G} and E→F
+  with no module, then F and G are the leaf topics of N, E is a module on its own and its only leaf,
+  and E has no module mates.
 - GRAPH.33: given floor {F} and E→F with E outside the course, then E and F are learned for every
   learner of the course and no review is ever scheduled for either.
 - GRAPH.34: given course {C}, outside topics E→F→C, floor {E}, then the foundations are {F}.
