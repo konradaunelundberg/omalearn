@@ -20,7 +20,8 @@ these senses; where an area's own term list repeats one, the statement named her
 - **direct prerequisite**: a topic that must be learned before another is ready (GRAPH.8).
 - **post-requisite**: a topic that has the given topic as a direct prerequisite (GRAPH.8).
 - **ancestor / descendant**: reachable backwards / forwards through direct prerequisites (GRAPH.9).
-- **distance**: the fewest direct prerequisite links between two topics (GRAPH.13).
+- **distance**: the fewest direct prerequisite links on a downward chain from a topic to one of its
+  descendants; topics neither of which is the other's ancestor have none (GRAPH.13).
 - **key prerequisite**: a topic listed on one KP as the earlier knowledge that KP uses; the target of
   remediation (GRAPH.15 to GRAPH.20).
 - **explicit weight** w(A, B): an encompassing weight set in the graph (GRAPH.22, GRAPH.23).
@@ -38,7 +39,7 @@ these senses; where an area's own term list repeats one, the statement named her
 - **hole**: a topic missing from a course on a prerequisite path between two of its topics
   (GRAPH.31).
 - **module / leaf topic**: a part of the graph's topics (each course topic named in one, any other
-  topic in one or on its own), and a topic of a module that nothing else in the module builds on
+  topic in one or on its own; one name means one module across the graph), and a topic of a module that nothing else in the module builds on
   (GRAPH.32).
 - **mastery floor**: topics outside a course treated as mastered for it; never reviewed or quizzed
   there (GRAPH.33, SEL.6, QUIZ.10).

@@ -74,7 +74,7 @@ result covers every candidate, and no topic can be removed from it without break
 
 **PLACE.9** The span of a pool topic P in a running diagnostic is the set of scope topics that a
 right or a wrong answer on P would change under PLACE.15 to PLACE.18: P itself, its ancestors and
-descendants in scope, the other leaf topics of its module when P is a leaf topic, and the scope
+descendants in scope however far away, the other leaf topics of its module when P is a leaf topic, and the scope
 topics joined to P by an effective encompassing weight above 0 in either direction. [book p. 375–376; book p. 379; jm:the-math-academy-way-faq; gap: G-PLACE.5]
 
 **PLACE.10** A pool topic may be asked when it is in scope, has not been asked yet in this

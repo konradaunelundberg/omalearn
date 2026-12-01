@@ -226,12 +226,20 @@ by changing the spec and ticking the question.
   module, outside topics may, and one with none is a module on its own (G-GRAPH.11; PLACE.18 and
   SPEED.13 say so). I5.2's behaviour matches.
 
-- [ ] Q4 (from I5.3) GRAPH.13, PLACE.9: "on a path between them" does not say whether the path
+- [x] Q4 (from I5.3) GRAPH.13, PLACE.9: "on a path between them" does not say whether the path
   follows link direction. I5.3's `topicDistance` uses the shortest directed path either way and
   gives no distance when neither topic is an ancestor of the other (siblings). Is that right, or
   do siblings (or any connected pair) have a distance?
-- [ ] Q5 (from I5.3) GRAPH.32: are module names graph-wide (two topics naming the same `module`
+  Answer: directed. GRAPH.13 now defines distance only between a topic and an ancestor, as the
+  shortest chain of direct prerequisite links followed in their direction, the same either way
+  round; siblings and other pairs have none, even if an undirected route joins them (G-GRAPH.7
+  amended, glossary; PLACE.9 says ancestors and descendants at any distance). I5.3's behaviour
+  matches.
+- [x] Q5 (from I5.3) GRAPH.32: are module names graph-wide (two topics naming the same `module`
   share it, as I5.3's `moduleOf` assumes) or scoped per course?
+  Answer: graph-wide. One name is one module across the graph, whatever courses its topics are in;
+  a shared topic keeps its one module (GRAPH.32, G-GRAPH.11 amended, glossary; course-format.md
+  module row says so). I5.3's behaviour matches.
 
 ## Owner
 
@@ -265,3 +273,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-01 I5.2 course format 2 and graph validation (f23e6aa): format 2 lists only course topics (others are floor or foundations), modules required, no weight = no explicit weight; new weight-reversed check (GRAPH.29) and validateCourse (GRAPH.16, 31, 33, 35), errors in format 2, warnings in format 1 (CONT.36, CONT.39). Goldens unchanged. Q3 filed (modules for topics outside the course).
 - 2026-12-01 Q3 answered: modules partition the whole graph; course topics must name one, outside topics (foundations) may, none = a module of its own with no mates (GRAPH.32, G-GRAPH.11 amended, PLACE.18, SPEED.13, glossary; course-format.md module row says so). I5.2 code already matches. Open doubt: a topic shared by two courses of one graph has one module, not one per course.
 - 2026-12-01 I5.3 graph queries and effective weights (a85e373): learnedTopics (GRAPH.12, 33), isReady, knowledgeFrontier, topicDistance, topicKeyPrerequisites, moduleOf/isLeaf (GRAPH.32, Q3), courseFoundations (GRAPH.34), effectiveWeights W with explicit weights pinned and no cutoff (FIRE.6-8); 10 tests in tests/core/method_graph_tests.cpp on real format-2 packs; old closure untouched, goldens unchanged. Doubts filed as Q4 (GRAPH.13 direction) and Q5 (module name scope); frontier restriction to course scope left to selection (I5.13).
+- 2026-12-01 Q4 Q5 answered: distance exists only between a topic and its ancestor, along directed prerequisite links, none for siblings (GRAPH.13, G-GRAPH.7, PLACE.9 "however far away"); module names are graph-wide, a shared topic has one module (GRAPH.32, G-GRAPH.11, course-format.md module row). I5.3 code already matches; no code change.

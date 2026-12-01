@@ -78,9 +78,13 @@ add its post-requisites to the frontier. [book p. 79; book p. 243; book p. 474; 
 placed or conditionally placed it (PLACE.21, PLACE.23), or when it is on the mastery floor of the
 course being taken. A topic stops being learned only when it loses credit (PLACE.29, REM.16). [book p. 75; book p. 375; book p. 470; gap: G-GRAPH.8]
 
-**GRAPH.13** The distance between two topics is the smallest number of direct prerequisite links
-on a path between them; key prerequisite links and encompassing weights do not shorten it.
-[book p. 376; gap: G-GRAPH.7]
+**GRAPH.13** Distance is defined only between a topic and one of its ancestors: it is the smallest
+number of direct prerequisite links on a chain that runs from the ancestor down to the other topic,
+every link taken in its own direction (prerequisite to post-requisite). It does not depend on which
+of the two is named first. Two topics of which neither is an ancestor of the other (siblings,
+cousins, topics in separate parts of the graph) have no distance, even when an undirected route
+joins them, and a route that goes down and back up never counts. Key prerequisite links and
+encompassing weights do not shorten it. [book p. 376; gap: G-GRAPH.7]
 
 **GRAPH.14** Authors aim for at most 3 to 4 direct prerequisites per topic, because a learner can
 hold only about four chunks in working memory; a topic needing many more is split or reorganised.
@@ -164,7 +168,10 @@ whether it is in a course or not. The author places every topic of a course in a
 topic outside the course (a foundation, say) may be placed in one too, and a topic placed in none
 is a module on its own, with no module mates. A leaf topic of a module is a topic of that module
 that is not a direct prerequisite of any other topic in the same module, so a module on its own is
-its own single leaf topic. [book p. 371; book p. 376; gap: G-GRAPH.11]
+its own single leaf topic. A module is known by its name across the whole graph, not per course:
+every topic of the graph that names the same module belongs to that one module, whichever courses
+contain those topics or none, and a topic shared by several courses still has its one module.
+[book p. 371; book p. 376; gap: G-GRAPH.11]
 
 **GRAPH.33** A course may name a mastery floor: topics outside the course that every learner taking
 the course is treated as having fully learned, with no further practice or review ever scheduled
@@ -218,9 +225,12 @@ change before it goes live.
 prerequisites are enforced. Default chosen: not enforced; they are authoring guidance. Why: the
 sources present them as design heuristics with known exceptions.
 
-**G-GRAPH.7** Whether distance counts key prerequisite links. Default chosen: shortest path over
-direct prerequisite links only. Why: the book counts prerequisite edges, and key prerequisites
-always lie on such paths (G-GRAPH.1).
+**G-GRAPH.7** Whether distance counts key prerequisite links, and whether it follows link
+direction. Default chosen: shortest chain of direct prerequisite links, followed in their own
+direction, between a topic and its ancestor; no distance between other pairs. Why: the book counts
+prerequisite edges, and key prerequisites always lie on such chains (G-GRAPH.1); its one use of
+distance measures how far an ancestor or a descendant of a topic lies from it, which only needs
+directed chains, and an undirected measure would be a second notion the sources never use.
 
 **G-GRAPH.8** What counts as learned for readiness. Default chosen: passed, placed or
 conditionally placed (PLACE.21) or on the mastery floor; a topic with no prerequisites is always ready. Why:
@@ -242,7 +252,9 @@ is one with no post-requisite inside its module. Why: the sources use both terms
 them; they compress a course together with its foundations for the diagnostic and spread leaf
 credit within modules there, and foundations come from lower courses that have modules of their
 own. A missing module on an outside topic gives it no module mates, which spreads no credit and
-borrows no speed, the cautious reading.
+borrows no speed, the cautious reading. Module names are graph-wide, because the learner's state
+is held per topic of the graph (GRAPH.2) and each topic has exactly one module; scoping names per
+course would give a shared topic one module per course, which the partition rules out.
 
 **G-GRAPH.12** How core topics are found (the sources keep the algorithm private). Default chosen:
 authored flag, a topic not marked supplemental is core, and the set must be closed under ancestors
@@ -280,6 +292,11 @@ topic shows up as new topics that the learner meets again.
 - GRAPH.12: given A→B with A conditionally placed, then B is ready; given A on the
   course's floor, then B is ready.
 - GRAPH.13: given A→B→C→D and a key prerequisite link from a KP of D to A, then distance(A, D) = 3.
+- GRAPH.13: given A→B→C→D, then distance(D, A) = distance(A, D) = 3.
+- GRAPH.13: given A→B and A→C, then B and C have no distance (neither is an ancestor of the other),
+  while distance(A, B) = 1.
+- GRAPH.13: given A→B→C→D→T and also A→Z and T→Z, then distance(A, T) = 4 (the route A, Z, T goes
+  down and back up and does not count).
 - GRAPH.14: given a topic with 7 direct prerequisites, when loaded, then it is accepted.
 - GRAPH.15: given KP 1 of T keyed to A and KP 2 keyed to B, when KP 2 is inspected, then its key
   prerequisites are {B} only.
@@ -318,6 +335,9 @@ topic shows up as new topics that the learner meets again.
 - GRAPH.32: given course {C} in module M and outside topics F→C with F in module N = {F, G} and E→F
   with no module, then F and G are the leaf topics of N, E is a module on its own and its only leaf,
   and E has no module mates.
+- GRAPH.32: given courses X = {A, B} and Y = {B, C} of one graph with A and C naming module M and B
+  naming module N, then A and C are module mates (the same M, though in different courses) and B has
+  one module, N, in both courses.
 - GRAPH.33: given floor {F} and E→F with E outside the course, then E and F are learned for every
   learner of the course and no review is ever scheduled for either.
 - GRAPH.34: given course {C}, outside topics E→F→C, floor {E}, then the foundations are {F}.
