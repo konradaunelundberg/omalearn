@@ -282,7 +282,7 @@ Fetched with `tools/cleanroom/justinmath.py fetch <slug>` into `reference/justin
 | jm:why-focus-on-filling-in-prerequisite-knowledge | Q&A: Why focus on filling in prerequisite … | remediation, graph | 2025-09: explicit prerequisites help most where learners generalise less on their own |
 | jm:how-learning-debt-starts | How Learning Debt Starts | remediation | 2026-01: learning debt begins when adults let compensating hacks slide |
 | jm:math-academy-podcast-6-part-1 | Why Can’t College Students Do Middle School … | remediation | 2026-01: podcast: college students lacking middle-school maths |
-| jm:math-academy-podcast-6-part-3 | Learning Debt and Skill Insolvency (podcast #6, … | remediation | 2026-01: podcast: learning debt and its consequences |
+| jm:math-academy-podcast-6-part-3 | Learning Debt and Skill Insolvency (podcast #6, … | remediation, speed | 2026-01: podcast: learning debt; accuracy (assessment and non-assessment, averaged) calibrates the learner |
 | jm:students-dont-need-a-million-different-explanations | Students Don’t Need a Million Different Explanations | remediation, lessons | 2026-05: the apparent need for other explanations is usually missing prerequisites |
 | jm:a-math-concept-doesnt-need-different-explanations | A Math Concept Doesn’t Need Different Explanations | remediation, lessons | 2026-09: needing many explanations usually signals missing prerequisites, not a bad explanation |
 | jm:learning-debt-compounds | Learning Debt Compounds | remediation | 2026-09: uncorrected workarounds become debts that grow with time |
@@ -543,44 +543,73 @@ links each point of failure to weak prerequisites); use it only for colour.
 
 ### quizzes
 
-- **primary** book pp. 403–404 (FAQ) and the later FAQ post: quizzes cover everything learned,
-  are timed and interleaved, difficulty calibrated, followed by reviews and a retake.
-- book pp. 285–293 (Ch. 20): testing effect, timing, anxiety, growth mindset.
-- book p. 300: a missed quiz question triggers a remedial review.
-- book p. 322 and p. 467: quiz retakes, why some quiz features are absent.
+- **primary** book pp. 403–404 (FAQ) and the later FAQ post (same text): quizzes cover all learned
+  topics, are timed, fully interleaved, difficulty calibrated to 80–85% accuracy, followed by
+  reviews on missed questions and a retake.
+- book p. 223 (no scaffolding, timed, no reference), p. 130 (questions like lesson ones),
+  pp. 278–279 (no explicit review needed before a topic is quizzed), pp. 285–294 (Ch. 20: testing
+  effect, broad mixture p. 288, timed only after untimed success, retake if less than well p. 293).
+- book p. 300 and p. 405: every missed quiz question -> immediate review on its topic.
+- book p. 322 and p. 324: retake with different but similar questions; p. 313 re-attempts.
+- book p. 427 (no reference), p. 448 (one topic per question; conditional credit), p. 458 (no
+  priming), p. 463 (no topic list), pp. 464–465 (no "I don't know"), p. 467 (time-out marks
+  unanswered wrong, no do-over, ~30 XP window), p. 410 (topic difficulty from quiz results).
 - jm:frequent-low-stakes-quizzes-are-such-a-powerful-learning-tool,
-  jm:fast-correct-answers-do-matter-in-mathematics, jm:the-future-of-math-facts-practice-on-math-academy.
-- **Thin:** quiz frequency, length, time limits and the retake threshold are not given as numbers;
-  grep "quiz" on pp. 290–295 and 322–324.
+  jm:8-failure-modes-to-watch-out-for-in-math-learning-resources and
+  jm:why-not-just-learn-from-a-textbook ("say, 15 minutes every couple days"; retake with new
+  problems), jm:math-academy-podcast-6-part-3 and jm:math-academy-podcast-clip-transcripts
+  (assessment vs non-assessment accuracy, averaged), jm:math-academy-podcast-9 (retake with new
+  questions, 30 XP window), jm:math-academy-podcast-7-part-1 (quizzes as a limited dose).
+- **Thin:** quiz trigger/frequency, length, time limit, topic choice, the calibration mechanism and
+  the retake threshold are not given as numbers (only illustrative "15 minutes", "7–12 questions").
 
 ### placement
 
 - **primary** book pp. 375–382 (Ch. 30): few questions, knowledge confidence, conditional
   completion, conservative vs aggressive edge, supplemental diagnostics, choosing questions.
-- **primary** jm:the-math-academy-way-faq, Diagnostics section (later version of book pp. 443–448).
-- book p. 79: diagnostic finds the frontier, also tests foundations.
+- **primary** jm:the-math-academy-way-faq, Diagnostics section (later version of book pp. 443–449;
+  adds one entry: questions chosen for information gain, about half answered right).
+- book pp. 79–80, p. 214, pp. 303–304: diagnostic finds the frontier, also tests foundations.
+- book pp. 368–369 and p. 411 (mastery floor bounds what the diagnostic assesses).
 - book p. 417 (and FAQ post): how fast a failed task peels back the knowledge profile after the
-  diagnostic, depending on evidence.
-- jm:a-recent-lightbulb-moment-in-my-math-academy-work: question-pool selection for custom
-  courses.
-- jm:its-easy-to-think-you-know-the-prerequisites-when-in-fact-you-dont, jm:how-to-compress-learning.
-- **Thin:** no question-selection algorithm or stopping rule with numbers. The posts add little;
-  expect gaps.
+  diagnostic, depending on evidence; pp. 440–441: conditionally completed credit, diagnostic after
+  a break; pp. 464–465: "I don't know" only on the diagnostic; glossary pp. 470, 471, 479.
+- jm:a-recent-lightbulb-moment-in-my-math-academy-work: the diagnostic pool (compress, then select
+  during the exam).
+- jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures (HN replies): new
+  diagnostic after a break; answers flow through the graph rather than a Bayesian model.
+- jm:its-easy-to-think-you-know-the-prerequisites-when-in-fact-you-dont, jm:how-to-compress-learning,
+  jm:the-future-of-proof-based-courses-on-math-academy (planned "I already know this" button).
+- **Thin:** no question-selection formula or stopping rule with numbers; time weighting has no
+  threshold. The posts add little; expect gaps.
 
 ### speed
 
-- **primary** book pp. 370–373: student-topic learning speeds and how they scale spaced-repetition
-  updates.
-- **primary** book pp. 383–390 (Ch. 31): learning efficiency and what affects it.
-- book pp. 262–263: calibrating to students and topics.
-- book pp. 105–113 (Ch. 7): people differ in learning speed.
+- **primary** book pp. 370–373: student-topic learning speeds (ratio of ability speedup to
+  difficulty slowdown; ability = recency-weighted accuracy propagated through the graph, with a
+  neighbourhood prior; difficulty = population assessment accuracy) and how they scale
+  spaced-repetition updates.
+- **primary** book pp. 262–264: calibrating to students and topics (2x/0.5x example, speed < 1
+  shuts off implicit credit, only observed performance counts).
+- **primary** jm:math-academy-podcast-6-part-3 (~15:00–24:30): accuracy is the main signal;
+  assessment and non-assessment accuracies averaged; per-topic accuracy propagated.
+- book pp. 383–389 (Ch. 31): learning efficiency, work multipliers, pace^0.1 relation, benchmarks.
+  Glossary p. 475 (learning efficiency, learning rate), p. 308.
+- book pp. 105–114 (Ch. 7): people differ in learning speed.
 - book p. 302: preventative remediation uses speed.
+- book FAQ pp. 403, 405–406, 409, 440 (superseded by the FAQ post, same text): quizzes set the pace,
+  review wave, reviews spread out with performance, completion date.
 - jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures,
+  jm:cognitive-science-of-learning-spaced-repetition (older wording),
   jm:people-differ-in-learning-speed-not-learning-style (book chapter),
   jm:different-students-need-different-amounts-of-practice,
   jm:student-bite-size-vs-curriculum-portion-size,
-  jm:critique-of-paper-an-astonishing-regularity-in-student-learning-rate.
-- **Thin:** how speed is estimated from right/wrong and timing data is not spelled out.
+  jm:critique-of-paper-an-astonishing-regularity-in-student-learning-rate,
+  jm:learning-rate-differences-exist, jm:thoughts-about-prerequisite-knowledge,
+  jm:paper-idea-a-theory-of-optimal-learning-efficiency-in-hierarchical-knowledge-structures,
+  jm:math-academy-podcast-1 (right/wrong is the current input).
+- **Thin:** no functional form from accuracy to speed, no recency weighting, no propagation weights;
+  topic difficulty needs population data; timing is never an input.
 
 ### remediation
 
