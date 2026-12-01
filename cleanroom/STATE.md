@@ -88,6 +88,108 @@ personalisation · `remediation` what happens after failure · `xp` effort accou
 Each task: conformance tests first (from the spec), then code, `bin/ci` green, `bin/golden` only
 for intended changes.
 
+The plan comes from `cleanroom/gap-analysis.md`. I5.2 to I5.13 build the new rules as pure
+modules beside the old ones, with no runtime change, so goldens stay put. I5.14 to I5.18
+switch the record, the runtime and the front ends over to them. I5.19 removes the old models,
+and I5.20 is the simulation.
+
+- [ ] **I5.1** Fix `spec/lesson-style.md` to match the method: 2.1 (GRAPH.6), 2.6 (LES.4,
+  CONT.13), 3.5 (CONT.9), 5.2 (LES.11-13, CONT.12, REV.5, QUIZ.15), and add a last-KP note
+  (CONT.29). This is text only. Also align any `[checked]` rule in `core/src/course/validate.cpp`
+  that enforces the old numbers, which today means none beyond the items minimum of 3.
+- [ ] **I5.2** Graph validation and course format 2 (GRAPH.16, GRAPH.29, GRAPH.31-35;
+  format-1 rules in gap-analysis "Contract changes"). Pack topics outside the course
+  (foundations, floor), modules, explicit weights without the 0.3 default in format 2, and
+  format-1 warnings. Files: `spec/course-format.md`, `core/src/course/validate.cpp`,
+  `core/src/course/pack.cpp`, `core/src/model/graph.cpp`, `core/include/omalearn/graph.h`,
+  `tests/core/course_tests.cpp`. Old packs build and load unchanged.
+- [ ] **I5.3** Graph queries for the new engine (GRAPH.10-13, GRAPH.19, GRAPH.32 leaves,
+  GRAPH.34 foundations), and effective weights W by FIRE.6-8: explicit weights take
+  precedence and there is no cutoff. Add these as new functions, keeping the old closure until
+  I5.19. Files: `core/src/model/graph.cpp`, `graph.h`, new tests `tests/core/method_graph_tests.cpp`.
+- [ ] **I5.4** Content formats (CONT.22, CONT.24-27, CONT.13, CONT.31 as format-2 errors):
+  single-answer choice, exact numeric value, an `expression` kind checked at sample points,
+  `stepped` items, and selfrated and multi-answer items marked unserved. Files:
+  `core/src/runtime/check.cpp`, `core/src/course/validate.cpp`, `spec/course-format.md`, tests.
+  Depends on Q2 for the format-1 behaviour.
+- [ ] **I5.5** Repetition model (REP.4-26, PLACE.22 start state): a pure `schedule` module
+  (interval, memory, due, apply event with q, speed and decay). Files: new
+  `core/include/omalearn/schedule.h`, `core/src/model/schedule.cpp`, tests.
+- [ ] **I5.6** Speed (SPEED.1-22): accuracy records, propagation by W, the neighbourhood
+  prior, and speed. Pure. Files: new `core/include/omalearn/speed.h`,
+  `core/src/model/speed.cpp`, tests. Depends on I5.3.
+- [ ] **I5.7** Flow (FIRE.1-26): one function that applies a source event and its implicit
+  credit or penalty through W, with the FIRE.18 block and knock-outs (FIRE.25). Files: new
+  `core/include/omalearn/flow.h`, `core/src/model/flow.cpp`, tests. Depends on I5.3, I5.5
+  and I5.6.
+- [ ] **I5.8** Task run rules: the lesson KP and attempt machine (LES.11-19, reach, q), the
+  review machine (REV.13-19), and the question picker over one shared history (LES.10,
+  LES.24, LES.26, REV.6-8, QUIZ.15, PLACE.13, CONT.12, CONT.25). These are new functions
+  beside `mastery.h`. Files: `core/include/omalearn/mastery.h` (new section) or a new
+  `tasks.h`, `core/src/model/`, tests.
+- [ ] **I5.9** XP (XP.3-27): nominal XP, bands, rushed and blown-off tasks, penalty runs and
+  the ramp, the positive-award clock, daily goal, pace, completion and progress. Local days
+  are given as an offset argument. Pure. Files: new `core/include/omalearn/xp.h`,
+  `core/src/model/xp.cpp`, tests.
+- [ ] **I5.10** Placement (PLACE.4-34): scope, minimal-cover pool, span, next topic, stopping,
+  balances with time weights, crediting, conditional loss and firming, and supplemental
+  replay. Pure. Files: new `core/include/omalearn/placement.h`,
+  `core/src/model/placement.cpp`, tests. Depends on I5.3 and I5.5.
+- [ ] **I5.11** Remediation (REM.4-23): waiting lessons, pause and return, plateau detection,
+  remedial reviews and lessons, and credit loss from a failed remedial review. Pure state and
+  transitions. Files: new `core/include/omalearn/remediation.h`,
+  `core/src/model/remediation.cpp`, tests. Depends on I5.5 and I5.8.
+- [ ] **I5.12** Quizzes (QUIZ.6-36, REV.27): the due rule, the quiz-only menu, topic draw,
+  clock and expiry, scoring, time-per-question adaptation, remedial reviews and retakes, and
+  per-answer events with conditional loss (QUIZ.33). Pure. Files: new
+  `core/include/omalearn/quiz.h`, `core/src/model/quiz.cpp`, tests. Depends on I5.7, I5.9
+  and I5.10.
+- [ ] **I5.13** Selection (SEL.1-26): candidates, predicted outcome, knock-outs, gain,
+  covering lessons, greedy reviews, ranking, the reviews-since-lesson counter, the sticky
+  menu, and added tasks. Pure, over the learner state. Files: new
+  `core/include/omalearn/menu.h`, `core/src/model/menu.cpp`, tests. Depends on I5.3, I5.5,
+  I5.7 and I5.11.
+- [ ] **I5.14** The learner reducer: one pure `apply(state, event)` combining I5.5-I5.13
+  into the new learner state, with whole-session conformance tests (lesson pass, then the due
+  review is knocked out by a later lesson; plateau, then remedial review, then return; quiz,
+  then remedial reviews, then retake; diagnostic, then conditional loss). Files: new
+  `core/include/omalearn/profile.h`, `core/src/model/profile.cpp`, `tests/core/engine_tests.cpp`
+  (new cases).
+- [ ] **I5.15** Record format 2 (`spec/record-format.md`): the new events (`asked`,
+  `started`, `menu`, `diagnostic-started`), the changed fields, and v1 replay mapped onto the
+  reducer as in gap-analysis "Contract changes". Files: `spec/record-format.md`,
+  `core/src/runtime/record.cpp`, `core/src/runtime/state.h`, `tests/core/runtime_tests.cpp`,
+  with a v1 record fixture that must keep replaying. This task adds the reader for v1 and
+  v2 into the reducer, tested at reducer level. The runtime keeps writing v1 and running the
+  old flow until I5.16.
+- [ ] **I5.16** Switch the runtime to the reducer: menu from I5.13, lesson, review,
+  diagnostic and quiz flows from I5.8, I5.10 and I5.12, resume from the record, and XP from
+  I5.9. Then rerun `bin/golden` and check every changed value against the cited statements.
+  Files: `core/src/runtime/*.cpp`, `core/include/omalearn/runtime.h`,
+  `core/include/omalearn/engine.h`, `tests/core/runtime_tests.cpp`, `tests/golden/engine.json`.
+  Screens keep their version-1 shapes: inputs the method drops, such as `confidence`, are
+  accepted and ignored. Desktop and CLI tests that assert old teaching behaviour are updated
+  here.
+- [ ] **I5.17** Screens version 2 (`spec/screens.md`) in the core and CLI: inputs, the menu
+  kinds, `summary` XP band, `status()` goal, pace, completion and progress, the review
+  reference (REV.10), and the local UTC offset. Old inputs stay accepted until I5.18, so
+  `bin/ci` stays green. Files: `spec/screens.md`,
+  `core/src/runtime/screens.cpp`, `apps/cli/main.cpp`, `tests/cli/`.
+- [ ] **I5.18** Front ends on screens 2: desktop QML (drop confidence, selfrate and the
+  Claude second opinion; add the reference, stepped and expression items, and the XP goal
+  and pace), web JS, and i18n strings. Files: `apps/desktop/`, `apps/web/`,
+  `apps/desktop/i18n/`, `apps/web/public/i18n/`, `tests/desktop/`.
+- [ ] **I5.19** Remove the old models (`belief`, `calibration`, `ladder`, `credit`,
+  `planner`, and the old parts of `mastery`, `learner` and `engine`) and their tests, and
+  make the remaining comments cite statement ids. Rerun `bin/golden` only if a snapshot still
+  pointed at removed code. `tools/cleanroom/check` green.
+- [ ] **I5.20** Simulation (Owner request): a seeded whole-course run through the runtime
+  with simulated learners at several accuracies (around 0.8 especially). Report: review load
+  per lesson and storms from implicit penalties (REP.20, FIRE.9), from harsh quiz misses
+  (QUIZ.33, REV.27, REP.14), and from the post-diagnostic backlog (PLACE.22); how often
+  FIRE.18 flips at speed near 1; and lesson pass rates against LES.25 and FIRE.27. Files: a
+  test or `tools/` script, and findings as a question to the spec if a yardstick fails.
+
 ## Phase 6: Sweep (I)
 
 - [ ] **I6.1** Rewrite `docs/ARCHITECTURE.md` and `docs/models/` from the new code; remove what no
@@ -96,8 +198,24 @@ for intended changes.
 
 ## Questions from implementation to spec
 
-None yet. Format: `- [ ] Q<n> (from I<task>) <statement id>: <question>`; the spec agent answers
+Format: `- [ ] Q<n> (from I<task>) <statement id>: <question>`; the spec agent answers
 by changing the spec and ticking the question.
+
+- [ ] Q1 (from I4.1) GRAPH.2, REP.7, FIRE.17, SEL.8, QUIZ.10: these assume one profile per
+  learner across courses on one graph. OmaLearn keeps one record per course, and each pack is
+  its own graph, so topic ids are not shared between packs. Does the method conform when each
+  course pack is a separate graph and profile, so that "earlier courses" exist only inside one
+  pack? Or must a learner-wide profile over a shared graph be built? The plan (I5.2 to I5.20)
+  assumes the first, and leaves the second for a later phase.
+- [ ] Q2 (from I4.1) CONT.31, CONT.21, CONT.24, CONT.18, GRAPH.16: existing format-1 packs
+  break several of these. They have KPs without a worked example, items without a solution,
+  `selfrated` items, multi-answer `choice`, KPs without key prerequisites, and
+  `misconceptions` feedback. The project rule says old packs keep loading. Should the spec
+  confirm, for format-1 packs only, the following? These violations are load warnings, not
+  errors. `selfrated` and multi-answer items are not served, like CONT.35. A KP with no key
+  prerequisites gives a plateau no remedial reviews, so REM.15 waits only on time and
+  readiness. Is showing an authored misconception note beside the one solution allowed by
+  CONT.18 and CONT.20, or dropped?
 
 ## Owner
 
