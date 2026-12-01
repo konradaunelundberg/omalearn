@@ -124,8 +124,9 @@ it stopped with the answers already given. [gap: G-REV.9]
 
 ### After a failed review
 
-**REV.23** After a failed review, the same topic gets no new explicit review until 24 hours have
-passed since its last answer; meanwhile the learner goes on with other tasks. The next review asks
+**REV.23** After a failed review, the same topic gets no new scheduled or early review until 24
+hours have passed since its last answer; meanwhile the learner goes on with other tasks. A remedial
+review is not held by this wait: it is served at once (REM.13). The next review asks
 fresh questions by REV.7. The topic is usually still due during the wait (REP.22).
 [book p. 313, 417; jm:the-math-academy-way-faq; gap: G-REV.5]
 
@@ -180,6 +181,8 @@ reuse only when a bank is exhausted, which a 10+ bank rarely is.
 re-attempted after a delay with new questions; no length is given for reviews. Default chosen: 24
 hours. Why: equals the shortest interval (REP.8) and the delay the sources use for lessons; it keeps
 the learner from retrying from short-term memory without leaving a due topic waiting long.
+(A1 remediation audit: the wait does not hold remedial reviews, which the sources serve
+"immediately"; REM.13, G-REM.8.)
 
 **G-REV.6** Whether failing scheduled, early or quiz-remedial reviews ever brings back the lesson.
 Only a failed remedial review on a key prerequisite (after lesson failures) is said to. Default
@@ -252,8 +255,10 @@ last answer is when the outcome is known.
   (REP.15); failed with `q` 0 at memory 0.75, then the raw credit −1 is discounted to −0.5 (REP.16).
 - REV.22: given a review stopped after 2 answers, then no event exists; when the learner returns,
   the review shows its 3rd question and the first 2 answers still count.
-- REV.23: given a review failed at time T, then no explicit review on that topic is served before
-  T + 24 hours, other tasks are, and the next review asks questions not asked in the failed one.
+- REV.23: given a review failed at time T, then no scheduled or early review on that topic is
+  served before T + 24 hours, other tasks are, and the next review asks questions not asked in the
+  failed one; a quiz missing that topic at T + 2 hours puts a remedial review on it on the menu at
+  once.
 - REV.24: given a topic whose scheduled reviews fail three times in a row, then its lesson is never
   served again by this area and `reps` falls each time (floor 0); the same for a failed early
   review in test-prep mode.

@@ -296,7 +296,8 @@ two of its questions to the same topic. The numeric guidelines of this area (KP 
 question length, answer size, a multistep's question count outside 8 to 13) are authoring
 warnings only. Format-1 packs: CONT.36. [book p. 448; gap: G-CONT.11]
 
-**CONT.32** Content is judged by learners' results at the level of topic, KP and question. When
+**CONT.32** Content is judged by learners' results at the level of topic, KP and question, as the
+content report gives them (REM.30). When
 more than a small share of learners fail somewhere (the yardsticks are in LES.25), the content is
 repaired by adding scaffolding: a clearer explanation or worked example, an extra KP, or a split
 topic (CONT.4). It is never repaired by lowering the bar, such as easier questions than the topic

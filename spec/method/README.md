@@ -51,6 +51,9 @@ Record, per learner:
 - Content flags: the item flagged, the learner's words, when (LES.28).
 - Reviews: time of the last failed review per topic (REV.23); outstanding remedial reviews and
   what created them (REM.11, REV.27); waiting and remedial lessons (REM.4, REM.17).
+- Task history: per finished task its kind, topics, outcome, XP award, start and finish times
+  (REM.29). The content report reads these, with lesson attempts' reach and per-question results,
+  from many learners' records (REM.30).
 - Menu: the previous menu (SEL.22), the count of reviews since the last lesson (SEL.19), and the
   added tasks in the order added (SEL.26).
 - Quizzes: an open quiz with its start time, topics, questions and answers (QUIZ.18, QUIZ.23); the

@@ -77,11 +77,15 @@ these senses; where an area's own term list repeats one, the statement named her
 - **failed KP**: the KP a failed attempt failed at (remediation terms; LES.19).
 - **pause**: the 24 hours a failed lesson is not offered (REM.4, REM.5).
 - **waiting lesson**: a lesson whose latest finished attempt failed (remediation terms; REM.4).
-- **plateau**: a failed attempt whose previous finished attempt also failed, at a reach no lower
-  (REM.9).
+- **plateau**: a failed attempt whose previous finished attempt also failed, at a reach no higher
+  than that attempt's (REM.9).
 - **returned lesson**: a waiting lesson put back on the menu (REM.7, REM.15).
 - **remedial lesson**: the lesson of a key prerequisite that lost credit, served before the waiting
   lesson returns (REM.16, REM.17).
+- **task history**: the learner's finished tasks, newest first, where learners and helpers read the
+  signs of misuse; no decision reads it (REM.28, REM.29).
+- **content report**: pass counts per topic, KP and question over many learners' records, for
+  authors (REM.30, CONT.32).
 
 ## Repetition and flow
 
@@ -137,7 +141,7 @@ these senses; where an area's own term list repeats one, the statement named her
 - **scheduled review**: a review served to clear a due topic, on it or on a topic that knocks it
   out (REV.2, SEL.16). Reviews are scheduled, remedial or early (REV.3).
 - **remedial review**: a review served after a plateau (REM.11) or a missed question of a quiz or
-  other assessment (REV.27).
+  other assessment (REV.27); put on the menu at once, never held by REV.23's wait (REM.13).
 - **answer sequence**: a review's answers in order; the outcome depends on it (REV.15 to REV.17).
 - **quiz / original quiz**: a timed mixed test; an original one is served when due (QUIZ.6, QUIZ.13).
 - **retake**: a second quiz on the same topics with new questions (QUIZ.27).

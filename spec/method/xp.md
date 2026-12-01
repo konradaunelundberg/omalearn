@@ -146,7 +146,7 @@ example or lesson plays no part either. [book p. 435; jm:the-math-academy-way-fa
 **XP.21** XP per minute worked is a check for the learner and the people helping them, not an
 input: no award and no teaching decision uses it. The method's warning signs are earning about
 half an XP per minute or less over sessions, receiving penalties, and failing more than about 1
-lesson in 10. [book p. 431–432; book p. 434–435; jm:the-math-academy-way-faq; jm:self-reported-study-time-is-incredibly-unreliable]
+lesson in 10; they are read from the task history (REM.29). [book p. 431–432; book p. 434–435; jm:the-math-academy-way-faq; jm:self-reported-study-time-is-incredibly-unreliable]
 
 ### Totals, goal and pace
 
