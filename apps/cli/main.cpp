@@ -155,7 +155,7 @@ int courseGraph(const fs::path &dir)
     }
     for (const json &t : pack["topics"])
         for (const json &p : t["prerequisites"]) {
-            const double w = p["weight"];
+            const double w = p.value("weight", 0.0);
             std::cout << "  " << mermaidId(p["topic"]) << (w > 0 ? " -.-> " : " --> ") << mermaidId(t["id"]) << "\n";
         }
     return 0;

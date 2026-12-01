@@ -51,14 +51,41 @@ async function fetched(url, as = 'json') {
 }
 
 /**
- * A package folder on the web (a URL ending in "/"): course.yaml, the topics it lists, and the
+ * A package folder on the web (a URL ending in "/"): course.yaml, the topics it lists, the
+ * topics outside the course that those and the mastery floor link to (course format 2), and the
  * media files their text refers to. No index is needed.
  */
 async function fromFolder(core, folder) {
   const files = { 'course.yaml': await fetched(new URL('course.yaml', folder), 'text') };
   const course = core.parseYaml(files['course.yaml']);
-  for (const id of Array.isArray(course?.topics) ? course.topics : []) {
+  const ids = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []);
+  for (const id of ids(course?.topics)) {
     files[`topics/${id}.yaml`] = await fetched(new URL(`topics/${id}.yaml`, folder), 'text');
+  }
+  // Follow links to topic files not fetched yet; one that is missing is left for the check to report.
+  const linked = (text) => {
+    let topic;
+    try {
+      topic = core.parseYaml(text);
+    } catch {
+      return []; // the check reports it
+    }
+    const list = (v) => (Array.isArray(v) ? v : []);
+    return ids([
+      ...list(topic?.prerequisites).map((p) => (typeof p === 'string' ? p : p?.topic)),
+      ...list(topic?.encompasses).map((e) => e?.topic),
+      ...list(topic?.knowledgePoints).flatMap((k) => list(k?.keyPrerequisites)),
+    ]);
+  };
+  const queue = course?.format === 2 ? [...ids(course?.masteryFloor)] : [];
+  if (course?.format === 2) for (const id of ids(course?.topics)) queue.push(...linked(files[`topics/${id}.yaml`]));
+  while (queue.length) {
+    const path = `topics/${queue.pop()}.yaml`;
+    if (path in files || path.slice(7, -5).includes('/')) continue;
+    const text = await fetched(new URL(path, folder), 'text').catch(() => null);
+    if (text == null) continue;
+    files[path] = text;
+    queue.push(...linked(text));
   }
   const media = new Set();
   for (const text of Object.values(files)) for (const m of text.matchAll(/\]\((?:\.\/)?(media\/[^)\s]+)\)/g)) media.add(m[1]);

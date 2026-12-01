@@ -53,9 +53,20 @@ struct LoadedCourse
     CourseDef course;
     /** The pack's topic objects, by graph index. */
     std::vector<nlohmann::json> topics;
+    /**
+     * Load warnings: the rules of `validateCourse` that a format-1 pack breaks (CONT.36). They
+     * change nothing in how it runs; a format-2 pack that breaks one does not load.
+     */
+    std::vector<Issue> warnings;
 };
 
-/** Throws `CourseError` if the pack is not a built pack of format 1. */
+/** Appended to a warning that format 2 makes an error. */
+constexpr const char *FORMAT_1_NOTE = " (format 1 allows this; format 2 does not)";
+
+/**
+ * Throws `CourseError` if the pack is not a built pack of format 1 or 2, or is a format-2
+ * pack that breaks a rule of `validateTopics` or `validateCourse`.
+ */
 LoadedCourse loadPack(const nlohmann::json &pack);
 
 /** The lowercase hex SHA-256 of some bytes. */

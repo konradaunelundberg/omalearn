@@ -10,7 +10,6 @@ using json = nlohmann::json;
 
 namespace {
 
-constexpr int FORMAT = 1;
 
 /** An item with its defaults written out, so a pack needs no defaulting to be read. */
 json normalItem(json item)
@@ -42,14 +41,19 @@ json normalItem(json item)
     return item;
 }
 
-json normalTopic(const std::string &id, json topic)
+json normalTopic(const std::string &id, json topic, int format)
 {
     topic["id"] = id;
     json prerequisites = json::array();
-    for (const json &p : topic["prerequisites"])
-        prerequisites.push_back(p.is_string()
-                                    ? json{{"topic", p}, {"weight", DEFAULT_PREREQUISITE_WEIGHT}}
-                                    : json{{"topic", p["topic"]}, {"weight", p.value("weight", json(DEFAULT_PREREQUISITE_WEIGHT))}});
+    for (const json &p : topic["prerequisites"]) {
+        json link = {{"topic", p.is_string() ? p : p["topic"]}};
+        if (p.is_object() && p.contains("weight"))
+            link["weight"] = p["weight"];
+        else if (format == 1) // format 1 documented 0.3 as the weight of a bare prerequisite
+            link["weight"] = DEFAULT_PREREQUISITE_WEIGHT;
+        // Format 2: no weight written means no explicit weight (GRAPH.26).
+        prerequisites.push_back(link);
+    }
     topic["prerequisites"] = prerequisites;
     if (!topic.contains("level"))
         topic["level"] = 0;
@@ -147,14 +151,27 @@ json buildPack(const PackageFiles &files)
     if (!issues.empty())
         throw CourseError(issues);
     json pack = parseYaml(files.at("course.yaml"));
+    const int format = pack.value("format", 1);
     if (!pack.contains("masteryFloor"))
         pack["masteryFloor"] = json::array();
+    std::vector<std::string> ids = pack["topics"];
+    if (format == 2) {
+        // The course's own topics, then the rest of the graph by id (GRAPH.33, GRAPH.34).
+        pack["courseTopics"] = ids;
+        std::vector<std::string> outside;
+        for (const auto &[path, text] : files)
+            if (path.rfind("topics/", 0) == 0 && path.size() > 12 && path.substr(path.size() - 5) == ".yaml" &&
+                std::find(ids.begin(), ids.end(), path.substr(7, path.size() - 12)) == ids.end())
+                outside.push_back(path.substr(7, path.size() - 12));
+        std::sort(outside.begin(), outside.end());
+        ids.insert(ids.end(), outside.begin(), outside.end());
+    }
     json topics = json::array();
-    for (const json &id : pack["topics"])
-        topics.push_back(normalTopic(id, parseYaml(files.at("topics/" + id.get<std::string>() + ".yaml"))));
+    for (const std::string &id : ids)
+        topics.push_back(normalTopic(id, parseYaml(files.at("topics/" + id + ".yaml")), format));
     embedMedia(topics, files);
     pack["topics"] = topics;
-    pack["format"] = FORMAT;
+    pack["format"] = format;
     // nlohmann::json keeps object keys sorted, so dump() is canonical.
     pack["contentVersion"] = sha256(pack.dump());
     return pack;
@@ -162,10 +179,13 @@ json buildPack(const PackageFiles &files)
 
 LoadedCourse loadPack(const json &pack)
 {
-    if (!pack.is_object() || pack.value("format", json()) != json(FORMAT))
-        throw packError("not a course pack of format 1 (build it with `omalearn course build`)");
+    const json format = pack.is_object() ? pack.value("format", json()) : json();
+    if (format != json(1) && format != json(2))
+        throw packError("not a course pack of format 1 or 2 (build it with `omalearn course build`)");
     if (!pack.contains("contentVersion") || !pack.contains("topics") || !pack["topics"].is_array())
         throw packError("the pack has no contentVersion or topics");
+    if (format == json(2) && !(pack.contains("courseTopics") && pack["courseTopics"].is_array()))
+        throw packError("the pack has no courseTopics");
     LoadedCourse loaded;
     loaded.pack = pack;
     std::vector<TopicDef> defs;
@@ -178,8 +198,11 @@ LoadedCourse loadPack(const json &pack)
             def.level = t.at("level");
             def.core = t.at("core");
             def.lessonMinutes = t.at("lessonMinutes");
+            // A format-1 pack writes every weight; in format 2 an absent one is no explicit weight (GRAPH.26).
             for (const json &p : t.at("prerequisites"))
-                def.prerequisites.push_back({p.at("topic"), p.at("weight")});
+                def.prerequisites.push_back(p.contains("weight") || format == json(1)
+                                                ? WeightedLink{p.at("topic"), p.at("weight")}
+                                                : WeightedLink{p.at("topic"), 0, false});
             // Optional: packs built before these fields existed have neither.
             for (const json &e : t.value("encompasses", json::array()))
                 def.encompasses.push_back({e.at("topic"), e.at("weight")});
@@ -198,17 +221,37 @@ LoadedCourse loadPack(const json &pack)
     for (const json &t : pack["topics"])
         loaded.topics[size_t(*loaded.graph.find(t["id"]))] = t;
 
-    // The course teaches its topics except those under the mastery floor: the floor and all it rests on.
-    std::vector<int> floor;
-    for (const json &id : pack.value("masteryFloor", json::array()))
-        if (const auto i = loaded.graph.find(id))
-            floor.push_back(*i);
-    const std::vector<bool> under = withFoundations(loaded.graph, floor);
     loaded.course.id = pack.value("id", "");
     loaded.course.masteryFloor = pack.value("masteryFloor", std::vector<std::string>{});
-    for (const json &t : pack["topics"])
-        if (!under[size_t(*loaded.graph.find(t["id"]))])
-            loaded.course.topics.push_back(t["id"]);
+    if (format == json(2)) {
+        for (const json &id : pack["courseTopics"]) {
+            const auto i = id.is_string() ? loaded.graph.find(id) : std::nullopt;
+            if (!i)
+                throw packError("courseTopics names an unknown topic " + id.dump());
+            if (loaded.topics[size_t(*i)].value("module", json()).is_null()) // GRAPH.32
+                throw packError("topic " + id.dump() + " of the course has no module");
+            loaded.course.topics.push_back(id);
+        }
+    } else {
+        // Format 1 teaches its topics except those under the mastery floor: the floor and all it rests on.
+        std::vector<int> floor;
+        for (const json &id : pack.value("masteryFloor", json::array()))
+            if (const auto i = loaded.graph.find(id))
+                floor.push_back(*i);
+        const std::vector<bool> under = withFoundations(loaded.graph, floor);
+        for (const json &t : pack["topics"])
+            if (!under[size_t(*loaded.graph.find(t["id"]))])
+                loaded.course.topics.push_back(t["id"]);
+    }
+
+    // Errors in format 2, load warnings in format 1 (CONT.36, CONT.39).
+    std::vector<Issue> problems;
+    for (const GraphProblem &p : validateCourse(defs, loaded.course.topics, loaded.course.masteryFloor))
+        problems.push_back({format == json(2), "topics/" + p.topic + ".yaml", "",
+                            format == json(2) ? p.message : p.message + FORMAT_1_NOTE});
+    if (format == json(2) && !problems.empty())
+        throw CourseError(problems);
+    loaded.warnings = problems;
     return loaded;
 }
 

@@ -19,6 +19,11 @@ struct WeightedLink
     TopicId topic;
     /** In [0, 1]. See `TopicDef::prerequisites` for what the number means. */
     double weight = 0;
+    /**
+     * False for a format-2 prerequisite written without a weight: the pair has no explicit
+     * weight (GRAPH.23, GRAPH.26) and `weight` is 0.
+     */
+    bool explicitWeight = true;
 };
 
 /** One step of a lesson: a worked example plus practice on that one case. */
@@ -41,7 +46,7 @@ struct TopicDef
     std::string module;
     /** Position on a common difficulty scale. For school maths this is the grade. */
     double level = 0;
-    /** Core topics are the ones much later material depends on; they are taught first. */
+    /** Core topics are the ones much later material depends on; they are taught first (GRAPH.35). */
     bool core = false;
     /** Minutes of focused work a typical serious learner needs for the lesson. */
     double lessonMinutes = 0;
@@ -105,7 +110,8 @@ struct Graph
  * What is wrong with a set of topic definitions. `code` is one of: "duplicate-id",
  * "unknown-topic", "self-link", "duplicate-link", "weight-out-of-range", "bad-number",
  * "no-knowledge-points", "duplicate-knowledge-point", "cycle",
- * "key-prerequisite-not-ancestor".
+ * "key-prerequisite-not-ancestor", "weight-reversed"; and from `validateCourse`:
+ * "no-key-prerequisites", "course-hole", "floor-in-course", "supplemental-ancestor".
  */
 struct GraphProblem
 {
@@ -132,7 +138,8 @@ constexpr double DEFAULT_REACH_CUTOFF = 0.05;
 
 /**
  * The encompassing weight of a prerequisite written without one (a bare id, or no
- * `weight`). Learning a topic exercises what it builds on, so implicit review is on by
+ * `weight`) in a course pack of format 1, which documented it as that format's explicit
+ * default. Format 2 has no default: such a pair has no explicit weight (GRAPH.26). Learning a topic exercises what it builds on, so implicit review is on by
  * default; 0.3 leans low because over-crediting lets a topic be forgotten unseen, while
  * under-crediting only costs an extra review. Authors write `weight: 0` to turn it off.
  * The reasoning is in docs/models/graph.md, "Encompassing weights".
@@ -141,6 +148,17 @@ constexpr double DEFAULT_PREREQUISITE_WEIGHT = 0.3;
 
 /** Every way in which a set of topic definitions fails to form a usable graph. */
 std::vector<GraphProblem> validateTopics(const std::vector<TopicDef> &defs);
+
+/**
+ * The graph rules a course pack of format 2 enforces and format 1 only warns about
+ * (spec/course-format.md): key prerequisites wherever a topic has prerequisites (GRAPH.16),
+ * no hole in the course (GRAPH.31), no course topic on the mastery floor (GRAPH.33) and core
+ * topics closed under ancestors in the course (GRAPH.35). `defs` is the whole graph; links
+ * to unknown topics are skipped and cycles are tolerated, so every violation is listed
+ * alongside those of `validateTopics` (GRAPH.30).
+ */
+std::vector<GraphProblem> validateCourse(const std::vector<TopicDef> &defs, const std::vector<TopicId> &course,
+                                         const std::vector<TopicId> &masteryFloor);
 
 /** Validates the definitions and compiles them. Throws `GraphError` if they are invalid. */
 Graph buildGraph(const std::vector<TopicDef> &defs, const GraphOptions &options = {});

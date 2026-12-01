@@ -107,6 +107,46 @@ Ordering topologicalOrder(const std::vector<TopicDef> &defs)
     return out;
 }
 
+/** Direct prerequisite links by id, upward (to prerequisites) and downward (to dependents). */
+struct Links
+{
+    std::map<TopicId, const TopicDef *> byId;
+    std::unordered_map<TopicId, std::vector<TopicId>> up, down;
+
+    /** The first definition of each id; links to unknown topics are left out. */
+    explicit Links(const std::vector<TopicDef> &defs)
+    {
+        for (const TopicDef &def : defs)
+            byId.emplace(def.id, &def);
+        for (const auto &[id, def] : byId)
+            for (const WeightedLink &link : def->prerequisites)
+                if (byId.count(link.topic)) {
+                    up[id].push_back(link.topic);
+                    down[link.topic].push_back(id);
+                }
+    }
+
+    /** Every topic reachable from `start` along `next` in one or more steps. Safe on cycles. */
+    static std::set<TopicId> reach(const std::unordered_map<TopicId, std::vector<TopicId>> &next, const TopicId &start)
+    {
+        std::set<TopicId> seen;
+        std::vector<TopicId> stack = {start};
+        while (!stack.empty()) {
+            const TopicId id = stack.back();
+            stack.pop_back();
+            const auto it = next.find(id);
+            if (it == next.end())
+                continue;
+            for (const TopicId &other : it->second)
+                if (seen.insert(other).second)
+                    stack.push_back(other);
+        }
+        return seen;
+    }
+    std::set<TopicId> ancestors(const TopicId &id) const { return reach(up, id); }
+    std::set<TopicId> descendants(const TopicId &id) const { return reach(down, id); }
+};
+
 LinkRows transpose(const LinkRows &rows)
 {
     LinkRows out(rows.size());
@@ -205,6 +245,16 @@ std::vector<GraphProblem> validateTopics(const std::vector<TopicDef> &defs)
         if (p.code == "unknown-topic" || p.code == "duplicate-id" || p.code == "self-link")
             return problems;
 
+    // GRAPH.29: the simpler topic of a weight is never a descendant of the advanced one. Such
+    // a weight also closes a cycle below; this names it plainly.
+    const Links links(unique);
+    for (const TopicDef &def : unique)
+        for (const WeightedLink &link : def.encompasses)
+            if (links.ancestors(link.topic).count(def.id))
+                report("weight-reversed", def.id,
+                       "encompasses " + quoted(link.topic)
+                           + ", which rests on it: a weight runs from a topic to one it rests on, never the other way");
+
     const Ordering order = topologicalOrder(unique);
     if (!order.cyclic.empty()) {
         std::string shown;
@@ -238,6 +288,73 @@ std::vector<GraphProblem> validateTopics(const std::vector<TopicDef> &defs)
         ancestors[def.id] = std::move(mine);
     }
 
+    return problems;
+}
+
+std::vector<GraphProblem> validateCourse(const std::vector<TopicDef> &defs, const std::vector<TopicId> &course,
+                                         const std::vector<TopicId> &masteryFloor)
+{
+    std::vector<GraphProblem> problems;
+    const auto report = [&problems](const char *code, const TopicId &topic, const std::string &message) {
+        problems.push_back({code, topic, message});
+    };
+    const auto quoted = [](const std::string &s) { return "\"" + s + "\""; };
+    const Links links(defs);
+
+    // GRAPH.16: a topic with a direct prerequisite keys each of its knowledge points.
+    for (const auto &[id, def] : links.byId)
+        if (!def->prerequisites.empty())
+            for (const KnowledgePointDef &point : def->knowledgePoints)
+                if (point.keyPrerequisites.empty())
+                    report("no-key-prerequisites", id,
+                           "knowledge point " + quoted(point.id)
+                               + " lists no key prerequisites, but the topic has direct prerequisites");
+
+    std::set<TopicId> inCourse;
+    for (const TopicId &id : course)
+        if (links.byId.count(id))
+            inCourse.insert(id);
+
+    // GRAPH.33: the floor is its topics and everything they rest on; none of it is in the course.
+    std::set<TopicId> floor;
+    for (const TopicId &id : masteryFloor)
+        if (links.byId.count(id)) {
+            floor.insert(id);
+            const std::set<TopicId> below = links.ancestors(id);
+            floor.insert(below.begin(), below.end());
+        }
+    for (const TopicId &id : course)
+        if (floor.count(id))
+            report("floor-in-course", id, "in the course but on its mastery floor (a floor topic or one it rests on)");
+
+    // GRAPH.31: a topic outside the course with course topics both behind and ahead of it.
+    for (const auto &[id, def] : links.byId) {
+        if (inCourse.count(id))
+            continue;
+        const auto first = [&inCourse](const std::set<TopicId> &ids) -> std::optional<TopicId> {
+            for (const TopicId &x : ids)
+                if (inCourse.count(x))
+                    return x;
+            return std::nullopt;
+        };
+        const std::optional<TopicId> from = first(links.ancestors(id));
+        const std::optional<TopicId> to = from ? first(links.descendants(id)) : std::nullopt;
+        if (from && to)
+            report("course-hole", id,
+                   "the course has a hole here: " + quoted(*from) + " leads to " + quoted(*to)
+                       + " through this topic, which is not in the course");
+    }
+
+    // GRAPH.35: every ancestor in the course of a core topic is core.
+    for (const TopicId &id : inCourse) {
+        if (links.byId.at(id)->core)
+            continue;
+        for (const TopicId &above : links.descendants(id))
+            if (inCourse.count(above) && links.byId.at(above)->core) {
+                report("supplemental-ancestor", id, "supplemental, but the core topic " + quoted(above) + " rests on it");
+                break;
+            }
+    }
     return problems;
 }
 

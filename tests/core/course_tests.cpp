@@ -14,10 +14,13 @@ namespace {
 const char *const COURSE = "id: t.small\nversion: 1.0.0\ntitle: Small\nlanguage: en\nauthors: [t]\nlicence: CC0-1.0\n"
                            "topics: [a, b]\n";
 
-std::string topic(const std::string &prerequisites, const std::string &items)
+/** A topic with one knowledge point keyed to `keys` (by default its prerequisites, GRAPH.16). */
+std::string topic(const std::string &prerequisites, const std::string &items, std::string keys = "")
 {
+    if (keys.empty())
+        keys = prerequisites;
     return "title: T\nprerequisites: " + prerequisites +
-           "\nknowledgePoints:\n  - id: k\n    title: K\n    items:\n" + items +
+           "\nknowledgePoints:\n  - id: k\n    title: K\n    keyPrerequisites: " + keys + "\n    items:\n" + items +
            "provenance: {draftedBy: human, sources: [], reviewedBy: [t]}\n";
 }
 
@@ -45,12 +48,40 @@ bool has(const std::vector<std::string> &issues, const std::string &part)
     return std::any_of(issues.begin(), issues.end(), [&](const std::string &s) { return s.find(part) != std::string::npos; });
 }
 
+/** A format-2 package: the course's own topics, its floor, and every topic file of the graph. */
+PackageFiles two(const std::string &course, const std::string &floor, const std::map<std::string, std::string> &topics)
+{
+    PackageFiles files{{"course.yaml", "format: 2\nid: t.two\nversion: 1.0.0\ntitle: Two\nlanguage: en\nauthors: [t]\n"
+                                       "licence: CC0-1.0\ntopics: " + course + "\nmasteryFloor: " + floor + "\n"}};
+    for (const auto &[id, text] : topics)
+        files["topics/" + id + ".yaml"] = text;
+    return files;
+}
+
+/** A format-2 topic in module m, its one knowledge point keyed to its prerequisites unless `keys` says otherwise. */
+std::string t2(const std::string &prerequisites, const std::string &keys = "", const std::string &extra = "")
+{
+    return "module: m\n" + extra + topic(prerequisites, ITEMS, keys);
+}
+
+std::vector<std::string> errors(const PackageFiles &files)
+{
+    std::vector<std::string> out;
+    for (const Issue &i : validate(files))
+        if (i.error)
+            out.push_back(issueText(i));
+    return out;
+}
+
 } // namespace
 
 TEST_CASE("course: a valid package has no issues")
 {
     CHECK(texts(small()).empty());
-    CHECK(texts(fixture::package()).empty());
+    // The test course is format 1: its one warning is a KP without key prerequisites (CONT.39).
+    const auto issues = texts(fixture::package());
+    REQUIRE(issues.size() == 1);
+    CHECK(has(issues, "warning: topics/secondaries.yaml: knowledge point \"name\" lists no key prerequisites"));
 }
 
 TEST_CASE("course: errors")
@@ -260,7 +291,183 @@ TEST_CASE("course: loadPack maps onto the graph")
     CHECK(c.topics[size_t(mixing)]["id"] == "mixing");
     CHECK(c.graph.prerequisites[size_t(mixing)].size() == 2);
     CHECK_THROWS_AS(loadPack(json::object()), CourseError);
-    json old = fixture::pack();
-    old["format"] = 2;
-    CHECK_THROWS_AS(loadPack(old), CourseError);
+    json future = fixture::pack();
+    future["format"] = 3;
+    CHECK_THROWS_AS(loadPack(future), CourseError);
+}
+
+// --- Format 2: the graph rules of spec/method/graph.md ------------------------------------
+
+TEST_CASE("course format 2: a clean package builds and loads")
+{
+    const auto files = two("[a, b]", "[]", {{"a", t2("[]")}, {"b", t2("[a]")}});
+    CHECK(texts(files).empty());
+    const json pack = buildPack(files);
+    CHECK(pack["format"] == 2);
+    CHECK(pack["courseTopics"] == json::array({"a", "b"}));
+    const LoadedCourse c = loadPack(pack);
+    CHECK(c.course.topics == std::vector<std::string>{"a", "b"});
+    CHECK(c.warnings.empty());
+    // An unknown format is refused.
+    auto later = files;
+    later["course.yaml"].replace(0, 9, "format: 3");
+    CHECK(has(errors(later), "error: course.yaml: format: expected 1 or 2"));
+    json pack3 = pack;
+    pack3["format"] = 3;
+    CHECK_THROWS_AS(loadPack(pack3), CourseError);
+    // A format-2 pack names its course.
+    json bare = pack;
+    bare.erase("courseTopics");
+    CHECK_THROWS_AS(loadPack(bare), CourseError);
+}
+
+TEST_CASE("course format 2: key prerequisites are required after a prerequisite (GRAPH.16, CONT.39)")
+{
+    // GRAPH.16: a topic with a direct prerequisite and a KP with no key prerequisite is rejected.
+    const auto files = two("[a, b]", "[]", {{"a", t2("[]")}, {"b", t2("[a]", "[]")}});
+    CHECK(has(errors(files), "error: topics/b.yaml: knowledge point \"k\" lists no key prerequisites"));
+    CHECK_THROWS_AS(buildPack(files), CourseError);
+    // GRAPH.16: a topic with no prerequisites may have KPs with none.
+    CHECK(!has(texts(files), "topics/a.yaml"));
+    // CONT.39: the same in a format-1 pack is a warning, and the pack builds and loads with it.
+    auto old = small();
+    old["topics/b.yaml"] = topic("[a]", ITEMS, "[]");
+    const auto issues = texts(old);
+    REQUIRE(issues.size() == 1);
+    CHECK(has(issues, "warning: topics/b.yaml: knowledge point \"k\" lists no key prerequisites"));
+    const LoadedCourse c = loadPack(buildPack(old));
+    REQUIRE(c.warnings.size() == 1);
+    CHECK(!c.warnings[0].error);
+    CHECK(c.warnings[0].file == "topics/b.yaml");
+    // A format-2 pack that breaks it does not load.
+    json pack = buildPack(two("[a, b]", "[]", {{"a", t2("[]")}, {"b", t2("[a]")}}));
+    pack["topics"][1]["knowledgePoints"][0]["keyPrerequisites"] = json::array();
+    CHECK_THROWS_AS(loadPack(pack), CourseError);
+}
+
+TEST_CASE("course format 2: a key prerequisite lies behind its topic (GRAPH.17)")
+{
+    // GRAPH.17: A→B→C with a KP of C keyed to A is accepted; keyed to an unrelated Z, rejected.
+    std::map<std::string, std::string> topics = {{"a", t2("[]")}, {"b", t2("[a]")}, {"c", t2("[b]", "[a]")}, {"z", t2("[]")}};
+    CHECK(texts(two("[a, b, c, z]", "[]", topics)).empty());
+    topics["c"] = t2("[b]", "[z]");
+    CHECK(has(errors(two("[a, b, c, z]", "[]", topics)), "names \"z\" as a key prerequisite, but it is not a prerequisite"));
+}
+
+TEST_CASE("course format 2: explicit weights (GRAPH.22, GRAPH.23, GRAPH.26)")
+{
+    const auto with = [](const std::string &prerequisites, const std::string &extra = "") {
+        return two("[a, b, c]", "[]", {{"a", t2("[]")}, {"b", t2("[]")}, {"c", t2(prerequisites, "[a]", extra)}});
+    };
+    // GRAPH.22: 1, 0.4 and 0 are weights; 1.2 and -0.1 are not, on prerequisites or encompassings.
+    CHECK(texts(with("[{topic: a, weight: 1}]")).empty());
+    CHECK(texts(with("[{topic: a, weight: 0.4}]")).empty());
+    CHECK(texts(with("[{topic: a, weight: 0}]", "encompasses: [{topic: b, weight: 0}]\n")).empty());
+    CHECK(has(errors(with("[{topic: a, weight: 1.2}]")), "prerequisites[0].weight: expected a number from 0 to 1"));
+    CHECK(has(errors(with("[{topic: a, weight: -0.1}]")), "prerequisites[0].weight: expected a number from 0 to 1"));
+    CHECK(has(errors(with("[a]", "encompasses: [{topic: b, weight: 1.2}]\n")), "encompasses[0].weight: expected a number from 0 to 1"));
+    // GRAPH.23: at most one explicit weight per ordered pair.
+    CHECK(has(errors(with("[{topic: a, weight: 0.5}]", "encompasses: [{topic: a, weight: 0.5}]\n")), "linked more than once"));
+    // GRAPH.26, GRAPH.23: format 2 gives a prerequisite no weight unless one is written, so it passes no credit.
+    const json pack = buildPack(with("[a]"));
+    CHECK(pack["topics"][2]["prerequisites"][0] == json{{"topic", "a"}});
+    const LoadedCourse c = loadPack(pack);
+    const size_t ci = size_t(*c.graph.find("c"));
+    REQUIRE(c.graph.topics[ci].prerequisites.size() == 1);
+    CHECK(!c.graph.topics[ci].prerequisites[0].explicitWeight);
+    CHECK(c.graph.topics[ci].prerequisites[0].weight == 0);
+    CHECK(c.graph.encompassed[ci].empty());
+    // An explicit weight, even 0, is marked as one.
+    const LoadedCourse w = loadPack(buildPack(with("[{topic: a, weight: 0}]")));
+    CHECK(w.graph.topics[size_t(*w.graph.find("c"))].prerequisites[0].explicitWeight);
+    // Format 1 keeps its documented 0.3 for a bare prerequisite.
+    CHECK(buildPack(small())["topics"][1]["prerequisites"][0]["weight"] == DEFAULT_PREREQUISITE_WEIGHT);
+}
+
+TEST_CASE("course format 2: weights do not run backwards (GRAPH.29)")
+{
+    // Weights (A, B) and (B, A): a cycle.
+    CHECK(has(errors(two("[a, b]", "[]",
+                         {{"a", t2("[]", "", "encompasses: [{topic: b, weight: 0.5}]\n")},
+                          {"b", t2("[]", "", "encompasses: [{topic: a, weight: 0.5}]\n")}})),
+              "form a cycle"));
+    // A→B with weight (A, B): the simpler topic B is a descendant of A.
+    CHECK(has(errors(two("[a, b]", "[]", {{"a", t2("[]", "", "encompasses: [{topic: b, weight: 0.5}]\n")}, {"b", t2("[a]")}})),
+              "error: topics/a.yaml: encompasses \"b\", which rests on it"));
+    // Weight (A, A).
+    CHECK(has(errors(two("[a]", "[]", {{"a", t2("[]", "", "encompasses: [{topic: a, weight: 0.5}]\n")}})),
+              "a topic cannot list itself"));
+}
+
+TEST_CASE("course format 2: holes (GRAPH.31) and every violation listed (GRAPH.30)")
+{
+    // GRAPH.31: A→M→B with course {A, B} has a hole at M; {A, M, B} has none.
+    const std::map<std::string, std::string> chain = {{"a", t2("[]")}, {"m", t2("[a]")}, {"b", t2("[m]")}};
+    CHECK(has(errors(two("[a, b]", "[]", chain)), "error: topics/m.yaml: the course has a hole here"));
+    CHECK(texts(two("[a, m, b]", "[]", chain)).empty());
+    // GRAPH.30: a cycle and a hole are both listed.
+    auto both = chain;
+    both["c"] = t2("[d]");
+    both["d"] = t2("[c]");
+    const auto issues = errors(two("[a, b, c, d]", "[]", both));
+    CHECK(has(issues, "form a cycle"));
+    CHECK(has(issues, "hole"));
+}
+
+TEST_CASE("course format 2: modules (GRAPH.32)")
+{
+    // Every course topic names its module in format 2; an outside topic need not.
+    const std::string bare = topic("[]", ITEMS);
+    CHECK(has(errors(two("[a]", "[]", {{"a", bare}})), "error: topics/a.yaml: module: missing"));
+    CHECK(texts(two("[b]", "[]", {{"a", bare}, {"b", t2("[a]")}})).empty());
+    json pack = buildPack(two("[a]", "[]", {{"a", t2("[]")}}));
+    pack["topics"][0].erase("module");
+    CHECK_THROWS_AS(loadPack(pack), CourseError);
+    // Format 1 needs none.
+    CHECK(texts(small()).empty());
+}
+
+TEST_CASE("course format 2: topics outside the course, the floor and foundations (GRAPH.33, GRAPH.34)")
+{
+    // GRAPH.34: course {C}, outside E→F→C, floor {E}: F is a foundation, E is on the floor.
+    const std::map<std::string, std::string> graph = {{"e", t2("[]")}, {"f", t2("[e]")}, {"c", t2("[f]")}};
+    const auto files = two("[c]", "[e]", graph);
+    CHECK(texts(files).empty());
+    const json pack = buildPack(files);
+    CHECK(pack["courseTopics"] == json::array({"c"}));
+    REQUIRE(pack["topics"].size() == 3);
+    CHECK(pack["topics"][0]["id"] == "c"); // the course first, then the rest by id
+    CHECK(pack["topics"][1]["id"] == "e");
+    const LoadedCourse c = loadPack(pack);
+    CHECK(c.graph.size() == 3);
+    CHECK(c.course.topics == std::vector<std::string>{"c"});
+    const Course compiled = compileCourse(c.graph, c.course);
+    const auto at = [&](const char *id) { return size_t(*c.graph.find(id)); };
+    CHECK(compiled.assumed[at("e")]);
+    CHECK(!compiled.assumed[at("f")]);
+    CHECK(compiled.taught[at("c")]);
+    CHECK(!compiled.taught[at("f")]);
+    // GRAPH.33: floor {F} with E→F: both are on the floor.
+    const Course floored = compileCourse(c.graph, loadPack(buildPack(two("[c]", "[f]", graph))).course);
+    CHECK(floored.assumed[at("e")]);
+    CHECK(floored.assumed[at("f")]);
+    // GRAPH.33: a floor topic, or an ancestor of one, cannot be in the course.
+    CHECK(has(errors(two("[f, c]", "[f]", graph)), "error: topics/f.yaml: in the course but on its mastery floor"));
+    CHECK(has(errors(two("[e, c]", "[f]", graph)), "error: topics/e.yaml: in the course but on its mastery floor"));
+    // Floor topics must exist.
+    CHECK(has(errors(two("[c]", "[x]", graph)), "masteryFloor: unknown topic id \"x\""));
+}
+
+TEST_CASE("course format 2: core topics are closed under ancestors (GRAPH.35)")
+{
+    // A→B in the course with A supplemental and B core: rejected in format 2, a warning in format 1.
+    const auto files = two("[a, b]", "[]", {{"a", t2("[]", "", "core: false\n")}, {"b", t2("[a]")}});
+    CHECK(has(errors(files), "error: topics/a.yaml: supplemental, but the core topic \"b\" rests on it"));
+    auto old = small();
+    old["topics/a.yaml"] = "core: false\n" + topic("[]", ITEMS);
+    CHECK(has(texts(old), "warning: topics/a.yaml: supplemental, but the core topic \"b\" rests on it"));
+    CHECK(loadPack(buildPack(old)).warnings.size() == 1);
+    // An unmarked topic is core; a supplemental topic after a core one is fine.
+    CHECK(buildPack(two("[a, b]", "[]", {{"a", t2("[]")}, {"b", t2("[a]")}}))["topics"][0]["core"] == true);
+    CHECK(texts(two("[a, b]", "[]", {{"a", t2("[]")}, {"b", t2("[a]", "", "core: false\n")}})).empty());
 }

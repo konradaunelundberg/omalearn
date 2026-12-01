@@ -56,6 +56,12 @@ and `{topic: primaries, weight: 0}` when it is needed only to understand the top
 small: if a lesson needs more than a few minutes, split it. Each knowledge point needs at least
 three questions, and every question a solution that shows the reasoning.
 
+The example above is course format 1. A new course writes `format: 2` in `course.yaml`, and then
+a few things change (`spec/course-format.md`): `topics` lists only the course's own topics, and
+other topic files in `topics/` are earlier topics it rests on, or the mastery floor; every
+course topic names its `module`; a knowledge point of a topic with prerequisites names its
+`keyPrerequisites`; and a prerequisite without a `weight` gives no credit at all.
+
 Two optional lists say more about how topics relate. `encompasses: [{topic: area, weight: 0.4}]`
 says a topic's questions also practise another one, in part, without needing it first: passing
 it counts as some practice of that topic. `interferesWith: [area]` says two topics are easily

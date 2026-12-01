@@ -828,7 +828,7 @@ TEST_CASE_FIXTURE(EngineTests, "graphValidation")
     COMPARE(codes({topic("a", {{"b", 1}}), topic("b", {{"a", 1}})}), std::vector<std::string>{"cycle"});
     COMPARE(codes({topic("a", {{"c", 1}}), topic("b", {{"a", 1}}), topic("c", {{"b", 1}})}), std::vector<std::string>{"cycle"});
     COMPARE(codes({with(topic("a"), [](TopicDef &t) { t.encompasses = links({{"b", 1}}); }), topic("b", {{"a", 1}})}),
-             std::vector<std::string>{"cycle"});
+             (std::vector<std::string>{"weight-reversed", "cycle"})); // GRAPH.29: named, and a cycle too
 
     // Key prerequisites must be prerequisites, directly or indirectly.
     const auto withKey = [](const std::string &key) {

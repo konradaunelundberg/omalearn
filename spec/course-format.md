@@ -1,4 +1,4 @@
-# Course format, version 1
+# Course format, version 2
 
 A **course package** is a folder of plain YAML files that people write and review. `omalearn
 course build` validates it and writes a **course pack**: one JSON file that every front end loads.
@@ -6,13 +6,23 @@ The pack is the YAML normalised to JSON (same field names), plus `format`, `cont
 SHA-256 of the pack's canonical JSON without that field) and the topics in a stable order.
 Optional lists a topic leaves out (`encompasses`, `interferesWith`) stay out of the pack.
 
+A package says `format: 2` in `course.yaml`. A package without it is **format 1**, the older
+format: it still checks, builds and loads, and the few places where the two differ are marked
+below and gathered in "Format 1". The graph rules come from `spec/method/graph.md` (statement
+ids such as GRAPH.16).
+
 ```
 my-course/
   course.yaml
   topics/
-    <topic-id>.yaml      one file per topic; the file name is the topic id
+    <topic-id>.yaml      one file per topic of the graph; the file name is the topic id
   media/                 optional images referenced from Markdown, relative paths
 ```
+
+The topic files form one knowledge graph. In format 2 the course is the topics `course.yaml`
+lists; every other topic file is a topic of the graph **outside the course**: on the course's
+mastery floor (taken as learned, GRAPH.33), or a **foundation**, an earlier topic the course rests
+on that is not on the floor (GRAPH.34).
 
 Text fields are **Markdown** (CommonMark) with optional TeX math between `$…$` or `$$…$$`.
 A course is in one language. A translation is a separate course whose `translationOf` names the
@@ -26,6 +36,7 @@ voice) is in [`lesson-style.md`](lesson-style.md).
 
 | Field | Type | Required | Meaning |
 |---|---|---|---|
+| `format` | 1 or 2 | no, default 1 | `2` for this format; leaving it out means format 1 |
 | `id` | string `[a-z0-9][a-z0-9.-]*` | yes | Globally unique; use a reverse-domain or `author.name` prefix |
 | `version` | semver string | yes | The course's own version |
 | `title` | string | yes | |
@@ -34,22 +45,22 @@ voice) is in [`lesson-style.md`](lesson-style.md).
 | `translationOf` | course id | no | |
 | `authors` | list of strings | yes | |
 | `licence` | SPDX id | yes | e.g. `CC-BY-4.0` |
-| `topics` | list of topic ids | yes | Every topic in the course; order is the suggested teaching order |
-| `masteryFloor` | list of topic ids | no | Topics the learner is assumed to know already |
+| `topics` | list of topic ids | yes | The course's own topics; order is the suggested teaching order. Other topic files are outside the course (format 1: every topic file is listed here) |
+| `masteryFloor` | list of topic ids | no | Topics outside the course that every learner of it is taken to have learned, with everything they rest on (GRAPH.33). None of them, and nothing they rest on, may be in `topics` (format 1: they are listed in `topics` too, and the course is `topics` less the floor and all it rests on) |
 
 ## `topics/<id>.yaml`
 
 | Field | Type | Required | Meaning |
 |---|---|---|---|
 | `title` | string | yes | |
-| `prerequisites` | list of topic ids or `{topic, weight}` | yes (may be empty) | Must be in the course; the graph must be acyclic. `weight` (0–1, default 0.3) is how much of the prerequisite this topic practises: reviewing this topic credits it by that fraction. Write 0 for a prerequisite that is needed but not practised (docs/models/graph.md, "Encompassing weights") |
+| `prerequisites` | list of topic ids or `{topic, weight}` | yes (may be empty) | The direct prerequisites: topics of the graph, in the course or outside it; the links must not form a cycle (GRAPH.9). `weight` (0 to 1) is an explicit encompassing weight: the share of the prerequisite a problem of this topic exercises, so that work here credits it by that share (GRAPH.22). Without `weight` the pair has no explicit weight and this link passes no credit (GRAPH.26); write 0 for a prerequisite that is needed but deliberately never credited (GRAPH.25). Format 1: a prerequisite without `weight` has weight 0.3, and the pack writes it out |
 | `strand` | string | no | Broad area; the planner spreads work across strands |
-| `module` | string | no | A group of closely related topics within a strand |
+| `module` | string | yes for a topic of the course | Its module: the course's topics are partitioned into modules (GRAPH.32). A topic outside the course needs none. Format 1: optional, and a topic without one is a module of its own |
 | `level` | number | no, default 0 | Position on the course's difficulty scale |
 | `lessonMinutes` | number | no, default 5 | Expected time for the lesson |
-| `core` | bool | no, default true | False for optional enrichment topics |
+| `core` | bool | no, default true | False for a supplemental topic. Every topic of the course that a core topic of the course rests on, directly or not, is core too (GRAPH.35) |
 | `intro` | Markdown | no | Shown before the first knowledge point |
-| `encompasses` | list of `{topic, weight}` | no | Topics this one practises without needing them first, or a corrected weight for an indirect prerequisite. `weight` (above 0, at most 1) is the share practised: passing work here reviews that topic by it. The topic is taught after everything it encompasses, so these links may not form a cycle with the prerequisites |
+| `encompasses` | list of `{topic, weight}` | no | Explicit weights to topics that are not direct prerequisites: an earlier topic this one rests on indirectly (such as a key prerequisite further back), or a topic it practises without needing it first (GRAPH.24, GRAPH.27). `weight` (0 to 1, format 1: above 0) is the share practised, as for `prerequisites`. A topic is linked at most once across `prerequisites` and `encompasses` (GRAPH.23). The weights must not form a cycle, alone or with the prerequisites, and a topic never encompasses one that rests on it (GRAPH.29) |
 | `interferesWith` | list of topic ids | no | Topics easily confused with this one (one side is enough). They are not taught close together, and once both are learned some reviews and quizzes mix their questions so the learner must tell them apart |
 | `knowledgePoints` | list, ≥1 | yes | See below |
 | `provenance` | `{draftedBy: human\|ai, sources: [..], reviewedBy: [..]}` | yes | So readers can see how the material was made |
@@ -60,7 +71,7 @@ voice) is in [`lesson-style.md`](lesson-style.md).
 |---|---|---|---|
 | `id` | string | yes | Unique within the topic |
 | `title` | string | yes | |
-| `keyPrerequisites` | list of topic ids | no | The prerequisites this point leans on most (remediation goes there first) |
+| `keyPrerequisites` | list of topic ids | yes when the topic has prerequisites | The earlier topics this point uses most directly; remediation for this point goes there (GRAPH.15, GRAPH.20). Each is a direct prerequisite of the topic or rests behind one (GRAPH.17). A topic with prerequisites lists at least one for every point (GRAPH.16); one with none may list none. Format 1: optional, a warning when missing |
 | `explanation` | Markdown | no | |
 | `example` | `{problem, steps: [{goal?, text}], answer}` | no | A worked example |
 | `items` | list, ≥3 | yes | Questions; lessons use the first ones, reviews and quizzes draw from all |
@@ -103,9 +114,48 @@ media to the core's `buildPack` as bytes (the WebAssembly binding takes them bas
 
 ## Validation (`omalearn course check`)
 
-Errors: unknown fields, missing required fields, unknown topic ids, a topic linking to itself,
-cycles (through `prerequisites` and `encompasses`), a topic linked twice, a knowledge point
-with fewer than 3 items, a choice item with fewer than 3 options or whose `correct` is out of
-range, duplicate ids.
-Warnings: topics unreachable from the masteryFloor, items without a solution, `provenance.reviewedBy`
-empty while `draftedBy: ai`.
+Errors: unknown fields, missing required fields, unknown topic ids, a `format` other than 1 or 2,
+a topic linking to itself, cycles (through `prerequisites` and `encompasses`), a topic linked
+twice, a weight out of range, a topic encompassing one that rests on it (GRAPH.29), a key
+prerequisite that is neither a prerequisite nor behind one (GRAPH.17), a knowledge point with
+fewer than 3 items, a choice item with fewer than 3 options or whose `correct` is out of range,
+duplicate ids.
+
+The graph rules (errors in format 2, warnings in format 1):
+
+- a knowledge point without key prerequisites in a topic that has prerequisites (GRAPH.16);
+- a hole: a topic outside the course with a course topic behind it and another ahead of it,
+  along prerequisite links (GRAPH.31);
+- a topic of the course that is on the mastery floor, being a floor topic or one a floor topic
+  rests on (GRAPH.33);
+- a supplemental topic of the course that a core topic of the course rests on (GRAPH.35).
+
+An invalid graph is refused whole, with every problem listed (GRAPH.30). Loading a pack applies
+the same rules: a format-2 pack that breaks one does not load, and a format-1 pack loads with
+them as load warnings.
+
+Warnings: topics of the course unreachable from the masteryFloor, items without a solution,
+`provenance.reviewedBy` empty while `draftedBy: ai`.
+
+## The pack
+
+`format` is the package's (1 or 2). `topics` holds every topic object of the graph: the course's
+topics in `course.yaml` order, then the topics outside the course ordered by id. A format-2 pack
+also has `courseTopics`, the course's topic ids as `course.yaml` lists them. Defaults are written
+out (`level`, `lessonMinutes`, `core`, `keyPrerequisites`, item fields), except that a format-2
+prerequisite without `weight` stays without one. A front end that reads a package folder over the
+web fetches the listed topics and then, in format 2, the topic files that they and the floor link
+to through `prerequisites`, `encompasses` and `keyPrerequisites`.
+
+## Format 1
+
+A package without `format` keeps checking, building and loading as before, and its pack is
+unchanged (`format: 1`, the same `contentVersion`). It differs from format 2 in this:
+
+- `topics` lists every topic file, floor topics included; a topic file not listed is an error.
+  The course is `topics` less the floor and everything the floor rests on.
+- A prerequisite without `weight` has weight 0.3, written out in the pack.
+- `module` is optional; a topic without one is a module of its own.
+- `encompasses` weights are above 0.
+- The graph rules above are warnings, and the pack loads with them as load warnings (CONT.36,
+  CONT.39: a point without key prerequisites gets no remedial reviews).

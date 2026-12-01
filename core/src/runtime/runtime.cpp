@@ -153,7 +153,7 @@ json Runtime::graph() const
         topics.push_back({{"id", t["id"]}, {"title", t["title"]}, {"strand", t.value("strand", "")},
                           {"module", t.value("module", "")}, {"level", t["level"]}, {"state", m->topicState(i)}});
         for (const json &p : t["prerequisites"])
-            links.push_back({{"from", p["topic"]}, {"to", t["id"]}, {"weight", p["weight"]}});
+            links.push_back({{"from", p["topic"]}, {"to", t["id"]}, {"weight", p.contains("weight") ? p["weight"] : json(0)}}); // GRAPH.23: none written reads 0
     }
     return {{"topics", topics}, {"links", links}};
 }

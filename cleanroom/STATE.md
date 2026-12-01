@@ -216,6 +216,12 @@ by changing the spec and ticking the question.
   prerequisites gives a plateau no remedial reviews, so REM.15 waits only on time and
   readiness. Is showing an authored misconception note beside the one solution allowed by
   CONT.18 and CONT.20, or dropped?
+- [ ] Q3 (from I5.2) GRAPH.32, GRAPH.34, PLACE.18, SPEED.13: GRAPH.32 partitions only a
+  course's topics into modules, but foundations (GRAPH.34) are in the diagnostic's scope, where
+  PLACE.18 spreads credit among the leaf topics of a module, and SPEED.13 counts a topic's
+  module mates. Do topics outside the course belong to modules? I5.2 lets a format-2 topic
+  outside the course name a `module` optionally (not required), and the plan treats one without
+  a module as a module of its own, as format 1 does for every topic.
 
 ## Owner
 

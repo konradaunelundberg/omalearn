@@ -284,7 +284,8 @@ void checkStyle(Checker &c, const json &t)
     }
 }
 
-void checkTopic(Checker &c, const json &t, TopicRefs &refs)
+/** `format` is the package's (1 or 2); `inCourse` is false for a format-2 topic outside the course. */
+void checkTopic(Checker &c, const json &t, TopicRefs &refs, int format, bool inCourse)
 {
     if (!c.object(t, "", {{"title", Type::String, true},       {"prerequisites", Type::Other, true},
                           {"strand", Type::String, false},     {"module", Type::String, false},
@@ -293,6 +294,10 @@ void checkTopic(Checker &c, const json &t, TopicRefs &refs)
                           {"knowledgePoints", Type::Other, true}, {"provenance", Type::Other, true},
                           {"encompasses", Type::Other, false}, {"interferesWith", Type::StringList, false}}))
         return;
+    // GRAPH.32: in format 2 the course's topics are partitioned into modules. In format 1 a topic
+    // without one is its own module.
+    if (format == 2 && inCourse && !t.contains("module"))
+        c.error("module", "missing (format 2 puts every topic of the course in a module)");
     if (t.contains("lessonMinutes") && t["lessonMinutes"].is_number() &&
         !(t["lessonMinutes"].get<double>() > 0 && std::isfinite(t["lessonMinutes"].get<double>())))
         c.error("lessonMinutes", "expected a positive number");
@@ -330,7 +335,9 @@ void checkTopic(Checker &c, const json &t, TopicRefs &refs)
                     refs.encompasses.push_back({e[i]["topic"], w});
                 if (e[i].contains("weight") && e[i]["weight"].is_number()) {
                     const double weight = e[i]["weight"];
-                    if (!(weight > 0 && weight <= 1))
+                    if (format == 2 && !(weight >= 0 && weight <= 1)) // GRAPH.22
+                        c.error(at(w, "weight"), "expected a number from 0 to 1");
+                    else if (format == 1 && !(weight > 0 && weight <= 1))
                         c.error(at(w, "weight"), "expected a number above 0 and at most 1");
                 }
             }
@@ -430,11 +437,20 @@ std::vector<Issue> validate(const PackageFiles &files)
         return c.issues;
     std::vector<std::string> topics;
     std::set<std::string> known;
-    if (c.object(*course, "", {{"id", Type::String, true},        {"version", Type::String, true},
+    int format = 1;
+    if (c.object(*course, "", {{"format", Type::Number, false},   {"id", Type::String, true},
+                               {"version", Type::String, true},
                                {"title", Type::String, true},     {"description", Type::String, false},
                                {"language", Type::String, true},  {"translationOf", Type::String, false},
                                {"authors", Type::StringList, true}, {"licence", Type::String, true},
                                {"topics", Type::StringList, true}, {"masteryFloor", Type::StringList, false}})) {
+        if (course->contains("format") && course->at("format").is_number()) {
+            const json &f = course->at("format");
+            if (f == json(1) || f == json(2))
+                format = f.get<int>();
+            else
+                c.error("format", "expected 1 or 2");
+        }
         if (c.str(*course, "id") && !std::regex_match(course->at("id").get<std::string>(), COURSE_ID))
             c.error("id", "expected lowercase letters, digits, `.` and `-`, starting with a letter or digit");
         if (c.str(*course, "translationOf") && !std::regex_match(course->at("translationOf").get<std::string>(), COURSE_ID))
@@ -456,19 +472,29 @@ std::vector<Issue> validate(const PackageFiles &files)
                     topics.push_back(s);
             }
     }
+    // Format 1 lists every topic of the pack. In format 2 `topics` is the course, and any other
+    // topic file is a topic of the graph outside it: a foundation or on the floor (GRAPH.33, GRAPH.34).
+    const std::vector<std::string> courseTopics = topics;
+    for (const auto &[path, text] : files)
+        if (path.rfind("topics/", 0) == 0 && path.size() > 12 && path.substr(path.size() - 5) == ".yaml" &&
+            !known.count(path.substr(7, path.size() - 12))) {
+            const std::string id = path.substr(7, path.size() - 12);
+            c.file = path;
+            if (format == 1)
+                c.error("", "topic \"" + id + "\" is not listed in course.yaml `topics`");
+            else if (id.find('/') != std::string::npos)
+                c.error("", "topic files sit directly in topics/");
+            else if (known.insert(id).second)
+                topics.push_back(id);
+        }
     std::vector<std::string> floor;
+    c.file = "course.yaml";
     if (isStringList(course->value("masteryFloor", json())))
         for (const json &id : course->at("masteryFloor")) {
             if (!known.count(id))
                 c.error("masteryFloor", "unknown topic id \"" + id.get<std::string>() + "\"");
             else
                 floor.push_back(id);
-        }
-    for (const auto &[path, text] : files)
-        if (path.rfind("topics/", 0) == 0 && path.size() > 12 && path.substr(path.size() - 5) == ".yaml" &&
-            !known.count(path.substr(7, path.size() - 12))) {
-            c.file = path;
-            c.error("", "topic \"" + path.substr(7, path.size() - 12) + "\" is not listed in course.yaml `topics`");
         }
 
     // Topics, and then the graph they form.
@@ -482,7 +508,8 @@ std::vector<Issue> validate(const PackageFiles &files)
         }
         TopicRefs refs;
         const size_t before = c.issues.size();
-        checkTopic(c, *topic, refs);
+        const bool inCourse = std::find(courseTopics.begin(), courseTopics.end(), id) != courseTopics.end();
+        checkTopic(c, *topic, refs, format, inCourse);
         TopicDef def;
         def.id = id;
         def.lessonMinutes = 5;
@@ -505,24 +532,57 @@ std::vector<Issue> validate(const PackageFiles &files)
             refsOk = false;
             continue;
         }
-        for (const json &p : topic->at("prerequisites"))
-            def.prerequisites.push_back(p.is_string() ? WeightedLink{p, DEFAULT_PREREQUISITE_WEIGHT}
-                                                      : WeightedLink{p["topic"], p.value("weight", DEFAULT_PREREQUISITE_WEIGHT)});
+        for (const json &p : topic->at("prerequisites")) {
+            const json weight = p.is_object() ? p.value("weight", json()) : json();
+            if (!weight.is_null())
+                def.prerequisites.push_back({p["topic"], weight.get<double>()});
+            else if (format == 1) // format 1 documented 0.3 as the weight of a bare prerequisite
+                def.prerequisites.push_back({p.is_string() ? p : p["topic"], DEFAULT_PREREQUISITE_WEIGHT});
+            else // GRAPH.26: no explicit weight
+                def.prerequisites.push_back({p.is_string() ? p : p["topic"], 0, false});
+        }
         for (const json &e : topic->value("encompasses", json::array()))
             def.encompasses.push_back({e["topic"], e["weight"]});
         def.interferesWith = topic->value("interferesWith", std::vector<std::string>{});
+        def.core = topic->value("core", true);
         for (const json &kp : topic->at("knowledgePoints"))
             def.knowledgePoints.push_back({kp["id"], kp.value("keyPrerequisites", std::vector<std::string>{})});
         defs.push_back(def);
     }
     if (refsOk && !defs.empty()) {
-        for (const GraphProblem &p : validateTopics(defs)) {
+        const std::vector<GraphProblem> problems = validateTopics(defs);
+        for (const GraphProblem &p : problems) {
             c.file = "topics/" + p.topic + ".yaml";
             c.error("", p.message);
         }
+        // The rules format 2 enforces are warnings for format 1 (CONT.36, CONT.39), whose course
+        // is its topics less the floor and all it rests on. GRAPH.30: listed beside the problems above.
+        std::vector<GraphProblem> course;
+        if (format == 2) {
+            course = validateCourse(defs, courseTopics, floor);
+        } else if (problems.empty()) {
+            const Graph graph = buildGraph(defs);
+            std::vector<int> floorIndices;
+            for (const std::string &id : floor)
+                floorIndices.push_back(*graph.find(id));
+            const std::vector<bool> under = withFoundations(graph, floorIndices);
+            std::vector<TopicId> taught;
+            for (const std::string &id : courseTopics)
+                if (!under[size_t(*graph.find(id))])
+                    taught.push_back(id);
+            course = validateCourse(defs, taught, floor);
+        }
+        for (const GraphProblem &p : course) {
+            c.file = "topics/" + p.topic + ".yaml";
+            if (format == 2)
+                c.error("", p.message);
+            else
+                c.warn("", p.message + FORMAT_1_NOTE);
+        }
     }
 
-    // Topics with no route from the mastery floor: nothing the learner is assumed to know leads to them.
+    // Topics of the course with no route from the mastery floor: nothing the learner is assumed
+    // to know leads to them.
     if (refsOk && !floor.empty()) {
         std::map<std::string, const TopicDef *> byId;
         for (const TopicDef &d : defs)
@@ -538,7 +598,7 @@ std::vector<Issue> validate(const PackageFiles &files)
             return reach[id] = r;
         };
         for (const TopicDef &d : defs)
-            if (!reached(d.id)) {
+            if (std::find(courseTopics.begin(), courseTopics.end(), d.id) != courseTopics.end() && !reached(d.id)) {
                 c.file = "topics/" + d.id + ".yaml";
                 c.warn("", "unreachable from the mastery floor: none of its prerequisites leads back to it");
             }
