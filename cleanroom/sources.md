@@ -476,10 +476,13 @@ links each point of failure to weak prerequisites); use it only for colour.
 
 ### fire
 
-- **primary** book pp. 363–368: FIRe; credit flows down to encompassed topics, failure penalties
-  flow up to encompassing topics; setting encompassing weights.
-- **primary** jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures: the same with
-  worked numeric examples and discounts.
+- **primary** book pp. 363–369: FIRe; credit flows down to encompassed topics, failure penalties
+  flow up to encompassing topics; setting encompassing weights; non-ancestor encompassings.
+- **primary** jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures: the same
+  text (the weighted diagrams are images, absent from the copy: no worked numbers), plus the
+  speed < 1 rule and HN clarifications.
+- book pp. 263–264: no incoming implicit credit when learning speed < 1.
+- book pp. 383–385: full-encompassing chains, theoretical maximum and minimum learning efficiency.
 - book pp. 77–78, 260–261, 405–413: implicit repetition in plain terms, reviews "knocked out" by
   later lessons.
 - book p. 373: how failed repetitions change the model (also repetition).
@@ -492,12 +495,18 @@ links each point of failure to weak prerequisites); use it only for colour.
 
 ### selection
 
-- **primary** book p. 369 and pp. 260–261 (repetition compression): choose tasks whose implicit
-  credit covers the most due reviews.
+- **primary** book p. 369, pp. 260–262 and pp. 385–386 (repetition compression): choose tasks whose
+  implicit credit covers the most due reviews; p. 262 adds fending off future reviews and climbing
+  evenly; p. 77 the smallest covering set.
 - **primary** book pp. 212–214 and p. 79: new lessons only from the knowledge frontier.
 - book pp. 248–249 (Ch. 17 Non-Interference): keep similar topics apart in time.
 - book pp. 278–280: macro-interleaving across tasks; why not every topic gets an explicit review.
 - book pp. 386–387: the frontier running ahead of due reviews.
+- book pp. 313–315: hard rule of a lesson at least ~25% of the time; end-of-course slowdown.
+- book pp. 303–304: course topics first, missing foundations when they block progress.
+- book p. 272: interleaved review picks topics due or closest to due.
+- book pp. 405–406, 409–410, 414–416 (FAQ, same text in the FAQ post): explicit reviews only when
+  no knock-out; a lesson forced every ~3 reviews; spread across the skill tree.
 - book pp. 391–394: core topics prioritised.
 - jm:the-math-academy-way-faq, Task Dashboard section (later version of book pp. 421–422): reviews
   vanish when lessons knock them out; balancing reviews and new lessons.
@@ -505,6 +514,7 @@ links each point of failure to weak prerequisites); use it only for colour.
   jm:max-efficiency-learning-in-a-nutshell, jm:how-to-compress-learning,
   jm:why-knowledge-graphs-are-so-powerful, jm:dont-hold-students-hostage-to-the-calendar.
 - jm:math-academy-podcast-7-part-2: limits on stacking dependent new topics in one day.
+- jm:math-academy-podcast-6-part-3: the same-day throttle is calibrated by accuracy.
 - **Thin:** no algorithm is published for the mix of lessons, reviews and quizzes in the task
   queue, nor for ranking frontier topics. Grep the book for "task", "queue", "dashboard",
   "prioritiz" and expect gaps.
@@ -521,6 +531,12 @@ links each point of failure to weak prerequisites); use it only for colour.
 - jm:review-should-feel-challenging, jm:go-through-the-question-bank-breadth-first-not-depth-first,
   jm:the-vision-for-version-2-of-math-academys-spaced-repetition-system (reference material during
   reviews).
+- book p. 182 (about 4 questions per review, adaptive), pp. 222–223 (no worked example, mixed
+  problems), p. 272 (review the due topics), p. 414 (order of right and wrong decides a pass),
+  p. 464 (review questions come from the lesson's pool, never one already answered).
+- jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures HN section (3–5 questions),
+  jm:math-academy-podcast-7-part-1 and jm:math-academy-podcast-6-part-3 (reviews untimed,
+  non-assessment accuracy), jm:math-academy-podcast-2 (no worked example in reviews).
 - **Thin:** the content and length of a review task (how many questions, from which knowledge
   points, what counts as passing) is barely described. Grep "review" around pp. 278–279, 405–413
   and the FAQ post; expect gaps.

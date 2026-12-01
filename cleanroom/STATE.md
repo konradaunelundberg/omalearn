@@ -24,8 +24,8 @@ personalisation · `remediation` what happens after failure · `xp` effort accou
 
 ## Phase 2: Notes (one task per area, any order)
 
-- [x] **S2.graph** · [x] **S2.lessons** · [x] **S2.repetition** · [ ] **S2.fire** ·
-  [ ] **S2.selection** · [ ] **S2.reviews** · [ ] **S2.quizzes** · [ ] **S2.placement** ·
+- [x] **S2.graph** · [x] **S2.lessons** · [x] **S2.repetition** · [x] **S2.fire** ·
+  [x] **S2.selection** · [x] **S2.reviews** · [ ] **S2.quizzes** · [ ] **S2.placement** ·
   [ ] **S2.speed** · [ ] **S2.remediation** · [ ] **S2.xp** · [ ] **S2.content**
 
 ## Phase 3: Method spec (one per area, after its notes)
@@ -70,3 +70,4 @@ Nothing yet.
 - 2026-12-01 S1.2 188 justinmath.com posts fetched and listed with areas. Key: jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures, jm:the-math-academy-way-faq, jm:how-math-academy-creates-its-knowledge-graph. 17 posts are book-draft chapters: cite the book first. Thin on placement, selection, reviews. Factory set up (bin/factory, cleanroom/factory.md).
 - 2026-12-01 S1.3 sources mapped to the 12 areas in sources.md ("Sources by area", primaries marked). Thin: lessons pass rule, reviews content, selection algorithm, quiz numbers, placement stopping, speed estimate, XP thresholds. The FAQ post (2026-10) supersedes book pp. 397-468.
 - 2026-12-01 S2.graph S2.lessons S2.repetition notes written (git-ignored). Lessons: pass rule is 2 correct within at most 5 questions per knowledge point (jm:math-academy-podcast-4-part-2, FAQ post); retry after a delay; remediation after a second failure with no progress. Repetition: update formula only in the 2023 post (book p. 374 blank in the text copy); interval(repNum), due threshold, rawDelta size and initial state are gaps. Graph: weight combination from knowledge-point links and the explicit-weight distance are gaps. To fix in S3.cross: sources.md summary of book pp. 278-280 says lessons interleave, but the book says they are blocked; sources.md dates the book 2024 but the title page says updated 2026-08-13.
+- 2026-12-01 S2.fire S2.selection S2.reviews notes written (git-ignored); sources.md area mappings corrected (fire, selection, reviews). Fire: credit down on pass, penalty up on fail, many layers, scaled by weight; learning speed below 1 turns off incoming credit (book pp. 263-264); gaps: weight combination along/across paths, penalty size, early-credit discount shape, per-task vs per-answer flow. Selection: compression order (cover due reviews, fend off upcoming, climb evenly), a lesson at least ~25% of the time and forced every ~3 reviews; no scoring algorithm, horizon or thresholds given. Reviews: 3-5 questions (~4), adaptive, from the lesson bank, mixed knowledge points, answer order matters (book pp. 413-414); gaps: exact pass and early-stop rule, retry after failed review.
