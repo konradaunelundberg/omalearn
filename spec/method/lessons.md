@@ -48,15 +48,21 @@ in `graph` and `selection`. [book p. 211; book pp. 213–214; book p. 473]
 
 **LES.7** The only evidence a lesson uses about an answer is whether it was right or wrong. Answer
 time, reopening the worked example, or any account of the learner's working play no part in
-passing or failing. [jm:the-math-academy-way-faq; gap: G-LES.4]
+passing or failing. A lesson has no clock: the learner gets as many questions as the KP rule
+allows, at their own pace; timed practice belongs to quizzes. [jm:the-math-academy-way-faq;
+book p. 293; gap: G-LES.4]
 
 **LES.8** After every answer, right or wrong, the learner is told whether it was correct and is
-shown the question's full solution before the next question. [book p. 165;
+shown the question's full solution before the next question. The solution stays until the learner
+chooses to go on; the next question never arrives on a timer. [book p. 165;
 jm:the-math-academy-way-faq; jm:the-core-of-a-super-efficient-learning-process]
 
 **LES.9** The lesson never lowers the bar for a struggling learner: it offers no hints, no
-"skip" or "I don't know" answer, and no alternative explanation. A learner who is stuck can go back
-to the KP's worked example. [jm:the-math-academy-way-faq]
+"skip" or "I don't know" answer, and no alternative explanation. A learner who is stuck can look
+back at anything earlier in the attempt: the introduction, the worked example of the current KP and
+of earlier KPs, and the solutions of questions already answered. They can also open the topic's
+prerequisites in reference mode (LES.27). Looking back is not recorded and changes nothing (LES.7).
+[jm:the-math-academy-way-faq; book p. 426; book p. 464]
 
 **LES.10** Within one attempt, a question already asked in that attempt is not asked again while
 the KP's bank still holds one that was not; only a bank smaller than the questions the KP needs
@@ -137,12 +143,31 @@ a lesson attempt, a review, a quiz (original or retake) or a diagnostic. LES.10,
 REV.7 and QUIZ.15 all read this one history, so a question seen on the diagnostic is not served
 again in the lesson while its bank has others. [book p. 313; jm:the-math-academy-way-faq; gap: G-LES.9]
 
+### Reference mode and flags
+
+**LES.27** Reference mode shows a topic's lesson for reading only: its introduction and the worked
+example of every KP, with no practice questions. It is open for any learned topic (GRAPH.12), at
+any time except during a quiz or a diagnostic: from the menu, from a review or multistep (REV.10,
+CONT.44), and from inside a lesson, which lists the topic's direct prerequisites and the current
+KP's key prerequisites (GRAPH.15); each listed topic can be opened, learned or not. Opening a
+lesson in reference mode starts no attempt, is not recorded and changes no state. [book p. 223; book p. 423; book p. 447; book p. 464;
+jm:the-math-academy-way-faq; gap: G-LES.10]
+
+**LES.28** While working in a lesson, the learner can send a flag on any of its content (the
+introduction, a worked example, a question or its solution) saying what could be explained better.
+A flag holds the item it is about and the learner's own words, is kept for the course's authors,
+and is never evidence about the learner: it changes no outcome, credit, schedule or XP.
+[book p. 428; jm:the-math-academy-way-faq; gap: G-LES.11]
+
 ## Gaps
 
 **G-LES.1** Whether the 2 correct answers in a KP must be in a row. The founder's wording is "two
 correct in a span of five", which does not ask for a streak. Default chosen: any 2 correct answers
-within the KP count, consecutive or not. Why: matches the plain reading of the only numeric source,
-and a streak rule would add a condition no source states. (listed in decisions.md)
+within the KP count, consecutive or not. Why: matches the plain reading of the only numeric source
+on the method's KPs, and a streak rule would add a condition no source states for them. The
+founder's "2 or 3 in a row" (jm:tips-for-learning-math-effectively) is advice for a learner working
+textbook exercises alone, with no cap on questions; the later wording about the method's own KPs
+counts correct answers within a span. (listed in decisions.md)
 
 **G-LES.2** Whether a KP is failed as soon as 2 correct within 5 has become impossible, or only
 after the 5th question. Default chosen: fail at the 4th wrong answer. Why: same outcome either way;
@@ -154,8 +179,10 @@ sources give one range ("2-5") for all lessons. Default chosen: one fixed rule e
 source describes a variation, and the project allows one default per job. (listed in decisions.md)
 
 **G-LES.4** Whether answer time affects passing a lesson. Sources mention timing only for XP
-penalties and timed quizzes. Default chosen: timing is ignored for pass and fail inside a lesson.
-Why: nothing in the sources ties lesson mastery to time. (listed in decisions.md)
+penalties and timed quizzes, and describe lessons as untimed and scaffolded, with timed practice
+saved for quizzes once a skill is shown (book p. 293). Default chosen: timing is ignored for pass
+and fail inside a lesson. Why: nothing in the sources ties lesson mastery to time. (listed in
+decisions.md)
 
 **G-LES.5** How questions are drawn from a KP's bank. Sources say questions are similar to the
 worked example, that a re-attempt changes the questions, and that reviews use other questions from
@@ -184,6 +211,22 @@ question shown in any task counts as asked (LES.26). Why: one history for every 
 simplest rule, and it keeps a diagnostic question (taken from the last KP's bank, PLACE.13) from
 coming back as practice. (listed in decisions.md)
 
+**G-LES.10** What reference mode shows and for which topics. Sources: the lessons of earlier topics
+stay open for reading whenever something is forgotten, a learner can click a prerequisite from a
+lesson and learn it that way, and opens the lesson in reference mode when stuck in a review or multistep; quizzes allow
+no reference. Nothing says what the mode leaves out or whether lessons not yet reached can be
+opened. Default chosen: the introduction and worked examples only, for learned topics, anywhere
+but quizzes and diagnostics, plus every prerequisite a lesson lists (its direct prerequisites and
+the current KP's key prerequisites, even one whose credit was lost). Why: the sources describe
+only looking back at taught material; showing the bank's questions would spend the practice questions (LES.26), and opening untaught lessons ahead
+would bypass the frontier (LES.6). (listed in decisions.md)
+
+**G-LES.11** Where a flag goes. Sources: learners are encouraged to flag content that could be
+explained better, and the authors refine content from that feedback. Default chosen: the flag is
+kept with the learner's records, naming the content item, for the authors to collect; the engine
+does nothing else with it. Why: the sources give the flag only one use, content repair (CONT.32).
+(listed in decisions.md)
+
 ## Tests
 
 - LES.1: given a course topic, then it has exactly one lesson with an ordered, non-empty list of KPs.
@@ -198,9 +241,11 @@ coming back as practice. (listed in decisions.md)
 - LES.7: given two learners with the same right/wrong answers but very different answer times,
   then both get the same lesson outcome.
 - LES.8: after any answer, the next screen shows the result and the full solution before a new
-  question.
-- LES.9: a lesson screen never offers a hint, a skip, or an "I don't know" answer; a stuck learner
-  can view the KP's worked example.
+  question, and it stays until the learner asks to go on, however long that takes.
+- LES.9: a lesson screen never offers a hint, a skip, or an "I don't know" answer; in KP3 after
+  two answers, the learner can view the introduction, the worked examples of KP1 to KP3 and the
+  solutions of every question answered so far, and an attempt where they do so ends the same as
+  one where they do not.
 - LES.10: given a KP bank of 10 questions, when a KP runs to 5 questions, then all 5 are different.
 - LES.11: for any answer sequence, a KP asks at least 2 and at most 5 questions.
 - LES.12: answers R,R pass the KP after 2 questions; R,W,R pass after 3; W,R,W,R pass after 4;
@@ -234,3 +279,10 @@ coming back as practice. (listed in decisions.md)
   engine.
 - LES.26: given a question Q of T's last KP shown on the diagnostic and T's lesson later taken,
   then Q is not asked in that KP while its bank has another question.
+- LES.27: given a learner in a lesson on T whose KP2 has key prerequisite K, then the lesson lists
+  T's prerequisites and K, and opening K shows K's introduction and worked examples with no
+  question, starts no attempt and leaves the record unchanged; during a quiz or diagnostic,
+  reference mode cannot be opened; from the menu, a topic not learned cannot be opened.
+- LES.28: given a learner who flags KP2's worked example with a comment, then the flag is kept
+  naming that worked example with the comment, and the attempt's outcome, the topic's credit,
+  schedule and XP are the same as without the flag.

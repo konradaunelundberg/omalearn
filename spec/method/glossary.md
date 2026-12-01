@@ -66,6 +66,10 @@ these senses; where an area's own term list repeats one, the statement named her
 - **reach**: the position of the KP at which a failed attempt failed (LES.19). Not the placement
   "span".
 - **re-attempt**: a new attempt after a failure, restarting at KP 1 (LES.23, REM.8).
+- **reference mode**: a lesson shown for reading only, introduction and worked examples, no
+  questions; changes nothing (LES.27).
+- **flag**: a learner's note to the authors on content that could be explained better; never
+  evidence about the learner (LES.28).
 - **failed KP**: the KP a failed attempt failed at (remediation terms; LES.19).
 - **pause**: the 24 hours a failed lesson is not offered (REM.4, REM.5).
 - **waiting lesson**: a lesson whose latest finished attempt failed (remediation terms; REM.4).

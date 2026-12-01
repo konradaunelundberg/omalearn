@@ -66,7 +66,7 @@ from it. [book p. 278, 413; jm:the-math-academy-way-faq; gap: G-REV.3]
 no "I don't know" answer, and never lowers the bar for a struggling learner.
 [book p. 222–223, 458, 464; jm:math-academy-podcast-2; jm:the-math-academy-way-faq]
 
-**REV.10** During a review the learner may open the topic's lesson for reference at any time.
+**REV.10** During a review the learner may open the topic's lesson in reference mode (LES.27) at any time.
 Doing so is not recorded as an input and changes nothing in the outcome (REP.12).
 [book p. 288, 464; jm:the-math-academy-way-faq; jm:review-should-feel-challenging]
 

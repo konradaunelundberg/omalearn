@@ -5,15 +5,17 @@ choice can be overturned here and the spec follows.
 
 | Gap | Choice | Why | Date |
 |---|---|---|---|
-| G-LES.1 | 2 correct answers in a KP pass it, consecutive or not | only numeric source says "two correct in a span of five", no streak | 2026-12-01 |
+| G-LES.1 | 2 correct answers in a KP pass it, consecutive or not | only numeric source on the method's KPs says "two correct in a span of five", no streak; the founder's "2 or 3 in a row" is self-study advice with no cap (A1 audit: kept) | 2026-12-01 |
 | G-LES.2 | A KP fails at its 4th wrong answer (as soon as 2 of 5 is impossible) | same outcome as asking a 5th question; saves learner time | 2026-12-01 |
 | G-LES.3 | One fixed rule (2 correct, at most 5 questions) for every KP, topic and learner | sources give one range for all; no variation described | 2026-12-01 |
-| G-LES.4 | Answer time plays no part in passing or failing a lesson | sources tie timing only to XP penalties and quizzes | 2026-12-01 |
+| G-LES.4 | Answer time plays no part in passing or failing a lesson | sources tie timing only to XP penalties and quizzes; lessons are untimed, timed practice comes in quizzes (book p. 293) (A1 audit: kept) | 2026-12-01 |
 | G-LES.5 | No repeated question within an attempt; re-attempts prefer questions never asked (LES.26), reusing the one asked longest ago only when the bank runs out; pick among allowed by CONT.12 | simplest rule matching "change up the questions" on re-attempt | 2026-12-01 |
 | G-LES.6 | A failed attempt gives its topic no credit | sources treat the lesson as a pass/fail gate to baseline mastery | 2026-12-01 |
 | G-LES.7 | An unfinished attempt is kept and resumes where it stopped | sources silent; neither fails the learner nor discards correct answers | 2026-12-01 |
 | G-LES.8 | A re-attempt always restarts at KP 1 with counts reset | follows the book's worked example of a re-attempt | 2026-12-01 |
 | G-LES.9 | A question counts as asked once shown in any task (lesson, review, quiz, retake, diagnostic); one history serves every area | simplest single history; keeps diagnostic questions from returning as practice | 2026-12-01 |
+| G-LES.10 | Reference mode shows a lesson's introduction and worked examples, no questions; open for learned topics anywhere but quizzes and diagnostics, and for the prerequisites and current KP's key prerequisites a lesson lists | sources describe looking back at taught lessons and clicking a lesson's prerequisites; questions shown there would spend the bank, lessons ahead would bypass the frontier | 2026-12-01 |
+| G-LES.11 | A content flag is kept with the learner's records, naming the item, for the authors; nothing else uses it | the sources give flags one use, content repair | 2026-12-01 |
 | G-GRAPH.1 | A key prerequisite must be a direct prerequisite or an ancestor of its topic; it adds no readiness condition | A1 audit: kept. Sources put key prerequisites several steps back along the hierarchy (up to three or four links); ancestors by direct or key paths are then one set | 2026-12-01 |
 | G-GRAPH.2 | Knowledge points of a topic with no prerequisites need no key prerequisite | A1 audit: kept. No earlier topic to point to; no source example has one | 2026-12-01 |
 | G-GRAPH.3 | One encompassing weight per ordered topic pair, in [0, 1], unset = 0; topic key prerequisites = union over its knowledge points | A1 audit: kept. Repetition state is per topic; even the post that hangs weights on KP links defines each weight over the topic pair | 2026-12-01 |

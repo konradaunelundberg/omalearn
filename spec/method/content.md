@@ -127,7 +127,8 @@ and there is no second explanation to fall back on. Each KP has one explanation,
 (LES.9). [book pp. 299–300; book p. 418; book p. 466; jm:short-video-transcripts]
 
 **CONT.20** All explanations are written in advance and fixed; nothing is composed in response to
-the learner. The learner's only input is an answer to a question. [book p. 466; jm:the-math-academy-way-faq]
+the learner. The learner's only input that teaching uses is an answer to a question; a flag on
+content (LES.28) goes to the authors only. [book p. 466; jm:the-math-academy-way-faq]
 
 **CONT.41** A question may carry wrong-answer notes, each written in advance for one wrong answer
 the author foresees: a wrong option of a multiple-choice question or of a drop-down blank, or a
@@ -232,7 +233,7 @@ multistep becomes due while one waits or is under way. [jm:math-academy-podcast-
 question is asked, whatever the earlier answers were; after each graded answer the learner is told
 whether it was right and sees its solution (CONT.18, CONT.41) before the next question. There is
 no clock, no hint and no "I don't know". When stuck, the learner may open the lesson of the
-question's linked topic for reference; this is not recorded and changes nothing (as REV.10). A
+question's linked topic in reference mode (LES.27); this is not recorded and changes nothing (as REV.10). A
 multistep left unfinished resumes at its next unanswered question. [book p. 218; book p. 448;
 book p. 464; jm:the-math-academy-way-faq; gap: G-CONT.18]
 

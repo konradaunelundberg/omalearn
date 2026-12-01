@@ -48,6 +48,7 @@ Record, per learner:
   was last passed (SEL.7). Unfinished lesson attempts, reviews and diagnostics, with their answers
   so far (LES.22, REV.22, PLACE.33).
 - One question history across every task: which questions were asked, when (LES.26).
+- Content flags: the item flagged, the learner's words, when (LES.28).
 - Reviews: time of the last failed review per topic (REV.23); outstanding remedial reviews and
   what created them (REM.11, REV.27); waiting and remedial lessons (REM.4, REM.17).
 - Menu: the previous menu (SEL.22), the count of reviews since the last lesson (SEL.19), and the

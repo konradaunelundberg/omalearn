@@ -10,7 +10,7 @@ Re-check every row of `spec/method/decisions.md` and every `gap:` in `spec/metho
 sources; restore any sourced behaviour a gap dropped or narrowed (spec first, then I tasks).
 One area per job; tick each when audited.
 
-- [x] graph · [ ] lessons · [ ] repetition · [ ] fire · [ ] selection · [ ] reviews ·
+- [x] graph · [x] lessons · [ ] repetition · [ ] fire · [ ] selection · [ ] reviews ·
   [ ] quizzes · [ ] placement · [ ] speed · [ ] remediation · [x] xp · [x] content
   (start with content, xp: CONT.35 multistep, CONT.40 feedback, XP.24 goal are named examples)
 
@@ -263,6 +263,20 @@ and I5.20 is the simulation.
   `spec/record-format.md`, `spec/screens.md`, `core/src/course/`, `core/src/model/graph.cpp`,
   `graph.h`, `core/src/runtime/`, `apps/`, i18n, tests and a fixture package with two courses.
   Depends on I5.3, I5.10, I5.13, I5.14, I5.15, I5.17, I5.18.
+- [ ] **I5.35** Lesson reference mode, look-back and content flags (A1 audit; LES.8, LES.9,
+  LES.27, LES.28, G-LES.10, G-LES.11, REV.10, CONT.20, CONT.44). Core and CLI: a reference screen
+  for a learned topic (introduction and every KP's worked example, no questions), refused during
+  quizzes and diagnostics, reachable from the menu, a review and a multistep (this replaces the
+  I5.17 review reference); in a lesson, the topic's direct prerequisites and the current KP's key
+  prerequisites (GRAPH.15) listed, each openable in reference mode, learned or not; in-lesson
+  look-back to the introduction, the worked examples of the current and earlier KPs and the
+  solutions answered so far; the solution screen stays until a `continue` input; a `flag` input
+  (content item id and the learner's text). Record format 2: a `flag` event (item, text, time) that
+  replays to no state change; v1 records stay valid. Tests: opening reference or sending a flag
+  leaves outcome, credit, schedule and XP identical. Front ends and i18n: reference view,
+  prerequisite links, look-back, flag form. Files: `spec/screens.md`, `spec/record-format.md`,
+  `core/src/runtime/`, `apps/`, both i18n folders, `tests/`. Depends on I5.3, I5.8, I5.15, I5.17,
+  I5.18.
 - [ ] **I5.20** Simulation (Owner request): a seeded whole-course run through the runtime
   with simulated learners at several accuracies (around 0.8 especially). Report: review load
   per lesson and storms from implicit penalties (REP.20, FIRE.9), from harsh quiz misses
@@ -375,7 +389,12 @@ A1 fidelity audit outcome (the sources decide; nothing here needs the owner):
   other G-GRAPH rows kept with sourced reasons. Code: I5.33, I5.34.
 - content (Q11 re-check): required multisteps that count toward course completion restored
   (CONT.49-52, G-CONT.19 reversed, G-CONT.21-24; XP.26-27, GRAPH.37). Code: I5.32.
-- Still to audit: lessons, repetition, fire, selection, reviews, quizzes, placement,
+- lessons: reference mode restored (LES.27, G-LES.10: introduction and worked examples of
+  learned topics and in-lesson prerequisites, no questions, nothing recorded); learner content flags
+  restored (LES.28, G-LES.11; the notes had wrongly called them planned); in-lesson look-back widened
+  (LES.9) and the solution stays until the learner goes on (LES.8); lessons untimed (LES.7); all
+  G-LES.1-9 kept with sourced reasons. Code: I5.35.
+- Still to audit: repetition, fire, selection, reviews, quizzes, placement,
   speed, remediation (the review-storm concern, REP.20/QUIZ.33/REV.27, goes to the I5.20
   simulation).
 
@@ -409,3 +428,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-01 A1 audit content: multisteps restored (CONT.30/35/43-47, G-CONT.12/18-20), wrong-answer notes (CONT.41, G-CONT.5/16), select questions (CONT.42, G-CONT.17), fixed option order per question (CONT.25, G-CONT.7), typed short answers (CONT.26), format-1 tolerance (CONT.48); SPEED.7, PLACE.28/30 touched; other G-CONT rows kept with reasons. I5.31, I5.32 filed; Q11 filed. Doubts: multistep 80% pass and 1.5 XP/question borrowed from quizzes; next multistep can be due at once after a long-waiting one; I5.31 must reconcile `text` caseSensitive/normalize with CONT.26 (see Q7, Q8).
 - 2026-12-01 A1 audit graph: restored course sequences and promotion (GRAPH.37-38; FAQ, book pp. 409/451, podcast 4-1), holistic mode (GRAPH.39-40; book p. 457, FAQ) with PLACE.31 widened, core marks closed over all ancestors plus a balance warning (GRAPH.35, GRAPH.41, GRAPH.30); G-GRAPH.12 changed, G-GRAPH.14-16 added, G-GRAPH.1-11/13 kept with sourced reasons; glossary and README contract needs updated. I5.33, I5.34 filed. Test-prep mode (G-SEL.11) left for the selection audit; GRAPH.37 only refers to it.
 - 2026-12-01 Q6-Q11 answered: Q6 staging kept, I5.16 stops format-1 selfrated/multi-answer; Q7 `text` kind allowed in format 2, case/punctuation ignored only where the author asks (CONT.26, CONT.48); Q8 required form = spacing and sign spelling only, explicit or implied multiplication equal; Q9 format 1 keeps `shuffle: false`; Q10 interim only, I5.17 ends it; Q11 reversed under the fidelity rule: required multisteps restored (CONT.49-52, G-CONT.21-24, XP.26-27, GRAPH.37), I5.32 widened.
+- 2026-12-01 A1 audit lessons: reference mode (LES.27, G-LES.10) and content flags (LES.28, G-LES.11) restored; LES.7-9 widened (untimed, solution stays, look-back to intro, earlier KPs, answered solutions, prerequisites); G-LES.1-9 kept with sourced reasons; CONT.20/44, REV.10 aligned; I5.35 filed.
