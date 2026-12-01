@@ -20,6 +20,14 @@ The interval ladder: interval 2·3^rung days, R(t) = 0.9^(t/interval), lapse kee
 
 Exponential and power forgetting both fit; FSRS-style difficulty/stability/retrievability fits large review logs best (Ye et al. 2022). FIRe uses repetition number, memory, and a decay term for long absences.
 
+## What the book says
+
+*The Math Academy Way* (Skycak, working draft, 2024): **direction only**. Page numbers are the book's; a copy is in `reference/`.
+
+- A repetition is "a successful review at the appropriate time" (p. 252). Late reviews move a learner back; early ones count for less (p. 253). Spacing expands with good performance and shrinks with poor (p. 266).
+- The state variables are named: repNum, memory, interval, speed, failed, rawDelta, decay. Memory decays and a repetition is due when memory is "sufficiently low"; rawDelta is discounted when early; decay grows as a review becomes overdue (pp. 373–374).
+- No formulas, interval table or due threshold.
+
 ## Candidate answers
 
 1. Ladder (current).

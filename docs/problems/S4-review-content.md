@@ -20,6 +20,17 @@ Items are drawn per topic; pass at 3 right with guessing accounted for; at most 
 
 Observed: reviews of up to 5 questions grouped by KP, ending early at 3 right.
 
+## What the book says
+
+*The Math Academy Way* (Skycak, working draft, 2024): **direction only**. Page numbers are the book's; a copy is in `reference/`.
+
+- Reviews interleave the topic's KPs and its component skills (pp. 279, 414).
+- About 4 questions per review, varying with performance (p. 183).
+- Several questions measure consistent mastery and guard against guessing (p. 414).
+- The order of right and wrong answers matters (p. 415).
+- Questions come from the lesson's pool, never one already answered (p. 465). Scaffolding is stripped in reviews (p. 223).
+- No pass rule.
+
 ## Candidate answers
 
 1. Draw from the topic's last KP (it encompasses the earlier ones, K1).

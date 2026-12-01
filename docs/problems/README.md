@@ -20,21 +20,41 @@ answers · How we will know · Decision.
 
 ## Order of attack
 
-The evaluation problems come first, because every other decision is judged by them. The knowledge
-representation comes next, because KPs, prerequisites and encompassing weights all follow from
-it. Memory and selection are tuned last, on top of both.
+Ranked on 2026-11-30, after reading *The Math Academy Way* for what it already answers (each file
+has a "What the book says" section). Rank is importance: how much else depends on the answer, and
+how much the book leaves to us.
 
-1. [E1](E1-objective.md), [E2](E2-simulator.md): what we maximise, and how we test without users.
-2. [K1](K1-representation.md): the formal representation of knowledge.
-3. [K2](K2-knowledge-point.md), [K4](K4-prerequisites.md), [K5](K5-encompassing.md): derived from K1.
-4. [M1](M1-memory-model.md), [M2](M2-implicit-credit.md), then [S1](S1-task-choice.md) and the rest.
+**Adopt from the book** (implementation, not research): [S6](S6-failure.md) failure handling,
+[S7](S7-placement.md) placement, and the fixed numbers in [S1](S1-task-choice.md).
+
+**Talk out, in this order** (state on 2026-12-01: #1 has a written proposal and a proof of concept
+awaiting the owner's decision; see the Proposal sections in K1 and K5):
+
+1. [K2](K2-knowledge-point.md) with [K1](K1-representation.md): what a knowledge point is, and the
+   representation behind it. Items, prerequisites per KP and encompassing weights all hang on it.
+2. [E3](E3-data.md): what every record must hold so the parameters the book tuned on real data can
+   be fitted later. Cheap now, impossible to recover afterwards.
+3. [K5](K5-encompassing.md) with [M2](M2-implicit-credit.md): encompassing weights and how credit
+   combines. This is where the efficiency comes from; the book gives meaning, not maths.
+4. [M1](M1-memory-model.md) with [M3](M3-learning-speed.md): the memory law and learning speed.
+5. [S5](S5-mastery-rule.md): the exact pass rule within 2–5 questions per KP.
+6. [S2](S2-review-compression.md), [S3](S3-lessons-as-review.md), [S1](S1-task-choice.md): the
+   scoring that ranks tasks once due reviews are covered.
+7. [S4](S4-review-content.md): review size and pass rule.
+8. [C3](C3-answer-checking.md): accepting every correct form, rejecting every wrong one.
+9. [K4](K4-prerequisites.md): checking the prerequisite graph.
+10. [S8](S8-quiz.md), [M4](M4-long-absence.md): quiz timing and long absences.
+11. [K6](K6-interference.md), [K3](K3-kp-count.md), [C2](C2-item-equivalence.md),
+    [C4](C4-distractors.md), [C1](C1-lesson-rules.md): content quality, mostly settled by the
+    lesson-style rules until data exists.
+12. [O1](O1-course-changes.md), [O2](O2-authoring-cost.md); [E2](E2-simulator.md) stays parked.
 
 ## Evaluation
 
 | Id | Problem | Status | Depends on |
 |---|---|---|---|
-| [E1](E1-objective.md) | The objective every other decision is judged by | open | — |
-| [E2](E2-simulator.md) | A learner simulator we trust | open | E1 |
+| [E1](E1-objective.md) | The objective every other decision is judged by | decided | — |
+| [E2](E2-simulator.md) | A learner simulator we trust | parked | E1 |
 | [E3](E3-data.md) | Real data without accounts | open | E1 |
 
 ## Knowledge

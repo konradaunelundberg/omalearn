@@ -20,6 +20,15 @@ Lesson value includes the review debt it clears through reach (`docs/models/sele
 
 FIRe states this aim; no published method.
 
+## What the book says
+
+*The Math Academy Way* (Skycak, working draft, 2024): **direction only**. Page numbers are the book's; a copy is in `reference/`.
+
+- Lessons often knock out due reviews; more frontier lessons make this easier (p. 314). Early in a course, lessons can cover all reviews (p. 406).
+- Lessons are ordered by "importance": review knocked out, how much depends on them, "and various other factors" (p. 422).
+- Progress slows near the end of a course, as fewer lessons can clear reviews (p. 314).
+- No weights.
+
 ## Candidate answers
 
 1. Current debt-clearing value.

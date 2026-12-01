@@ -20,6 +20,14 @@ Authored per topic, with `keyPrerequisites` per KP. The checker finds cycles and
 
 Knowledge-space theory (Doignon & Falmagne) gives a formal surmise relation testable on response data. Transitive reduction keeps only direct edges.
 
+## What the book says
+
+*The Math Academy Way* (Skycak, working draft, 2024): **little or nothing**. Page numbers are the book's; a copy is in `reference/`.
+
+- A topic on the learner's frontier is about 3–4× more likely to be mastered than one beyond it (p. 213): the cost of a missing prerequisite.
+- Graph errors are caught by pass rates and review/quiz performance; an automatic check of encompassing weights is "on our to-do list" (pp. 412, 459).
+- No formal validation method.
+
 ## Candidate answers
 
 1. **From solution traces** (K1): every step tag must refer to a topic reachable through prerequisites; the checker reports a tag with no path (missing edge) and a prerequisite no step uses (extra edge).

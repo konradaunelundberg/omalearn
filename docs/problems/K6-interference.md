@@ -20,6 +20,15 @@ Topics that look alike (area vs perimeter, dividing vs multiplying fractions) ar
 
 Interleaving helps most for similar categories (Rohrer & Taylor 2007; Brunmair & Richter 2019 meta-analysis).
 
+## What the book says
+
+*The Math Academy Way* (Skycak, working draft, 2024): **direction only**. Page numbers are the book's; a copy is in `reference/`.
+
+- Non-interference: related knowledge is spaced out over time; "new concepts should be taught alongside dissimilar material" (pp. 40, 249–250, 477).
+- Confusable material is interleaved in reviews and quizzes for discrimination practice (p. 273).
+- The one number (3 days of separation) comes from a cited study, not a rule (p. 249).
+- No method to detect which topics are confusable.
+
 ## Candidate answers
 
 1. Authored (current).

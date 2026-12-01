@@ -20,6 +20,17 @@ Greedy cover over review debt plus lesson progress, with mixed reviews and re-te
 
 No published optimal policy for this exact problem; related work on spaced-repetition scheduling as optimal control (Tabibian et al. 2019; Reddy et al. 2016).
 
+## What the book says
+
+*The Math Academy Way* (Skycak, working draft, 2024): **mostly answered**. Page numbers are the book's; a copy is in `reference/`.
+
+- New lessons only from the knowledge frontier (pp. 79, 212).
+- Hard rule: lessons at least ~25% of the time on average (p. 314); a lesson is forced about every 3 reviews even with a backlog (p. 407). Long run: "a couple reviews per lesson" (p. 407).
+- When a lesson can knock out a due review, only the lesson is offered (p. 422).
+- Once offered, a task stays on the dashboard (p. 423).
+- A failed topic waits while unrelated topics continue (p. 212).
+- Not given: the scoring that ranks the remaining options.
+
 ## Candidate answers
 
 1. Current greedy rule with tuned weights.

@@ -2,6 +2,9 @@
 from fractions import Fraction as F
 from math import gcd
 import sys
+import solution_trace as T  # tools/lessons/solution_trace.py
+
+TOPIC = "dividing-fractions"
 
 def tex(f):
     f = F(f)
@@ -25,9 +28,24 @@ def quote(s):
 
 # ---------- the one explanation script, shared by intro, examples and every item ----------
 
+def mark_reciprocal_only():
+    T.op("swap-numerator-denominator")
+
+def mark_reciprocal():
+    """The step "replace the division by multiplication by the reciprocal"."""
+    mark_reciprocal_only()
+    T.op("division-to-multiplication")
+
+def mark_over_one():
+    T.op("write-over-one")
+
+def mark_to_improper():
+    T.op("mixed-to-improper")
+
 def steps_kp1(a, b, c, d):
     """a/b ÷ c/d."""
     out = []
+    mark_reciprocal()
     out.append(("Replace the division by multiplication by the reciprocal",
         f"First, we replace the division by multiplication by the reciprocal of ${frac(c,d)}$, which is ${frac(d,c)}$:\n\n"
         f"$$\n{frac(a,b)} \\div {frac(c,d)} = {frac(a,b)} \\times {frac(d,c)}.\n$$"))
@@ -37,6 +55,8 @@ def steps_kp1(a, b, c, d):
 def steps_kp2(w, c, d):
     """w ÷ c/d."""
     out = []
+    mark_over_one()
+    mark_reciprocal()
     out.append(("Write the whole number as a fraction",
         f"First, we write the whole number ${w}$ as a fraction with denominator $1$:\n\n"
         f"$$\n{w} = {frac(w,1)}.\n$$"))
@@ -52,6 +72,9 @@ def steps_kp3(m1, m2):
     a, b = w1 * d1 + n1, d1
     c, d = w2 * d2 + n2, d2
     out = []
+    for _ in (m1, m2):
+        mark_to_improper()
+    mark_reciprocal()
     out.append(("Write each mixed number as an improper fraction",
         "First, we write each mixed number as an improper fraction:\n\n"
         f"$$\n\\begin{{aligned}}\n{mixed(w1,n1,d1)} &= \\frac{{{w1} \\times {d1} + {n1}}}{{{d1}}} = {frac(a,b)},\\\\\n"
@@ -64,6 +87,10 @@ def steps_kp3(m1, m2):
 
 def mult_and_simplify(a, b, c, d, first=True):
     """(a/b) × (c/d) → product → simplest form."""
+    T.op("multiply-across")
+    return _simplify_steps(a, b, c, d, first)
+
+def _simplify_steps(a, b, c, d, first):
     n, m = a * c, b * d
     out = [("Multiply the numerators and the denominators",
         f"{'Then' if not first else 'Now'}, we multiply the numerators and multiply the denominators:\n\n"
@@ -76,7 +103,11 @@ def mult_and_simplify(a, b, c, d, first=True):
         tail = (f"Finally, we simplify the fraction by dividing the numerator and the denominator by their greatest common factor, ${g}$:\n\n"
                 f"$$\n{frac(n,m)} = \\frac{{{n} \\div {g}}}{{{m} \\div {g}}} = {tex(r)}.\n$$")
         out.append(("Simplify the fraction", tail))
+        T.op("find-gcf")
+        T.op("divide-by-gcf")
     else:
+        T.op("find-gcf")
+        T.op("confirm-gcf-is-one")
         out.append(("Check that the fraction is in simplest form",
             f"Finally, we check the result: ${n}$ and ${m}$ have no common factor other than $1$, so ${frac(n,m)}$ is already in simplest form."))
     return out
@@ -204,7 +235,8 @@ def kp1_item(iid, x, kind):
     a, b, c, d = x
     ans = F(a * d, b * c)
     expr = f"{frac(a,b)} \\div {frac(c,d)}"
-    steps = steps_kp1(a, b, c, d)
+    with T.item(iid, f"{TOPIC}/{KP_IDS['kp1']}"):
+        steps = steps_kp1(a, b, c, d)
     if kind == "choice":
         return item_choice(iid, f"What is ${expr}$?", ans, distractors_div(a, b, c, d, ans), steps, conclude(expr, ans))
     return item_text(iid, f"In **simplest form**, ${expr} = $", ans, steps, conclude(expr, ans))
@@ -213,7 +245,8 @@ def kp2_item(iid, x, kind):
     w, c, d = x
     ans = F(w * d, c)
     expr = f"{w} \\div {frac(c,d)}"
-    steps = steps_kp2(w, c, d)
+    with T.item(iid, f"{TOPIC}/{KP_IDS['kp2']}"):
+        steps = steps_kp2(w, c, d)
     if kind == "choice":
         return item_choice(iid, f"What is ${expr}$?", ans, distractors_div(w, 1, c, d, ans, [(F(d, w * c), "wrote the whole number as 1 over it")]), steps, conclude(expr, ans))
     return item_text(iid, f"In **simplest form**, ${expr} = $", ans, steps, conclude(expr, ans))
@@ -223,12 +256,15 @@ def kp3_item(iid, x, kind):
     (a, b), (c, d) = improper(m1), improper(m2)
     ans = F(a * d, b * c)
     expr = f"{mixed(*m1)} \\div {mixed(*m2)}"
-    steps = steps_kp3(m1, m2)
+    with T.item(iid, f"{TOPIC}/{KP_IDS['kp3']}"):
+        steps = steps_kp3(m1, m2)
     if kind == "choice":
         spec = [(F(m1[1] * m2[2], m1[2] * m2[1]), "ignored the whole numbers"),
                 (F((m1[0] + m1[1]) * d, m1[2] * (m2[0] + m2[1])), "added the whole number to the numerator instead of multiplying it by the denominator")]
         return item_choice(iid, f"What is ${expr}$?", ans, distractors_div(a, b, c, d, ans, spec), steps, conclude(expr, ans))
     return item_text(iid, f"In **simplest form**, ${expr} = $", ans, steps, conclude(expr, ans))
+
+KP_IDS = {"kp1": "fraction-by-fraction", "kp2": "whole-by-fraction", "kp3": "mixed-by-mixed"}
 
 KINDS = ["choice", "text"] * 4
 
@@ -297,6 +333,12 @@ def main():
         f"What is ${mixed(*m1)} \\div {mixed(*m2)}$?", steps_kp3(m1, m2),
         conclude(f"{mixed(*m1)} \\div {mixed(*m2)}", F(a*d, b*c)), KP3, kp3_item, "m")
     out.append("provenance: {draftedBy: ai, sources: [spec/lesson-style.md], reviewedBy: []}")
-    sys.stdout.write("\n".join(out) + "\n")
+    if "--traces" in sys.argv:
+        import json
+        json.dump(T.take(), sys.stdout, indent=1)
+        sys.stdout.write("\n")
+    else:
+        sys.stdout.write("\n".join(out) + "\n")
 
-main()
+if __name__ == "__main__":
+    main()

@@ -20,6 +20,14 @@ Records are local `record.jsonl` files (`spec/record-format.md`). Nothing leaves
 
 Calibration of predicted success (log-loss, Brier) is the standard check that a learner model is right. Pooled fitting needs many learners.
 
+## What the book says
+
+*The Math Academy Way* (Skycak, working draft, 2024): **little or nothing**. Page numbers are the book's; a copy is in `reference/`.
+
+- Content is "continually analyzed" with analytics at the level of topic, KP and single question (pp. 304, 419).
+- Targets: lessons passed first try 95% of the time, 99% within two tries (p. 305).
+- All of this assumes central pooled data. Nothing on offline or private collection.
+
 ## Candidate answers
 
 1. Opt-in export: the learner chooses to send an anonymised record (topic ids, times, outcomes; no free text).

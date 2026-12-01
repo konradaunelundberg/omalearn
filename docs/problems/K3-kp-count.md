@@ -20,6 +20,15 @@ Too few KPs makes each step too big (errors, failed lessons). Too many makes les
 
 Cognitive-load theory: element interactivity limits how much is new at once (Sweller). Worked-example research favours one new element per step. Lesson length beyond ~10–15 minutes lowers completion in self-paced settings (observational, weak).
 
+## What the book says
+
+*The Math Academy Way* (Skycak, working draft, 2024): **mostly answered**. Page numbers are the book's; a copy is in `reference/`.
+
+- A typical lesson has "about 3 or 4 KPs increasing in difficulty" (pp. 166, 218, 398, 450); 10+ questions per KP (p. 166).
+- A KP is mastered within 2–5 questions or the lesson fails (p. 398).
+- When a lesson's pass rate is too low, they add an intermediate KP or split the topic (p. 305).
+- No rule for the count before data exists.
+
 ## Candidate answers
 
 1. Derived from K1: the number of distinct step templates the topic introduces, split when over four.

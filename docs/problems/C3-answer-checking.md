@@ -20,6 +20,13 @@ Rejecting 2/4 for 1/2 when the question asked for simplest form is correct teach
 
 Unfair marking hurts persistence (no strong direct evidence; widely reported).
 
+## What the book says
+
+*The Math Academy Way* (Skycak, working draft, 2024): **little or nothing**. Page numbers are the book's; a copy is in `reference/`.
+
+- Silly mistakes are counted as wrong and must be cleaned up; they compound in advanced skills (p. 153).
+- Nothing on accepted answer forms or format checking.
+
 ## Candidate answers
 
 1. Exact strings plus normalisation (current).

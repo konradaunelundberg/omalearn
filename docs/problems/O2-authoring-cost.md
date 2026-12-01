@@ -20,6 +20,13 @@ One generated lesson; checker style warnings; reviewer checklist.
 
 Large mastery-learning courses reach thousands of topics with small teams by generating items and writing to strict rules.
 
+## What the book says
+
+*The Math Academy Way* (Skycak, working draft, 2024): **little or nothing**. Page numbers are the book's; a copy is in `reference/`.
+
+- Steps are made "incredibly small" and analytics guide where scaffolding is added (p. 421).
+- The implied quality target is the 95%/99% pass rate (p. 305). Nothing on authoring cost.
+
 ## Candidate answers
 
 1. Generators per topic family plus the checker.

@@ -20,6 +20,13 @@ Topic ids are stable; nothing handles splits or merges.
 
 Standard schema-migration practice; no learning-specific literature.
 
+## What the book says
+
+*The Math Academy Way* (Skycak, working draft, 2024): **direction only**. Page numbers are the book's; a copy is in `reference/`.
+
+- After the graph changes, earlier evidence is "conditional on the previous structure"; a supplemental diagnostic collects new evidence (pp. 381, 450).
+- Nothing on migrating records when topics are split, merged, renamed, or items replaced.
+
 ## Candidate answers
 
 1. A course `migrations` list mapping old ids to new ones with weights.

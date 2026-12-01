@@ -20,6 +20,13 @@ Each distractor is generated from a named mistake and recorded in a comment (`sp
 
 Diagnostic distractors and misconception catalogues (Sadler 1998; two-tier tests).
 
+## What the book says
+
+*The Math Academy Way* (Skycak, working draft, 2024): **little or nothing**. Page numbers are the book's; a copy is in `reference/`.
+
+- Only a tool that checks correct answers are spread randomly across the options (p. 437).
+- The interference examples (4 × 8 = 24 from 4 × 6 and 3 × 8, p. 248) suggest a source of diagnostic distractors; the book does not connect them.
+
 ## Candidate answers
 
 1. Store the mistake name in the item (not a comment) and use it in feedback or remediation.

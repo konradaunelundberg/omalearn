@@ -20,6 +20,14 @@ Generators choose numbers by stated rules (`tools/lessons/`). No difficulty meas
 
 Item response theory measures item difficulty from data; parametric generators control surface features.
 
+## What the book says
+
+*The Math Academy Way* (Skycak, working draft, 2024): **little or nothing**. Page numbers are the book's; a copy is in `reference/`.
+
+- Questions within a KP are "similar to the worked example"; difficulty rises between KPs, not within (pp. 218, 220).
+- Reviews draw from the same pool as the lesson, never repeating a seen question (p. 465).
+- Per-question analytics exist (p. 304). No calibration method.
+
 ## Candidate answers
 
 1. Rule-based number ranges plus same solution trace (K2).

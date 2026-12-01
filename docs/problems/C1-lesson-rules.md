@@ -20,6 +20,18 @@ Version 1 of `spec/lesson-style.md`; the checker enforces the countable rules as
 
 Worked examples before problems, fading, and immediate full-solution feedback have strong support (Sweller; Renkl; Atkinson). Most surface rules (exact stems, 5 options) are unstudied.
 
+## What the book says
+
+*The Math Academy Way* (Skycak, working draft, 2024): **direction only**. Page numbers are the book's; a copy is in `reference/`.
+
+- Structure: introduction, worked example, then 2–5 practice questions per KP (p. 398).
+- Subgoal labels group steps (p. 220); diagrams where possible (p. 221).
+- Instruction is a "minimum effective dose" placed right before practice (pp. 130, 177).
+- When a learner struggles, never lower the bar, for example by giving hints (p. 467).
+- About 7 practice problems per worked example over lesson and reviews (p. 183).
+- Every lesson covers all problem types a learner who knows the topic should solve (p. 244).
+- No rules on wording; our spec/lesson-style.md fills that gap.
+
 ## Candidate answers
 
 1. Keep as-is and treat as fixed until data.

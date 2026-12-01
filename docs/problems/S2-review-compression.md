@@ -20,6 +20,17 @@ Greedy cover: each step picks the task that clears the most remaining debt.
 
 Set cover is NP-hard but greedy is within a log factor and usually near-optimal in practice.
 
+## What the book says
+
+*The Math Academy Way* (Skycak, working draft, 2024): **mostly answered**. Page numbers are the book's; a copy is in `reference/`.
+
+- Serve "the smallest possible set of learning tasks that encompasses all the due review" (p. 77).
+- The set "covers all of the due repetitions" and then gives "the greatest overall gain" across the profile (pp. 386–387).
+- Once due reviews are covered, choose tasks that fend off upcoming reviews and climb the graph evenly (pp. 262, 370).
+- Serve a newer, not-yet-due topic when it knocks out an older due one (p. 411).
+- Result: about one explicit review per topic (p. 385).
+- The algorithm is not given.
+
 ## Candidate answers
 
 1. Greedy (current).
