@@ -103,7 +103,7 @@ and I5.20 is the simulation.
   format-1 warnings. Files: `spec/course-format.md`, `core/src/course/validate.cpp`,
   `core/src/course/pack.cpp`, `core/src/model/graph.cpp`, `core/include/omalearn/graph.h`,
   `tests/core/course_tests.cpp`. Old packs build and load unchanged.
-- [ ] **I5.3** Graph queries for the new engine (GRAPH.10-13, GRAPH.19, GRAPH.32 leaves,
+- [x] **I5.3** Graph queries for the new engine (GRAPH.10-13, GRAPH.19, GRAPH.32 leaves,
   GRAPH.34 foundations), and effective weights W by FIRE.6-8: explicit weights take
   precedence and there is no cutoff. Add these as new functions, keeping the old closure until
   I5.19. Files: `core/src/model/graph.cpp`, `graph.h`, new tests `tests/core/method_graph_tests.cpp`.
@@ -226,6 +226,13 @@ by changing the spec and ticking the question.
   module, outside topics may, and one with none is a module on its own (G-GRAPH.11; PLACE.18 and
   SPEED.13 say so). I5.2's behaviour matches.
 
+- [ ] Q4 (from I5.3) GRAPH.13, PLACE.9: "on a path between them" does not say whether the path
+  follows link direction. I5.3's `topicDistance` uses the shortest directed path either way and
+  gives no distance when neither topic is an ancestor of the other (siblings). Is that right, or
+  do siblings (or any connected pair) have a distance?
+- [ ] Q5 (from I5.3) GRAPH.32: are module names graph-wide (two topics naming the same `module`
+  share it, as I5.3's `moduleOf` assumes) or scoped per course?
+
 ## Owner
 
 Not blocking; defaults chosen, skim and overrule if wanted (from S3.cross):
@@ -257,3 +264,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-01 I5.1 spec/lesson-style.md matches the method (2-5 KPs, >= 10 items, diagrams allowed, KP bank served at random to lessons/reviews/quizzes, new 5.8 last-KP items work as diagnostic questions); validate.cpp style warnings moved to 2-5 KPs and 10 items, with a limits test. The agent's edit to courses/math-6-en was reverted (no course production); the warning is noted for the owner. spec/method/README.md marks the lesson-style contradictions resolved.
 - 2026-12-01 I5.2 course format 2 and graph validation (f23e6aa): format 2 lists only course topics (others are floor or foundations), modules required, no weight = no explicit weight; new weight-reversed check (GRAPH.29) and validateCourse (GRAPH.16, 31, 33, 35), errors in format 2, warnings in format 1 (CONT.36, CONT.39). Goldens unchanged. Q3 filed (modules for topics outside the course).
 - 2026-12-01 Q3 answered: modules partition the whole graph; course topics must name one, outside topics (foundations) may, none = a module of its own with no mates (GRAPH.32, G-GRAPH.11 amended, PLACE.18, SPEED.13, glossary; course-format.md module row says so). I5.2 code already matches. Open doubt: a topic shared by two courses of one graph has one module, not one per course.
+- 2026-12-01 I5.3 graph queries and effective weights (a85e373): learnedTopics (GRAPH.12, 33), isReady, knowledgeFrontier, topicDistance, topicKeyPrerequisites, moduleOf/isLeaf (GRAPH.32, Q3), courseFoundations (GRAPH.34), effectiveWeights W with explicit weights pinned and no cutoff (FIRE.6-8); 10 tests in tests/core/method_graph_tests.cpp on real format-2 packs; old closure untouched, goldens unchanged. Doubts filed as Q4 (GRAPH.13 direction) and Q5 (module name scope); frontier restriction to course scope left to selection (I5.13).
