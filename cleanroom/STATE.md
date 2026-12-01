@@ -10,7 +10,7 @@ Re-check every row of `spec/method/decisions.md` and every `gap:` in `spec/metho
 sources; restore any sourced behaviour a gap dropped or narrowed (spec first, then I tasks).
 One area per job; tick each when audited.
 
-- [x] graph · [x] lessons · [ ] repetition · [ ] fire · [ ] selection · [ ] reviews ·
+- [x] graph · [x] lessons · [x] repetition · [ ] fire · [ ] selection · [ ] reviews ·
   [ ] quizzes · [ ] placement · [ ] speed · [ ] remediation · [x] xp · [x] content
   (start with content, xp: CONT.35 multistep, CONT.40 feedback, XP.24 goal are named examples)
 
@@ -125,6 +125,9 @@ and I5.20 is the simulation.
 - [ ] **I5.5** Repetition model (REP.4-26, PLACE.22 start state): a pure `schedule` module
   (interval, memory, due, apply event with q, speed and decay). Files: new
   `core/include/omalearn/schedule.h`, `core/src/model/schedule.cpp`, tests.
+  A1 audit: the early discount applies to fails too (REP.15-16); repetition events also come from
+  multistep answers (REP.13); a profile progress value per topic, `(reps-1)/4` clamped 0..1,
+  mastery floor = 1 (REP.27).
 - [ ] **I5.6** Speed (SPEED.1-22): accuracy records, propagation by W, the neighbourhood
   prior, and speed. Pure. Files: new `core/include/omalearn/speed.h`,
   `core/src/model/speed.cpp`, tests. Depends on I5.3.
@@ -283,6 +286,10 @@ and I5.20 is the simulation.
   (QUIZ.33, REV.27, REP.14), and from the post-diagnostic backlog (PLACE.22); how often
   FIRE.18 flips at speed near 1; and lesson pass rates against LES.25 and FIRE.27. Files: a
   test or `tools/` script, and findings as a question to the spec if a yardstick fails.
+- [ ] **I5.36** Reviews across graphs (A1 audit; REP.7, SEL.8, G-REP.11): menu review candidates
+  include due topics of every graph the learner has schedules in, cleared only within their own
+  graph; skip a graph whose pack is missing; record/contract and front ends updated; plus showing
+  knowledge-profile shading (REP.27) in the front ends.
 
 ## Phase 6: Sweep (I)
 
@@ -394,7 +401,12 @@ A1 fidelity audit outcome (the sources decide; nothing here needs the owner):
   restored (LES.28, G-LES.11; the notes had wrongly called them planned); in-lesson look-back widened
   (LES.9) and the solution stays until the learner goes on (LES.8); lessons untimed (LES.7); all
   G-LES.1-9 kept with sourced reasons. Code: I5.35.
-- Still to audit: repetition, fire, selection, reviews, quizzes, placement,
+- repetition: early fails are discounted like passes (REP.15-16, G-REP.7); reviews go on in every
+  graph after a course switch (REP.7, SEL.8, G-REP.11 reversed); light-to-dark mastery shading in the
+  knowledge profile restored (REP.27, G-REP.10); other G-REP rows kept with sourced reasons. Code:
+  I5.5, I5.36. Left for later audits: QUIZ.10 (quizzes limited to the enrolled graph), G-PLACE.2
+  (new diagnostic after long breaks).
+- Still to audit: fire, selection, reviews, quizzes, placement,
   speed, remediation (the review-storm concern, REP.20/QUIZ.33/REV.27, goes to the I5.20
   simulation).
 
@@ -429,3 +441,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-01 A1 audit graph: restored course sequences and promotion (GRAPH.37-38; FAQ, book pp. 409/451, podcast 4-1), holistic mode (GRAPH.39-40; book p. 457, FAQ) with PLACE.31 widened, core marks closed over all ancestors plus a balance warning (GRAPH.35, GRAPH.41, GRAPH.30); G-GRAPH.12 changed, G-GRAPH.14-16 added, G-GRAPH.1-11/13 kept with sourced reasons; glossary and README contract needs updated. I5.33, I5.34 filed. Test-prep mode (G-SEL.11) left for the selection audit; GRAPH.37 only refers to it.
 - 2026-12-01 Q6-Q11 answered: Q6 staging kept, I5.16 stops format-1 selfrated/multi-answer; Q7 `text` kind allowed in format 2, case/punctuation ignored only where the author asks (CONT.26, CONT.48); Q8 required form = spacing and sign spelling only, explicit or implied multiplication equal; Q9 format 1 keeps `shuffle: false`; Q10 interim only, I5.17 ends it; Q11 reversed under the fidelity rule: required multisteps restored (CONT.49-52, G-CONT.21-24, XP.26-27, GRAPH.37), I5.32 widened.
 - 2026-12-01 A1 audit lessons: reference mode (LES.27, G-LES.10) and content flags (LES.28, G-LES.11) restored; LES.7-9 widened (untimed, solution stays, look-back to intro, earlier KPs, answered solutions, prerequisites); G-LES.1-9 kept with sourced reasons; CONT.20/44, REV.10 aligned; I5.35 filed.
+- 2026-12-01 A1 audit repetition: early discount covers fails (REP.15-16, G-REP.7 changed); reviews across graphs (REP.7, SEL.8, REV.21, FIRE.22; G-REP.11 reversed); mastery shading restored (REP.27, G-REP.10); REP.13 adds remedial and multistep events; G-REP.1-6/8/9 kept with sourced reasons. I5.5 widened, I5.36 filed.

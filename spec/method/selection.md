@@ -62,8 +62,8 @@ is not a lesson candidate while any of its direct prerequisites had its lesson m
 less than 24 hours earlier. A prerequisite counted as learned without a passed lesson (placement or
 the mastery floor) never holds a topic back. [jm:math-academy-podcast-7-part-2; jm:math-academy-podcast-6-part-3; gap: G-SEL.2]
 
-**SEL.8** A review candidate is any topic that has a schedule (REP.4, REP.5), from any course of
-the enrolled course's graph the learner has taken (REP.7), due or not yet due, except topics on the enrolled course's mastery
+**SEL.8** A review candidate is any topic that has a schedule (REP.4, REP.5), from any course the
+learner has taken, in the enrolled course's graph or another (REP.7), due or not yet due, except topics on the enrolled course's mastery
 floor and except a topic still in the 24-hour wait after its own failed review (REV.23).
 [book p. 409; book p. 410; jm:the-math-academy-way-faq; gap: G-SEL.3]
 
@@ -249,7 +249,8 @@ out at time `t`. "Knocks out" is computed with the stated `fire.md` credit.
 - SEL.7: A passed at time 10.0 is B's only prerequisite: at time 10.5 B is not a candidate; at
   time 11.0 it is. If A was placed out, B is a candidate at once.
 - SEL.8: a topic learned in an earlier course of the same graph and due appears as a review
-  candidate; a due topic of another graph does not; a topic with no schedule never does.
+  candidate; so does a due topic of another graph, which no work in the enrolled graph knocks
+  out; a topic with no schedule never does.
 - SEL.9: topic X fails its review at time 5.0 and stays due: at 5.5 no review of X is offered; a
   lesson that knocks out X may be; at 6.0 a review of X can be offered.
 - SEL.10: a lesson candidate whose pass would send `fire.md` credit 0.6 to due topic P (memory

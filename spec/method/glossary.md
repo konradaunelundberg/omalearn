@@ -36,7 +36,10 @@ these senses; where an area's own term list repeats one, the statement named her
   is on the mastery floor; stops only on lost credit (GRAPH.12, PLACE.29, REM.16).
 - **knowledge frontier**: topics not learned but ready (GRAPH.11).
 - **knowledge profile**: the learner's state for every topic of one graph; a learner has one per
-  graph used, and graphs share nothing (GRAPH.3, REP.7).
+  graph used, and graphs share no topics or credit, though reviews go on in all of them
+  (GRAPH.3, REP.7).
+- **baseline / full mastery**: a passed lesson versus a topic far into its repetitions; the
+  profile view shades the progress between them from `reps` (REP.25, REP.27).
 - **course**: a set of topics drawn from the graph (GRAPH.2). **Enrolled course**: the one course
   the learner is taking now (selection terms; SEL.5).
 - **hole**: a topic missing from a course on a prerequisite path between two of its topics
@@ -93,7 +96,8 @@ these senses; where an area's own term list repeats one, the statement named her
   REP.13).
 - **quality** q: the event's 0-to-1 score (REP.12).
 - **raw credit**: the event's signed size before speed and lateness (REP.14).
-- **early discount**: the share of credit a pass loses for coming before due (REP.15, FIRE.23).
+- **early discount**: the share of its raw credit an event, pass or fail, loses for coming before
+  due (REP.15, REP.16, FIRE.23).
 - **decay**: the overdue factor applied to fails (REP.17).
 - **source event**: an explicit event from a lesson, review, quiz or retake answer (FIRE.10).
 - **implicit event**: an event FIRe sends to another topic (FIRE.14, FIRE.21).

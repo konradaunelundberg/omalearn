@@ -51,11 +51,12 @@ applied to a starting state of
 `reps` = 0 and `memory` = 0 with the lesson's own pass and quality; so the lesson's quality and
 the learner's speed set the first interval. [book p. 410; jm:the-math-academy-way-faq; gap: G-REP.1]
 
-**REP.7** Schedules span the learner's whole knowledge profile on one graph (GRAPH.3): a topic
-stays scheduled for review after the learner moves to another course of the same graph. A
-graph the learner is not taking a course of keeps its schedules as they are; none of its topics
-is offered until the learner takes a course of that graph again, and then the usual due rules
-apply. [book p. 409; jm:the-math-academy-way-faq; gap: G-REP.11]
+**REP.7** Reviews cover everything the learner has learned, not only the course they are taking:
+every scheduled topic keeps becoming due by REP.10 and is offered for review after the learner
+moves to another course, whether that course is in the same graph or in another one. Within one
+graph, work on the new course can knock its due reviews out implicitly (FIRE.17); a topic of a
+graph other than the enrolled course's can only be cleared by its own explicit review, since no
+links join separate graphs. [book p. 409; jm:the-math-academy-way-faq; gap: G-REP.11]
 
 ### Interval and memory
 
@@ -85,21 +86,24 @@ between 0 and 1, the fraction of the event's questions answered correctly. Only 
 question feeds it; the time taken and any use of reference material do not change the update.
 [book p. 372–373, 409; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures; jm:math-academy-podcast-1; gap: G-REP.5]
 
-**REP.13** Lessons, reviews and quiz answers all produce repetition events on their topic; the
-areas that own them decide pass or fail. Implicit events from the graph arrive through the
+**REP.13** Lessons, reviews (remedial ones included), quiz answers and multistep answers
+(CONT.45) all produce repetition events on their topic; the areas that own them decide pass or
+fail. Implicit events from the graph arrive through the
 `fire` area with their raw credit already weighted. [book p. 77, 288, 363; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures]
 
 **REP.14** The raw credit of an event is positive on a pass and negative on a fail. On a pass its
 size before any discount is `q`; on a fail it is −(1 − `q`). A better pass earns more, a worse
 fail costs more. [book p. 373; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures; jm:math-academy-podcast-1; gap: G-REP.6]
 
-**REP.15** A pass done early earns only part of its raw credit. With current memory `m` (REP.9),
-the credit is multiplied by min(1, (1 − `m`) / 0.5): full credit when `m` ≤ 0.5 (due or late),
-none at `m` = 1, straight-line in between. Early credit is partial, not zero, so it still pushes
-the next due date later than before. [book p. 363, 373, 410, 413; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures; jm:the-math-academy-way-faq; gap: G-REP.7]
+**REP.15** An event done early counts for only part of its raw credit. With current memory `m`
+(REP.9), the raw credit is multiplied by min(1, (1 − `m`) / 0.5): in full when `m` ≤ 0.5 (due or
+late), not at all at `m` = 1, straight-line in between. Early credit on a pass is partial, not
+zero, so it still pushes the next due date later than before. [book p. 363, 373, 410, 413; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures; jm:the-math-academy-way-faq; gap: G-REP.7]
 
-**REP.16** A fail is never discounted for being early; its raw credit counts in full whatever the
-timing. [gap: G-REP.7]
+**REP.16** The discount of REP.15 shrinks the size of the raw credit whatever its sign, so it
+applies to fails as well as passes: a fail before the topic is due moves it back by less, a fail
+at or after the due time counts in full, and a fail later than one interval is made larger by
+`decay` (REP.17). [book p. 373; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures; gap: G-REP.7]
 
 **REP.17** The overdue factor `decay` is 1 unless the event comes later than the interval:
 `decay` = max(1, d / interval(`reps`)), with `d` the days since `last`. It only applies to fails.
@@ -133,12 +137,20 @@ timing. This follows from REP.9; no extra rule. [book p. 408; jm:the-math-academ
 **REP.24** A long break followed by failed reviews can take `reps` to 0, putting the topic back on
 the 1-day interval. This area has no separate trigger to re-teach a topic. [book p. 373; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures; gap: G-REP.9]
 
-**REP.25** `reps` measures how far a topic is into its schedule: a passed lesson is a baseline,
-and full mastery means many repetitions in, months later. This area defines no threshold on it.
-[book p. 404; jm:the-math-academy-way-faq; gap: G-REP.10]
+**REP.25** `reps` measures how far a topic is into its schedule: a passed lesson is baseline
+mastery, enough to build on, and full mastery means many repetitions in, months later, so a
+finished course normally still holds many topics short of full mastery. REP.27 shows it.
+[book p. 404; jm:the-math-academy-way-faq]
 
 **REP.26** Only observed results move a schedule; nothing about the learner's mood, effort or
 circumstances is an input. [book p. 264; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures]
+
+**REP.27** The learner's view of their knowledge profile shades every learned topic by its
+progress from baseline to full mastery: progress = min(1, max(0, (`reps` − 1) / 4)), 0 (light)
+at `reps` 1 or below, 1 (dark) at `reps` 5 or above, straight-line between. It follows `reps`
+both ways, so failures that lower `reps` lighten it. A topic on the enrolled course's mastery
+floor (GRAPH.33) is shown at full mastery, since the method treats it as completely mastered.
+[book p. 404; jm:the-math-academy-way-faq; gap: G-REP.10]
 
 ## Gaps
 
@@ -183,11 +195,12 @@ bigger gain; worse fail, bigger loss) and imply a clean on-time pass at speed 1 
 repetition. Default chosen: +`q` on a pass, −(1 − `q`) on a fail (REP.14). Why: linear, bounded by
 1, and a perfect pass is exactly one repetition.
 
-**G-REP.7** The early discount: shape, threshold, and whether fails are discounted. Default chosen:
-passes scale by min(1, (1 − m) / 0.5); fails are not discounted (REP.15, REP.16). Why: full credit
-exactly when due (same threshold as G-REP.4), none right after a repetition, linear between; the
-sources speak of early work being too early to count for full *credit*, and a fail shortly after a
-repetition is evidence the memory was weaker than modelled, so softening it would hide that.
+**G-REP.7** The early discount: its shape and threshold. The sources say the size of the raw
+credit is discounted when the event comes early, that is when memory is still high, without
+limiting this to passes. Default chosen: every event, pass or fail, scales by
+min(1, (1 − m) / 0.5) (REP.15, REP.16). Why: full weight exactly when due (same threshold as
+G-REP.4), none right after a repetition, linear between. (A1 audit: an earlier default exempted
+fails, which narrowed the sourced rule; reversed.)
 
 **G-REP.8** How `decay` grows with lateness. Sources: starts at 1 and grows as the event becomes
 more overdue relative to the interval. Default chosen: max(1, days since last event / interval)
@@ -200,20 +213,24 @@ re-teach trigger here; failures with large `decay` lower `reps` toward 0 and sho
 work (REP.24). Re-learning and diagnostics belong to `remediation` and `placement`. Why: no
 mechanism for the trigger is described.
 
-**G-REP.10** Thresholds on `reps` for showing baseline versus full mastery. Not given. Default
-chosen: none in this area (REP.25). Why: display only; nothing in the method's decisions uses it.
+**G-REP.10** How the knowledge profile's baseline-to-full-mastery shading reads `reps`. The
+sources describe light topics just after completion and dark ones at full mastery, which lies far
+into the repetitions and takes months, but give no scale. Default chosen: straight-line from
+`reps` 1 (a perfect lesson at speed 1) to `reps` 5 (REP.27). Why: 5 is the last rung of the only
+concrete interval ladder in the sources and the "repetition 5" they use as a far-along example;
+at speed 1 it is reached about two months after the lesson. (A1 audit: an earlier default left
+the shading out as display only, dropping a sourced feature; changed.)
 
 **G-REP.11** Learners who use more than one graph. The sources assume a single graph holding every
-course, so one profile covers all of a learner's courses, and reviews of an earlier course go on
-in the background, mostly cleared implicitly by later courses that build on it. They say nothing
-about separate graphs that share no topics. Default chosen: each graph is a world of its own,
-with its own profile (GRAPH.3); everything the method says about earlier courses (REP.7,
-FIRE.17, SEL.8, QUIZ.10) applies to courses of the same graph; a graph not being studied keeps
-its schedules and offers nothing until the learner comes back to it, when overdue topics are
-handled by the ordinary rules (REP.10, REP.22, SEL.8). Why: with no shared topics or links,
-nothing in one graph can credit the other, so mixing its reviews into an unrelated course's
-menu is a mechanism the sources never describe; courses meant to build on one another belong
-in one graph, as the sources intend. A learner-wide menu over several graphs is left open.
+course and say every learned topic goes on being reviewed after the learner switches course,
+explicitly whenever the new work cannot knock it out. They say nothing about separate graphs
+that share no topics. Default chosen: the same holds across graphs (REP.7, SEL.8): due topics of
+any graph the learner has learned in are review candidates, cleared only by their own explicit
+reviews (and by implicit credit inside their own graph); a graph whose content the learner no
+longer has cannot be asked about and is skipped until it is back. Why: it keeps the sourced
+promise that nothing learned stops being reviewed; separate graphs only lose the knock-outs that
+links would give, which the sources already expect for courses with few encompassings. (A1
+audit: an earlier default froze a graph not being studied, dropping its reviews; reversed.)
 
 ## Tests
 
@@ -232,8 +249,8 @@ Unless stated, speed 1, `reps` and `memory` from the stated state, times in days
   gives `reps` 3 and due at day 14.
 - REP.7: after the learner switches to another course of the same graph, a topic from the old
   course still becomes due on schedule and is offered; while the learner takes a course of a
-  different graph, no topic of the first graph is offered, and on the learner's return a topic
-  whose due date passed meanwhile is due.
+  different graph, a due topic of the first graph is still offered as an explicit review, and no
+  lesson or review in the second graph changes its schedule.
 - REP.8: interval(0) = interval(1) = 1; interval(2) = 7; interval(5) = 60; interval(7) = 240;
   interval(2.5) = 7 · 2^0.5 ≈ 9.90; interval(1.5) = 7^0.5 ≈ 2.65.
 - REP.9: `reps` 2, `memory` 1, `last` 0: current memory at day 7 is 0.5, at day 14 is 0.25, at
@@ -243,15 +260,16 @@ Unless stated, speed 1, `reps` and `memory` from the stated state, times in days
 - REP.11: a due topic with no implicit event stays due (it does not become not-due over time).
 - REP.12: two reviews with the same right/wrong answers but different times taken, or one with
   the reference opened, give identical updates.
-- REP.13: a quiz answer on a topic updates that topic's schedule like a review with the same pass
-  and quality.
+- REP.13: a quiz answer or a multistep answer on a topic updates that topic's schedule like a
+  review with the same pass and quality.
 - REP.14: at due time, a pass with `q` 0.8 adds 0.8 to `reps`; a fail with `q` 0.4 subtracts 0.6;
   a fail with `q` 0 subtracts 1.
 - REP.15: `reps` 2, `memory` 1, `last` 0, perfect pass at day 3 (memory ≈ 0.743): credit ≈ 0.514,
   new `reps` ≈ 2.514, new `memory` 1, next due ≈ day 3 + 10.0 = 13.0, later than the old due day
   7.
-- REP.16: `reps` 2, `memory` 1, `last` 0, fail with `q` 0 at day 1: `reps` becomes 1, not
-  reduced by any discount.
+- REP.16: `reps` 2, `memory` 1, `last` 0, fail with `q` 0 at day 1 (memory ≈ 0.906): the
+  discount is ≈ 0.189, `reps` ≈ 1.811, new `memory` ≈ 0.717, next due ≈ day 3.52, earlier than
+  the old due day 7; the same fail at day 7 gives `reps` 1 and `memory` 0.
 - REP.17: `reps` 2, `last` 0: fail with `q` 0 at day 21 gives `decay` 3 and `reps` max(0, 2 − 3)
   = 0; the same fail at day 7 gives `decay` 1 and `reps` 1; a perfect pass at day 21 gives `reps`
   3.
@@ -271,3 +289,6 @@ Unless stated, speed 1, `reps` and `memory` from the stated state, times in days
   mastery.
 - REP.26: the update is a function of the stored schedule, the event (time, pass, `q`) and speed
   only.
+- REP.27: progress is 0 at `reps` 0.6 and at 1, 0.5 at `reps` 3, 1 at `reps` 5 and at 8; a topic at
+  `reps` 3 that fails back to 2 drops from 0.5 to 0.25; a mastery-floor topic with no schedule
+  shows 1.

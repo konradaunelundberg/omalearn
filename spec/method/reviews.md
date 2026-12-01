@@ -111,7 +111,7 @@ the review applies no extra reward or penalty of its own. Its flow to other topi
 its effect on learning speed is `speed`. [book p. 263, 364–365, 370–371; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures; jm:math-academy-podcast-6-part-3]
 
 **REV.21** A review on a topic that is not yet due, including any remedial review, is an ordinary
-event: its pass credit is discounted as early by REP.15, and a fail counts in full (REP.16).
+event: its credit, pass or fail, is discounted as early by REP.15 and REP.16.
 [book p. 410, 413; jm:the-math-academy-way-faq; gap: G-REV.7]
 
 **REV.22** A review the learner leaves unfinished produces no event. It is kept, and resumes where
@@ -238,7 +238,7 @@ last answer is when the outcome is known.
 - REV.20: given a passed review, then the topic's new `reps`, `memory` and `last` equal those of
   REP.14–REP.21 applied to the REV.19 event, with nothing added.
 - REV.21: given a remedial review passed with `q` = 1 at memory 0.75, then the credit is 0.5
-  (REP.15); failed at memory 0.75, then the fail counts in full.
+  (REP.15); failed with `q` 0 at memory 0.75, then the raw credit −1 is discounted to −0.5 (REP.16).
 - REV.22: given a review stopped after 2 answers, then no event exists; when the learner returns,
   the review shows its 3rd question and the first 2 answers still count.
 - REV.23: given a review failed at time T, then no explicit review on that topic is served before

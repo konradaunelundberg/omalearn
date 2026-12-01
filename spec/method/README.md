@@ -63,6 +63,8 @@ Record, per learner:
   times (XP.13); the count of blown-off tasks and the current run (XP.15, XP.16).
 - The enrolled course (SEL.5), changed by promotion (GRAPH.37); holistic mode on or off per
   course (GRAPH.40). The daily goal, once set (XP.24).
+- Across graphs: the menu reads the schedules of every graph the learner has learned in, and needs
+  that graph's course pack to ask its reviews (REP.7, SEL.8).
 - Multisteps: the XP since the last multistep was added (CONT.35), the waiting or open multistep
   with its answers so far (CONT.43, CONT.44), and the multisteps finished (CONT.46).
 - Leagues: whether the learner has opted out, and their tier (XP.29, XP.30). Showing and settling
