@@ -398,3 +398,214 @@ Fetched with `tools/cleanroom/justinmath.py fetch <slug>` into `reference/justin
 | jm:math-academy-podcast-9 | From Families to Schools (podcast #9) | overview | 2026-06: podcast: from families to schools |
 | jm:the-main-value-proposition-of-math-academy | The Main Value Proposition of Math Academy | overview | 2026-09: known learning strategies are finally applied together by the system |
 | jm:the-math-academy-way-faq | The Math Academy Way FAQ | overview, lessons, repetition, quizzes, placement, xp | 2026-10: FAQ from the book covering the whole practice experience; key reference |
+
+## Sources by area
+
+Where each area of the spec should look first. Book sections, then posts, most important first;
+**primary** marks the sources a note-taker must read in full. Pages from p. 6 to p. 20 are the
+table of contents and never count as coverage. Dates matter when sources disagree: the book is a
+2024 draft; `jm:the-math-academy-way-faq` (2026-10) is a later revision of the book's FAQ part
+(pp. 397–468) and wins over it. The book-draft posts (marked "book chapter" in the table above)
+repeat book chapters: cite the book.
+
+`podcast` adds little mechanism to any area (mostly motivation, history, one remark that the graph
+links each point of failure to weak prerequisites); use it only for colour.
+
+### graph
+
+- **primary** book pp. 69–80 (Ch. 4): topics, lessons split into knowledge points, key
+  prerequisites per knowledge point, encompassings, the frontier.
+- **primary** book pp. 367–368: how encompassing weights are set (fractional, per link).
+- book pp. 300–301: key prerequisites tracked per part of each lesson (used for remediation).
+- book pp. 241–244 (Ch. 16 Layering): why topics build on one another.
+- book pp. 391–394 (Ch. 32): core vs supplemental topics, the foundations sequence.
+- book pp. 469–480 Glossary (entries for topic, knowledge point, key prerequisite, encompassing).
+- book p. 502 note on knowledge spaces (theory background only).
+- **primary** jm:how-math-academy-creates-its-knowledge-graph: topic scope, how prerequisite and
+  encompassing links are chosen.
+- **primary** jm:the-most-important-thing-to-understand-about-building-educational-knowledge-graphs,
+  jm:math-academy-podcast-4-part-1, jm:math-academy-podcast-4-part-2: knowledge points, key
+  prerequisites, limits on prerequisites per topic, changing a live graph.
+- jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures: the graph as the
+  spaced-repetition model sees it.
+- jm:the-double-edged-nature-of-hierarchical-knowledge, jm:why-knowledge-graphs-are-so-powerful,
+  jm:can-math-academys-structure-be-used-to-teach-other-subjects, jm:thoughts-about-prerequisite-knowledge:
+  background and rationale.
+
+### lessons
+
+- **primary** book pp. 74–76: lesson structure; each knowledge point has a worked example then
+  questions; failing twice at the same knowledge point triggers remedial reviews.
+- **primary** book pp. 299–301 (Ch. 21): failed lesson is paused, other work in between, re-attempt;
+  second failure at the same place gives key-prerequisite reviews. Pass rates on first and second
+  tries.
+- **primary** jm:the-math-academy-way-faq, sections Active Learning/Scaffolding and Remediation
+  (later version of book pp. 397–403 and 416–420).
+- book pp. 207–214 (Ch. 13 Mastery Learning): only serve lessons whose prerequisites are mastered.
+- book pp. 217–223 (Ch. 14): learning staircase, micro-scaffolding, expertise reversal (worked
+  examples fade).
+- book pp. 278–280: lessons micro-interleave inside one task.
+- book p. 435 (and the FAQ post's XP section): failing twice at the same worked example; how often
+  referring back to the example affects grading.
+- jm:different-students-need-different-amounts-of-practice, jm:student-bite-size-vs-curriculum-portion-size:
+  practice amount follows performance.
+- jm:the-core-of-a-super-efficient-learning-process, jm:math-academy-podcast-6-part-2,
+  jm:math-academy-podcast-2, jm:math-academy-podcast-7-part-2: short instruction then practice
+  with feedback; short problems; not too many new topics in one day.
+- **Thin:** the exact in-lesson pass rule (how many questions per knowledge point, how many wrong
+  answers end a lesson) is not stated in the book's main text. Grep the FAQ post and podcast
+  transcripts for "in a row", "knowledge point", "fail", "wrong"; expect a gap.
+
+### repetition
+
+- **primary** book pp. 363–374 (Ch. 29 HSRS deep dive), especially pp. 372–374: the per-topic
+  model, repetitions, pass/fail deltas, decay, speed terms.
+- **primary** jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures (2023-10):
+  the main technical description; compare with Ch. 29 and note any differences.
+- book pp. 251–267 (Ch. 18): why spacing, compression, calibration per student and topic,
+  spaced repetition vs spiralling.
+- book pp. 285–286 (Ch. 20): reviews are retrieval, spaced retrieval.
+- jm:the-math-academy-way-faq, Spaced Repetition section (later version of book pp. 404–413).
+- jm:review-should-feel-challenging, jm:long-term-retention-requires-short-term-forgetting,
+  jm:spaced-repetition-might-as-well-be-called-wait-training: why intervals grow and recall should
+  be effortful.
+- jm:the-vision-for-version-2-of-math-academys-spaced-repetition-system (2025-10): planned
+  changes; a later source, but describes a plan, not the method in use.
+- **Thin:** concrete interval numbers and initial values. Ch. 29 gives formulas in words; check
+  whether the 2023 post gives more numbers.
+
+### fire
+
+- **primary** book pp. 363–368: FIRe; credit flows down to encompassed topics, failure penalties
+  flow up to encompassing topics; setting encompassing weights.
+- **primary** jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures: the same with
+  worked numeric examples and discounts.
+- book pp. 77–78, 260–261, 405–413: implicit repetition in plain terms, reviews "knocked out" by
+  later lessons.
+- book p. 373: how failed repetitions change the model (also repetition).
+- jm:max-efficiency-learning-in-a-nutshell, jm:the-tip-of-math-academys-technical-iceberg:
+  summaries, edge cases.
+- jm:paper-idea-a-theory-of-optimal-learning-efficiency-in-hierarchical-knowledge-structures:
+  formal framing only.
+- **Thin:** the discount rules (when implicit credit is reduced, e.g. for speed or early
+  repetitions) are spread over a few lines; grep the book and the 2023 post for "discount".
+
+### selection
+
+- **primary** book p. 369 and pp. 260–261 (repetition compression): choose tasks whose implicit
+  credit covers the most due reviews.
+- **primary** book pp. 212–214 and p. 79: new lessons only from the knowledge frontier.
+- book pp. 248–249 (Ch. 17 Non-Interference): keep similar topics apart in time.
+- book pp. 278–280: macro-interleaving across tasks; why not every topic gets an explicit review.
+- book pp. 386–387: the frontier running ahead of due reviews.
+- book pp. 391–394: core topics prioritised.
+- jm:the-math-academy-way-faq, Task Dashboard section (later version of book pp. 421–422): reviews
+  vanish when lessons knock them out; balancing reviews and new lessons.
+- jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures,
+  jm:max-efficiency-learning-in-a-nutshell, jm:how-to-compress-learning,
+  jm:why-knowledge-graphs-are-so-powerful, jm:dont-hold-students-hostage-to-the-calendar.
+- jm:math-academy-podcast-7-part-2: limits on stacking dependent new topics in one day.
+- **Thin:** no algorithm is published for the mix of lessons, reviews and quizzes in the task
+  queue, nor for ranking frontier topics. Grep the book for "task", "queue", "dashboard",
+  "prioritiz" and expect gaps.
+
+### reviews
+
+- **primary** book pp. 404–413 FAQ Spaced Repetition, and its later version in
+  jm:the-math-academy-way-faq: when explicit reviews appear, their relation to implicit credit,
+  follow-up reviews after quizzes.
+- book pp. 278–279: reviews interleave the original problem types and component skills.
+- book p. 300 and pp. 416–417: remedial reviews (after a failed lesson, after a missed quiz
+  question).
+- book pp. 372–374: what counts as a passed repetition.
+- jm:review-should-feel-challenging, jm:go-through-the-question-bank-breadth-first-not-depth-first,
+  jm:the-vision-for-version-2-of-math-academys-spaced-repetition-system (reference material during
+  reviews).
+- **Thin:** the content and length of a review task (how many questions, from which knowledge
+  points, what counts as passing) is barely described. Grep "review" around pp. 278–279, 405–413
+  and the FAQ post; expect gaps.
+
+### quizzes
+
+- **primary** book pp. 403–404 (FAQ) and the later FAQ post: quizzes cover everything learned,
+  are timed and interleaved, difficulty calibrated, followed by reviews and a retake.
+- book pp. 285–293 (Ch. 20): testing effect, timing, anxiety, growth mindset.
+- book p. 300: a missed quiz question triggers a remedial review.
+- book p. 322 and p. 467: quiz retakes, why some quiz features are absent.
+- jm:frequent-low-stakes-quizzes-are-such-a-powerful-learning-tool,
+  jm:fast-correct-answers-do-matter-in-mathematics, jm:the-future-of-math-facts-practice-on-math-academy.
+- **Thin:** quiz frequency, length, time limits and the retake threshold are not given as numbers;
+  grep "quiz" on pp. 290–295 and 322–324.
+
+### placement
+
+- **primary** book pp. 375–382 (Ch. 30): few questions, knowledge confidence, conditional
+  completion, conservative vs aggressive edge, supplemental diagnostics, choosing questions.
+- **primary** jm:the-math-academy-way-faq, Diagnostics section (later version of book pp. 443–448).
+- book p. 79: diagnostic finds the frontier, also tests foundations.
+- book p. 417 (and FAQ post): how fast a failed task peels back the knowledge profile after the
+  diagnostic, depending on evidence.
+- jm:a-recent-lightbulb-moment-in-my-math-academy-work: question-pool selection for custom
+  courses.
+- jm:its-easy-to-think-you-know-the-prerequisites-when-in-fact-you-dont, jm:how-to-compress-learning.
+- **Thin:** no question-selection algorithm or stopping rule with numbers. The posts add little;
+  expect gaps.
+
+### speed
+
+- **primary** book pp. 370–373: student-topic learning speeds and how they scale spaced-repetition
+  updates.
+- **primary** book pp. 383–390 (Ch. 31): learning efficiency and what affects it.
+- book pp. 262–263: calibrating to students and topics.
+- book pp. 105–113 (Ch. 7): people differ in learning speed.
+- book p. 302: preventative remediation uses speed.
+- jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures,
+  jm:people-differ-in-learning-speed-not-learning-style (book chapter),
+  jm:different-students-need-different-amounts-of-practice,
+  jm:student-bite-size-vs-curriculum-portion-size,
+  jm:critique-of-paper-an-astonishing-regularity-in-student-learning-rate.
+- **Thin:** how speed is estimated from right/wrong and timing data is not spelled out.
+
+### remediation
+
+- **primary** book pp. 299–306 (Ch. 21): corrective, preventative, foundational, content remediation.
+- **primary** book pp. 416–420 FAQ Remediation, superseded by the FAQ post's Remediation section:
+  pause and retry, key-prerequisite reviews, then lessons, slow peel-back.
+- book pp. 75–76: worked example of targeted remedial review.
+- book p. 404: quiz follow-up reviews and retake.
+- jm:aha-moments-indicate-missing-prerequisites, jm:why-focus-on-filling-in-prerequisite-knowledge,
+  jm:the-math-death-spiral-how-knowledge-gaps-lead-to-student-failure,
+  jm:if-youre-making-silly-mistakes-then-you-need-more-practice,
+  jm:students-dont-need-a-million-different-explanations, jm:math-academy-podcast-6-part-1,
+  jm:math-academy-podcast-6-part-3: rationale.
+
+### xp
+
+- **primary** book pp. 307–315 (Ch. 22): 1 XP about one minute of focused work, scaled awards
+  by performance band, penalties, closing loopholes, progress vs XP.
+- **primary** book pp. 433–442 FAQ XP and Practice Schedules, superseded by the FAQ post's
+  sections of the same name.
+- book pp. 387–389: XP per unit time as an efficiency measure.
+- book pp. 345–352 (Ch. 26), p. 499: habits, streaks (in progress).
+- jm:what-is-the-highest-sustainable-daily-xp-on-math-academy, jm:timescales-for-tracking,
+  jm:we-are-working-on-streaks, jm:how-to-get-learners-to-perceive-their-progress,
+  jm:the-utility-of-gamification-in-learning (book chapter), jm:math-academy-podcast-5-part-2,
+  jm:math-academy-podcast-2 (negative XP), jm:study-sessions-should-be-short-and-frequent-as-opposed-to-long-and-sparse.
+- **Thin:** the performance thresholds for each XP band and per-task XP values; grep pp. 309–313
+  and the FAQ post.
+
+### content
+
+- **primary** book pp. 74–76: knowledge point = worked example plus questions; difficulty rises
+  through the lesson.
+- **primary** book pp. 217–223 (Ch. 14): small steps, scaffolding, fading worked examples.
+- book pp. 304–306: content remediation (fixing lessons from data).
+- book pp. 397–403 and the FAQ post: worked examples, why answers are short, reference material.
+- book pp. 380–382: what makes a good diagnostic question.
+- book pp. 449–458 FAQ Curriculum.
+- jm:how-math-academy-creates-its-knowledge-graph, jm:math-academy-podcast-4-part-2,
+  jm:simple-representative-concrete-examples, jm:8-failure-modes-to-watch-out-for-in-math-learning-resources,
+  jm:math-academy-podcast-7-part-1 (answer formats, multiple choice), jm:the-future-of-multistep-tasks-on-math-academy,
+  jm:you-can-explain-anything-if-you-break-it-into-small-enough-steps, jm:who-does-what-at-math-academy.
+- **Thin:** answer formats (multiple choice vs free response) appear only in podcasts; grep
+  "multiple choice" in the posts.

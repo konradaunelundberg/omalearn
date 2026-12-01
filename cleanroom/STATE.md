@@ -20,7 +20,7 @@ personalisation · `remediation` what happens after failure · `xp` effort accou
 - [x] **S1.2** Run `tools/cleanroom/justinmath.py list`; pick every post about the method,
   learning science behind it, or Math Academy's system; list them in `cleanroom/sources.md`
   with a one-line summary each; fetch them.
-- [ ] **S1.3** Map sources to areas: for each area, which book sections and posts cover it.
+- [x] **S1.3** Map sources to areas: for each area, which book sections and posts cover it.
 
 ## Phase 2: Notes (one task per area, any order)
 
@@ -68,3 +68,4 @@ Nothing yet.
 - 2026-12-01 Set up the clean-room process. Prior work committed in be87988 and frozen.
 - 2026-12-01 S1.1 book indexed (chapters and sections with page ranges; page-marker note) in sources.md.
 - 2026-12-01 S1.2 188 justinmath.com posts fetched and listed with areas. Key: jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures, jm:the-math-academy-way-faq, jm:how-math-academy-creates-its-knowledge-graph. 17 posts are book-draft chapters: cite the book first. Thin on placement, selection, reviews. Factory set up (bin/factory, cleanroom/factory.md).
+- 2026-12-01 S1.3 sources mapped to the 12 areas in sources.md ("Sources by area", primaries marked). Thin: lessons pass rule, reviews content, selection algorithm, quiz numbers, placement stopping, speed estimate, XP thresholds. The FAQ post (2026-10) supersedes book pp. 397-468.
