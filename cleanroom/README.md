@@ -49,3 +49,11 @@ Implementation never opens the sources or the notes, and never learns the method
 Say "keep working on the clean room implementation". The `cleanroom` skill reads
 `cleanroom/STATE.md`, takes the next task, gives it to the right agent (`cleanroom-spec` or
 `cleanroom-impl`), checks the result, commits, updates the state and goes on.
+
+## The factory
+
+`bin/factory` runs sessions like that unattended, forever: one fresh headless session per job,
+waiting out usage limits and the token guard, retrying after failures. Its mission, limits,
+settings and recurring jobs are in `cleanroom/factory.md`, which only the owner changes.
+`bin/factory status` shows what it is doing; `bin/factory install` starts it as a systemd user
+service.

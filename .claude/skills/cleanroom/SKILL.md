@@ -10,6 +10,13 @@ the queue is `cleanroom/STATE.md`. Read both (they are short) and nothing else t
 `cleanroom/notes/` yourself (that would make you a spec agent), and do not write code yourself.
 You hand each task to an agent, check what comes back, commit, and keep the state.
 
+**If the factory is running** (`systemctl --user is-active omalearn-factory` says `active`), do
+not orchestrate: the factory is already doing the work and two orchestrators would collide on
+`main`. The owner is then talking to you to change the factory: edit `cleanroom/factory.md`
+(mission, limits, settings, recurring jobs) and commit only that file at once
+(`git commit cleanroom/factory.md`), report with `bin/factory status`, and pause or resume with
+`bin/factory pause|resume`.
+
 Loop, without stopping for review (the owner wants autonomous progress):
 
 1. Take the first open task in `cleanroom/STATE.md` whose inputs exist. Open questions from

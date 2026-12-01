@@ -69,7 +69,7 @@ else:
         rel = os.path.relpath(path, ROOT)
         if rel.startswith(("docs/problems/", "core/vendor", "apps/web/public/omalearn")) or "/vendor/" in rel:
             continue
-        w = words(open(path, errors="replace").read())
+        w = words(re.sub(r"jm:[a-z0-9-]+", " ", open(path, errors="replace").read()))   # ids are citations
         hits = [" ".join(w[i:i + N]) for i in range(len(w) - N + 1) if " ".join(w[i:i + N]) in shingles]
         if hits:
             fail.append(f"{rel}: {len(hits)} runs of {N}+ words copied from a source, first: \"{hits[0]}\"")
