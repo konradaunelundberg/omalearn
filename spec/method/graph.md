@@ -1,0 +1,308 @@
+# Graph
+
+**Status:** complete
+
+The knowledge graph: topics, the knowledge points inside each topic's lesson, prerequisite links,
+key prerequisite links and encompassing weights, plus the course-level structures built on them
+(courses, modules, foundations, mastery floors, core topics). How credit moves along the
+encompassing weights is in `fire.md` and `repetition.md`; how a lesson is passed is in
+`lessons.md`; remediation, placement and learning speed use the graph as defined here.
+
+Terms used below:
+
+- **topic**: the unit of the graph; one topic has exactly one lesson.
+- **knowledge point** (KP): one ordered stage of a lesson: a worked example and practice
+  questions like it.
+- **direct prerequisite**: a topic-to-topic link saying the first must be learned before the
+  second is started. The second is a **post-requisite** of the first.
+- **ancestor** / **descendant**: reachable backwards / forwards through direct prerequisite links
+  (any number of steps, at least one).
+- **key prerequisite**: a topic linked to one knowledge point, being the earlier knowledge that
+  knowledge point uses most directly.
+- **encompassing weight**: a number from 0 to 1 on an ordered pair (advanced topic, simpler topic):
+  how much of the simpler topic a problem of the advanced topic exercises.
+- **learned**: a topic counts as learned for the graph when the learner has passed its lesson, was
+  placed out of it (fully or conditionally), or it lies on the mastery floor of the learner's
+  course.
+
+## Statements
+
+### Topics, courses and the graph
+
+**GRAPH.1** The graph is a set of topics joined by typed links between them; the prerequisite
+link is one type and the encompassing weight is another. The two are stored separately and
+neither is derived from the other. [book p. 69; book p. 78; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures]
+
+**GRAPH.2** A course is a set of topics drawn from the one graph. Courses may share topics. A
+learner's state is held per topic, so a topic learned while taking one course counts as learned
+in every other course that contains it. [book pp. 72–73; book p. 471; book p. 474]
+
+**GRAPH.3** A learner's knowledge profile is one state per topic of the graph. The method keeps no
+state per combination of topics (no enumeration of knowledge states). [book p. 474; book pp. 502–503]
+
+**GRAPH.4** Each topic has exactly one lesson, and the lesson is a sequence of knowledge points.
+[book p. 74; jm:how-math-academy-creates-its-knowledge-graph]
+
+**GRAPH.5** The knowledge points of a lesson have a fixed order: the first covers the plainest
+case and each later one adds a harder variation, the last possibly combining the earlier ones.
+A learner works through them in that order (the rule for moving on is in `lessons.md`).
+[book p. 74; book p. 219; jm:math-academy-podcast-4-part-2]
+
+**GRAPH.6** A lesson normally has 3 or 4 knowledge points; 2 and 5 occur at the extremes. The
+count is authored and not enforced by the engine: any lesson with at least one knowledge point is
+accepted. [book p. 165; jm:how-math-academy-creates-its-knowledge-graph; jm:the-most-important-thing-to-understand-about-building-educational-knowledge-graphs; jm:math-academy-podcast-4-part-2; gap: G-GRAPH.6]
+
+**GRAPH.7** Each knowledge point holds one worked example and a bank of practice questions
+similar to it. The bank size and how many questions are served belong to `lessons.md`.
+[book p. 74; book p. 165; jm:the-math-academy-way-faq]
+
+### Direct prerequisites and readiness
+
+**GRAPH.8** A direct prerequisite link joins two topics as a whole (not knowledge points): topic A
+is a direct prerequisite of topic B. [book pp. 69–70; jm:math-academy-podcast-4-part-2]
+
+**GRAPH.9** The direct prerequisite links form a directed acyclic graph: no topic is its own
+ancestor. A graph containing a cycle is invalid (GRAPH.30). [jm:math-academy-podcast-4-part-2]
+
+**GRAPH.10** A topic is ready for a learner when every one of its direct prerequisites is learned
+(all, not any). A topic with no direct prerequisites is always ready. [book pp. 69–70; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures; jm:math-academy-podcast-4-part-1; gap: G-GRAPH.8]
+
+**GRAPH.11** The knowledge frontier of a learner is the set of topics that are not learned and are
+ready. A new lesson is only ever started on a frontier topic, so learning a topic can immediately
+add its post-requisites to the frontier. [book p. 79; book p. 243; book p. 474; jm:why-knowledge-graphs-are-so-powerful]
+
+**GRAPH.12** For graph purposes a topic is learned when its lesson was passed, when placement
+marked it completed or conditionally completed, or when it is on the mastery floor of the course
+being taken. [book p. 75; book p. 375; book p. 470; gap: G-GRAPH.8]
+
+**GRAPH.13** The distance between two topics is the smallest number of direct prerequisite links
+on a path between them; key prerequisite links and encompassing weights do not shorten it.
+[book p. 376; gap: G-GRAPH.7]
+
+**GRAPH.14** Authors aim for at most 3 to 4 direct prerequisites per topic, because a learner can
+hold only about four chunks in working memory; a topic needing many more is split or reorganised.
+This is authoring guidance: the engine accepts a topic with any number of direct prerequisites.
+[jm:the-most-important-thing-to-understand-about-building-educational-knowledge-graphs; jm:math-academy-podcast-4-part-1; jm:math-academy-podcast-4-part-2; gap: G-GRAPH.6]
+
+### Key prerequisites
+
+**GRAPH.15** Each knowledge point carries its own list of key prerequisites: topics whose
+knowledge that knowledge point uses most directly. The link goes from a knowledge point to a
+topic. [book p. 75; book p. 301; book p. 474]
+
+**GRAPH.16** A knowledge point of a topic that has at least one direct prerequisite lists one or
+more key prerequisites. A knowledge point of a topic with no direct prerequisites may list none.
+[book p. 75; jm:how-math-academy-creates-its-knowledge-graph; gap: G-GRAPH.2]
+
+**GRAPH.17** A key prerequisite may be a direct prerequisite of the knowledge point's topic or an
+ancestor several links further back; it must be one or the other. A key prerequisite that is
+neither makes the graph invalid. [book pp. 300–301; jm:the-most-important-thing-to-understand-about-building-educational-knowledge-graphs; jm:math-academy-podcast-4-part-2; gap: G-GRAPH.1]
+
+**GRAPH.18** Key prerequisites do not add any readiness condition beyond GRAPH.10: readiness is
+decided by direct prerequisites alone. [book pp. 69–70; gap: G-GRAPH.1]
+
+**GRAPH.19** The key prerequisites of a topic are the union of the key prerequisites of its
+knowledge points. [book p. 368; gap: G-GRAPH.3]
+
+**GRAPH.20** Key prerequisites are the targets of remediation: when a learner is stuck at a
+knowledge point (the trigger is in `remediation.md`), the review work goes to that knowledge
+point's key prerequisites, not to the whole topic's. [book p. 76; book p. 300; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures; jm:the-math-academy-way-faq]
+
+**GRAPH.21** Authors aim for at most 3 to 4 key prerequisites per knowledge point. As with
+GRAPH.14 the engine does not enforce it. [jm:the-most-important-thing-to-understand-about-building-educational-knowledge-graphs; gap: G-GRAPH.6]
+
+### Encompassings
+
+**GRAPH.22** An encompassing weight w on the ordered pair (A, B) states that, on average, solving a
+problem of the advanced topic A exercises the fraction w of the simpler topic B. w lies in
+[0, 1]; w = 1 is a full encompassing and 0 < w < 1 a partial one. [book p. 366; jm:how-math-academy-creates-its-knowledge-graph; gap: G-GRAPH.3]
+
+**GRAPH.23** There is at most one explicit weight per ordered topic pair. A pair with no explicit
+weight has weight 0, except where repetition flow derives a value through intermediate topics
+(`fire.md`); an explicit weight always takes precedence over a derived one. [book pp. 367–368; gap: G-GRAPH.3]
+
+**GRAPH.24** Explicit weights are normally set on direct and key prerequisite pairs (the advanced
+topic and its direct or key prerequisite), so their number grows linearly with the number of
+topics. [book p. 368]
+
+**GRAPH.25** A direct or key prerequisite pair may carry weight 0: the advanced topic needs
+familiarity with the idea of the simpler one but gives no practice of it. Such a pair is still a
+prerequisite for readiness and still a remediation target. [book p. 368; jm:the-math-academy-way-faq]
+
+**GRAPH.26** Being a prerequisite does not imply being encompassed: a prerequisite pair with no
+explicit weight passes no credit. [book p. 78; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures]
+
+**GRAPH.27** An explicit weight may join topics that are not ancestor and descendant. The case the
+sources give is equivalent topics: the same skills taught at two levels in different courses,
+where the simpler one is not a prerequisite of the advanced one; a full weight from the advanced
+to the simpler lets completing the advanced one credit the simpler one. [book pp. 368–369; book p. 472]
+
+**GRAPH.28** Along an encompassing (A, B), repetition credit for success on A flows to B (towards
+simpler topics), and a penalty for failure on B flows to A (towards advanced topics). Both pass
+through several layers; the amounts and the path rule are in `fire.md`. [book pp. 364–365; book p. 367]
+
+**GRAPH.29** Explicit weights must not form a cycle, no topic has a weight on itself, and the
+simpler topic of a weight must not be a descendant of the advanced topic. [gap: G-GRAPH.4]
+
+### Validity
+
+**GRAPH.30** A graph is invalid when any of these holds: the direct prerequisite links have a
+cycle (GRAPH.9); a key prerequisite breaks GRAPH.16 or GRAPH.17; a weight breaks GRAPH.22 or
+GRAPH.29; or a course has a hole (GRAPH.31). An invalid graph is rejected as a whole with every
+violation listed; the engine does not run on it. [jm:math-academy-podcast-4-part-2; gap: G-GRAPH.5]
+
+**GRAPH.31** A course has a hole when it contains topics X and Y, Y is a descendant of X, and some
+topic on a direct prerequisite path from X to Y is not in the course. [jm:math-academy-podcast-4-part-2]
+
+### Course structures
+
+**GRAPH.32** A course's topics are partitioned into modules. A leaf topic of a module is a topic of
+that module that is not a direct prerequisite of any other topic in the same module. [book p. 371; book p. 376; gap: G-GRAPH.11]
+
+**GRAPH.33** A course may name a mastery floor: topics outside the course that every learner taking
+the course is treated as having fully learned, with no further practice or review ever scheduled
+for them while taking that course. Every ancestor of a floor topic is on the floor too. [book p. 369; book p. 475; jm:the-math-academy-way-faq; gap: G-GRAPH.9]
+
+**GRAPH.34** The foundations of a course are the ancestors of its topics that are outside the course
+and not on its mastery floor. The diagnostic assesses them alongside the course's own topics.
+[book p. 79; book p. 472; book p. 304; gap: G-GRAPH.10]
+
+**GRAPH.35** Each topic of a course is either core or supplemental. Every ancestor of a core topic
+that is in the course is core too. Core topics are ordered first; no topic is dropped for being
+supplemental (ordering is in `selection.md`). [book pp. 391–392; book p. 470; gap: G-GRAPH.12]
+
+### Changing the graph
+
+**GRAPH.36** When a new version of the graph is loaded, a learner's per-topic state carries over by
+topic identity; a topic new to the graph starts with no state, and the state of a topic that no
+longer exists is ignored. Profile inferences that rested on the old structure may then be
+refreshed by a small supplemental diagnostic (`placement.md`). [book p. 479; jm:the-math-academy-way-faq; jm:math-academy-podcast-4-part-2; gap: G-GRAPH.13]
+
+## Gaps
+
+**G-GRAPH.1** Whether a key prerequisite must lie behind the topic in the prerequisite graph, and
+whether it gates readiness. Default chosen: it must be a direct prerequisite or an ancestor, and it
+adds no readiness condition. Why: every example in the sources lies some steps back along the
+prerequisite chain; requiring it keeps readiness on direct links alone (as the book's arrows
+describe) while guaranteeing a key prerequisite was learned before the lesson starts.
+
+**G-GRAPH.2** Key prerequisites for a topic with no prerequisites. Default chosen: none required.
+Why: such a topic has no earlier topic to point to; requiring one would force a false link.
+
+**G-GRAPH.3** Whether encompassing weights sit on knowledge-point links (one post) or on topic
+pairs (the book). Default chosen: one weight per ordered topic pair, in [0, 1], unset means 0;
+the topic's key prerequisites are the union over its knowledge points. Why: repetition state is
+per topic, the book describes topic-pair edges, and per-point weights would need a combining rule
+no source gives; the range follows from the weight being a fraction.
+
+**G-GRAPH.4** Rules on encompassing weights beyond their range. Default chosen: no self weight,
+no cycle among weights, and the simpler topic is never a descendant of the advanced one. Why:
+credit flows to simpler topics and penalties to advanced ones; a cycle or a reversed pair would
+send a topic's own credit back to itself.
+
+**G-GRAPH.5** What the engine does with an invalid graph (the sources name cycles and course holes,
+mention a few other unnamed checks, and an undescribed self-healing). Default chosen: reject the
+whole graph and list every violation. Why: simplest safe choice; the method itself validates each
+change before it goes live.
+
+**G-GRAPH.6** Whether the per-lesson knowledge point count and the 3 to 4 limits on direct and key
+prerequisites are enforced. Default chosen: not enforced; they are authoring guidance. Why: the
+sources present them as design heuristics with known exceptions.
+
+**G-GRAPH.7** Whether distance counts key prerequisite links. Default chosen: shortest path over
+direct prerequisite links only. Why: the book counts prerequisite edges, and key prerequisites
+always lie on such paths (G-GRAPH.1).
+
+**G-GRAPH.8** What counts as learned for readiness. Default chosen: passed, placed out (fully or
+conditionally) or on the mastery floor; a topic with no prerequisites is always ready. Why:
+conditional completion is described as completion that can later be undone, and floor topics are
+treated as mastered.
+
+**G-GRAPH.9** How the mastery floor is chosen (the sources give two criteria and "a few courses
+back", no number). Default chosen: authored per course as a list of topics, extended to all their
+ancestors. Why: no computable rule is given; anything below a floor topic is further back still.
+
+**G-GRAPH.10** The exact set of a course's foundations. Default chosen: ancestors of course topics
+outside the course, minus the floor. Why: matches the book's description of lower-grade
+prerequisites, cut where the floor says no assessment is needed.
+
+**G-GRAPH.11** What a module is and what a leaf topic is. Default chosen: modules are an authored
+partition of a course's topics; a leaf topic is one with no post-requisite inside its module. Why:
+the sources use both terms without defining them; this is the plain reading.
+
+**G-GRAPH.12** How core topics are found (the sources keep the algorithm private). Default chosen:
+authored flag, a topic not marked supplemental is core, and the set must be closed under ancestors
+within the course. Why: the one stated property is closure under ancestors; an authored flag is the
+simplest way to meet it.
+
+**G-GRAPH.13** How learner state survives a change to the graph (the sources only say topics are
+swapped in live and supplemental diagnostics exist). Default chosen: carry state by topic identity,
+nothing for new topics, ignore removed ones. Why: simplest rule that loses no valid state; a split
+topic shows up as new topics that the learner meets again.
+
+## Tests
+
+- GRAPH.1: given a graph where A is a direct prerequisite of B and no weight is set, when the
+  weight of (B, A) is read, then it is 0 (prerequisite link and weight are independent).
+- GRAPH.2: given courses C1 = {A, B} and C2 = {B, D} and a learner who passed B in C1, when the
+  learner takes C2, then B is learned there.
+- GRAPH.3: given a graph of n topics, when a new learner's profile is created, then it has exactly
+  n entries, one per topic.
+- GRAPH.4: given a topic, when its lesson is loaded, then there is exactly one lesson with an
+  ordered list of knowledge points.
+- GRAPH.5: given a lesson with KPs 1, 2, 3, when a learner starts it, then KP 1 is served first,
+  and KP 3 is never served before KP 2.
+- GRAPH.6: given lessons with 1, 2 and 6 knowledge points, when the graph is loaded, then all are
+  accepted; a lesson with 0 knowledge points is rejected.
+- GRAPH.7: given a KP, when it is loaded, then it has one worked example and at least one question.
+- GRAPH.8: given a graph file, when loaded, then every direct prerequisite link names two topics;
+  a link that names a knowledge point as either end is rejected.
+- GRAPH.9: given links A→B, B→C, C→A, when loaded, then the graph is rejected naming the cycle.
+- GRAPH.10: given A and B both direct prerequisites of C and only A learned, then C is not ready;
+  after B is learned C is ready; a topic with no prerequisites is ready for a new learner.
+- GRAPH.11: given A→B and a learner who just passed A, then B is on the frontier and A is not; no
+  new lesson is started on a topic off the frontier.
+- GRAPH.12: given A→B with A conditionally completed by placement, then B is ready; given A on the
+  course's floor, then B is ready.
+- GRAPH.13: given A→B→C→D and a key prerequisite link from a KP of D to A, then distance(A, D) = 3.
+- GRAPH.14: given a topic with 7 direct prerequisites, when loaded, then it is accepted.
+- GRAPH.15: given KP 1 of T keyed to A and KP 2 keyed to B, when KP 2 is inspected, then its key
+  prerequisites are {B} only.
+- GRAPH.16: given T with a direct prerequisite and a KP with no key prerequisite, then the graph is
+  rejected; given a topic with no prerequisites and KPs with no key prerequisites, it is accepted.
+- GRAPH.17: given A→B→C and a KP of C keyed to A, then accepted; keyed to an unrelated topic Z,
+  then rejected.
+- GRAPH.18: given A→B→C, a KP of C keyed to A, and a learner with B learned but A reset to not
+  learned, then C is still ready.
+- GRAPH.19: given KP 1 of T keyed to {A}, KP 2 keyed to {A, B}, then T's key prerequisites are
+  {A, B}.
+- GRAPH.20: given KP 1 keyed to A and KP 2 keyed to B, when the learner is stuck at KP 2, then the
+  remediation targets B and not A.
+- GRAPH.21: given a KP with 6 key prerequisites (all valid ancestors), when loaded, then accepted.
+- GRAPH.22: given weights 1, 0.4 and 0 on three pairs, then they are full, partial and none; a
+  weight of 1.2 or -0.1 is rejected.
+- GRAPH.23: given two explicit weights for the same ordered pair, then rejected; given no weight for
+  a pair with no path between them, then the weight read is 0.
+- GRAPH.24: given an authored graph, when weights are counted, then the engine accepts them on
+  direct and key prerequisite pairs without any extra condition.
+- GRAPH.25: given A→B with weight (B, A) = 0, then B is not ready until A is learned, a KP of B can
+  name A as key prerequisite, and success on B gives A no credit.
+- GRAPH.26: given A→B with no weight, when B is passed, then A receives no repetition credit.
+- GRAPH.27: given topics S (lower course) and S' (higher course), not related by prerequisites,
+  with weight (S', S) = 1, when S' is completed, then S receives credit.
+- GRAPH.28: given weight (A, B) = 1, when A is passed then B gains credit; when B is failed then A
+  is penalised; neither happens with weight 0.
+- GRAPH.29: given weights (A, B) and (B, A), then rejected; given A→B and a weight (A, B) (simpler
+  topic B is a descendant of A), then rejected; given weight (A, A), then rejected.
+- GRAPH.30: given a graph with a cycle and a course hole, when loaded, then it is rejected and
+  both violations are listed.
+- GRAPH.31: given A→M→B and course {A, B}, then the course has a hole at M; course {A, M, B} has
+  none.
+- GRAPH.32: given module {A, B, C} with A→B and A→C, then B and C are leaf topics and A is not.
+- GRAPH.33: given floor {F} and E→F with E outside the course, then E and F are learned for every
+  learner of the course and no review is ever scheduled for either.
+- GRAPH.34: given course {C}, outside topics E→F→C, floor {E}, then the foundations are {F}.
+- GRAPH.35: given A→B in a course, B core and A marked supplemental, then the graph is rejected;
+  an unmarked topic is core.
+- GRAPH.36: given a learner who learned A and B, and a new graph version that keeps A, removes B
+  and adds N, then A is still learned, B's state is ignored, and N has no state.
