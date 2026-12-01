@@ -93,7 +93,7 @@ modules beside the old ones, with no runtime change, so goldens stay put. I5.14 
 switch the record, the runtime and the front ends over to them. I5.19 removes the old models,
 and I5.20 is the simulation.
 
-- [ ] **I5.1** Fix `spec/lesson-style.md` to match the method: 2.1 (GRAPH.6), 2.6 (LES.4,
+- [x] **I5.1** Fix `spec/lesson-style.md` to match the method: 2.1 (GRAPH.6), 2.6 (LES.4,
   CONT.13), 3.5 (CONT.9), 5.2 (LES.11-13, CONT.12, REV.5, QUIZ.15), and add a last-KP note
   (CONT.29). This is text only. Also align any `[checked]` rule in `core/src/course/validate.cpp`
   that enforces the old numbers, which today means none beyond the items minimum of 3.
@@ -225,6 +225,9 @@ Not blocking; defaults chosen, skim and overrule if wanted (from S3.cross):
 - Implicit penalties lower memory (REP.20, sourced) and may cause review storms; one wrong quiz answer = raw credit -1 plus a remedial review (QUIZ.33, REV.27), may be harsh. A simulation in Phase 5 should check both.
 - Format-1 packs: authored per-wrong-answer `misconceptions` feedback is dropped (CONT.40, G-CONT.16); the sources show only the one full solution. Self-graded items are never served (CONT.38).
 
+From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items" per KP (it has 8; LES.4, CONT.13).
+  The factory may not write course content, so it was left as is: add 2 items per KP (or change `tools/lessons/dividing_fractions.py`, `KINDS` and the 9s in `_pick`) when course work opens.
+
 ## Log
 
 - 2026-12-01 Set up the clean-room process. Prior work committed in be87988 and frozen.
@@ -242,3 +245,4 @@ Not blocking; defaults chosen, skim and overrule if wanted (from S3.cross):
 - 2026-12-01 S3.cross spec made consistent: spec/method/glossary.md added (placement "reach" renamed "span"); all carry-over doubts resolved in place (new LES.26 shared question history, SEL.26 menu slots for diagnostic/quiz/remedial tasks, CONT.35 no multistep tasks; G-REV.8 retired; new gaps G-LES.9, G-SEL.12, G-CONT.12); all waits 24 h; "Contract needs" list for record/course format and spec/lesson-style.md fixes in spec/method/README.md (for I4.1). Owner skim items under Owner. Doubts for I: FIRE.18 flips often at speed ~1, post-diagnostic review backlog, LES.26 needs record support.
 - 2026-12-01 I4.1 gap analysis in cleanroom/gap-analysis.md (5999d1f): graph, lessons, content change; repetition, fire, selection, reviews, quizzes, placement, speed (new), remediation, xp rewrite; runtime shell keeps. Contract changes: course format 2, record version 2 (v1 replays), screens version 2, lesson-style fixes. 20 Phase 5 tasks (I5.1-I5.20: new pure modules beside the old, then one reducer, switch-over, removal, simulation). Q1 (one profile per course vs shared graph) and Q2 (format-1 packs: warnings vs errors, unserved items) filed for the spec agent.
 - 2026-12-01 Q1 Q2 answered. Q1: one profile per graph, separate graphs share no state and never credit each other; "earlier courses" = earlier courses of the same graph; an unstudied graph keeps its schedules and offers nothing (REP.7, GRAPH.2, FIRE.17, SEL.8, QUIZ.10, glossary; G-REP.11). Plan I5.2-I5.20 stands. Q2: format-1 packs load with warnings (CONT.36-40): missing example/solution tolerated, selfrated and multi-answer items never served, no key prerequisites = no remedial reviews (REM.15 waits on time and readiness), misconception notes dropped; a KP with nothing servable still fails (G-CONT.13-16). Doubts for I: check whether any real format-1 pack has a KP with only selfrated/multi-answer items (would stop loading); one-course packs leave GRAPH.33's mastery floor without lower-course topics.
+- 2026-12-01 I5.1 spec/lesson-style.md matches the method (2-5 KPs, >= 10 items, diagrams allowed, KP bank served at random to lessons/reviews/quizzes, new 5.8 last-KP items work as diagnostic questions); validate.cpp style warnings moved to 2-5 KPs and 10 items, with a limits test. The agent's edit to courses/math-6-en was reverted (no course production); the warning is noted for the owner. spec/method/README.md marks the lesson-style contradictions resolved.

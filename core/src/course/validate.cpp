@@ -240,8 +240,9 @@ std::string prose(const std::string &text)
 void checkStyle(Checker &c, const json &t)
 {
     const json &kps = t["knowledgePoints"];
-    if (kps.size() < 2 || kps.size() > 4)
-        c.warn("knowledgePoints", "style: a lesson has 2 to 4 knowledge points, this one has " + std::to_string(kps.size()));
+    // GRAPH.6: usually 3 or 4 KPs, 2 and 5 at the extremes.
+    if (kps.size() < 2 || kps.size() > 5)
+        c.warn("knowledgePoints", "style: a lesson has 2 to 5 knowledge points, this one has " + std::to_string(kps.size()));
     std::vector<std::pair<std::string, std::string>> texts;  // (where, text)
     if (t.contains("intro") && t["intro"].is_string())
         texts.push_back({"intro", t["intro"]});
@@ -257,8 +258,8 @@ void checkStyle(Checker &c, const json &t)
         const json items = kp.value("items", json::array());
         if (!items.is_array())
             continue;
-        if (items.size() < 6)
-            c.warn(at(w, "items"), "style: a knowledge point has at least 6 items, this one has " + std::to_string(items.size()));
+        if (items.size() < 10)  // LES.4, CONT.13: a bank holds 10 or more; under 10 is a warning
+            c.warn(at(w, "items"), "style: a knowledge point has at least 10 items, this one has " + std::to_string(items.size()));
         for (size_t i = 0; i < items.size(); ++i) {
             const json &item = items[i];
             const std::string iw = at(at(w, "items"), i);

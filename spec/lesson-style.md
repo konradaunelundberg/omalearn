@@ -24,8 +24,8 @@ Examples: "Dividing Fractions", "The Distributive Property", "Calculating the Me
 1.2. The title is in Title Case. It is either a gerund phrase ("Dividing…", "Calculating…",
 "Solving…") or a noun phrase starting with "The". Never a question, never a colon.
 
-1.3. If the procedure has more than four variants, split it into two topics. The first topic's
-KPs become prerequisites of the second.
+1.3. If the procedure has more than five variants, split it into two topics (rule 2.1). The first
+topic's KPs become prerequisites of the second.
 
 1.4. Everything a topic uses but does not teach must be reachable through `prerequisites`.
 A topic never re-teaches a prerequisite. It recalls it in a single "Remember that…" sentence
@@ -33,8 +33,9 @@ A topic never re-teaches a prerequisite. It recalls it in a single "Remember tha
 
 ## 2. Knowledge points
 
-2.1. A topic has **2 to 4** KPs. Use 2 for a narrow procedure, 3 as the default, and 4 only when the
-topic cannot be split. **[checked]**
+2.1. A topic has usually **3 or 4** KPs; 2 and 5 occur only at the extremes (GRAPH.6). Use 3 as the
+default, 4 when the procedure has that many cases, 2 only for a narrow procedure and 5 only when the
+topic cannot be split. **[checked: 2 to 5]** The engine itself runs any topic with at least one KP.
 
 2.2. KP 1 is the plainest case of the procedure: the one shown in the introduction.
 
@@ -54,8 +55,10 @@ appear as a suffix: "…by Reorganizing", "…When Factoring Is Required".
 just an added step. Adding a preparation step is not a new idea. When present, the explanation
 follows rules 3.3 to 3.6 and is at most 120 words.
 
-2.6. Every KP has exactly one worked example (section 4) **[checked]** and at least **6** items, with 8 as the
-default (section 5). **[checked]**
+2.6. Every KP has exactly one worked example (section 4) **[checked]** and at least **10** items
+(section 5), each with a full solution (LES.4, CONT.13). **[checked]** A KP with 3 to 9 items
+still runs, reusing items; the shortfall is a warning, not an error. Under 3 is a format error
+(`course-format.md`).
 
 ## 3. The introduction
 
@@ -77,7 +80,9 @@ numbers.
 **Caution:** or **Note:** paragraph follows, with the label in bold. Use Caution for the most common
 mistake and Note for a fact the learner will need later. Never both.
 
-3.5. No headings, lists, tables, images or links inside the introduction.
+3.5. No headings, lists, tables or links inside the introduction. A diagram is allowed, and
+expected, wherever the idea has a useful visual form (CONT.9); the same holds for examples, items
+and solutions.
 
 3.6. The bold weight is used for exactly two things: a term at the point where it is defined
 ("the **reciprocal**"), and the Caution/Note label.
@@ -116,8 +121,11 @@ results, and an answer that is a whole number or a proper fraction with a denomi
 5.1. Kinds: `choice` and `text` (or `number`). `selfrated` is never used in a mathematics course.
 
 5.2. Within a KP, items alternate `choice`, `text`, `choice`, `text`, … starting with `choice`.
-The first two items are the pair a learner sees in the lesson. The others are for remediation after
-a miss, reviews and quizzes, and must be the same difficulty.
+Together they are the KP's bank. In the lesson the KP asks until the learner has 2 right answers or
+can no longer get them within 5 questions, so 2 to 5 items (LES.11 to LES.13), each drawn at random
+from the bank (CONT.12): any item may be the first one a learner sees. Reviews and quizzes draw
+from the same bank (REV.5, QUIZ.15), and so does the diagnostic for the last KP (rule 5.8). Every
+item in a KP is therefore the same difficulty.
 
 5.3. Every item in a KP practises exactly that KP: the same template, new numbers. No item
 practises two KPs, and no item is a word problem unless the KP is about word problems.
@@ -138,10 +146,15 @@ refer to the example.
 5.7. No two items in a KP have the same answer, and none has the example's answer. **[checked
 by the generator]**
 
+5.8. A course has no separate diagnostic questions: the diagnostic asks from the topic's last KP
+(CONT.29). Every item of the last KP must therefore work as a diagnostic question. Answered right,
+it would satisfy an expert that the whole topic is known, and it exercises the topic's
+prerequisites. It is never a trick, and never a long chain of steps that invites slips.
+
 ## 6. Multiple choice
 
-6.1. Every `choice` item has exactly **5** options. **[checked: ≥3 today; =5 once the checker is
-updated]**
+6.1. Every `choice` item has exactly **5** options. **[checked]** (The format itself accepts 3 or
+more.)
 
 6.2. `shuffle` stays at its default, true. The correct option is listed first in the file
 (`correct: 0`), which keeps review simple; the learner sees a random order.
@@ -211,7 +224,9 @@ A reviewer signs off a topic (adds their name to `reviewedBy`) only after every 
 3. Does the introduction open with one of the four openings and teach only KP 1? (3.1–3.2)
 4. Does every step follow First / Now / Then / Finally, one transformation each? (4.3)
 5. Is every solution the template, word for word, with new numbers? (4.6, 7.2)
-6. Is every item at least as hard as its example, and do items alternate choice/text? (5.2, 5.4)
-7. Does every choice item have five options, each wrong one tied to a named mistake? (6.1, 6.3)
-8. Is there no "you", no praise, no exclamation mark anywhere? (8.1–8.2)
-9. Did you work every answer by hand? (all)
+6. Does every KP have at least 10 items, each at least as hard as its example, alternating
+   choice/text? (2.6, 5.2, 5.4)
+7. Would each item of the last KP, answered right, show that the whole topic is known? (5.8)
+8. Does every choice item have five options, each wrong one tied to a named mistake? (6.1, 6.3)
+9. Is there no "you", no praise, no exclamation mark anywhere? (8.1–8.2)
+10. Did you work every answer by hand? (all)

@@ -67,7 +67,7 @@ Course pack: the core or supplemental mark (GRAPH.35), the mastery floor (GRAPH.
 (CONT.22); no separate diagnostic question (CONT.29); multistep tasks may be present but are not
 served (CONT.35).
 
-Contradictions with `spec/lesson-style.md`, left for I4.1/I6 (this spec rules for the engine):
+Contradictions with `spec/lesson-style.md`, resolved in I5.1 (kept as a record):
 
 - Its section 2.1 caps a lesson at 4 KPs; GRAPH.6 allows 5 at the extreme.
 - Its section 2.6 asks for at least 6 questions per bank; LES.4 and CONT.13 ask for 10 or more.

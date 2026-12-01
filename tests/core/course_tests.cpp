@@ -147,14 +147,33 @@ TEST_CASE("course: lesson-style warnings")
                              "      - {id: i3, kind: text, prompt: q, accept: [a], solution: s}\n"
                              "provenance: {draftedBy: human, sources: [], reviewedBy: []}\n";
     const auto issues = texts(files, true);
-    CHECK(has(issues, "knowledgePoints: style: a lesson has 2 to 4 knowledge points, this one has 1"));
+    CHECK(has(issues, "knowledgePoints: style: a lesson has 2 to 5 knowledge points, this one has 1")); // GRAPH.6
     CHECK(has(issues, "knowledgePoints[0]: style: every knowledge point has one worked example"));
-    CHECK(has(issues, "knowledgePoints[0].items: style: a knowledge point has at least 6 items, this one has 3"));
+    CHECK(has(issues, "knowledgePoints[0].items: style: a knowledge point has at least 10 items, this one has 3")); // LES.4, CONT.13
     CHECK(has(issues, "items[0].options: style: a choice item has exactly 5 options, this one has 3"));
     CHECK(has(issues, "intro: style: write \"we\", never \"you\""));
     CHECK(has(issues, "intro: style: no exclamation marks"));
     CHECK(!has(issues, "items[0].prompt: style: no exclamation marks")); // 3! is mathematics
     CHECK(std::all_of(issues.begin(), issues.end(), [](const std::string &s) { return s.rfind("warning", 0) == 0; }));
+}
+
+TEST_CASE("course: lesson-style counts at their limits")
+{
+    // GRAPH.6: 5 KPs is the extreme, still in style; LES.4, CONT.13: 10 items meets the bank minimum.
+    std::string kp = "    items:\n";
+    for (int i = 1; i <= 10; ++i)
+        kp += "      - {id: i" + std::to_string(i) + ", kind: text, prompt: q, accept: [a], solution: s}\n";
+    std::string t = "title: A\nprerequisites: []\nintro: We go.\nknowledgePoints:\n";
+    for (int k = 1; k <= 5; ++k)
+        t += "  - id: p" + std::to_string(k) + "\n    title: P\n" + kp;
+    auto files = small();
+    files["topics/a.yaml"] = t + "provenance: {draftedBy: human, sources: [], reviewedBy: []}\n";
+    auto issues = texts(files, true);
+    CHECK(!has(issues, "topics/a.yaml: knowledgePoints: style"));
+    CHECK(!has(issues, "topics/a.yaml: knowledgePoints[0].items: style"));
+    files["topics/a.yaml"] = t + "  - id: p6\n    title: P\n" + kp + "provenance: {draftedBy: human, sources: [], reviewedBy: []}\n";
+    issues = texts(files, true);
+    CHECK(has(issues, "topics/a.yaml: knowledgePoints: style: a lesson has 2 to 5 knowledge points, this one has 6"));
 }
 
 TEST_CASE("course: warnings")
