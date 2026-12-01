@@ -31,3 +31,47 @@ One file per area (`graph.md`, `repetition.md`, ...), plus `glossary.md` (terms)
 Rules: our own words only (`tools/cleanroom/check` enforces it); one behaviour per statement;
 numbers exact when the sources give them; statement ids never reused once published.
 Prefixes: GRAPH, LES, REP, FIRE, SEL, REV, QUIZ, PLACE, SPEED, REM, XP, CONT.
+
+A statement retired after publication keeps its id and reads "(retired: see X)". Cross-references
+between areas cite statement ids rather than restating a rule.
+
+## Contract needs
+
+What the method needs from the record (`spec/record-format.md`) and the course pack
+(`spec/course-format.md`); for the integration tasks, not a contract in itself.
+
+Record, per learner:
+
+- Per topic: the schedule (`reps`, `memory`, `last`; REP.4); a placed or conditional mark and
+  whether it is firm (PLACE.21, PLACE.30); how the topic became learned (lesson or diagnostic).
+- Lesson attempts: outcome, reach (LES.19), time of the last answer (REM.5); the time the lesson
+  was last passed (SEL.7). Unfinished lesson attempts, reviews and diagnostics, with their answers
+  so far (LES.22, REV.22, PLACE.33).
+- One question history across every task: which questions were asked, when (LES.26).
+- Reviews: time of the last failed review per topic (REV.23); outstanding remedial reviews and
+  what created them (REM.11, REV.27); waiting and remedial lessons (REM.4, REM.17).
+- Menu: the previous menu (SEL.22), the count of reviews since the last lesson (SEL.19), and the
+  added tasks in the order added (SEL.26).
+- Quizzes: an open quiz with its start time, topics, questions and answers (QUIZ.18, QUIZ.23); the
+  learner's time per question (QUIZ.25); the XP since the last original quiz and since a due quiz
+  was added (QUIZ.6, QUIZ.8); a pending retake (QUIZ.27, QUIZ.28).
+- Diagnostics: every answer with its time and "I don't know" (PLACE.16), asked topics, paused
+  state (PLACE.33), and whether a course has had one (PLACE.5).
+- Speed: two accuracies per topic (SPEED.6).
+- XP: per finished task its nominal XP, band, award and finish time (XP.4, XP.10, XP.22); answer
+  times (XP.13); the count of blown-off tasks and the current run (XP.15, XP.16).
+- The enrolled course (SEL.5). The daily goal is fixed (XP.24) and needs no field.
+
+Course pack: the core or supplemental mark (GRAPH.35), the mastery floor (GRAPH.33), modules
+(GRAPH.32), key prerequisites per KP (GRAPH.15), explicit weights (GRAPH.22), answer formats
+(CONT.22); no separate diagnostic question (CONT.29); multistep tasks may be present but are not
+served (CONT.35).
+
+Contradictions with `spec/lesson-style.md`, left for I4.1/I6 (this spec rules for the engine):
+
+- Its section 2.1 caps a lesson at 4 KPs; GRAPH.6 allows 5 at the extreme.
+- Its section 2.6 asks for at least 6 questions per bank; LES.4 and CONT.13 ask for 10 or more.
+- Its section 3.5 bars images from introductions; CONT.9 lets introductions carry diagrams.
+- Its section 5.2 says a lesson shows a KP's first two items and keeps the rest for remediation; a
+  KP asks until 2 right or failure (LES.11 to LES.13) and draws at random from the bank (CONT.12),
+  and reviews and quizzes draw from the same bank (REV.5, QUIZ.15).

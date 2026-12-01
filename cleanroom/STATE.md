@@ -33,7 +33,7 @@ personalisation · `remediation` what happens after failure · `xp` effort accou
 - [x] **S3.graph** · [x] **S3.lessons** · [x] **S3.repetition** · [x] **S3.fire** ·
   [x] **S3.selection** · [x] **S3.reviews** · [x] **S3.quizzes** · [x] **S3.placement** ·
   [x] **S3.speed** · [x] **S3.remediation** · [x] **S3.xp** · [x] **S3.content**
-- [ ] **S3.cross** Read all areas together: consistent terms (`spec/method/glossary.md`), no
+- [x] **S3.cross** Read all areas together: consistent terms (`spec/method/glossary.md`), no
   contradictions, every gap in `spec/method/decisions.md`. Carry-overs: G-LES.5 vs content's
   pool-picking gap; GRAPH.23 needs fire to define derived weights; GRAPH gap 8 (conditionally
   placed = learned) vs placement; GRAPH gap 12 (core flag) only if selection uses it; REP.18's
@@ -101,7 +101,10 @@ by changing the spec and ticking the question.
 
 ## Owner
 
-Nothing yet.
+Not blocking; defaults chosen, skim and overrule if wanted (from S3.cross):
+- Daily goal fixed at 40 XP with no setting (XP.24, G-XP.11); the sources let learner/parent/teacher change it.
+- Multistep tasks dropped (CONT.35, G-CONT.12).
+- Implicit penalties lower memory (REP.20, sourced) and may cause review storms; one wrong quiz answer = raw credit -1 plus a remedial review (QUIZ.33, REV.27), may be harsh. A simulation in Phase 5 should check both.
 
 ## Log
 
@@ -117,3 +120,4 @@ Nothing yet.
 - 2026-12-01 S3.fire S3.selection S3.reviews specs written (FIRE.1-27, SEL.1-25, REV.1-27; 29 gap rows, 60 total). Fire: derived weight = explicit pair weight else strongest path product (G-FIRE.1), implicit raw credit = W x source raw credit, speed < 1 blocks incoming credit only, flow never creates a schedule. Selection: menu of up to 3 lessons and 3 reviews, greedy cover of due topics by knock-out, lesson forced after 3 reviews during a backlog, 24 h prerequisite throttle and 24 h wait after a failed review. Reviews: 3-5 questions, pass = 3 correct with the last two correct, stop when settled, q = fraction right. Owner skim: G-FIRE.1, G-SEL.1, G-SEL.6, G-REV.1. Doubts added to S3.cross.
 - 2026-12-01 S3.quizzes S3.placement S3.speed specs written (QUIZ.1-36, PLACE.1-34, SPEED.1-25; 43 gap rows, 103 total). Quizzes: due after 100 XP outside quizzes with >= 5 eligible topics, 10 questions one per topic, one clock at 90 s/question calibrated 60-120 s toward 80-85%, pass 0.8 else one retake; each answer is a repetition event. Placement: minimal-cover pool, ask the least-settled topic, stop when nothing can inform a topic at 0, balance >= 1 placed, (0,1) conditional, reps = balance; conditional credit lost on any failure at or above it, firm at first passed review or right quiz answer. Speed: per topic, max(0.5, accuracy/0.8), accuracy = mean of quiz and practice running averages spread by W, default 1, difficulty neutral. Owner skim: G-QUIZ.1, G-QUIZ.5, G-PLACE.4-6, G-PLACE.9, G-SPEED.1, G-SPEED.7. Doubts added to S3.cross.
 - 2026-12-01 S3.remediation S3.xp S3.content specs written (REM.1-28, XP.1-28, CONT.1-34; 34 gap rows, 137 total). Remediation: failed lesson waits 24 h, plateau = reach not above the previous attempt, then remedial reviews on scheduled key prerequisites; failed remedial review strips that topic's credit and brings its lesson back; no attempt cap. XP: lesson 4/KP, review 4, quiz 1.5/question, diagnostic 1/question; bands 1.5/1/0.75/0.25/0 from pass and wrong count; rushed = wrong under 15 s, 3 in a failed task = penalty -10 then -20 with newcomer ramp; goal 40/day. Content: banks >= 10 (warning below), seeded random pick, one solution per question, stepped questions = one answer, free response by value or sample points. Phase 3 area specs complete. Owner skim: G-REM.6, G-REM.7, G-XP.1, G-XP.4, G-XP.6, G-XP.11, G-CONT.8, G-CONT.9. Doubts added to S3.cross.
+- 2026-12-01 S3.cross spec made consistent: spec/method/glossary.md added (placement "reach" renamed "span"); all carry-over doubts resolved in place (new LES.26 shared question history, SEL.26 menu slots for diagnostic/quiz/remedial tasks, CONT.35 no multistep tasks; G-REV.8 retired; new gaps G-LES.9, G-SEL.12, G-CONT.12); all waits 24 h; "Contract needs" list for record/course format and spec/lesson-style.md fixes in spec/method/README.md (for I4.1). Owner skim items under Owner. Doubts for I: FIRE.18 flips often at speed ~1, post-diagnostic review backlog, LES.26 needs record support.

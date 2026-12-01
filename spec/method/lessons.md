@@ -58,8 +58,9 @@ jm:the-math-academy-way-faq; jm:the-core-of-a-super-efficient-learning-process]
 "skip" or "I don't know" answer, and no alternative explanation. A learner who is stuck can go back
 to the KP's worked example. [jm:the-math-academy-way-faq]
 
-**LES.10** Within one attempt, a question already asked in that attempt is not asked again.
-[gap: G-LES.5]
+**LES.10** Within one attempt, a question already asked in that attempt is not asked again while
+the KP's bank still holds one that was not; only a bank smaller than the questions the KP needs
+(CONT.13) falls back to LES.24's reuse rule. [gap: G-LES.5]
 
 ### The KP pass rule
 
@@ -96,8 +97,8 @@ book p. 399; jm:the-math-academy-way-faq]
 are not run in that attempt. [jm:the-math-academy-way-faq]
 
 **LES.19** A failed attempt records its reach (the position of the KP it failed at). A later
-attempt has made further progress than an earlier one exactly when its reach is higher, or when it
-passes. `remediation` uses this to tell a plateau from progress. [book pp. 75–76; book p. 300;
+attempt has made further progress than the finished attempt just before it exactly when its reach
+is higher, or when it passes. `remediation` uses this to tell a plateau from progress. [book pp. 75–76; book p. 300;
 jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures; jm:the-math-academy-way-faq]
 
 **LES.20** A failed attempt gives the topic no credit: the topic stays unlearned, topics that need
@@ -106,7 +107,7 @@ topics' credit belongs to `fire` and `remediation`.) [book p. 211; gap: G-LES.6]
 
 **LES.21** A failed lesson is not offered again straight away; the learner continues with lessons
 on other paths that do not depend on it. When it may return, and what remedial work comes first,
-is defined in `remediation`. [book p. 211; book p. 300; book p. 313;
+is defined in `remediation` (REM.4 to REM.7). [book p. 211; book p. 300; book p. 313;
 jm:different-students-need-different-amounts-of-practice; jm:the-math-academy-way-faq]
 
 **LES.22** An attempt that is left unfinished (the learner stops mid-lesson) is neither passed nor
@@ -119,8 +120,9 @@ still counting. [gap: G-LES.7]
 answer counts back at zero. [book pp. 75–76; book p. 301; gap: G-LES.8]
 
 **LES.24** A re-attempt uses the same introduction and worked examples as before but different
-questions: it picks questions the learner has not been asked in earlier attempts while the KP's
-bank still has some, and only then reuses earlier ones. [book p. 313; jm:the-math-academy-way-faq;
+questions: it picks questions never asked of the learner (LES.26) while the KP's bank still has
+some, and only then reuses the one asked longest ago. Among the questions this allows, the pick is
+CONT.12's. [book p. 313; jm:the-math-academy-way-faq;
 gap: G-LES.5]
 
 ### Benchmarks
@@ -129,6 +131,11 @@ gap: G-LES.5]
 pass the first time, about 99% within two attempts, and about 80% of first failures pass on the
 second attempt after the pause. These are checks on content and simulations, not rules the engine
 enforces. [book p. 305; jm:the-math-academy-way-faq; jm:math-academy-podcast-4-part-2]
+
+**LES.26** A question counts as asked of a learner once it has been shown to them in any task:
+a lesson attempt, a review, a quiz (original or retake) or a diagnostic. LES.10, LES.24, REV.6,
+REV.7 and QUIZ.15 all read this one history, so a question seen on the diagnostic is not served
+again in the lesson while its bank has others. [book p. 313; jm:the-math-academy-way-faq; gap: G-LES.9]
 
 ## Gaps
 
@@ -153,7 +160,8 @@ Why: nothing in the sources ties lesson mastery to time. (listed in decisions.md
 **G-LES.5** How questions are drawn from a KP's bank. Sources say questions are similar to the
 worked example, that a re-attempt changes the questions, and that reviews use other questions from
 the same pool. Default chosen: no question twice within one attempt; on a re-attempt prefer
-questions not yet asked of this learner, reusing old ones only once the bank runs out. Why: the
+questions not yet asked of this learner, reusing the one asked longest ago only once the bank runs
+out (the same fallback as G-REV.4); the pick among allowed questions is CONT.12's. Why: the
 simplest rule that satisfies "change up the questions". (listed in decisions.md)
 
 **G-LES.6** Whether a failed attempt earns partial credit for its topic. Sources are silent apart
@@ -169,6 +177,12 @@ fails a learner who did not fail nor throws away correct answers. (listed in dec
 Part 1 again on the re-attempt, but no source states it as a rule. Default chosen: always restart
 at KP 1. Why: follows that example, and the earlier KPs are refreshed after the delay. (listed in
 decisions.md)
+
+**G-LES.9** Which earlier questions count as already seen. Sources: a re-attempt and a review
+change the questions; nothing on questions seen in a diagnostic or a quiz. Default chosen: a
+question shown in any task counts as asked (LES.26). Why: one history for every task is the
+simplest rule, and it keeps a diagnostic question (taken from the last KP's bank, PLACE.13) from
+coming back as practice. (listed in decisions.md)
 
 ## Tests
 
@@ -213,7 +227,10 @@ decisions.md)
 - LES.23: given an attempt failed at KP3, when the lesson is attempted again, then it starts at
   KP1 with no answers counted.
 - LES.24: given a bank of 10 and 4 questions asked in the failed attempt, then the re-attempt asks
-  none of those 4 in that KP; given a bank of 3 all used, then repeats are allowed.
+  none of those 4 in that KP; given a bank of 3 all used, then the one asked longest ago is
+  repeated.
 - LES.25: a simulation over the course with a learner model calibrated to the method reports first-
   try and two-try pass rates; these figures are compared with 95% and 99%, not asserted by the
   engine.
+- LES.26: given a question Q of T's last KP shown on the diagnostic and T's lesson later taken,
+  then Q is not asked in that KP while its bank has another question.

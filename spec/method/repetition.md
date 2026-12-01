@@ -41,11 +41,13 @@ waits, poor results shorten them. [book p. 264–267]
 `reps` (real, at least 0), `memory` (real, between 0 and 1), and `last` (the time of the most
 recent repetition event on the topic). [book p. 251, 257–258, 363, 372–373; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures]
 
-**REP.5** A topic gets its schedule when its lesson is first passed; before that it has no
-schedule and is never due for review. A failed lesson does not create one. (Placement may also
-create schedules; see the `placement` area.) [jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures; gap: G-REP.1]
+**REP.5** A topic with no schedule gets one when its lesson is passed (REP.6) or when a diagnostic
+credits it (PLACE.22); until then it is never due for review. A failed lesson does not create one.
+A schedule is deleted only when its topic loses credit (PLACE.29, REM.16); a later lesson pass then
+creates a fresh one by REP.6 (REM.19). [jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures; gap: G-REP.1]
 
-**REP.6** The passed lesson is the topic's first repetition event, applied to a starting state of
+**REP.6** A lesson passed on a topic with no schedule is the topic's first repetition event,
+applied to a starting state of
 `reps` = 0 and `memory` = 0 with the lesson's own pass and quality; so the lesson's quality and
 the learner's speed set the first interval. [book p. 410; jm:the-math-academy-way-faq; gap: G-REP.1]
 
@@ -102,7 +104,8 @@ timing. [gap: G-REP.7]
 
 **REP.18** The new `reps` is max(0, `reps` + `speed` · `decay`^`failed` · `credit`), where
 `credit` is the raw credit after REP.15, `failed` is 1 on a fail and 0 on a pass, and `speed` is
-the learner's speed on the topic from the `speed` area (1 when that area gives nothing). A pass
+the learner's speed on the topic, which the `speed` area always gives (SPEED.16 to SPEED.18; 1 for
+a learner with no answers yet, SPEED.17). A pass
 never feels `decay`; `reps` never goes below 0. [book p. 372–373; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures]
 
 **REP.19** Speed scales every event both ways: at speed 2 a full-credit pass is worth 2
@@ -116,7 +119,7 @@ repetitions, at speed 0.5 it is worth half of one, and fails move back by the sa
 interval(new `reps`). [book p. 372–373; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures]
 
 **REP.22** A failed review that leaves memory at or below 0.5 leaves the topic due at once; a
-failure never makes the next wait longer. [book p. 253, 264–267; jm:spaced-repetition-might-as-well-be-called-wait-training; gap: G-REP.4]
+failure never makes the next wait longer. (When its next explicit review may be served is REV.23.) [book p. 253, 264–267; jm:spaced-repetition-might-as-well-be-called-wait-training; gap: G-REP.4]
 
 ### Consequences and limits
 

@@ -9,10 +9,11 @@ choice can be overturned here and the spec follows.
 | G-LES.2 | A KP fails at its 4th wrong answer (as soon as 2 of 5 is impossible) | same outcome as asking a 5th question; saves learner time | 2026-12-01 |
 | G-LES.3 | One fixed rule (2 correct, at most 5 questions) for every KP, topic and learner | sources give one range for all; no variation described | 2026-12-01 |
 | G-LES.4 | Answer time plays no part in passing or failing a lesson | sources tie timing only to XP penalties and quizzes | 2026-12-01 |
-| G-LES.5 | No repeated question within an attempt; re-attempts prefer questions not yet asked, reusing only when the bank runs out | simplest rule matching "change up the questions" on re-attempt | 2026-12-01 |
+| G-LES.5 | No repeated question within an attempt; re-attempts prefer questions never asked (LES.26), reusing the one asked longest ago only when the bank runs out; pick among allowed by CONT.12 | simplest rule matching "change up the questions" on re-attempt | 2026-12-01 |
 | G-LES.6 | A failed attempt gives its topic no credit | sources treat the lesson as a pass/fail gate to baseline mastery | 2026-12-01 |
 | G-LES.7 | An unfinished attempt is kept and resumes where it stopped | sources silent; neither fails the learner nor discards correct answers | 2026-12-01 |
 | G-LES.8 | A re-attempt always restarts at KP 1 with counts reset | follows the book's worked example of a re-attempt | 2026-12-01 |
+| G-LES.9 | A question counts as asked once shown in any task (lesson, review, quiz, retake, diagnostic); one history serves every area | simplest single history; keeps diagnostic questions from returning as practice | 2026-12-01 |
 | G-GRAPH.1 | A key prerequisite must be a direct prerequisite or an ancestor of its topic; it adds no readiness condition | All source examples lie back along the prerequisite chain; readiness stays on direct links | 2026-12-01 |
 | G-GRAPH.2 | Knowledge points of a topic with no prerequisites need no key prerequisite | There is no earlier topic to point to | 2026-12-01 |
 | G-GRAPH.3 | One encompassing weight per ordered topic pair, in [0, 1], unset = 0; topic key prerequisites = union over its knowledge points | Repetition state is per topic; no source gives a rule to combine per-knowledge-point weights | 2026-12-01 |
@@ -20,7 +21,7 @@ choice can be overturned here and the spec follows.
 | G-GRAPH.5 | An invalid graph (cycle, bad key prerequisite, bad weight, course hole) is rejected whole, listing every violation | Simplest safe choice; the method validates each change before it goes live | 2026-12-01 |
 | G-GRAPH.6 | Knowledge-point count and the 3-4 direct / key prerequisite limits are authoring guidance, not enforced | Sources give them as heuristics with exceptions | 2026-12-01 |
 | G-GRAPH.7 | Distance = fewest direct prerequisite links | The book counts prerequisite edges; key prerequisites lie on such paths | 2026-12-01 |
-| G-GRAPH.8 | Learned for readiness = passed, placed out (fully or conditionally) or on the mastery floor; no-prerequisite topics always ready | Conditional completion counts as completion until undone; floor topics are treated as mastered | 2026-12-01 |
+| G-GRAPH.8 | Learned for readiness = passed, placed or conditionally placed (PLACE.21), or on the mastery floor; no-prerequisite topics always ready | Conditional completion counts as completion until undone; floor topics are treated as mastered | 2026-12-01 |
 | G-GRAPH.9 | Mastery floor authored per course as a topic list, extended to all ancestors | Sources give criteria but no computable rule or number of courses | 2026-12-01 |
 | G-GRAPH.10 | Foundations = ancestors of course topics outside the course, minus the floor | Plain reading of the book's lower-grade prerequisites cut at the floor | 2026-12-01 |
 | G-GRAPH.11 | Modules = authored partition of a course; leaf topic = no post-requisite inside its module | Terms used but undefined in the sources | 2026-12-01 |
@@ -47,10 +48,10 @@ choice can be overturned here and the spec follows.
 | G-REV.2 | A review ends as soon as its outcome is settled (pass, or pass no longer reachable within 5) | Further questions could not change the result; gives 3 questions when perfect, up to 5 when struggling | 2026-12-01 |
 | G-REV.3 | Questions go to the least-used KP, not the previous question's KP when there is a choice, seed breaks ties | Simplest even, interleaved spread over the topic's KPs | 2026-12-01 |
 | G-REV.4 | Never a question from the lesson or earlier reviews while unasked ones remain; then the one asked longest ago | Matches G-LES.5; reuse only on an exhausted bank | 2026-12-01 |
-| G-REV.5 | After a failed review, no new explicit review of that topic for 1 day | Sources give a delay with changed questions but no length; 1 day is the shortest interval and the lesson retry delay | 2026-12-01 |
+| G-REV.5 | After a failed review, no new explicit review of that topic for 24 hours | Sources give a delay with changed questions but no length; 24 hours is the shortest interval and the lesson retry delay | 2026-12-01 |
 | G-REV.6 | Failed scheduled or quiz-remedial reviews never bring back the lesson | Only failed key-prerequisite remedial reviews are said to; matches G-REP.9 | 2026-12-01 |
 | G-REV.7 | Remedial reviews follow the scheduled-review rules; when not due they are early events | Sources describe no difference; the early discount already covers them | 2026-12-01 |
-| G-REV.8 | After a quiz, one remedial review per topic with a miss, however many misses | One review already tests the whole topic | 2026-12-01 |
+| G-REV.8 | (retired: a quiz asks one question per topic, QUIZ.13, so one remedial review per missed question; see REV.27) | the choice no longer arises | 2026-12-01 |
 | G-REV.9 | An unfinished review is kept and resumes | Matches G-LES.7 | 2026-12-01 |
 | G-REV.10 | Full solution shown after every review answer, as in lessons | Sources mention feedback in review practice; one feedback behaviour for all practice | 2026-12-01 |
 | G-REV.11 | A review's repetition event: time of the last answer, q = fraction right | REP.12 defines q so; the outcome is known at the last answer | 2026-12-01 |
@@ -65,6 +66,7 @@ choice can be overturned here and the spec follows.
 | G-SEL.9 | Nothing is offered when nothing is due and no lesson candidate exists | Early reviews are served only to knock out due ones or in test-prep mode (a setting) | 2026-12-01 |
 | G-SEL.10 | No similarity measure between topics; spread comes from the 24-hour hold and the ranking | Sources give no measure or separation time for the engine | 2026-12-01 |
 | G-SEL.11 | No learner-set targets, course phases or test-prep mode | Each is a setting; the project has none; the core method works without them | 2026-12-01 |
+| G-SEL.12 | Tasks added by other areas (diagnostic, quiz, retake, remedial review or lesson) sit outside the places, count as on the menu for knock-outs, and are listed first in the order added | They have their own triggers; an added task on a topic already does that topic's work | 2026-12-01 |
 | G-SPEED.1 | Speedup = accuracy / 0.8; baseline speed 1 at 80% accuracy | Book gives a ratio only; the podcast calls 80% accuracy typical of average aptitude | 2026-12-01 |
 | G-SPEED.2 | Recency weighting: running average, step 0.1 per full-weight answer | Simplest recency weighting; remembers about one lesson of answers | 2026-12-01 |
 | G-SPEED.3 | Per topic, quiz and non-quiz accuracies kept apart and averaged; lessons, reviews, quizzes count; placement answers do not | Podcast's averaging applied per topic; placement answers concern untaught topics | 2026-12-01 |
@@ -77,16 +79,16 @@ choice can be overturned here and the spec follows.
 | G-SPEED.10 | Speed read at each repetition event, after its task's answers are counted | Only use of speed; latest evidence is best | 2026-12-01 |
 | G-SPEED.11 | Speed acts only through REP.18 and FIRE.18, not on lessons, questions or scaffolding | The only uses the sources give | 2026-12-01 |
 | G-SPEED.12 | No learning-efficiency percentage or pace factor computed | No formula published; no decision depends on them | 2026-12-01 |
-| G-QUIZ.1 | A quiz is due after 100 XP outside quizzes since the last original quiz, once 5 topics are eligible; one open at a time | About one quiz every couple of days at a typical pace; XP is the cadence measure the sources use | 2026-12-01 |
+| G-QUIZ.1 | A quiz is due after 100 XP (XP.23) earned outside quizzes and retakes since the last original quiz, diagnostic XP included, once 5 topics are eligible; one open at a time | About one quiz every couple of days at a typical pace; XP is the cadence measure the sources use; quizzes never make more quizzes | 2026-12-01 |
 | G-QUIZ.2 | After 30 XP of other work while a quiz waits, the menu offers only the quiz | Simplest reading of the stated 30 XP window; the quiz never expires | 2026-12-01 |
 | G-QUIZ.3 | 10 questions, fewer when fewer topics are eligible | Middle of the illustrated 7 to 12 | 2026-12-01 |
 | G-QUIZ.4 | One clock per quiz, 90 seconds per question at the start (15 minutes for 10) | Matches the illustrated 15 minutes; only a whole-quiz clock is described | 2026-12-01 |
 | G-QUIZ.5 | Calibration moves the time per question 10 s after each original quiz (down above 0.85, up below 0.8), within 60 to 120 s | Time is the only quiz condition tied to calibration; band is the stated 80 to 85% target | 2026-12-01 |
-| G-QUIZ.6 | Eligible: scheduled, off the mastery floor, schedule at least 1 day old; topics drawn uniformly with the seed | Simplest broad mix keeping old topics; 1 day keeps out same-sitting topics | 2026-12-01 |
+| G-QUIZ.6 | Eligible: scheduled, off the mastery floor, schedule at least 24 hours old; topics drawn uniformly with the seed | Simplest broad mix keeping old topics; 24 hours keep out same-sitting topics | 2026-12-01 |
 | G-QUIZ.7 | A KP picked with the seed, question by the review rules | Reuses REV.5 to REV.7; no KP ranking given | 2026-12-01 |
 | G-QUIZ.8 | Questions one at a time, no skip or going back, results and solutions only at the end | No skip button exists; end feedback keeps test conditions | 2026-12-01 |
 | G-QUIZ.9 | Score = fraction right; a quiz passes at 0.8, below earns a retake | Bottom of the target band counts as doing well | 2026-12-01 |
-| G-QUIZ.10 | One optional retake on the same topics with new questions, after all follow-up reviews and 1 day; dropped at the next quiz; no calibration effect | Sources describe one retake after the reviews; 1 day matches G-REV.5 | 2026-12-01 |
+| G-QUIZ.10 | One optional retake on the same topics with new questions, after all follow-up reviews and 24 hours; dropped at the next quiz; no calibration effect | Sources describe one retake after the reviews; 24 hours matches G-REV.5 | 2026-12-01 |
 | G-QUIZ.11 | Each quiz question is one repetition event: pass = right, quality 1 or 0, at the answer time | REP.12 quality over the event's questions; one question per topic | 2026-12-01 |
 | G-QUIZ.12 | The quiz clock runs in real time and ends the quiz at its limit; the normal retake rule still applies | Matches the reported interrupted quiz; the refusal is of a do-over on request | 2026-12-01 |
 | G-QUIZ.13 | No cross-learner topic difficulty from quizzes | One learner, no population | 2026-12-01 |
@@ -119,6 +121,7 @@ choice can be overturned here and the spec follows.
 | G-CONT.9 | A stepped (dynamic select) question is one question: right only if every part is right, ends at the first wrong part | keeps one right/wrong result per question | 2026-12-01 |
 | G-CONT.10 | No separately authored diagnostic question; the last KP's bank is written to meet the diagnostic criteria | sources give criteria, not a place; PLACE.13 already uses that KP | 2026-12-01 |
 | G-CONT.11 | Missing structure (no worked example, empty bank, no solution or right answer, not exactly one right option) fails loading; numeric guidelines only warn | the engine cannot run the former but can run the latter | 2026-12-01 |
+| G-CONT.12 | Multistep tasks may sit in a pack but are not served and credit nothing | Sources describe them as a format being rolled out, with no serving or scoring rule; any rule would be a new mechanism | 2026-12-01 |
 | G-REM.1 | A failed lesson waits 24 hours from its last answer, no exception | "another day" in the sources; same wait as G-SEL.3 and G-REV.5 | 2026-12-01 |
 | G-REM.2 | A paused lesson whose conditions hold is put on the menu outside the lesson places, stays until attempted; learner picks when | return is certain without being forced | 2026-12-01 |
 | G-REM.3 | Plateau = failed again with reach equal or lower than the attempt just before; target = latest failed KP; higher reach counts as a first failure | later FAQ wording "without getting any further" | 2026-12-01 |
@@ -138,7 +141,7 @@ choice can be overturned here and the spec follows.
 | G-XP.8 | Result of a blown-off task says so and gives applied and, while capped, full penalty | sources want warnings, give no rule | 2026-12-01 |
 | G-XP.9 | Award settled at finish, never revised; total has no floor; days are local days | simplest bookkeeping | 2026-12-01 |
 | G-XP.10 | Quiz XP clocks (QUIZ.6, QUIZ.8) count positive awards only | a penalty should not delay quizzes | 2026-12-01 |
-| G-XP.11 | Daily goal 40 XP until the learner changes it; no effect beyond display | method's baseline pace and school figure | 2026-12-01 |
+| G-XP.11 | Daily goal fixed at 40 XP with no setting; no effect beyond display | method's baseline pace and school figure; the goal changes no decision, so a setting adds nothing | 2026-12-01 |
 | G-XP.12 | Pace = XP of the last 28 local days / their weekdays (shorter span for new learners) | four whole weeks weigh every weekday equally | 2026-12-01 |
 | G-XP.13 | Completion date: unlearned topics' lesson XP x recent all-XP/lesson-XP ratio (2 without history), divided by recent XP per day; progress = learned share of course topics | simplest estimate that grows with review load | 2026-12-01 |
 | G-XP.14 | No leagues, leaderboards or streaks | single learner; streaks have no rules in any source | 2026-12-01 |

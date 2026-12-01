@@ -49,7 +49,7 @@ plain mean of the two, so that the few quiz answers are not swamped by the many 
 answers. [jm:math-academy-podcast-6-part-3; gap: G-SPEED.3]
 
 **SPEED.7** Answers that count are every graded answer in a lesson, a review (remedial reviews
-included) or a quiz; a quiz question left unanswered counts as a wrong assessment answer.
+included) or a quiz (original or retake); a quiz question left unanswered counts as a wrong assessment answer.
 Placement (diagnostic) answers do not count, and worked examples are not answers.
 [book p. 370; jm:math-academy-podcast-6-part-3; gap: G-SPEED.3]
 
@@ -103,7 +103,9 @@ on every topic. This is the value REP.18 and FIRE.18 use when nothing else is kn
 
 **SPEED.18** Speed is read when a repetition event is applied to the topic (REP.18, FIRE.22),
 after every answer of the task that caused the event, direct and propagated, has been counted.
-It is not stored; it follows from the accuracy record at that moment. [book p. 373; gap: G-SPEED.10]
+It is not stored; it follows from the accuracy record at that moment. A failed task's own wrong
+answers therefore lower the speed its penalty is scaled by, which softens that penalty (REP.19);
+this follows from the sourced rule and is intended, not an ordering accident. [book p. 373; gap: G-SPEED.10]
 
 ### What speed changes
 
@@ -151,7 +153,9 @@ accuracies; the book (2026-08) adds nothing that contradicts it.
 an order of cells in a table, and 80% accuracy described as solid and typical of average
 aptitude; quizzes aim for 80-85%. Default chosen: speedup = accuracy / 0.8 (SPEED.14, SPEED.16).
 Why: a plain ratio matches the book's ratio language and puts baseline at the one accuracy the
-sources call average. (listed in decisions.md)
+sources call average. Since a typical learner sits near 80%, speed sits near 1 and the FIRE.18
+switch on implicit credit flips often for such learners; a simulation should check this before the
+default is relied on. (listed in decisions.md)
 
 **G-SPEED.2** How recent answers are weighted. Sources: more weight on recent answers, no scheme.
 Default chosen: a running average with step 0.1 per full-weight answer (SPEED.8). Why: the
@@ -221,6 +225,7 @@ a formula for a figure the method only reports. (listed in decisions.md)
   is 0.8 and speed 1.
 - SPEED.7: given a placement answer wrong on topic X, then X's accuracy record is unchanged; given
   an unanswered quiz question on X, then X's assessment accuracy moves as for a wrong answer.
+  Given a wrong retake answer on X, then X's assessment accuracy moves as for a quiz answer.
 - SPEED.8: given practice accuracy 0.8 and a wrong practice answer on the topic, then it becomes
   0.72; a right one from 0.8 gives 0.82.
 - SPEED.9: given W(A, B) = 0.5 and a right practice answer on A with B's practice accuracy 0.8,

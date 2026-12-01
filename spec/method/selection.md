@@ -24,13 +24,16 @@ Terms used here:
   reviews since their last lesson attempt (SEL.18).
 - **enrolled course**: the one course the learner is currently taking.
 
+Every term is defined once in `glossary.md`.
+
 ## Statements
 
 ### The menu
 
 **SEL.1** This area decides which lessons and which reviews are offered. Tasks that other areas
-create (quizzes, reviews of questions missed in a quiz, remedial reviews, the return of a paused
-lesson) are added to the menu by those areas, outside the counts of SEL.4. [book p. 405; book p. 421; jm:the-math-academy-way-faq]
+create (the diagnostic, PLACE.5; quizzes and retakes, QUIZ.7 and QUIZ.28; remedial reviews, REV.27
+and REM.11; returned and remedial lessons, REM.7 and REM.17) are added to the menu by those areas,
+outside the counts of SEL.4 (SEL.26). [book p. 405; book p. 421; jm:the-math-academy-way-faq]
 
 **SEL.2** The offer is a menu, not a queue: the learner may start any offered task, in any order.
 The menu lists lessons and then reviews, each in the order this area chose them; the order is a
@@ -45,26 +48,28 @@ carries over from the previous menu. [book p. 421; jm:the-math-academy-way-faq]
 ### Candidates
 
 **SEL.5** A lesson candidate is a topic on the learner's knowledge frontier (GRAPH.11) that belongs
-to the enrolled course or to its foundations (GRAPH.34), minus topics whose failed lesson is
-paused (LES.21) and topics held back by SEL.7. A lesson is never offered on a topic beyond the
+to the enrolled course or to its foundations (GRAPH.34), minus every waiting lesson (REM.4 to
+REM.7, whether paused or returned), every topic whose lesson remediation has put on the menu as a
+remedial lesson (REM.17), and topics held back by SEL.7. While an automatic diagnostic on the
+enrolled course is unfinished, no topic of that course is a candidate (PLACE.5). A lesson is never offered on a topic beyond the
 frontier, and never on a topic of another course, not even to knock out a due review. [book pp. 211–212; book p. 214; book pp. 314–315; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures; jm:how-to-compress-learning]
 
 **SEL.6** A topic on the mastery floor of the enrolled course is offered neither as a lesson nor
 as a review (GRAPH.33). [book p. 369; jm:the-math-academy-way-faq]
 
 **SEL.7** Learning goes across the graph rather than up a single path on one day: a frontier topic
-is not a lesson candidate while any of its direct prerequisites had its lesson first passed less
-than 24 hours earlier. A prerequisite counted as learned without a passed lesson (placement or
+is not a lesson candidate while any of its direct prerequisites had its lesson most recently passed
+less than 24 hours earlier. A prerequisite counted as learned without a passed lesson (placement or
 the mastery floor) never holds a topic back. [jm:math-academy-podcast-7-part-2; jm:math-academy-podcast-6-part-3; gap: G-SEL.2]
 
 **SEL.8** A review candidate is any topic that has a schedule (REP.4, REP.5), from any course the
 learner has taken (REP.7), due or not yet due, except topics on the enrolled course's mastery
-floor and except a topic whose own explicit review was failed less than 24 hours earlier.
+floor and except a topic still in the 24-hour wait after its own failed review (REV.23).
 [book p. 409; book p. 410; jm:the-math-academy-way-faq; gap: G-SEL.3]
 
 **SEL.9** A failed review leaves its topic due (REP.22) and in the due set, so a lesson that
-knocks it out can still cover it at once; but its own review is offered again only once 24 hours
-have passed since the failure, never in the same sitting. [book p. 211; book p. 313; gap: G-SEL.3]
+knocks it out can still cover it at once; but its own review is offered again only after the
+24-hour wait of REV.23, never in the same sitting. [book p. 211; book p. 313; gap: G-SEL.3]
 
 ### Knocking out due topics
 
@@ -104,7 +109,8 @@ due is chosen this way when it knocks out a due topic and gains more than that t
 **SEL.17** Lesson candidates are ranked by importance, in this order: first the tier (core topics
 of the enrolled course, then its supplemental topics, then foundation topics), then the number of
 due topics knocked out, then the number of enrolled-course topics that are descendants of the
-topic, then the gain (SEL.12), then the smaller topic id. [book p. 262; book pp. 303–304; book pp. 391–392; book p. 421; jm:the-math-academy-way-faq; gap: G-SEL.6]
+topic, then the gain (SEL.12), then the smaller topic id. In SEL.14 the count of new knock-outs
+decides first and this ranking only breaks ties; in SEL.18 this ranking decides alone. [book p. 262; book pp. 303–304; book pp. 391–392; book p. 421; jm:the-math-academy-way-faq; gap: G-SEL.6]
 
 **SEL.18** After the covering lessons and the reviews are chosen, the free lesson places are
 filled in the order of SEL.17, unless the learner is in a review stretch: there is a backlog and
@@ -113,8 +119,8 @@ review stretch only covering lessons are offered. [book p. 314; book p. 406; boo
 
 **SEL.19** The count of reviews since the last lesson goes up by 1 for every finished review task
 of any kind (passed or failed, including remedial reviews and reviews after a quiz), goes back to
-0 whenever a lesson attempt is finished (passed or failed), is not changed by quizzes, and carries
-over between sittings. [book p. 406; gap: G-SEL.7]
+0 whenever a lesson attempt is finished (passed or failed, returned and remedial lessons
+included), is not changed by quizzes, retakes or diagnostics, and carries over between sittings. [book p. 406; gap: G-SEL.7]
 
 **SEL.20** So with a backlog, a learner who takes every lesson offered does a lesson at least once
 in every 4 tasks; with no backlog, lessons are not limited by this area. This follows from SEL.18
@@ -131,7 +137,8 @@ still valid: a lesson while its topic is still a lesson candidate and, during a 
 it still knocks out a due topic; a review while its topic is still a review candidate and it
 knocks out at least one backlog topic. Kept tasks count towards the places of SEL.4 and towards
 what is already knocked out in SEL.14 and SEL.16. A review whose due topics were knocked out
-meanwhile is withdrawn. [book pp. 421–422; jm:the-math-academy-way-faq; gap: G-SEL.8]
+meanwhile is withdrawn. While QUIZ.8 lets the menu show only the quiz, kept tasks are hidden, not
+dropped, and come back by this rule once the quiz is started. [book pp. 421–422; jm:the-math-academy-way-faq; gap: G-SEL.8]
 
 **SEL.23** When nothing is due and no lesson candidate exists (for instance at the end of a course
 with every reachable topic learned), the menu offers nothing from this area; it never adds reviews
@@ -144,6 +151,11 @@ lessons that open more of the course. [book pp. 247–249; book p. 278; book pp.
 **SEL.25** Selection uses only the learner's results (right or wrong, per question, through the
 schedules and lesson outcomes) and the times of finished tasks; it never asks the learner for a
 preference, a target or a mode. [book p. 264; gap: G-SEL.11]
+
+**SEL.26** Tasks added by other areas (SEL.1) do not take lesson or review places and are not
+chosen by SEL.14 to SEL.18; each stays until its own area removes it. They count as already on the
+menu when knock-outs are worked out (SEL.15, SEL.16), and they are listed before this area's
+lessons and reviews, in the order they were added. [book p. 421; jm:the-math-academy-way-faq; gap: G-SEL.12]
 
 ## Gaps
 
@@ -208,6 +220,12 @@ period and final exam) and test-prep mode. Described in podcasts and the FAQ as 
 Default chosen: none. Why: each is a learner or course setting, and the project has no settings;
 the core method works without them. (listed in decisions.md)
 
+**G-SEL.12** Where tasks from other areas sit on the menu and whether they cover due topics.
+Sources: the dashboard shows lessons, reviews, quizzes and remedial tasks together; no order is
+given. Default chosen: outside the places of SEL.4, counted as on the menu for knock-outs, listed
+first in the order added (SEL.26). Why: those tasks have their own triggers, and an added review or
+lesson on a topic already does that topic's work. (listed in decisions.md)
+
 ## Tests
 
 Unless stated: one learner, speed 1 on every topic, one enrolled course, times in days, menu worked
@@ -223,7 +241,9 @@ out at time `t`. "Knocks out" is computed with the stated `fire.md` credit.
   menu has 3 reviews and at most 3 lessons.
 - SEL.5: given topic B whose only prerequisite A is not learned, B is never offered; given a topic
   of another course on the frontier that would knock out a due topic, it is not offered; given a
-  topic paused after a failed attempt, it is not offered; a foundation topic on the frontier is.
+  topic paused after a failed attempt, it is not offered by this area (nor while returned or
+  offered as a remedial lesson); a foundation topic on the frontier is; while the automatic
+  diagnostic is unfinished, no course topic is offered.
 - SEL.6: a topic on the mastery floor is offered neither as a lesson nor as a review, though it is
   learned.
 - SEL.7: A passed at time 10.0 is B's only prerequisite: at time 10.5 B is not a candidate; at
@@ -252,7 +272,8 @@ out at time `t`. "Knocks out" is computed with the stated `fire.md` credit.
 - SEL.18: backlog present, 1 review finished since the last lesson, no covering lesson: the menu
   has reviews only; after 3 reviews: lessons appear; with no backlog, lessons fill the 3 places.
 - SEL.19: review, review, quiz, remedial review gives a count of 3; a failed lesson attempt then
-  resets it to 0; closing and reopening the app keeps the count.
+  resets it to 0, as does a finished returned or remedial lesson; a diagnostic leaves it unchanged;
+  closing and reopening the app keeps the count.
 - SEL.20: simulate a learner with a standing backlog who always takes a lesson when one is on the
   menu: over 40 tasks, at least 10 are lessons.
 - SEL.21: a due topic in the backlog with no lesson able to knock it out appears as a review in
@@ -264,3 +285,5 @@ out at time `t`. "Knocks out" is computed with the stated `fire.md` credit.
   together when the ranking puts both in the top 3; nothing else separates them.
 - SEL.25: the menu is the same for two learners with identical results and task times, whatever
   the time each spent per question.
+- SEL.26: given a remedial review on P added by remediation and 3 other backlog topics, then the menu
+  holds the remedial review first and still up to 3 reviews from this area, none of them on P.

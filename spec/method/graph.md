@@ -21,9 +21,11 @@ Terms used below:
   knowledge point uses most directly.
 - **encompassing weight**: a number from 0 to 1 on an ordered pair (advanced topic, simpler topic):
   how much of the simpler topic a problem of the advanced topic exercises.
-- **learned**: a topic counts as learned for the graph when the learner has passed its lesson, was
-  placed out of it (fully or conditionally), or it lies on the mastery floor of the learner's
-  course.
+- **learned**: a topic counts as learned for the graph when the learner has passed its lesson, a
+  diagnostic placed or conditionally placed it (PLACE.21), or it lies on the mastery floor of the
+  learner's course (GRAPH.12).
+
+Every term is defined once in `glossary.md`.
 
 ## Statements
 
@@ -71,9 +73,9 @@ ancestor. A graph containing a cycle is invalid (GRAPH.30). [jm:math-academy-pod
 ready. A new lesson is only ever started on a frontier topic, so learning a topic can immediately
 add its post-requisites to the frontier. [book p. 79; book p. 243; book p. 474; jm:why-knowledge-graphs-are-so-powerful]
 
-**GRAPH.12** For graph purposes a topic is learned when its lesson was passed, when placement
-marked it completed or conditionally completed, or when it is on the mastery floor of the course
-being taken. [book p. 75; book p. 375; book p. 470; gap: G-GRAPH.8]
+**GRAPH.12** For graph purposes a topic is learned when its lesson was passed, when a diagnostic
+placed or conditionally placed it (PLACE.21, PLACE.23), or when it is on the mastery floor of the
+course being taken. A topic stops being learned only when it loses credit (PLACE.29, REM.16). [book p. 75; book p. 375; book p. 470; gap: G-GRAPH.8]
 
 **GRAPH.13** The distance between two topics is the smallest number of direct prerequisite links
 on a path between them; key prerequisite links and encompassing weights do not shorten it.
@@ -119,7 +121,7 @@ problem of the advanced topic A exercises the fraction w of the simpler topic B.
 
 **GRAPH.23** There is at most one explicit weight per ordered topic pair. A pair with no explicit
 weight has weight 0, except where repetition flow derives a value through intermediate topics
-(`fire.md`); an explicit weight always takes precedence over a derived one. [book pp. 367–368; gap: G-GRAPH.3]
+(FIRE.6); an explicit weight always takes precedence over a derived one. [book pp. 367–368; gap: G-GRAPH.3]
 
 **GRAPH.24** Explicit weights are normally set on direct and key prerequisite pairs (the advanced
 topic and its direct or key prerequisite), so their number grows linearly with the number of
@@ -161,7 +163,9 @@ that module that is not a direct prerequisite of any other topic in the same mod
 
 **GRAPH.33** A course may name a mastery floor: topics outside the course that every learner taking
 the course is treated as having fully learned, with no further practice or review ever scheduled
-for them while taking that course. Every ancestor of a floor topic is on the floor too. [book p. 369; book p. 475; jm:the-math-academy-way-faq; gap: G-GRAPH.9]
+for them while taking that course. Every ancestor of a floor topic is on the floor too. A floor
+topic that already has a schedule from an earlier course keeps it, but while this course is taken
+it is neither reviewed nor quizzed (SEL.6, QUIZ.10). [book p. 369; book p. 475; jm:the-math-academy-way-faq; gap: G-GRAPH.9]
 
 **GRAPH.34** The foundations of a course are the ancestors of its topics that are outside the course
 and not on its mastery floor. The diagnostic assesses them alongside the course's own topics.
@@ -169,7 +173,7 @@ and not on its mastery floor. The diagnostic assesses them alongside the course'
 
 **GRAPH.35** Each topic of a course is either core or supplemental. Every ancestor of a core topic
 that is in the course is core too. Core topics are ordered first; no topic is dropped for being
-supplemental (ordering is in `selection.md`). [book pp. 391–392; book p. 470; gap: G-GRAPH.12]
+supplemental (the ordering is SEL.17, whose first tier is this flag). [book pp. 391–392; book p. 470; gap: G-GRAPH.12]
 
 ### Changing the graph
 
@@ -213,8 +217,8 @@ sources present them as design heuristics with known exceptions.
 direct prerequisite links only. Why: the book counts prerequisite edges, and key prerequisites
 always lie on such paths (G-GRAPH.1).
 
-**G-GRAPH.8** What counts as learned for readiness. Default chosen: passed, placed out (fully or
-conditionally) or on the mastery floor; a topic with no prerequisites is always ready. Why:
+**G-GRAPH.8** What counts as learned for readiness. Default chosen: passed, placed or
+conditionally placed (PLACE.21) or on the mastery floor; a topic with no prerequisites is always ready. Why:
 conditional completion is described as completion that can later be undone, and floor topics are
 treated as mastered.
 
@@ -233,7 +237,7 @@ the sources use both terms without defining them; this is the plain reading.
 **G-GRAPH.12** How core topics are found (the sources keep the algorithm private). Default chosen:
 authored flag, a topic not marked supplemental is core, and the set must be closed under ancestors
 within the course. Why: the one stated property is closure under ancestors; an authored flag is the
-simplest way to meet it.
+simplest way to meet it. Selection uses it as its first ranking tier (SEL.17).
 
 **G-GRAPH.13** How learner state survives a change to the graph (the sources only say topics are
 swapped in live and supplemental diagnostics exist). Default chosen: carry state by topic identity,
@@ -262,7 +266,7 @@ topic shows up as new topics that the learner meets again.
   after B is learned C is ready; a topic with no prerequisites is ready for a new learner.
 - GRAPH.11: given A→B and a learner who just passed A, then B is on the frontier and A is not; no
   new lesson is started on a topic off the frontier.
-- GRAPH.12: given A→B with A conditionally completed by placement, then B is ready; given A on the
+- GRAPH.12: given A→B with A conditionally placed, then B is ready; given A on the
   course's floor, then B is ready.
 - GRAPH.13: given A→B→C→D and a key prerequisite link from a KP of D to A, then distance(A, D) = 3.
 - GRAPH.14: given a topic with 7 direct prerequisites, when loaded, then it is accepted.

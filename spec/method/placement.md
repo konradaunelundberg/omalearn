@@ -19,7 +19,7 @@ Terms used here:
 - **balance**: a real number per scope topic during a diagnostic; its sign says known (positive)
   or not known (zero or below), its size how sure the evidence is (PLACE.13).
 - **answer weight**: how much one answer moves balances (PLACE.14).
-- **reach** of a pool topic: the scope topics whose balance an answer on it can move (PLACE.9).
+- **span** of a pool topic: the scope topics whose balance an answer on it can move (PLACE.9).
 - **placed** / **conditionally placed**: a topic credited by a diagnostic with a balance of at
   least 1 / above 0 but below 1 (PLACE.21).
 
@@ -51,7 +51,8 @@ never in scope: they are never asked about and never receive evidence. [book p. 
 **PLACE.5** A learner who starts a course in which they have learned no topic of the course itself
 gets the diagnostic as their first task in it, and no lesson of that course is offered until the
 diagnostic is finished. A learner may also ask for a new diagnostic on their current course at any
-time. Nothing else starts a diagnostic, except a supplemental one (PLACE.31). [book p. 79; book p. 214; book p. 441; book p. 446; jm:the-math-academy-way-faq; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures; gap: G-PLACE.1]
+time. Nothing else starts a diagnostic, except a supplemental one (PLACE.31). A diagnostic is put
+on the menu as an added task (SEL.26). [book p. 79; book p. 214; book p. 441; book p. 446; jm:the-math-academy-way-faq; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures; gap: G-PLACE.1]
 
 ### The pool
 
@@ -71,13 +72,13 @@ result covers every candidate, and no topic can be removed from it without break
 
 ### Choosing the next question
 
-**PLACE.9** The reach of a pool topic P in a running diagnostic is the set of scope topics that a
+**PLACE.9** The span of a pool topic P in a running diagnostic is the set of scope topics that a
 right or a wrong answer on P would change under PLACE.15 to PLACE.18: P itself, its ancestors and
 descendants in scope, the other leaf topics of its module when P is a leaf topic, and the scope
 topics joined to P by an effective encompassing weight above 0 in either direction. [book p. 375–376; book p. 379; jm:the-math-academy-way-faq; gap: G-PLACE.5]
 
 **PLACE.10** A pool topic may be asked when it is in scope, has not been asked yet in this
-diagnostic, and its reach contains at least one topic whose balance is still exactly 0. Each pool
+diagnostic, and its span contains at least one topic whose balance is still exactly 0. Each pool
 topic is asked at most once per diagnostic. [book p. 446; jm:the-math-academy-way-faq; gap: G-PLACE.5]
 
 **PLACE.11** Of the topics that may be asked, the next question goes to the one the diagnostic is
@@ -96,8 +97,8 @@ and 40 to 60 for higher-grade ones, each answer informing about 10 topics on ave
 
 **PLACE.13** A diagnostic question on a topic comes from the topic's last knowledge point (its
 hardest kind of problem), so that a right answer shows the whole topic and exercises its
-prerequisites; within that knowledge point it should be one of the plainer questions, not the
-trickiest, to limit slips. One question is asked per topic. [book p. 379; book p. 380–381; gap: G-PLACE.7]
+prerequisites. The question is picked from that knowledge point's bank by CONT.12; the bank holds
+plain questions, not tricky ones (CONT.29), which limits slips. One question is asked per topic. [book p. 379; book p. 380–381; gap: G-PLACE.7]
 
 **PLACE.14** The learner may answer "I don't know" to any diagnostic question, and is asked to do
 so rather than guess or labour over it. This answer exists only on the diagnostic and counts as a
@@ -139,7 +140,9 @@ balance 0 or less gets nothing and stays unlearned. [book p. 377–379; book p. 
 **PLACE.22** A credited topic gets a schedule (REP.4) with `reps` = b exactly (no rounding),
 `memory` = 1 and `last` = the time the diagnostic ended. The learner's speed does not scale it, and
 the credit sends no flow to other topics (FIRe), since the evidence has already been spread. Its
-first due time then follows REP.10. [book p. 379; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures; gap: G-PLACE.14]
+first due time then follows REP.10. A diagnostic that credits many topics at small `b` makes many of
+them due about a day later; that backlog is expected and the menu thins it by knock-outs (SEL.11
+to SEL.16). [book p. 379; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures; gap: G-PLACE.14]
 
 **PLACE.23** Placed and conditionally placed topics both count as learned (GRAPH.12): they are
 ready-makers for their post-requisites, they are never offered as lessons while the credit stands,
@@ -148,7 +151,7 @@ learned topic. [book p. 377; book p. 470; jm:the-math-academy-way-faq]
 
 **PLACE.24** A diagnostic never changes a topic outside its scope: topics already learned before
 it (by lesson or by an earlier diagnostic) keep their state, and floor topics keep having no
-schedule (G-FIRE.6). A second diagnostic can therefore only add credit. [book p. 446; jm:the-math-academy-way-faq; gap: G-PLACE.2]
+schedule (GRAPH.33, PLACE.4). A second diagnostic can therefore only add credit. [book p. 446; jm:the-math-academy-way-faq; gap: G-PLACE.2]
 
 **PLACE.25** Placement errs low on purpose. Since a wrong answer on a topic cancels a right answer
 on anything built on it (PLACE.17), a learner with a hole is placed at the bottom of their lowest
@@ -169,6 +172,7 @@ failure on a topic Z: a failed review on Z (scheduled or remedial); a quiz quest
 wrong, whatever the quiz's overall result; and a lesson attempt that fails at a knowledge point,
 which counts as a failure on each key prerequisite (GRAPH.15) of that knowledge point. On a failure
 on Z, every conditionally placed topic that is Z or a descendant of Z loses its credit (PLACE.29).
+How this meets remediation after a failed lesson is REM.21.
 [book p. 377; book p. 440–441; book p. 448; jm:the-math-academy-way-faq; gap: G-PLACE.15]
 
 **PLACE.29** A topic that loses conditional credit loses its schedule and its conditional mark: it
@@ -322,10 +326,10 @@ it from; PLACE.28 already undoes weak credit quickly. (listed in decisions.md)
   covered only by being in the set.
 - PLACE.8: given chain A→B→C in course order A, B, C, then the pool is {A, C}; removing either breaks
   coverage.
-- PLACE.9: given A→P→D, P a leaf of module {P, L} with L a leaf, and W(P, X) = 0.5, then the reach of P
+- PLACE.9: given A→P→D, P a leaf of module {P, L} with L a leaf, and W(P, X) = 0.5, then the span of P
   is {A, P, D, L, X}.
 - PLACE.10: given P already asked, then P is never asked again in that diagnostic; given every topic
-  in P's reach already nonzero, then P is not asked.
+  in P's span already nonzero, then P is not asked.
 - PLACE.11: given a pool chain T1→…→T7 all at 0, then the first question is on T4 (a right answer
   moves 4 topics, a wrong one 4); given candidates at balances 0.5 and −2, then the 0.5 one is asked
   first.

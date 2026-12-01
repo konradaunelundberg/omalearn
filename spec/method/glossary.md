@@ -1,0 +1,153 @@
+# Glossary
+
+One short definition per term, with the statement that defines it. The areas use these terms in
+these senses; where an area's own term list repeats one, the statement named here rules.
+
+## Graph and content
+
+- **topic**: the unit of the graph; it has exactly one lesson (GRAPH.1, GRAPH.4).
+- **knowledge point (KP)**: one ordered stage of a lesson, a worked example plus a bank (GRAPH.4,
+  GRAPH.7, LES.1).
+- **bank**: the practice questions of one KP, 10 or more (LES.4, CONT.13).
+- **worked example**: a fully solved instance shown before a KP's questions (CONT.6, CONT.7).
+- **introduction**: the short explanation that opens a lesson (LES.2, CONT.2).
+- **asked question**: a question shown to the learner in any task; one history for all areas
+  (LES.26).
+- **multiple choice / free response / stepped question**: the three answer formats (CONT.22 to
+  CONT.28).
+- **multistep task**: a context split into questions on many topics; may sit in a pack, never
+  served (CONT.30, CONT.35).
+- **direct prerequisite**: a topic that must be learned before another is ready (GRAPH.8).
+- **post-requisite**: a topic that has the given topic as a direct prerequisite (GRAPH.8).
+- **ancestor / descendant**: reachable backwards / forwards through direct prerequisites (GRAPH.9).
+- **distance**: the fewest direct prerequisite links between two topics (GRAPH.13).
+- **key prerequisite**: a topic listed on one KP as the earlier knowledge that KP uses; the target of
+  remediation (GRAPH.15 to GRAPH.20).
+- **explicit weight** w(A, B): an encompassing weight set in the graph (GRAPH.22, GRAPH.23).
+- **effective weight** W(A, B): the weight flow and placement actually use, explicit or derived
+  (FIRE.6).
+- **encompass**: A encompasses B when W(A, B) > 0 (GRAPH.22, FIRE.6).
+- **ready**: every direct prerequisite is learned (GRAPH.10).
+- **learned**: the lesson was passed, or a diagnostic placed or conditionally placed the topic, or it
+  is on the mastery floor; stops only on lost credit (GRAPH.12, PLACE.29, REM.16).
+- **knowledge frontier**: topics not learned but ready (GRAPH.11).
+- **knowledge profile**: the learner's state for every topic of the graph (GRAPH.3).
+- **course**: a set of topics drawn from the graph (GRAPH.2). **Enrolled course**: the one course
+  the learner is taking now (selection terms; SEL.5).
+- **hole**: a topic missing from a course on a prerequisite path between two of its topics
+  (GRAPH.31).
+- **module / leaf topic**: a part of a course's topics, and a topic of a module that nothing else in
+  the module builds on (GRAPH.32).
+- **mastery floor**: topics outside a course treated as mastered for it; never reviewed or quizzed
+  there (GRAPH.33, SEL.6, QUIZ.10).
+- **foundations**: ancestors of a course's topics outside the course and its floor (GRAPH.34).
+- **core / supplemental**: the two tiers of course topics (GRAPH.35); the first ranking tier of
+  lessons (SEL.17).
+
+## Lessons and remediation
+
+- **lesson**: the task that first teaches a topic (LES.1).
+- **attempt**: one run through a lesson until it passes or fails (LES.16, LES.18).
+- **unfinished**: a task left mid-way; it gives no outcome and is kept to resume (LES.22, REV.22,
+  PLACE.33).
+- **reach**: the position of the KP at which a failed attempt failed (LES.19). Not the placement
+  "span".
+- **re-attempt**: a new attempt after a failure, restarting at KP 1 (LES.23, REM.8).
+- **failed KP**: the KP a failed attempt failed at (remediation terms; LES.19).
+- **pause**: the 24 hours a failed lesson is not offered (REM.4, REM.5).
+- **waiting lesson**: a lesson whose latest finished attempt failed (remediation terms; REM.4).
+- **plateau**: a failed attempt whose previous finished attempt also failed, at a reach no lower
+  (REM.9).
+- **returned lesson**: a waiting lesson put back on the menu (REM.7, REM.15).
+- **remedial lesson**: the lesson of a key prerequisite that lost credit, served before the waiting
+  lesson returns (REM.16, REM.17).
+
+## Repetition and flow
+
+- **schedule**: one topic's `reps`, `memory` and `last` for one learner (REP.4, REP.5).
+- **reps**: successful, well-timed repetitions built up; real-valued (REP.4, REP.18).
+- **memory**: estimated recall now, from 0 to 1; halves every interval (REP.9, REP.20).
+- **last**: the time of the latest repetition event (REP.4, REP.21).
+- **interval**: the ideal wait in days, a function of `reps` (REP.8).
+- **day**: 24 hours of real time; times are arguments (repetition terms). Wherever a rule says a
+  day, it means 24 hours; a **local day** is the calendar day for XP display (XP.24, XP.25).
+- **due**: current memory at or below 0.5 (REP.10).
+- **repetition event**: one update of a schedule, with a time, pass or fail, and quality (REP.12,
+  REP.13).
+- **quality** q: the event's 0-to-1 score (REP.12).
+- **raw credit**: the event's signed size before speed and lateness (REP.14).
+- **early discount**: the share of credit a pass loses for coming before due (REP.15, FIRE.23).
+- **decay**: the overdue factor applied to fails (REP.17).
+- **source event**: an explicit event from a lesson, review, quiz or retake answer (FIRE.10).
+- **implicit event**: an event FIRe sends to another topic (FIRE.14, FIRE.21).
+- **receiver**: a topic getting an implicit event; needs a schedule and, for credit, speed at least 1
+  (FIRE.15, FIRE.18).
+- **flow**: implicit credit to encompassed topics on a pass and penalty to encompassing ones on a
+  fail (FIRE.2, FIRE.3, FIRE.9).
+- **knock out**: implicit credit lifts a due topic's memory above 0.5 (FIRE.25); for selection, a
+  task whose predicted pass would do so (SEL.11).
+
+## Selection, reviews, quizzes
+
+- **task**: one unit of work the learner can start: lesson, review, quiz, retake or diagnostic
+  (selection terms; XP terms).
+- **menu**: the tasks offered now; not a queue (SEL.2, SEL.4).
+- **added task**: a task from another area that sits outside the places (SEL.26).
+- **due set**: topics due now (selection terms; REP.10).
+- **predicted outcome**: the state if a task were passed (SEL.10).
+- **gain**: the total rise a task's predicted outcome gives (SEL.12).
+- **covering lesson**: a menu lesson that knocks out a due topic (SEL.14).
+- **backlog**: due topics no menu lesson knocks out (SEL.15).
+- **review stretch**: a backlog spell with fewer than 3 reviews since the last lesson (selection
+  terms; SEL.19).
+- **review**: a task testing one learned topic with no teaching (REV.1).
+- **scheduled review**: a review served because its topic is due (REV.2, SEL.16).
+- **remedial review**: a review served after a plateau (REM.11) or a missed quiz question (REV.27).
+- **answer sequence**: a review's answers in order; the outcome depends on it (REV.15 to REV.17).
+- **quiz / original quiz**: a timed mixed test; an original one is served when due (QUIZ.6, QUIZ.13).
+- **retake**: a second quiz on the same topics with new questions (QUIZ.27).
+- **eligible topic**: a topic that may be on a quiz (QUIZ.10).
+- **score**: share of a quiz's questions right (QUIZ.21).
+- **time per question**: the learner's quiz time allowance per question (QUIZ.17, QUIZ.25).
+- **quiz XP clock**: the 100 XP since the last original quiz and the 30 XP waiting window (QUIZ.6,
+  QUIZ.8, XP.23).
+
+## Placement
+
+- **diagnostic**: one run of the placement exam on one course (PLACE.1, PLACE.5).
+- **scope**: the topics a diagnostic can give evidence about (PLACE.4).
+- **pool**: the topics it may ask about directly (PLACE.6 to PLACE.8).
+- **balance**: per-topic evidence during a diagnostic (PLACE.15 to PLACE.20).
+- **answer weight**: how far one answer moves balances (PLACE.16).
+- **span**: the scope topics one pool topic's answer can move (PLACE.9). Not the lesson "reach".
+- **placed / conditionally placed**: credited with balance at least 1 / between 0 and 1 (PLACE.21).
+- **firm**: a conditional topic that has stopped being conditional (PLACE.30).
+- **lose credit**: a learned topic drops its schedule and is unlearned (PLACE.29, REM.16).
+- **placement evidence vs flow**: balances spread evidence during a diagnostic (PLACE.15 to
+  PLACE.20); flow moves schedules afterwards (FIRE); the diagnostic's credit sends no flow (PLACE.22).
+
+## Speed
+
+- **speed**: learning speed on a topic, at least 0.5; 1 is baseline (SPEED.1, SPEED.16).
+- **accuracy record**: a topic's practice and assessment accuracies (SPEED.6).
+- **assessment answer / practice answer**: an answer in a quiz or retake / in a lesson or review
+  (SPEED.7, QUIZ.34).
+- **starting prediction**: the accuracy a new record starts from (SPEED.13).
+
+## XP
+
+- **XP**: the unit of work, about one minute (XP.1).
+- **nominal XP** (also "base XP"): what a task is worth done well, fixed when offered (XP.4 to
+  XP.8).
+- **award**: the XP a finished task gives; negative for a penalty (XP.3, XP.11).
+- **band**: the performance level that sets the award (XP.10, XP.11).
+- **rushed answer**: a wrong answer under 15 seconds (XP.13).
+- **blown-off task**: a failed task not seriously attempted (XP.14).
+- **run**: consecutive blown-off tasks (XP.15).
+- **ramp**: the softer penalties for a newcomer's first blown-off tasks (XP.16).
+- **daily goal**: a fixed 40 XP shown against a local day (XP.24).
+- **pace**: XP per weekday over 28 local days (XP.25).
+- **completion date**: the estimate for finishing the enrolled course (XP.26).
+- **progress**: share of the enrolled course's topics learned (XP.27).
+- **session seed**: the argument that makes every random draw reproducible (CONT.12, CONT.25,
+  QUIZ.10); time and seed are arguments, never read by the engine.

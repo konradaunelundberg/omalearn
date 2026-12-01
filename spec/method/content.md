@@ -176,8 +176,8 @@ gap: G-CONT.10]
 
 **CONT.30** A course may hold multistep tasks. Each is built on one context and split into
 roughly 8 to 12 questions, each on a different topic and each solvable from that topic's lesson;
-each question is graded right or wrong on its own like any other. When they are served and how
-they are scored is not part of this area. [jm:the-future-of-multistep-tasks-on-math-academy;
+each question is graded right or wrong on its own like any other. A course pack may hold them, but
+they are not served as tasks (CONT.35). [jm:the-future-of-multistep-tasks-on-math-academy;
 book p. 218; book p. 288; book p. 448]
 
 ### Checking and repairing content
@@ -202,6 +202,10 @@ lesson primes the answers rather than teaching. [book p. 458; jm:the-math-academ
 no "I already know this" shortcut, no timed fact drills, no coding questions.
 [jm:the-future-of-proof-based-courses-on-math-academy; jm:the-future-of-math-facts-practice-on-math-academy;
 jm:what-is-the-limiting-factor-to-producing-more-courses-more-quickly]
+
+**CONT.35** Multistep tasks (CONT.30) are not served: no area offers them as a task, and they give
+no repetition events, XP or speed answers. A pack holding them still loads.
+[jm:the-future-of-multistep-tasks-on-math-academy; gap: G-CONT.12]
 
 ## Gaps
 
@@ -255,6 +259,11 @@ criteria. Why: no extra content type, and PLACE.13 already points at that KP. (l
 chosen: missing structure is an error; numeric guidelines are warnings. Why: the engine cannot run a
 KP without a worked example or a question without an answer, but it can run a short bank.
 (listed in decisions.md)
+
+**G-CONT.12** Whether and how multistep tasks are served. Sources: described as a format being
+rolled out, with no rule for when one is served, how it passes or what it credits. Default chosen:
+not served (CONT.35). Why: any serving or scoring rule would be a new mechanism; quizzes already
+give mixed practice across topics. (listed in decisions.md)
 
 ## Tests
 
@@ -317,3 +326,5 @@ KP without a worked example or a question without an answer, but it can run a sh
 - CONT.33: authoring review: after a fix, review and quiz accuracy on the topic are compared with
   before, not only the lesson pass rate.
 - CONT.34: no task offers a "skip, I know this" choice, a timed fact drill, or a coding question.
+- CONT.35: given a pack with a multistep task, then it loads, and no menu over any learner state
+  offers the multistep task.

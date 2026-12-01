@@ -444,7 +444,7 @@ links each point of failure to weak prerequisites); use it only for colour.
 - book pp. 207–214 (Ch. 13 Mastery Learning): only serve lessons whose prerequisites are mastered.
 - book pp. 217–223 (Ch. 14): learning staircase, micro-scaffolding, expertise reversal (worked
   examples fade).
-- book pp. 278–280: lessons micro-interleave inside one task.
+- book pp. 278–280: lessons are blocked practice, one KP at a time; reviews and quizzes micro-interleave, and breadth-first paths macro-interleave across lessons.
 - book p. 435 (and the FAQ post's XP section): failing twice at the same worked example; how often
   referring back to the example affects grading.
 - jm:different-students-need-different-amounts-of-practice, jm:student-bite-size-vs-curriculum-portion-size:

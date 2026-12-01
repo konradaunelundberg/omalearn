@@ -99,8 +99,8 @@ courses (GRAPH.27). [book p. 368–369, 409; jm:the-math-academy-way-faq]
 
 ### Learning speed below 1
 
-**FIRE.18** A receiver whose learning speed (from the `speed` area; 1 when that area gives nothing,
-as in REP.18) is strictly less than 1 gets no implicit credit: the credit it would have received is
+**FIRE.18** A receiver whose learning speed (SPEED.16 to SPEED.18, read as in REP.18) is strictly
+less than 1 gets no implicit credit: the credit it would have received is
 dropped and its schedule is untouched, so its reviews must be done explicitly. A speed of exactly
 1 receives credit as normal. [book p. 263–264; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures; jm:cognitive-science-of-learning-spaced-repetition]
 
@@ -133,7 +133,11 @@ events occur. [gap: G-FIRE.5]
 
 **FIRE.25** A due topic is knocked out when implicit credit lifts its memory above the due
 threshold of REP.10; it is then not due, with no further rule. Credit too small for that leaves the
-topic due but with more `reps`, so the following wait is longer. [book p. 77–79, 405, 413; jm:the-math-academy-way-faq]
+topic due but with more `reps`, so the following wait is longer. A knock-out holds only as long as
+memory stays above the threshold: a credit that lifts a topic just past 0.5 makes it due again
+shortly after (its due time by REP.10 is near the event), so selection meets it again. This agrees
+with the book's case of a small credit that pushes the next review out a little without clearing a
+due one, which concerns a topic already below the threshold. [book p. 77–79, 405, 413; jm:the-math-academy-way-faq]
 
 **FIRE.26** A due topic is never held back waiting for a knock-out (REP.11); it stays due until an
 explicit review or implicit credit clears it. [jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures]

@@ -152,8 +152,9 @@ day. [book p. 309; book p. 387; jm:timescales-for-tracking; gap: G-XP.9]
 is the sum of the positive awards in the span concerned; penalties neither add to nor take from
 it. [book p. 467; jm:math-academy-podcast-9; gap: G-XP.10]
 
-**XP.24** The learner has a daily goal in XP, which the learner (or a parent or teacher) may
-change, and which is 40 XP until changed. A local day's XP is shown against the goal. Meeting or
+**XP.24** The learner has a daily goal of 40 XP, and a local day's XP is shown against it. The
+sources let the learner, a parent or a teacher change the goal; since the goal moves no award and
+no decision, the method needs no setting for it and keeps the one value. Meeting or
 missing the goal changes no award and no teaching decision. [book p. 309; book p. 388;
 book p. 440–441; jm:the-math-academy-way-faq; jm:we-are-working-on-streaks; gap: G-XP.11]
 
@@ -172,8 +173,9 @@ estimate. The date moves with performance and pace, and moves later when conditi
 lost (PLACE.29). [book p. 440; book p. 313–314; jm:the-math-academy-way-faq; gap: G-XP.13]
 
 **XP.27** Course progress is the share of the enrolled course's topics that are learned
-(GRAPH.12). It is never worked out from XP. During ordinary learning it rises only when a lesson
-is passed; a diagnostic sets it, and lost conditional credit (PLACE.29) lowers it. Since reviews
+(GRAPH.12). It is never worked out from XP. It rises when a topic becomes learned, by a lesson
+pass or by a diagnostic, and falls when a topic loses its credit (PLACE.29, REM.16). In ordinary
+learning, with no diagnostic running, this means it rises only on lessons, as the sources say. Since reviews
 grow as more is learned, progress per XP is fast early in a course and slower later.
 [book p. 313–315; gap: G-XP.13]
 
@@ -244,8 +246,9 @@ quizzes later, and blown-off tasks earn nothing towards them either way.
 
 **G-XP.11** The daily goal. Sources: set by the learner, parent or teacher; suggested amounts
 from 15 XP per weekday (minimum) through about 40 (school programme and baseline pace) to 50.
-Default chosen: 40 XP until changed; reaching it has no effect beyond being shown (XP.24). Why:
-40 is the method's baseline pace and its school-programme figure.
+Default chosen: a fixed 40 XP with no setting; reaching it has no effect beyond being shown
+(XP.24). Why: 40 is the method's baseline pace and its school-programme figure, and since the goal
+changes nothing the engine decides, a setting would add a choice with no teaching effect.
 
 **G-XP.12** The window for pace. Sources: XP per weekday on average, "recent" pace for the
 completion date, no length. Default chosen: the last 28 local days, divided by their weekdays
@@ -318,8 +321,8 @@ and inventing streak rules would add a mechanism the sources do not describe.
 - XP.23: given 95 XP of positive awards since the last quiz and then a -10 penalty and a 4-XP
   review, then the quiz clock reads 99 and the quiz becomes due only after the next positive
   award (with enough eligible topics).
-- XP.24: given a new learner, then the daily goal is 40; after it is set to 25, a 30-XP day is
-  shown as met; menus are the same as for a learner with goal 100.
+- XP.24: given any learner, then the daily goal is 40; a 30-XP day is shown as not met and a 45-XP
+  day as met, and the menus that follow are the same in both cases.
 - XP.25: given 800 XP over the last 28 days, then pace is 40; given a learner who began on a
   Monday 3 days ago with 90 XP, then pace is 30; given one who began on a Saturday this weekend
   with 20 XP, then pace is 20.
@@ -328,5 +331,5 @@ and inventing streak rules would add a mechanism the sources do not describe.
   R = 240 uses the factor 2; given D = 0, then no estimate.
 - XP.27: given a course of 100 topics with 30 learned, then progress is 30%; finishing reviews
   leaves it at 30%; passing one lesson makes it 31%; losing conditional credit on 2 topics lowers
-  it.
+  it to 29%; a diagnostic crediting 5 more raises it to 34%.
 - XP.28: given any learner state, then no output holds a league, rank or streak.

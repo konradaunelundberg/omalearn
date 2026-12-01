@@ -84,13 +84,14 @@ GRAPH.20), one per topic, chosen by REM.12. [book p. 75–76; book p. 300–301;
 book p. 435; book p. 467; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures;
 jm:the-math-academy-way-faq]
 
-**REM.12** A key prerequisite gets a remedial review only if it has a schedule (REP.4): topics on
-the mastery floor and topics not learned are skipped. A plateau whose target KP has no key
+**REM.12** A key prerequisite gets a remedial review only if it has a schedule (REP.4) and is not
+on the mastery floor: topics on the floor (even with a schedule kept from an earlier course,
+GRAPH.33) and topics not learned are skipped. A plateau whose target KP has no key
 prerequisite with a schedule brings no reviews and is handled like a first failure (REM.6),
 though a key prerequisite that is not learned still holds the lesson back (REM.15, REM.17).
 [gap: G-REM.4]
 
-**REM.13** A remedial review is put on the menu outside the review places of SEL.4 (SEL.1) and
+**REM.13** A remedial review, from a plateau or from a quiz (REV.27), is put on the menu outside the review places of SEL.4 (SEL.1) and
 stays until finished. If a review of that topic is already on the menu, that review serves as the
 remedial one and no second review is added. If the topic's own review failed less than 24 hours
 earlier (REV.23), the remedial review is added when those 24 hours have passed. [book p. 417;
