@@ -3,7 +3,8 @@ add_executable(core_tests
   core/engine_tests.cpp
   core/yaml_tests.cpp
   core/course_tests.cpp
-  core/runtime_tests.cpp)
+  core/runtime_tests.cpp
+  core/method_graph_tests.cpp)
 target_link_libraries(core_tests PRIVATE omalearn::core)
 target_include_directories(core_tests PRIVATE third_party)
 target_compile_definitions(core_tests PRIVATE

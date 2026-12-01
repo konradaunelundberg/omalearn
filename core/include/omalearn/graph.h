@@ -175,4 +175,52 @@ std::vector<bool> withFoundations(const Graph &graph, const std::vector<int> &st
  */
 LinkRows maxProductClosure(const LinkRows &direct, double cutoff, const LinkRows &pinned = {});
 
+// --- Queries of spec/method/graph.md for the new engine. Sets over the graph are flags by
+// topic index; lists of topics are indices in increasing order.
+
+/**
+ * The learned topics for graph purposes (GRAPH.12): those `credited` (passed, placed or
+ * conditionally placed, as the caller's learner state says) and those on the mastery floor,
+ * which holds `masteryFloor` and every ancestor of it (GRAPH.33).
+ */
+std::vector<bool> learnedTopics(const Graph &graph, const std::vector<bool> &credited, const std::vector<int> &masteryFloor);
+
+/** Every direct prerequisite of `topic` is learned; true for a topic with none (GRAPH.10). */
+bool isReady(const Graph &graph, int topic, const std::vector<bool> &learned);
+
+/** The knowledge frontier: topics not learned and ready (GRAPH.11). */
+std::vector<bool> knowledgeFrontier(const Graph &graph, const std::vector<bool> &learned);
+
+/**
+ * The fewest direct prerequisite links on a path from one topic to the other, in whichever
+ * direction one is an ancestor of the other; 0 for a topic and itself; nothing when neither is
+ * an ancestor of the other (GRAPH.13).
+ */
+std::optional<int> topicDistance(const Graph &graph, int a, int b);
+
+/** The union of the key prerequisites of the topic's knowledge points (GRAPH.19). */
+std::vector<int> topicKeyPrerequisites(const Graph &graph, int topic);
+
+/** The topics of the topic's module, itself included; just itself when it names none (GRAPH.32). */
+std::vector<int> moduleOf(const Graph &graph, int topic);
+
+/** No other topic of its module has it as a direct prerequisite (GRAPH.32). */
+bool isLeaf(const Graph &graph, int topic);
+
+/**
+ * The foundations of a course: ancestors of `course` that are outside it and not on the
+ * mastery floor, which holds `masteryFloor` and every ancestor of it (GRAPH.34, GRAPH.33).
+ */
+std::vector<bool> courseFoundations(const Graph &graph, const std::vector<int> &course, const std::vector<int> &masteryFloor);
+
+/**
+ * The effective weights W (FIRE.6): for each topic A, every B with W(A, B) > 0. An explicit
+ * weight on the pair wins (GRAPH.23); otherwise the strongest product through the topics A has
+ * an explicit weight on (FIRE.7). No cutoff; the learner plays no part (FIRE.8).
+ */
+LinkRows effectiveWeights(const Graph &graph);
+
+/** W(a, b) read from `effectiveWeights`; 0 when the row has no entry. */
+double effectiveWeight(const LinkRows &weights, int a, int b);
+
 } // namespace omalearn

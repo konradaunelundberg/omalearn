@@ -445,4 +445,136 @@ LinkRows maxProductClosure(const LinkRows &direct, double cutoff, const LinkRows
     return rows;
 }
 
+// --- Queries of spec/method/graph.md for the new engine.
+
+std::vector<bool> learnedTopics(const Graph &graph, const std::vector<bool> &credited, const std::vector<int> &masteryFloor)
+{
+    std::vector<bool> learned = withFoundations(graph, masteryFloor); // GRAPH.33
+    for (std::size_t i = 0; i < learned.size() && i < credited.size(); i++)
+        learned[i] = learned[i] || credited[i]; // GRAPH.12
+    return learned;
+}
+
+bool isReady(const Graph &graph, int topic, const std::vector<bool> &learned)
+{
+    // GRAPH.10: all direct prerequisites, not any; key prerequisites add nothing (GRAPH.18).
+    for (const Link &link : graph.prerequisites[std::size_t(topic)])
+        if (!learned[std::size_t(link.topic)])
+            return false;
+    return true;
+}
+
+std::vector<bool> knowledgeFrontier(const Graph &graph, const std::vector<bool> &learned)
+{
+    std::vector<bool> out(graph.topics.size(), false);
+    for (int i = 0; i < graph.size(); i++)
+        out[std::size_t(i)] = !learned[std::size_t(i)] && isReady(graph, i, learned); // GRAPH.11
+    return out;
+}
+
+namespace {
+
+/** Breadth-first over direct prerequisite links, from `from` down to its descendant `to` (GRAPH.13). */
+std::optional<int> linksDown(const Graph &graph, int from, int to)
+{
+    std::vector<int> depth(graph.topics.size(), -1);
+    std::vector<int> layer{from};
+    depth[std::size_t(from)] = 0;
+    for (int d = 0; !layer.empty(); d++) {
+        std::vector<int> next;
+        for (const int t : layer) {
+            if (t == to)
+                return d;
+            for (const Link &link : graph.dependents[std::size_t(t)])
+                if (depth[std::size_t(link.topic)] < 0) {
+                    depth[std::size_t(link.topic)] = d + 1;
+                    next.push_back(link.topic);
+                }
+        }
+        layer = std::move(next);
+    }
+    return std::nullopt;
+}
+
+} // namespace
+
+std::optional<int> topicDistance(const Graph &graph, int a, int b)
+{
+    // GRAPH.9: the links are acyclic, so at most one direction has a path.
+    if (const auto down = linksDown(graph, a, b))
+        return down;
+    return linksDown(graph, b, a);
+}
+
+std::vector<int> topicKeyPrerequisites(const Graph &graph, int topic)
+{
+    std::set<int> keys; // GRAPH.19
+    for (const KnowledgePointDef &kp : graph.topics[std::size_t(topic)].knowledgePoints)
+        for (const TopicId &id : kp.keyPrerequisites)
+            keys.insert(graph.indexOf.at(id));
+    return {keys.begin(), keys.end()};
+}
+
+std::vector<int> moduleOf(const Graph &graph, int topic)
+{
+    // GRAPH.32: a topic that names no module is a module on its own.
+    const std::string &module = graph.topics[std::size_t(topic)].module;
+    if (module.empty())
+        return {topic};
+    std::vector<int> out;
+    for (int i = 0; i < graph.size(); i++)
+        if (graph.topics[std::size_t(i)].module == module)
+            out.push_back(i);
+    return out;
+}
+
+bool isLeaf(const Graph &graph, int topic)
+{
+    const std::string &module = graph.topics[std::size_t(topic)].module;
+    if (module.empty())
+        return true; // GRAPH.32: a module on its own is its own leaf
+    for (const Link &link : graph.dependents[std::size_t(topic)])
+        if (graph.topics[std::size_t(link.topic)].module == module)
+            return false;
+    return true;
+}
+
+std::vector<bool> courseFoundations(const Graph &graph, const std::vector<int> &course, const std::vector<int> &masteryFloor)
+{
+    // GRAPH.34: ancestors of the course, outside it, off the floor (GRAPH.33).
+    std::vector<bool> out = withFoundations(graph, course);
+    const std::vector<bool> floor = withFoundations(graph, masteryFloor);
+    for (std::size_t i = 0; i < out.size(); i++)
+        out[i] = out[i] && !floor[i] && !contains(course, int(i));
+    return out;
+}
+
+LinkRows effectiveWeights(const Graph &graph)
+{
+    // FIRE.6: the explicit weights, from prerequisites that carry one (GRAPH.26) and from
+    // encompassings. Topological order puts every simpler topic below its advanced one.
+    LinkRows explicitWeights;
+    for (const TopicDef &t : graph.topics) {
+        std::vector<Link> row;
+        for (const WeightedLink &l : t.prerequisites)
+            if (l.explicitWeight)
+                row.push_back({graph.indexOf.at(l.topic), l.weight});
+        for (const WeightedLink &l : t.encompasses)
+            row.push_back({graph.indexOf.at(l.topic), l.weight});
+        explicitWeights.push_back(std::move(row));
+    }
+    // Strongest product over paths (FIRE.7), explicit weights pinned (GRAPH.23), no cutoff.
+    LinkRows rows = maxProductClosure(explicitWeights, 0, explicitWeights);
+    for (std::vector<Link> &row : rows)
+        std::erase_if(row, [](const Link &l) { return l.weight <= 0; });
+    return rows;
+}
+
+double effectiveWeight(const LinkRows &weights, int a, int b)
+{
+    const std::vector<Link> &row = weights[std::size_t(a)];
+    const auto it = std::lower_bound(row.begin(), row.end(), b, [](const Link &l, int t) { return l.topic < t; });
+    return it != row.end() && it->topic == b ? it->weight : 0.0;
+}
+
 } // namespace omalearn
