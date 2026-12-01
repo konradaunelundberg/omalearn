@@ -11,8 +11,11 @@ sources; restore any sourced behaviour a gap dropped or narrowed (spec first, th
 One area per job; tick each when audited.
 
 - [x] graph · [x] lessons · [x] repetition · [x] fire · [x] selection · [x] reviews ·
-  [ ] quizzes · [ ] placement · [ ] speed · [ ] remediation · [x] xp · [x] content
+  [x] quizzes · [ ] placement · [ ] speed · [ ] remediation · [x] xp · [x] content
   (start with content, xp: CONT.35 multistep, CONT.40 feedback, XP.24 goal are named examples)
+- [ ] **A1.facts** (S, after the remaining areas) Timed rapid-fire math-facts practice (found by the
+  quizzes audit: podcast 7-1, jm post on math-facts practice) is sourced but specced nowhere: spec it
+  (area file, statements, gaps in decisions.md) and file its I task.
 
 ## Areas
 
@@ -157,9 +160,13 @@ and I5.20 is the simulation.
   remedial reviews and lessons, and credit loss from a failed remedial review. Pure state and
   transitions. Files: new `core/include/omalearn/remediation.h`,
   `core/src/model/remediation.cpp`, tests. Depends on I5.5 and I5.8.
-- [ ] **I5.12** Quizzes (QUIZ.6-36, REV.27): the due rule, the quiz-only menu, topic draw,
+- [ ] **I5.12** Quizzes (QUIZ.6-38, REV.27): the due rule, the quiz-only menu, topic draw,
   clock and expiry, scoring, time-per-question adaptation, remedial reviews and retakes, and
-  per-answer events with conditional loss (QUIZ.33). Pure. Files: new
+  per-answer events with conditional loss (QUIZ.33). A1 audit: eligible topics come from every
+  graph the learner has learned in, skipping a graph whose pack is missing (QUIZ.10, G-QUIZ.6);
+  the draw spreads across modules (QUIZ.37: each pick uniform among topics of the least-used
+  modules, modules of different graphs distinct); confusion marks play no part (QUIZ.38); XP
+  earned in any assessment does not count toward the 100 XP clock (QUIZ.6). Pure. Files: new
   `core/include/omalearn/quiz.h`, `core/src/model/quiz.cpp`, tests. Depends on I5.7, I5.9
   and I5.10.
 - [ ] **I5.13** Selection (SEL.1-26): candidates, predicted outcome, knock-outs, gain,
@@ -306,7 +313,29 @@ and I5.20 is the simulation.
   folders, tests. Early reviews are a third review kind (REV.3): marked early on the menu and in
   the record, run by the ordinary review rules (REV.4-REV.18), priced as early events (REV.21),
   worth 4 XP (XP.6), and a failed one never brings back the lesson (REV.24). Depends on I5.10,
-  I5.13, I5.34. SEL.31 (review period) is out of scope until the quizzes audit defines final exams.
+  I5.13, I5.34. SEL.31 (review period) is I5.38's.
+- [ ] **I5.38** Course exams, review period and practice tests (A1 audit; QUIZ.39-51, SEL.1,
+  SEL.31, REV.27, REP.13, SPEED.7, FIRE.10, XP.7, XP.10, XP.23, XP.27, GRAPH.37, G-QUIZ.15-18,
+  G-SEL.14): the record holds per learner and course the final-exam switch (off), midterm markers
+  (progress values, k/(N+1) for N evenly spaced), spent markers, the optional start window, the
+  review-period start with which course topics have had a passed event since, pending retakes,
+  final passed, practice-test XP since the last one and the latest estimated score; v1 records
+  keep loading. Inputs: change the exam settings (learner, or directing parent/teacher as XP.24),
+  start/answer/finish an assessment. Midterm due when progress first reaches a marker (one at a
+  time, markers passed meanwhile spent); review period (SEL.31: reviews only, early reviews) while
+  the final is on and the course is complete, final due once every course topic has a passed event
+  since the period began (QUIZ.41); exam = one question per module holding an eligible topic,
+  never fewer than a quiz, drawn by QUIZ.37, time = current time per question x count; pass at
+  0.9, misses become remedial reviews, no time recalibration; one optional midterm retake (gone
+  when the next midterm is due), final retaken until passed; passing the final ends the period,
+  completes the course and allows promotion (GRAPH.37). Practice tests: course-pack mark with
+  full question count, time limit and score table (`spec/course-format.md`, QUIZ.47); due every
+  500 XP of other tasks while the course is enrolled, never forced; topics from the course and
+  lower courses, time scaled when fewer topics; no pass or retake; misses become remedial reviews;
+  estimated score (scaled, round half up) shown in place of the progress share, "no estimate yet"
+  before the first. One assessment open at a time; answers are QUIZ.31-35 events; 1.5 XP per
+  question. Screens (`spec/screens.md`), `spec/record-format.md`, both i18n folders, tests.
+  Depends on I5.12, I5.34, I5.36, I5.37.
 
 ## Phase 6: Sweep (I)
 
@@ -421,8 +450,8 @@ A1 fidelity audit outcome (the sources decide; nothing here needs the owner):
 - repetition: early fails are discounted like passes (REP.15-16, G-REP.7); reviews go on in every
   graph after a course switch (REP.7, SEL.8, G-REP.11 reversed); light-to-dark mastery shading in the
   knowledge profile restored (REP.27, G-REP.10); other G-REP rows kept with sourced reasons. Code:
-  I5.5, I5.36. Left for later audits: QUIZ.10 (quizzes limited to the enrolled graph), G-PLACE.2
-  (new diagnostic after long breaks).
+  I5.5, I5.36. Left for later audits: G-PLACE.2 (new diagnostic after long breaks); QUIZ.10
+  settled in the quizzes audit (every graph).
 - fire: only a full encompassing (W = 1) knocks out a due review; partial implicit credit on a due
   topic lengthens later waits but leaves it due (book p. 413; FIRE.25, FIRE.28, G-FIRE.8); every
   explicit event, multistep and retake answers included, sends flow (FIRE.10, G-FIRE.5); G-FIRE.1-7
@@ -439,10 +468,17 @@ A1 fidelity audit outcome (the sources decide; nothing here needs the owner):
   and a retry delay, never a threshold, stop rule, KP weighting or delay length). No source mixes
   confusable topics inside a review (one topic per review, book pp. 279, 413), so that part of the
   selection carry-over goes to quizzes only. Code: I5.37 widened.
-- Still to audit: quizzes, placement, speed, remediation. Carried from selection:
-  quizzes must specify final exams and midterms (SEL.31, GRAPH.37 hold depend on them; synthetic
-  exams spread across modules) and check the `interferesWith` mixing of confusable topics in
-  quizzes; remediation: REM.13 holds a quiz follow-up review 24 hours after a failed review of the
+- quizzes: course exams restored (QUIZ.39-46, G-QUIZ.15-17): optional final exam per course with a
+  reviews-only period before it (SEL.31 now active, G-SEL.14), midterms at progress markers, pass
+  at 90%, misses remediated, final retaken until passed, passing it completes the course and
+  allows promotion; teacher proctoring and scheduling left outside the engine except a start
+  window. SAT-style practice tests restored (QUIZ.47-50, G-QUIZ.18: every 500 XP, estimated
+  score in place of progress). Quizzes draw from every graph (QUIZ.10, G-QUIZ.6 widened) and
+  spread across modules (QUIZ.37); confusion marks play no part in assessments (QUIZ.38,
+  G-QUIZ.14: interleaving wants confusable topics mixed). G-QUIZ.1-5 and 7-13 kept with sourced
+  reasons. Code: I5.12 widened, I5.38 filed. Timed rapid-fire math-facts practice (podcast 7-1,
+  jm) is specced nowhere yet: task A1.facts.
+- Still to audit: placement, speed, remediation. Carried: remediation: REM.13 holds a quiz follow-up review 24 hours after a failed review of the
   same topic although the sources say "immediately" (G-REM.8); speed: throttle
   loosening by accuracy is a plan only; placement: FAQ "clean slate" reset. The
   review-storm concern (REP.20/QUIZ.33/REV.27) goes to the I5.20 simulation.
@@ -482,3 +518,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-01 A1 audit fire: knock-outs need W = 1 and partial credit leaves a due topic due (FIRE.25, new FIRE.28, G-FIRE.8; book p. 413); FIRE.10 covers every REP.13 event (G-FIRE.5 widened); G-FIRE.1-7 kept; SEL.10/11/16 tests and REP.20 aligned; I5.7, I5.13 widened
 - 2026-12-01 A1 audit selection: gravity (SEL.27-28, G-SEL.11 reversed), test-prep mode (SEL.29-30, G-SEL.13), review period before final exams (SEL.31, G-SEL.14, inactive until quizzes audit), non-interference by module/confusion marks over 3 days (SEL.24, G-SEL.10 changed); SEL.14/17/18/22/23/25 widened, GRAPH.37 holds; G-SEL.1-9/12 kept with sourced reasons. I5.37 filed.
 - 2026-12-01 A1 audit reviews: early reviews of test-prep mode and the review period made a third review kind under the same rules (REV.2-4, REV.21, REV.24; G-REV.6-7 widened; glossary, XP.6 aligned); G-REV.1-5/9-11 kept with sourced reasons; no source mixes confusable topics inside a review. I5.37 widened.
+- 2026-12-02 A1 audit quizzes: course exams (QUIZ.39-46, G-QUIZ.15-17; midterms at progress markers, optional final after a reviews-only period, pass 0.9, retakes) and SAT-style practice tests (QUIZ.47-50, G-QUIZ.18) restored, SEL.31 active (G-SEL.14); quizzes draw from every graph (QUIZ.10, G-QUIZ.6) spread across modules (QUIZ.37); confusion marks unused (QUIZ.38, G-QUIZ.14); assessments defined (QUIZ.51) and SEL.1, REV.27, REP.13, SPEED.7, FIRE.10, XP.7/10/23/27, glossary, README aligned; G-QUIZ.1-5/7-13 kept. I5.12 widened, I5.38 filed.

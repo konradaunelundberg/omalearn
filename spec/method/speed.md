@@ -14,7 +14,7 @@ Terms used here:
 
 - **speed**: the learner's learning speed on one topic, a positive real number; 1 is baseline.
 - **accuracy record**: the per-learner, per-topic state that speed is computed from (SPEED.6).
-- **assessment answer**: an answer given in a quiz. **Practice answer**: an answer given in a
+- **assessment answer**: an answer given in a quiz or another assessment (QUIZ.51). **Practice answer**: an answer given in a
   lesson or a review (remedial reviews included).
 - **alpha**: the step of the recency-weighted average, 0.1 (SPEED.8).
 
@@ -49,7 +49,9 @@ plain mean of the two, so that the few quiz answers are not swamped by the many 
 answers. [jm:math-academy-podcast-6-part-3; gap: G-SPEED.3]
 
 **SPEED.7** Answers that count are every graded answer in a lesson, a review (remedial reviews
-included), a multistep (practice answers, CONT.45) or a quiz (original or retake); a quiz question left unanswered counts as a wrong assessment answer.
+included), a multistep (practice answers, CONT.45) or a quiz (original or retake) or other assessment (a course
+exam, its retake or a practice test, QUIZ.51); a question of any of these left unanswered counts as
+a wrong assessment answer.
 Placement (diagnostic) answers do not count, and worked examples are not answers.
 [book p. 370; jm:math-academy-podcast-6-part-3; gap: G-SPEED.3]
 

@@ -143,11 +143,12 @@ jm:the-math-academy-way-faq]
 **REV.26** A failed review on a topic credited only conditionally by placement can remove that
 credit; the rule is PLACE.28 to PLACE.30. [book p. 448; jm:the-math-academy-way-faq]
 
-**REV.27** When a quiz (original or retake) ends, each topic whose question was missed, or left
-unanswered, gets one remedial review; a quiz asks one question per topic (QUIZ.13), so this is one
-review per missed question. A topic that has lost its credit by then (PLACE.28) gets none, since a
+**REV.27** When a quiz (original or retake) or any other assessment (a course exam, its retake or a
+practice test; QUIZ.51) ends, each topic whose question was missed, or left unanswered, gets one
+remedial review; an assessment asks one question per topic (QUIZ.13), so this is one review per
+missed question. A topic that has lost its credit by then (PLACE.28) gets none, since a
 review needs a schedule (REV.1). The review is put on the menu as REM.13 says for remedial reviews.
-[book p. 300, 405; jm:the-math-academy-way-faq]
+[book p. 300, 400, 405; jm:the-math-academy-way-faq; jm:math-academy-podcast-6-part-3]
 
 ## Gaps
 

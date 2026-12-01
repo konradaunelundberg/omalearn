@@ -7,12 +7,13 @@ how the quality of a finished task scales its award, penalties for blowing off a
 newcomer ramp, the learner's XP totals per day, the daily goal, pace, the estimated completion
 date, course progress and the weekly leagues. Pass and fail of each task are owned by its own area (`lessons`,
 `reviews`, `quizzes`, `placement`); what happens after a failure is `remediation`; the XP
-clocks that make a quiz due are `quizzes` (QUIZ.6, QUIZ.8); the share of lessons is `selection`.
+clocks that make a quiz or a practice test due are `quizzes` (QUIZ.6, QUIZ.8, QUIZ.48); the share of lessons is `selection`.
 
 Terms used here:
 
 - **Task**: a lesson attempt, a review (scheduled or remedial, including a review after a quiz),
-  a quiz (original or retake), or a diagnostic.
+  a quiz (original or retake), another assessment (a course exam, its retake or a practice test;
+  QUIZ.51), or a diagnostic.
 - **Finished**: a task has ended with an outcome under its area's rules: a lesson attempt passed
   or failed (LES.16, LES.18), a review passed or failed (REV.16, REV.17), a quiz ended (QUIZ.22,
   QUIZ.23), a diagnostic ended (PLACE.12). An unfinished task (LES.22, REV.22, PLACE.33) is not.
@@ -61,7 +62,8 @@ review after a quiz and an early review (REV.3, REV.4, REV.27). [jm:individualiz
 **XP.7** A quiz's nominal XP is 1.5 per question, rounded to the nearest whole number with halves
 rounded up: 15 for a 10-question quiz (QUIZ.14), 8 for 5 questions. A retake (QUIZ.27) is worth
 the same as an original quiz of the same length. It does not change when the time per question
-is recalibrated (QUIZ.25). [book p. 223; book p. 467; gap: G-XP.1]
+is recalibrated (QUIZ.25). Course exams, their retakes and practice tests are priced the same way,
+1.5 per question asked: a 14-question midterm is worth 21. [book p. 223; book p. 467; gap: G-XP.1]
 
 **XP.8** A diagnostic gives 1 XP per question asked, an "I don't know" answer (PLACE.14)
 included, awarded in one amount when the diagnostic ends. Quality bands (XP.10) and penalties
@@ -82,8 +84,9 @@ wrong answers alone, taking the first that applies: (1) blown off (XP.14): penal
 with no wrong answer: bonus; (3) passed with exactly 1 wrong answer: full; (4) passed with 2 or
 more wrong answers: most; (5) failed with at least half of its answers right: a little; (6) failed
 otherwise: zero. For a quiz, a question left unanswered when the time ran out counts as a wrong
-answer here. Pass and fail are those of the task's own area (LES.16, LES.18, REV.16, REV.17,
-QUIZ.24). [book p. 311; jm:math-academy-podcast-2; jm:math-academy-podcast-6-part-3; gap: G-XP.3]
+answer here, and the same holds for every other assessment (QUIZ.51). Pass and fail are those of
+the task's own area (LES.16, LES.18, REV.16, REV.17, QUIZ.24, QUIZ.44); a practice test, which has no
+pass or fail (QUIZ.50), counts here as passed at a score of at least 0.8, the quiz line. [book p. 311; jm:math-academy-podcast-2; jm:math-academy-podcast-6-part-3; gap: G-XP.3]
 
 **XP.11** The award for each band, as a share of the nominal XP n, rounded to the nearest whole
 number with halves rounded up: bonus 1.5 n, full n, most 0.75 n, a little 0.25 n, zero 0. So a
@@ -151,7 +154,8 @@ lesson in 10. [book p. 431–432; book p. 434–435; jm:the-math-academy-way-faq
 and has no floor. A local day's XP is the sum of the awards of the tasks finished on that local
 day. [book p. 309; book p. 387; jm:timescales-for-tracking; gap: G-XP.9]
 
-**XP.23** XP counted by other areas as a clock (the 100 XP of QUIZ.6 and the 30 XP of QUIZ.8)
+**XP.23** XP counted by other areas as a clock (the 100 XP of QUIZ.6, the 30 XP of QUIZ.8 and the
+500 XP of QUIZ.48)
 is the sum of the positive awards in the span concerned; penalties neither add to nor take from
 it. [book p. 467; jm:math-academy-podcast-9; gap: G-XP.10]
 
@@ -183,8 +187,10 @@ lost (PLACE.29). [book p. 440; book p. 313–314; jm:the-math-academy-way-faq; g
 pass or by a diagnostic, and falls when a topic loses its credit (PLACE.29, REM.16). In ordinary
 learning, with no diagnostic running, this means it rises only on lessons, as the sources say,
 and on passing a required multistep. Since reviews
-grow as more is learned, progress per XP is fast early in a course and slower later.
-[book p. 313–315; gap: G-XP.13]
+grow as more is learned, progress per XP is fast early in a course and slower later. A course with
+practice tests shows the learner its estimated score in place of this share (QUIZ.50); the share
+still decides completion and midterm markers (GRAPH.37, QUIZ.40).
+[book p. 313–315; jm:math-academy-podcast-7-part-1; gap: G-XP.13]
 
 **XP.28** There are no streaks: the sources describe them only as planned, with no rules for
 what counts or how one is kept. [book p. 499; jm:we-are-working-on-streaks;
@@ -227,7 +233,8 @@ from the task's size: lesson 4 per KP, review 4, quiz 1.5 per question; no per-l
 per-topic calibration and no dependence on time taken (XP.4 to XP.7, XP.20). Why: a single
 learner gives no population to calibrate on; these sizes match the described question counts
 at about a minute per question plus a worked example per KP, and give the illustrated quiz
-length.
+length. A1 audit (quizzes): course exams and practice tests take the quiz price per question,
+being built the same way; no source prices them.
 
 **G-XP.2** Whether the diagnostic earns XP. Sources are silent. Default chosen: 1 XP per question
 asked, "I don't know" included, no bands, no penalty, awarded at the end (XP.8). Why: the
@@ -346,14 +353,17 @@ count.
 - XP.6: given a scheduled review, a remedial review and a review after a quiz, then each has
   nominal 4.
 - XP.7: given quizzes of 10, 7 and 5 questions, then nominals are 15, 11 and 8; after the time per
-  question moves from 90 to 80 seconds, a 10-question quiz is still 15.
+  question moves from 90 to 80 seconds, a 10-question quiz is still 15. A 14-question midterm is
+  21 and a 44-question practice test 66.
 - XP.8: given a diagnostic of 12 questions with 4 "I don't know" answers and some fast wrong
   answers, when it ends, then exactly 12 XP is added; while paused after 6 questions, 0 is added.
 - XP.9: given the five non-penalty bands, then their awards are strictly decreasing from bonus
   to zero.
 - XP.10: given a 3-KP lesson passed with answers RR, RR, RR, then band bonus; RR, WRR, RR then
   full; WRR, WRR, RR then most; RR, RR, RWWWW (failed, 5 of 9 right) then a little; WWWW then
-  zero; a 10-question quiz timed out with 9 answered, all right, then full.
+  zero; a 10-question quiz timed out with 9 answered, all right, then full; a 20-question final with
+  17 right (failed, QUIZ.44) then a little; a 44-question practice test with 36 right then most, with
+  30 right a little.
 - XP.11: given a 12-XP lesson in each band, then 18, 12, 9, 3, 0; a 4-XP review gives 6, 4, 3, 1,
   0; a 15-XP quiz 23, 15, 11, 4, 0.
 - XP.12: given two learners who pass the same lesson, one with bonus and one with "most", then
@@ -398,7 +408,8 @@ count.
   R = 240 uses the factor 2; given D = 0, then no estimate.
 - XP.27: given a course of 100 topics with 30 learned, then progress is 30%; finishing reviews
   leaves it at 30%; passing one lesson makes it 31%; losing conditional credit on 2 topics lowers
-  it to 29%; a diagnostic crediting 5 more raises it to 34%.
+  it to 29%; a diagnostic crediting 5 more raises it to 34%. In a course with practice tests the
+  learner sees the latest estimated score instead, while completion still follows the share.
 - XP.28: given any learner state, then no output holds a streak.
 - XP.29: given a new learner, then they take part; after opting out in tier 3, they are on no
   leaderboard; after opting back in, they are in tier 3.

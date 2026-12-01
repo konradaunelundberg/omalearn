@@ -56,6 +56,12 @@ Record, per learner:
 - Quizzes: an open quiz with its start time, topics, questions and answers (QUIZ.18, QUIZ.23); the
   learner's time per question (QUIZ.25); the XP since the last original quiz and since a due quiz
   was added (QUIZ.6, QUIZ.8); a pending retake (QUIZ.27, QUIZ.28).
+- Course exams and practice tests, per course: the final exam switch and the midterm markers, with
+  which markers are spent (QUIZ.39, QUIZ.40); when the review period began and which course topics
+  have had a passed event since (QUIZ.41); a due exam with its start window (QUIZ.43); pending
+  midterm and final retakes (QUIZ.45); whether the final is passed (QUIZ.46); the XP since the last
+  practice test and the latest estimated score (QUIZ.48, QUIZ.50). Open assessments of every kind
+  are kept like an open quiz (QUIZ.51).
 - Diagnostics: every answer with its time and "I don't know" (PLACE.16), asked topics, paused
   state (PLACE.33), and whether a course has had one (PLACE.5).
 - Speed: two accuracies per topic (SPEED.6).
@@ -80,7 +86,9 @@ topic of the graph (GRAPH.35), the mastery floor (GRAPH.33), modules
 formats with select questions' drop-down blanks (CONT.22, CONT.42), typed answers with no value
 (CONT.26), optional wrong-answer notes per foreseen wrong answer (CONT.41); no separate diagnostic
 question (CONT.29); multistep tasks in course order, each a context and ordered questions linked to
-one topic each, with their own answers and solutions (CONT.30, CONT.35). Format 1 only: a
+one topic each, with their own answers and solutions (CONT.30, CONT.35); per course, an optional
+practice-test mark with the full number of questions, the time limit and the score table
+(QUIZ.47). Format 1 only: a
 not-to-be-reordered mark on options (CONT.25) and a number tolerance (CONT.48).
 
 Contradictions with `spec/lesson-style.md`, resolved in I5.1 (kept as a record):

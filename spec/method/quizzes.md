@@ -4,11 +4,13 @@
 
 Scope: the quiz task: when a quiz is offered, which topics and questions it holds, its time
 limit and conditions, how it is scored, what follows it (remedial reviews and a retake), and what
-its answers feed. How a remedial review runs is `reviews` (REV); how a quiz answer moves a
+its answers feed; and the other timed assessments built the same way: course exams (midterms and
+finals) and the practice tests of a test-prep course. How a remedial review runs is `reviews` (REV); how a quiz answer moves a
 schedule is `repetition` (REP); implicit credit from quiz answers is `fire`; the menu the quiz is
 added to is `selection`; conditional placement credit is `placement`; how quiz accuracy shapes the
-learning speed is `speed`; the XP a quiz is worth is `xp`. Reporting of quiz results to parents or
-authors is outside the engine.
+learning speed is `speed`; the XP a quiz is worth is `xp`; the review period before a final exam is
+`selection` (SEL.31). Reporting of results to parents or authors, and the supervision of an exam
+sitting, are outside the engine.
 
 Terms used here:
 
@@ -21,6 +23,9 @@ Terms used here:
 - **Time per question**: the learner's current time allowance for one quiz question (QUIZ.17);
   a quiz's time limit is this allowance times its number of questions.
 - **XP**: the work measure of the `xp` area; about one minute of focused work per XP.
+- **Course exam**: a midterm or a final exam of one course for one learner (QUIZ.39).
+- **Practice test**: a timed test that imitates an outside exam, in a course marked for it (QUIZ.47).
+- **Assessment**: a quiz, a retake, a course exam or its retake, or a practice test (QUIZ.51).
 
 ## Statements
 
@@ -45,9 +50,9 @@ under quiz conditions. [jm:math-academy-podcast-7-part-1; book p. 223]
 ### When a quiz is offered
 
 **QUIZ.6** An original quiz becomes due when both hold: the learner has earned at least 100 XP
-outside quizzes and retakes since the last original quiz ended (or since they began learning, if
+outside assessments since the last original quiz ended (or since they began learning, if
 they have had none), counted as XP.23 says, and at least 5 topics are eligible (QUIZ.10). XP from
-a diagnostic counts toward the 100; XP from quizzes and retakes does not. No quiz becomes due while
+a diagnostic counts toward the 100; XP from any assessment (QUIZ.51) does not. No quiz becomes due while
 another original quiz is on the menu or in progress. [book p. 223, 287, 467; jm:why-not-just-learn-from-a-textbook; jm:8-failure-modes-to-watch-out-for-in-math-learning-resources; gap: G-QUIZ.1]
 
 **QUIZ.7** A due quiz is added to the menu at once, outside the lesson and review places of
@@ -64,9 +69,10 @@ advises starting a quiz only when there is time to finish it. [book p. 467; jm:t
 
 ### Which topics and questions
 
-**QUIZ.10** A topic is eligible for a quiz when it has a schedule (REP.5), from any course of the
-enrolled course's graph (REP.7), is not on the mastery floor of the enrolled course (GRAPH.33), and got its
-schedule at least 24 hours before the quiz is started. [book p. 293, 403, 415; jm:the-math-academy-way-faq; jm:frequent-low-stakes-quizzes-are-such-a-powerful-learning-tool; gap: G-QUIZ.6]
+**QUIZ.10** A topic is eligible for a quiz when it has a schedule (REP.5), from any course the
+learner has learned in, in the enrolled course's graph or in another one whose course pack is
+present (REP.7, SEL.8), is not on the mastery floor of the enrolled course (GRAPH.33), and got its
+schedule at least 24 hours before the quiz is started. [book p. 293, 403, 409, 415; jm:the-math-academy-way-faq; jm:frequent-low-stakes-quizzes-are-such-a-powerful-learning-tool; gap: G-QUIZ.6]
 
 **QUIZ.11** A topic does not need an explicit review before it can appear on a quiz; implicit
 credit from lessons is enough. [book p. 278–279; jm:cognitive-science-of-learning-interleaving]
@@ -78,8 +84,8 @@ limited to topics learned since the previous quiz. [book p. 288, 403; jm:the-mat
 distinct topics. [book p. 448; jm:the-math-academy-way-faq]
 
 **QUIZ.14** A quiz has 10 questions, or one per eligible topic when fewer than 10 are eligible.
-Its topics are drawn from the eligible topics uniformly at random without repetition, using the
-session seed, when the quiz is started. [book p. 223, 288; jm:math-academy-podcast-6-part-3; gap: G-QUIZ.3; gap: G-QUIZ.6]
+Its topics are drawn from the eligible topics by QUIZ.37, using the session seed, when the quiz is
+started. [book p. 223, 288; jm:math-academy-podcast-6-part-3; gap: G-QUIZ.3; gap: G-QUIZ.6]
 
 **QUIZ.15** The question for a topic comes from that topic's own lesson question banks, so it is
 like the lesson's questions but not one of them: one of the topic's KPs is picked with the session
@@ -172,6 +178,99 @@ quiz results across many learners is not available to the engine. [book p. 410; 
 **QUIZ.36** A quiz is not a review for `selection`'s count of reviews since the last lesson
 (SEL.19). [book p. 406]
 
+### Spreading the topics of an assessment
+
+**QUIZ.37** The topics of an assessment are drawn one at a time with the session seed. Each draw
+is uniform over the topics still available to it (for a quiz, the eligible topics of QUIZ.10 not
+yet drawn) whose module (GRAPH.32) has so far been used by the fewest of this assessment's topics;
+modules of different graphs are different modules. So no two questions share a module while some
+available topic lies in an unused module, and a topic's age plays no part. [book p. 223, 288, 403; jm:the-math-academy-way-faq; jm:math-academy-podcast-6-part-3; gap: G-QUIZ.6]
+
+**QUIZ.38** Marks that two topics are easily confused (SEL.24) play no part in drawing an
+assessment's topics: confusable topics may come in the same assessment, where telling them apart
+is part of what is practised. [book p. 247–250, 288, 473–474; jm:cognitive-science-of-learning-interleaving; gap: G-QUIZ.14]
+
+### Course exams: midterms and finals
+
+**QUIZ.39** Any course can have course exams for a learner: midterms and a final exam, built from
+the course's own questions by the rules of this area, not written separately. Two settings per
+learner and course decide which: the final exam, off until switched on, and a list of midterm
+markers, course progress values (XP.27) above 0 and below 1, empty until set. The learner can
+change them, and so can a parent or teacher who directs the learner's work, as for the daily goal
+(XP.24). N evenly spaced midterms are the markers 1/(N+1), 2/(N+1), ..., N/(N+1). [jm:math-academy-podcast-1; jm:math-academy-podcast-9; jm:math-academy-podcast-6-part-3; gap: G-QUIZ.15]
+
+**QUIZ.40** When the enrolled course's progress (XP.27) first reaches a midterm marker set before
+that moment, a midterm becomes due and is added to the menu (SEL.26), showing its number of
+questions and time limit but never its topics. Markers reached together give one midterm, and no
+midterm becomes due while another midterm of the same course is on the menu or in progress; a
+marker reached meanwhile is spent. [jm:math-academy-podcast-9; gap: G-QUIZ.15]
+
+**QUIZ.41** While a course is in its review period (SEL.31), its final exam becomes due, and is
+added to the menu like a midterm, once every topic of the course has had a passed repetition
+event, explicit or implicit (REP.13), since the review period began. [jm:math-academy-podcast-6-part-3; jm:math-academy-podcast-1; gap: G-QUIZ.16]
+
+**QUIZ.42** A course exam asks one question on each of its topics (QUIZ.13), drawn by QUIZ.37 from
+the eligible topics (QUIZ.10) that belong to the course, when it is started; the question for each
+comes by QUIZ.15. It has one question per module of the course holding an eligible topic, but never
+fewer than a quiz would have from the same topics (QUIZ.14). Its time limit is the learner's
+current time per question (QUIZ.17) times its number of questions. [jm:math-academy-podcast-1; jm:math-academy-podcast-6-part-3; gap: G-QUIZ.17]
+
+**QUIZ.43** A due course exam waits on the menu until the learner starts it; the menu is never
+reduced to it (QUIZ.8 is for quizzes only), and other tasks go on as usual. Whoever may change the
+exam settings (QUIZ.39) may give a due exam a start window, a time from which and a time until
+which it can be started; outside the window it is shown but cannot be started, and with no window it
+can be started at any time. Once started, it runs under QUIZ.16 to QUIZ.23 like a quiz.
+[jm:math-academy-podcast-1; jm:math-academy-podcast-9; gap: G-QUIZ.15]
+
+**QUIZ.44** A course exam passes when its score (QUIZ.21) is at least 0.9. Its missed questions get
+remedial reviews (QUIZ.26). It does not change the time per question (QUIZ.25). [jm:math-academy-podcast-6-part-3; gap: G-QUIZ.17]
+
+**QUIZ.45** A failed midterm earns one retake by QUIZ.27, QUIZ.28 and QUIZ.30; it is an offer, never
+the only task on the menu, and is removed when the course's next midterm becomes due. A failed final
+exam earns a retake by QUIZ.27 and QUIZ.28, and every failed final retake earns another the same
+way, until a final is passed; a final retake stays on the menu until it is taken. [jm:math-academy-podcast-6-part-3; jm:math-academy-podcast-1; gap: G-QUIZ.17]
+
+**QUIZ.46** Passing the final exam, original or retake, ends the course's review period, so the
+course is complete and promotion follows (GRAPH.37). Switching the final exam off ends a review
+period at once; switching it on for a course already complete starts one (SEL.31). Midterms change
+nothing in selection. [jm:math-academy-podcast-6-part-3; gap: G-QUIZ.16]
+
+### Practice tests
+
+**QUIZ.47** A course may be marked by its author as having practice tests that imitate an outside
+exam. The mark gives the full test's number of questions, its time limit, and a score table that
+turns a number right out of the full number into an estimated score on that exam.
+[jm:math-academy-podcast-7-part-1; jm:math-academy-podcast-6-part-3; jm:the-math-academy-way-faq; gap: G-QUIZ.18]
+
+**QUIZ.48** While a course with practice tests is the enrolled course, a practice test becomes due
+each time the learner has earned 500 XP (XP.23) on tasks other than practice tests since the last
+practice test of that course ended, or since the course last became the enrolled course if none
+has ended since. It is added to the menu and waits there until started, the menu never being
+reduced to it; no practice test becomes due while another is on the menu or in progress.
+[jm:the-math-academy-way-faq; gap: G-QUIZ.18]
+
+**QUIZ.49** A practice test asks one question on each of its topics (QUIZ.13), drawn by QUIZ.37
+from the eligible topics (QUIZ.10) of the course and of its lower courses (GRAPH.39), so its
+questions spread over the modules; questions come by QUIZ.15. It has the marked number of questions,
+or one per available topic when fewer are available, and then its time limit is the marked one
+scaled by the same fraction. It runs under QUIZ.16 to QUIZ.23, and neither uses nor changes the time
+per question. [jm:math-academy-podcast-6-part-3; jm:math-academy-podcast-7-part-1; gap: G-QUIZ.18]
+
+**QUIZ.50** A practice test has no pass or fail and no retake. Its missed questions get remedial
+reviews (QUIZ.26). Its estimated score is the table value for its number right, first scaled to the
+full number of questions and rounded to the nearest whole number, halves up, when the test was
+shorter. While the course is enrolled, the latest estimated score is shown in place of the
+course's progress share (XP.27), and before the first practice test the place says there is no
+estimate yet. [jm:math-academy-podcast-7-part-1; jm:math-academy-podcast-6-part-3; book p. 400; gap: G-QUIZ.18]
+
+### What every assessment shares
+
+**QUIZ.51** Quizzes, retakes, course exams and their retakes, and practice tests are the
+assessments. The answers of every assessment feed the learner's state as quiz answers do (QUIZ.31 to
+QUIZ.35): one repetition event per question, flow through the graph, loss of conditional credit,
+and assessment answers for `speed`. None of them counts as a review for SEL.19 (QUIZ.36), and only
+one assessment is in progress at a time. Their XP is given by XP.7. [book p. 288, 400; jm:math-academy-podcast-6-part-3; gap: G-QUIZ.17]
+
 ## Gaps
 
 **G-QUIZ.1** What makes a quiz due. Sources: quick and frequent, an illustrative "15 minutes every
@@ -181,51 +280,64 @@ since the last original quiz, once at least 5 topics are eligible; one original 
 time (QUIZ.6, QUIZ.7). Why: at a typical 50 XP a day this is one quiz every couple of days, about
 an eighth of study time; counting XP rather than days keeps the share fixed whatever the learner's
 pace; 5 topics is the least that makes a mixed quiz. Diagnostic XP counts, since a diagnostic is
-work outside quizzes; quiz and retake XP do not, so quizzes never make more quizzes.
+work outside quizzes; XP from quizzes, retakes and the other assessments (A1 audit: course exams
+and practice tests added) does not, so tests never make more quizzes. A1 audit: kept; the sources
+still give only "quick, frequent", the illustrative 15 minutes every couple of days and XP-counted
+cadences (the 30 XP window, practice tests every 500 XP); "a speed bump when you need them"
+(podcast 7-1) names no trigger.
 
 **G-QUIZ.2** What happens when the 30 XP window runs out. Sources give the window and say the quiz
 has to be taken. Default chosen: after 30 XP on other tasks, the menu offers only the quiz
 (QUIZ.8). Why: the simplest reading of a deadline counted in XP; the quiz never expires, so
-nothing is lost.
+nothing is lost. A1 audit: kept; the window is the only number and no source says what ends it.
 
 **G-QUIZ.3** Number of questions. Only an illustration of 7 to 12 questions in 15 minutes.
 Default chosen: 10, or fewer when fewer topics are eligible (QUIZ.14). Why: the middle of the
-illustration; with QUIZ.17 it gives the illustrated 15 minutes.
+illustration; with QUIZ.17 it gives the illustrated 15 minutes. A1 audit: kept; no other count found.
 
 **G-QUIZ.4** The time limit and its shape. Sources: one clock for the whole quiz (an interrupted
 quiz is ended); illustration of 15 minutes; per-question limits are described only for a
 separate facts-practice feature. Default chosen: 90 seconds per question at the start, one clock
 for the quiz (QUIZ.17). Why: 15 minutes for 10 questions; scaling with length keeps short quizzes
-equally timed.
+equally timed. A1 audit: kept; only the math-facts feature times single questions.
 
 **G-QUIZ.5** How quizzes are made tougher. Sources: difficulty is calibrated toward 80 to 85
 percent, tougher after doing well; a properly calibrated time constraint; mechanism not given.
 Default chosen: the time per question moves 10 seconds after each original quiz, down above 0.85
 and up below 0.8, within 60 to 120 seconds (QUIZ.25). Why: time is the only quiz condition the
 sources tie to calibration; the band is the stated target; changing topic or question choice would
-need a difficulty measure the sources do not give for a single learner.
+need a difficulty measure the sources do not give for a single learner. A1 audit: kept; podcast 6-3 says
+accuracy shapes "what kind of quizzes to give" without a mechanism.
 
-**G-QUIZ.6** Which topics. Sources: all learned topics, after the lesson is passed, broad mix,
-older topics matter, practised enough to expect automaticity, some forgetting set in. Default
-chosen: every scheduled topic off the mastery floor whose schedule began at least 24 hours before,
-drawn uniformly with the seed (QUIZ.10, QUIZ.14). Why: uniform draw is the simplest broad mix and
-keeps old topics in; 24 hours keep out topics learned in the same sitting, matching the shortest
-interval (REP.8).
+**G-QUIZ.6** Which topics (A1 audit: widened and changed). Sources: all topics the learner has
+learned "on the system", not only recent ones, after the lesson is passed, a wide variety and broad
+mix, older topics matter, practised enough to expect automaticity, some forgetting set in; for
+generated exams the founders count two questions from one module as too close and spread them out
+(podcast 6-3). Default chosen: every scheduled topic of every graph the learner has learned in
+(the audit lifted a limit to the enrolled course's graph, which the sources never set and which
+REP.7 and SEL.8 no longer have for reviews), off the enrolled course's mastery floor, whose schedule
+began at least 24 hours before; drawn with the seed, each draw uniform among the topics whose module
+is least used so far (QUIZ.10, QUIZ.14, QUIZ.37). Why: "on the system" covers every course;
+spreading over modules is the one spread rule the sources apply to generated tests and the plainest
+reading of "wide variety", and within that the draw stays uniform, so old topics count as much as
+new; 24 hours keep out topics learned in the same sitting, matching the shortest interval (REP.8).
 
 **G-QUIZ.7** Which question within a topic. Sources: similar to lesson questions, not the same;
 retakes use new ones. Default chosen: a KP picked with the seed, question by the review rules
-(QUIZ.15). Why: reuses REV.5 to REV.7; no source ranks KPs for quizzes.
+(QUIZ.15). Why: reuses REV.5 to REV.7; no source ranks KPs for quizzes. A1 audit: kept.
 
 **G-QUIZ.8** Order, skipping and feedback inside a quiz. Sources: no "I don't know" button; quizzes
 in the research cited give feedback; a tutor goes over the quiz afterwards. Default chosen: one
 question at a time, no skipping or going back, results and solutions only at the end (QUIZ.19,
 QUIZ.20). Why: simplest flow without a skip; feedback at the end keeps test conditions and still
-corrects every mistake before the follow-up reviews.
+corrects every mistake before the follow-up reviews. A1 audit: kept; the sources speak of quizzes
+followed by corrective feedback and a tutor going over them, never of feedback inside a quiz.
 
 **G-QUIZ.9** The score and the line for "did well". Sources: right or wrong per question, a quiz
 can pass overall, a retake after less than well, target 80 to 85 percent. Default chosen: score
 = fraction right; pass at 0.8 or more (QUIZ.21, QUIZ.24). Why: the bottom of the target band;
-performing within the target is doing well.
+performing within the target is doing well. A1 audit: kept for quizzes; the 90% of podcast 6-3 is
+said of the final exam only (QUIZ.44).
 
 **G-QUIZ.10** Retake scope, timing and limits. Sources: retake after the follow-up reviews, with
 different questions of the same types, as an opportunity; failed tasks are retried after a delay
@@ -234,22 +346,82 @@ after all follow-up reviews are finished and 24 hours have passed; optional, dro
 quiz is due; never a second retake; no effect on calibration (QUIZ.25, QUIZ.27 to QUIZ.30). Why:
 "retake the quiz" means the same quiz; the 1-day delay matches failed lessons and reviews
 (G-REV.5); one retake is what the sources describe; a retake right after reviews would bias
-calibration.
+calibration. A1 audit: kept; "different problems of the same types" (2026) still means the same
+quiz with new questions.
 
 **G-QUIZ.11** How a quiz answer moves a schedule. Sources: broad assessments advance spaced
 repetition; quiz answers are explicit events. Default chosen: one event per question, pass = right,
 quality 1 or 0 (QUIZ.31). Why: REP.12 defines quality as the fraction right of the event's
-questions, and each quiz question is the only question on its topic.
+questions, and each quiz question is the only question on its topic. A1 audit: kept.
 
 **G-QUIZ.12** An interrupted quiz. Sources: the quiz was found completed with unanswered questions
 wrong, and no do-over is given; elsewhere a low score earns a retake. Default chosen: the clock
 runs in real time and the quiz is ended at its limit; the normal retake rule applies (QUIZ.18,
 QUIZ.23). Why: matches the reported behaviour; the no-do-over answer refuses a fresh attempt on
-request, not the retake every low score earns.
+request, not the retake every low score earns. A1 audit: kept; the same FAQ (p. 404) promises a
+retake after the follow-up reviews, and the 2024 post already had it.
 
 **G-QUIZ.13** Topic difficulty from quiz results across all learners. The book uses it to set
 first intervals; the engine has one learner. Default chosen: not used (QUIZ.35). Why: no population
-exists; the `speed` area owns topic difficulty.
+exists; the `speed` area owns topic difficulty. A1 audit: kept.
+
+**G-QUIZ.14** Confusable topics in an assessment (A1 audit: added). Sources: non-interference
+keeps related material apart while it is being learned (book pp. 247–250, 321) and is applied to
+lessons (SEL.24); interleaving on reviews and assessments mixes topics so the learner learns to
+match each problem with its technique, similar-looking problems included (book p. 288, glossary
+pp. 473–474); no source keeps confusable topics out of one quiz. Default chosen: confusion marks
+play no part in the draw (QUIZ.38); module spread (QUIZ.37) still applies. Why: keeping them apart
+would remove the discrimination practice the sources want from mixed tests.
+
+**G-QUIZ.15** Course exam settings, midterm timing and scheduling (A1 audit: added). Sources:
+Math Academy has midterms and finals generated like quizzes, with retakes; taken where a school
+wants them and not yet on for everyone; a learner cannot yet ask for one from the screen; midterms
+first came N evenly spaced per learner, then at progress markers chosen for the class (a 50% mark,
+fine to take at 53%); unlike quizzes they have no 30 XP window but are scheduled by the teacher into
+class time, a start date and a class period (podcasts 1, 6-3, 9). Default chosen: per learner and
+course, a final exam switch (off) and midterm markers (none), changed by the learner or the adult
+directing the work as for the daily goal; a midterm due when progress first reaches a marker; one
+midterm at a time; an optional start window; exams wait without being forced (QUIZ.39, QUIZ.40,
+QUIZ.43). Why: the settings are the closest single-learner form of "if you're taking a final exam"
+and of school-chosen markers; N evenly spaced is one way to fill the markers; the start window is the
+teacher's scheduling reduced to what the engine can check (when it may start); supervision of the
+sitting stays outside.
+
+**G-QUIZ.16** When the final exam is offered (A1 audit: added). Sources: a pure review period after
+the instruction phase, then the final; how much review is needed was an open question for the
+founders; one learner's remaining review period was read from data as about 170 XP, four or five days,
+so it varies by learner (podcasts 1, 6-3). Default chosen: the final becomes due once every course
+topic has had a passed explicit or implicit repetition event since the period began (QUIZ.41);
+passing it ends the period (QUIZ.46). Why: no length is given; a review of the whole course before a
+whole-course exam is the literal reading of "pure review period", it is met by the period's own early
+reviews (SEL.30) lowest memory first, and its length then depends on the course and the learner, as
+the sources' example shows.
+
+**G-QUIZ.17** Course exam length, pass line, retakes and effects (A1 audit: added). Sources:
+generated like quizzes, with retakes; below about 90% on the final means remediation on the misses
+and then the final again; midterms and finals help set the pace; questions too close in one module
+should be spread. Default chosen: one question per course module with an eligible topic, never fewer
+than a quiz; the quiz time per question; pass at 0.9 for midterms and finals; misses get remedial
+reviews; a failed midterm gets one optional retake, a failed final gets retakes until one passes;
+answers count as quiz answers; no recalibration; quiz XP per question (QUIZ.42, QUIZ.44, QUIZ.45,
+QUIZ.51, XP.7). Why: one question per module covers the whole course without a new number and is
+the module spread taken to its end; 0.9 is the one exam number given, used for midterms too since
+they are built the same way; "take the final again" until passed keeps the review period finite in
+purpose; a midterm retake follows the quiz pattern; calibration stays tied to original quizzes only.
+
+**G-QUIZ.18** Practice tests (A1 audit: added; they had been left out). Sources: the SAT prep
+course, reached by promotion from the fundamentals course, shows an estimated SAT score instead of a
+progress percentage and gives full-length mock exams every 500 XP, made from questions already in
+the system to imitate the real exam and spread across modules; they are not aimed at weak points;
+timed assessments are followed up on every missed question (FAQ; podcasts 6-3, 7-1; book p. 400).
+Default chosen: an author's mark per course with the full length, time limit and score table; due
+every 500 XP of other work while the course is enrolled, waiting without being forced; topics from
+the course and its lower courses spread by module; no pass, fail or retake; remedial reviews on
+misses; the latest estimate shown in place of the progress share; quiz XP per question, banded as
+passed at the quiz line (QUIZ.47 to QUIZ.50, XP.7, XP.10). Why: length, time and score scale belong
+to the outside exam, so the author supplies them; 500 XP is the stated cadence; lower courses hold
+the fundamentals the outside exam also covers; the follow-up reviews are the method's answer to any
+missed timed question; nothing in the sources forces, passes or retakes a practice test.
 
 ## Tests
 
@@ -270,10 +442,11 @@ exists; the `speed` area owns topic difficulty.
 - QUIZ.9: a quiz on the menu for a week without being started stays unstarted, produces no events
   and no remedial reviews.
 - QUIZ.10: a topic whose lesson was passed 2 hours before the quiz starts is never drawn; one
-  passed 25 hours before can be; a mastery-floor topic never is; a topic of another graph never is.
+  passed 25 hours before can be; a mastery-floor topic never is; a topic learned in a course of
+  another graph, whose pack is present, can be; one of a graph whose pack is missing never is.
 - QUIZ.11: a topic learned 3 days ago with no review yet can be drawn.
-- QUIZ.12: with 20 eligible topics of which 15 were learned before the previous quiz, those 15 are
-  drawn with the same probability as the other 5.
+- QUIZ.12: with 20 eligible topics, each in a module of its own, of which 15 were learned before the
+  previous quiz, those 15 are drawn with the same probability as the other 5.
 - QUIZ.13: no quiz has two questions on the same topic.
 - QUIZ.14: with 30 eligible topics a quiz has 10 questions; with 7 it has 7, one per topic; the
   same seed and state give the same topics.
@@ -315,3 +488,44 @@ exists; the `speed` area owns topic difficulty.
 - QUIZ.35: two learners with identical histories get identical quizzes and schedules whatever
   other learners did.
 - QUIZ.36: review, quiz, review gives a reviews-since-lesson count of 2.
+- QUIZ.37: with 30 eligible topics in 12 modules, a 10-question quiz uses 10 different modules;
+  with 25 eligible topics in 4 modules, a 10-question quiz takes 3, 3, 2 and 2 topics from them
+  (in some order); a topic alone in its module of another graph counts as its own module.
+- QUIZ.38: two eligible topics marked as easily confused, in different modules, can both be drawn
+  into one quiz; removing the mark does not change the draw for the same seed and state.
+- QUIZ.39: a new learner has the final exam off and no midterm markers on every course; setting 3
+  evenly spaced midterms gives markers 0.25, 0.5 and 0.75.
+- QUIZ.40: with a marker at 0.5, progress going from 0.48 to 0.51 adds one midterm to the menu
+  showing its length and time but no topics; a diagnostic taking progress from 0.2 to 0.8 past
+  markers 0.25 and 0.5 adds one midterm; reaching 0.75 while that midterm is still on the menu adds
+  none.
+- QUIZ.41: final exam on, course just complete: no final is offered while one course topic has had
+  no passed event since completion; after a passed early review of it (or a passed implicit event
+  from one), the final is added.
+- QUIZ.42: a course with 14 modules holding eligible topics gives a 14-question exam over 14
+  different modules, with a limit of 14 times the time per question; one with 3 such modules and 20
+  eligible topics gives 10 questions; topics of other courses are never on it.
+- QUIZ.43: with a due midterm, after 200 XP of other work the menu still holds lessons and reviews;
+  with a start window from Thursday 11:15 to 12:15 the exam cannot be started on Wednesday or at
+  12:16 Thursday, and can at 11:30.
+- QUIZ.44: an exam scoring 0.9 passes; 0.85 fails; its 3 misses get 3 remedial reviews; the time per
+  question is the same before and after.
+- QUIZ.45: a midterm at 0.8 earns one optional retake, removed when the next midterm becomes due; a
+  retake at 0.5 earns none. A final at 0.8 earns a retake; that retake at 0.85 earns another; one at
+  0.95 earns none and ends the review period.
+- QUIZ.46: passing the final of a course naming a next course promotes the learner at once;
+  switching the final exam off during a review period brings back lessons and promotion; switching it
+  on for a complete course starts a review period.
+- QUIZ.47: a course with no practice-test mark never offers a practice test.
+- QUIZ.48: in a marked course, 499 XP of lessons, reviews and quizzes since enrolment give no practice
+  test, 500 give one; XP from that practice test does not count toward the next 500; the menu with a
+  practice test waiting still offers other tasks after 100 XP.
+- QUIZ.49: a mark of 44 questions in 70 minutes with 60 eligible topics in the course and its lower
+  courses gives 44 questions over as many modules as possible; with 22 eligible topics it gives 22
+  questions in 35 minutes; a topic of a course outside the sequence is never on it.
+- QUIZ.50: a 22-question test with 20 right scales to 40 of 44 and shows the table value for 40 in
+  place of the progress share; no retake follows; the 2 misses get remedial reviews; before any test
+  the place says there is no estimate yet.
+- QUIZ.51: a wrong midterm answer gives its topic a failed repetition event and a wrong assessment
+  answer for speed; review, final exam, review gives a reviews-since-lesson count of 2; while a
+  practice test is in progress no quiz can be started.

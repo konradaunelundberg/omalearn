@@ -111,8 +111,8 @@ these senses; where an area's own term list repeats one, the statement named her
 
 ## Selection, reviews, quizzes
 
-- **task**: one unit of work the learner can start: lesson, review, quiz, retake or diagnostic
-  (selection terms; XP terms).
+- **task**: one unit of work the learner can start: lesson, review, quiz, retake, course exam,
+  practice test or diagnostic (selection terms; XP terms).
 - **menu**: the tasks offered now; not a queue (SEL.2, SEL.4).
 - **added task**: a task from another area that sits outside the places (SEL.26).
 - **due set**: topics due now (selection terms; REP.10).
@@ -130,12 +130,13 @@ these senses; where an area's own term list repeats one, the statement named her
   (SEL.29, GRAPH.37).
 - **early review**: a review offered on a topic not yet due, in test-prep mode or a review period
   (SEL.30).
-- **review period**: the reviews-only phase from a course's completion to its passed final exam
-  (SEL.31).
+- **review period**: the reviews-only phase from a course's completion to its passed final exam,
+  for a learner with the final exam on (SEL.31, QUIZ.39, QUIZ.46).
 - **review**: a task testing one learned topic with no teaching (REV.1).
 - **scheduled review**: a review served to clear a due topic, on it or on a topic that knocks it
   out (REV.2, SEL.16). Reviews are scheduled, remedial or early (REV.3).
-- **remedial review**: a review served after a plateau (REM.11) or a missed quiz question (REV.27).
+- **remedial review**: a review served after a plateau (REM.11) or a missed question of a quiz or
+  other assessment (REV.27).
 - **answer sequence**: a review's answers in order; the outcome depends on it (REV.15 to REV.17).
 - **quiz / original quiz**: a timed mixed test; an original one is served when due (QUIZ.6, QUIZ.13).
 - **retake**: a second quiz on the same topics with new questions (QUIZ.27).
@@ -144,6 +145,15 @@ these senses; where an area's own term list repeats one, the statement named her
 - **time per question**: the learner's quiz time allowance per question (QUIZ.17, QUIZ.25).
 - **quiz XP clock**: the 100 XP since the last original quiz and the 30 XP waiting window (QUIZ.6,
   QUIZ.8, XP.23).
+- **module spread**: drawing an assessment's topics so modules are used as evenly as possible
+  (QUIZ.37).
+- **course exam / midterm / final exam**: a whole-course timed test built like a quiz; a midterm
+  comes at a progress marker, the final after the review period; pass at 0.9 (QUIZ.39 to QUIZ.46).
+- **midterm marker**: a course progress value at which a midterm becomes due (QUIZ.39, QUIZ.40).
+- **start window**: the times between which a due course exam may be started (QUIZ.43).
+- **practice test / estimated score**: a timed imitation of an outside exam every 500 XP in a
+  marked course, and the score on that exam read from the author's table (QUIZ.47 to QUIZ.50).
+- **assessment**: a quiz, retake, course exam or its retake, or practice test (QUIZ.51).
 
 ## Placement
 
@@ -163,7 +173,7 @@ these senses; where an area's own term list repeats one, the statement named her
 
 - **speed**: learning speed on a topic, at least 0.5; 1 is baseline (SPEED.1, SPEED.16).
 - **accuracy record**: a topic's practice and assessment accuracies (SPEED.6).
-- **assessment answer / practice answer**: an answer in a quiz or retake / in a lesson or review
+- **assessment answer / practice answer**: an answer in an assessment (QUIZ.51) / in a lesson or review
   (SPEED.7, QUIZ.34).
 - **starting prediction**: the accuracy a new record starts from (SPEED.13).
 

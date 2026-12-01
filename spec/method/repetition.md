@@ -86,8 +86,8 @@ between 0 and 1, the fraction of the event's questions answered correctly. Only 
 question feeds it; the time taken and any use of reference material do not change the update.
 [book p. 372–373, 409; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures; jm:math-academy-podcast-1; gap: G-REP.5]
 
-**REP.13** Lessons, reviews (remedial ones included), quiz answers and multistep answers
-(CONT.45) all produce repetition events on their topic; the areas that own them decide pass or
+**REP.13** Lessons, reviews (remedial ones included), answers in quizzes and the other
+assessments (QUIZ.51) and multistep answers (CONT.45) all produce repetition events on their topic; the areas that own them decide pass or
 fail. Implicit events from the graph arrive through the
 `fire` area with their raw credit already weighted. [book p. 77, 288, 363; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures]
 

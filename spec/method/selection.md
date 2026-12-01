@@ -40,7 +40,8 @@ Every term is defined once in `glossary.md`.
 ### The menu
 
 **SEL.1** This area decides which lessons and which reviews are offered. Tasks that other areas
-create (the diagnostic, PLACE.5; quizzes and retakes, QUIZ.7 and QUIZ.28; remedial reviews, REV.27
+create (the diagnostic, PLACE.5; quizzes and retakes, QUIZ.7 and QUIZ.28; course exams and
+practice tests, QUIZ.40, QUIZ.41, QUIZ.45 and QUIZ.48; remedial reviews, REV.27
 and REM.11; returned and remedial lessons, REM.7 and REM.17) are added to the menu by those areas,
 outside the counts of SEL.4 (SEL.26). [book p. 405; book p. 421; jm:the-math-academy-way-faq]
 
@@ -212,9 +213,9 @@ counts in SEL.19 like any review. [book p. 272; book p. 409; book p. 451; jm:the
 phase, while lessons and reviews run as above, and then a review period, from the moment every
 topic of the course is learned and every required multistep passed (the completion of GRAPH.37)
 until its final exam is passed. During the review period this area offers no lessons, keeps the
-learner enrolled in the course, and offers reviews by SEL.16 and SEL.30. Which courses have a
-final exam, when the exam is offered, and what follows a fail are `quizzes.md`'s; until it defines
-them, no course has a final exam and no review period occurs. [jm:math-academy-podcast-6-part-3; jm:math-academy-podcast-1; jm:math-academy-podcast-9; gap: G-SEL.14]
+learner enrolled in the course, and offers reviews by SEL.16 and SEL.30. A course ends in a final
+exam for a learner while its final exam setting is on (QUIZ.39); the final is offered by QUIZ.41,
+a fail is followed by QUIZ.45, and a pass ends the period (QUIZ.46). [jm:math-academy-podcast-6-part-3; jm:math-academy-podcast-1; jm:math-academy-podcast-9; gap: G-SEL.14]
 
 ## Gaps
 
@@ -312,7 +313,9 @@ reviews; nothing in the sources stops lessons. (listed in decisions.md)
 instruction phase, then a pure review period, then the final, remediation and a retake below about
 90%; the exam is generated like a quiz; length and trigger are not given. Default chosen: the
 period runs from course completion to a passed final, offers reviews only (due ones, then early ones
-as in test-prep mode) and keeps the learner enrolled; the exam itself waits for `quizzes.md`. Why:
+as in test-prep mode) and keeps the learner enrolled; the exam itself, its setting and when it is
+offered are `quizzes.md`'s (QUIZ.39 to QUIZ.46, G-QUIZ.15 to G-QUIZ.17; active since the quizzes
+audit). Why:
 "pure review" read literally, filled with the one early-review rule the sources give. (listed in
 decisions.md)
 
@@ -397,7 +400,7 @@ out at time `t`. "Knocks out" is computed with the stated `fire.md` credit.
   (0.95) learned: the menu offers early reviews of A, C, B in that order. A topic of another course
   or a foundation topic is not offered early. With one backlog topic, it takes the first review
   place and two early reviews follow. Mode off: no early review.
-- SEL.31: with no course marked as having a final exam, completing a course never starts a review
-  period. Given a course with a final exam (once `quizzes.md` defines it) that the learner has just
-  completed: the menu holds no lesson, due reviews first, then early reviews of the course, and the
-  learner stays enrolled until the final is passed.
+- SEL.31: with the final exam off (QUIZ.39), completing a course never starts a review period.
+  Given a course with the final exam on that the learner has just completed: the menu holds no
+  lesson, due reviews first, then early reviews of the course, and the learner stays enrolled until
+  the final is passed.
