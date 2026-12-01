@@ -171,16 +171,18 @@ the XP. [book p. 387–389; book p. 476; gap: G-XP.12]
 
 **XP.26** The estimated completion date of the enrolled course is today plus R / D days, rounded
 up, where D is the XP of the pace span divided by its number of days, and R is the XP still
-needed: the sum of the nominal lesson XP (XP.5) of every course topic not yet learned (GRAPH.12),
-times the learner's recent ratio of all positive awards to positive lesson awards over the same
+needed: the sum of the nominal lesson XP (XP.5) of every course topic not yet learned (GRAPH.12)
+and the nominal XP (CONT.47) of every required multistep not yet passed (CONT.49), times the learner's recent ratio of all positive awards to positive lesson awards over the same
 span, or times 2 when that span holds no positive lesson award. With D at or below 0 there is no
 estimate. The date moves with performance and pace, and moves later when conditional credit is
 lost (PLACE.29). [book p. 440; book p. 313–314; jm:the-math-academy-way-faq; gap: G-XP.13]
 
 **XP.27** Course progress is the share of the enrolled course's topics that are learned
-(GRAPH.12). It is never worked out from XP. It rises when a topic becomes learned, by a lesson
+(GRAPH.12); a course with required multisteps counts each as one more unit, done once passed
+(CONT.49). It is never worked out from XP. It rises when a topic becomes learned, by a lesson
 pass or by a diagnostic, and falls when a topic loses its credit (PLACE.29, REM.16). In ordinary
-learning, with no diagnostic running, this means it rises only on lessons, as the sources say. Since reviews
+learning, with no diagnostic running, this means it rises only on lessons, as the sources say,
+and on passing a required multistep. Since reviews
 grow as more is learned, progress per XP is fast early in a course and slower later.
 [book p. 313–315; gap: G-XP.13]
 

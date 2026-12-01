@@ -170,10 +170,13 @@ jm:the-math-academy-way-faq; gap: G-CONT.7; gap: G-CONT.13]
 numbers are compared exactly (so equal fractions and decimals match), and expressions by
 evaluating both at several sample points inside their domain. When the question states a required
 form, the answer must also be written as one of the forms the author lists; an answer matches a
-listed form when the two read the same once spacing and the way an operator sign is typed are set
-aside, so an author lists every ordering they accept. An expected answer that has no value (a
-word, a name, a label) is matched against the author's listed answers by that same rule, the
-author listing every written variant they accept. Expected
+listed form when the two read the same once spacing and the way an operator sign is typed
+(including a multiplication sign written or left out) are set aside. Nothing else is set aside:
+order, brackets and letter case count, so an author lists every ordering they accept. An expected
+answer that has no value (a word, a name, a label) is a free-response answer too, matched against
+the author's listed answers by that same rule, the author listing every written variant they
+accept; on a given question the author may also have letter case, punctuation or accents set
+aside, a short way of listing those variants. Expected
 answers are kept small: a polynomial answer has at most 3 terms, and numbers are tidy.
 [jm:math-academy-podcast-7-part-1; gap: G-CONT.8]
 
@@ -215,7 +218,8 @@ jm:math-academy-podcast-1; book p. 218; book pp. 243–244; book p. 288; book p.
 **CONT.35** A multistep becomes due when two things hold: the learner has earned 100 XP, counted
 as XP.23 says, since the last multistep was added to their menu (or since they began learning, if
 none has been), and the enrolled course holds a multistep they can take, meaning one they have
-not finished whose linked topics are all learned (GRAPH.12). The first such multistep in the
+not finished (for a required one, not passed: CONT.51) whose linked topics are all learned
+(GRAPH.12). The first such multistep in the
 course's order is then added to the menu as an added task (SEL.26). A course with no multistep
 the learner can take serves none. [jm:the-future-of-multistep-tasks-on-math-academy;
 jm:math-academy-podcast-1; gap: G-CONT.12]
@@ -242,16 +246,44 @@ for a quiz question. The answers are practice answers for `speed` (SPEED.7). [bo
 jm:the-math-academy-way-faq; gap: G-CONT.18]
 
 **CONT.46** A multistep passes overall when at least 80 percent of its questions are right (the
-quiz bar of QUIZ.24). Passed or not, a finished multistep is done: it is not offered again, earns
+quiz bar of QUIZ.24). Passed or not, a finished optional multistep (one not marked required,
+CONT.49) is done: it is not offered again, earns
 no retake and creates no remedial review. It is neither a lesson nor a review for SEL.19, it
 knocks out no due topic for `selection` (SEL.11), and it does not count toward course completion
-or progress (XP.26, XP.27). [book p. 448; jm:math-academy-podcast-1;
-gap: G-CONT.19]
+or progress (XP.26, XP.27). A required multistep is passed the same way; what follows is CONT.52.
+[book p. 448; jm:math-academy-podcast-1; gap: G-CONT.19]
 
 **CONT.47** A multistep's nominal XP is 1.5 per question, rounded as XP.7 rounds a quiz's. Its
 award follows XP.10, XP.11 and XP.14 as for a quiz, with pass and fail as CONT.46 says. Its award
 counts toward the XP clocks of QUIZ.6 and CONT.35 like any other positive award (XP.23).
 [book p. 309; book p. 311; gap: G-CONT.20]
+
+**CONT.49** A course may mark any of its multisteps as required (the sources' required projects);
+one not marked is optional, as CONT.46 says. A required multistep is a unit of the course beside
+its topics: the course is complete (GRAPH.37) only when every course topic is learned and every
+required multistep has been passed, and course progress and the completion estimate count it
+(XP.26, XP.27). Once passed it stays passed, even if a linked topic later loses its credit.
+[jm:math-academy-podcast-1; gap: G-CONT.21]
+
+**CONT.50** A required multistep is a node of the graph: its prerequisites are the topics its
+questions link to, and it can be taken once all of them are learned (as CONT.35). No topic has it
+as a prerequisite, and it has no repetition schedule, implicit credit or diagnostic question of its
+own; its answers act on its linked topics only (CONT.45). [jm:math-academy-podcast-1;
+gap: G-CONT.22]
+
+**CONT.51** Required and optional multisteps are served by one rule, CONT.35 and CONT.43: one at a
+time, on the same 100 XP clock, the first one the learner can take in the course's order. A
+required multistep can be taken while its prerequisites are learned and it is not yet passed. One
+addition: when selection offers nothing (SEL.23) and a required multistep can be taken, it is added
+to the menu at once, without waiting for the clock, so a course whose topics are all learned can
+still be completed. [jm:math-academy-podcast-1; gap: G-CONT.23]
+
+**CONT.52** A required multistep runs, gives repetition events and earns XP as any multistep does
+(CONT.44, CONT.45, CONT.47), and passes at the bar of CONT.46. Passed, it is done and never offered
+again. Failed, it stays not passed: it can be taken again and returns by CONT.51 as a new run of
+all its questions from the first, with no limit on runs. It creates no remedial review of its own
+(its wrong answers already fail their topics' events, CONT.45), knocks out no due topic (SEL.11)
+and does not move SEL.19's count. [jm:math-academy-podcast-1; book p. 448; gap: G-CONT.24]
 
 ### Checking and repairing content
 
@@ -274,9 +306,10 @@ quizzes and later topics that build on the topic; a gain seen only inside the le
 lesson primes the answers rather than teaching. [book p. 458; jm:the-math-academy-way-faq]
 
 **CONT.34** Formats and tools the sources describe only as plans are not part of the method here:
-no "I already know this" shortcut, no timed fact drills, no coding questions.
+no "I already know this" shortcut, no timed fact drills, no coding questions. Required multisteps
+(CONT.49) are part of the method, but their questions use the formats of CONT.22, never code.
 [jm:the-future-of-proof-based-courses-on-math-academy; jm:the-future-of-math-facts-practice-on-math-academy;
-jm:what-is-the-limiting-factor-to-producing-more-courses-more-quickly]
+jm:what-is-the-limiting-factor-to-producing-more-courses-more-quickly; jm:math-academy-podcast-1]
 
 ### Older course packs (format 1)
 
@@ -310,7 +343,9 @@ book p. 466; gap: G-CONT.16]
 
 **CONT.48** In a format-1 pack, a number question may carry a tolerance the author set, absolute or
 relative; an answer whose value lies within it is right. A number question without one is
-compared exactly (CONT.26). [jm:math-academy-podcast-7-part-1; gap: G-CONT.13]
+compared exactly (CONT.26). A format-1 typed short answer keeps the leeway that format gave it
+when the author wrote none (letter case set aside), as if the author had set it aside under
+CONT.26. [jm:math-academy-podcast-7-part-1; gap: G-CONT.13]
 
 ## Gaps
 
@@ -371,12 +406,15 @@ sources do not describe.)
 points (jm:math-academy-podcast-7-part-1); no tolerance or form rule. Default chosen: exact value
 equality for numbers, sample-point agreement for expressions, plus a match against the author's
 listed forms when the question names a required form, where a match ignores only spacing and how
-an operator sign is typed; an answer with no value is matched against listed answers by the same
-rule. Why: value checking is the only method the sources describe; a form demand (and a
+an operator sign is typed (a multiplication sign written or left out included), so order and
+brackets count; an answer with no value is matched against listed answers by the same rule, with
+letter case, punctuation or accents set aside only where the author asks, as a short way of
+listing variants. Why: value checking is the only method the sources describe; a form demand (and a
 value-less answer) cannot be judged by value, and a written-form match is the least extra needed
 to grade such a question right or wrong from the answer alone (CONT.21), with the demand visible
 in the question. (A1 audit: kept, widened to value-less typed answers so no authored question goes
-unserved.) (listed in decisions.md)
+unserved. Q7/Q8: typed value-less answers are free response; the match is strict beyond spacing
+and sign typing, any further leeway being the author's own listing.) (listed in decisions.md)
 
 **G-CONT.9** How a stepped question is scored. Sources: each part unfolds after a right answer to
 the previous one; scoring unstated. Default chosen: one question, right only when every part is
@@ -417,7 +455,8 @@ silent; the project requires old packs to keep loading. Default chosen: warnings
 without a worked example goes straight to its questions; a question without a solution shows right
 or wrong and the right answer. A KP with nothing servable still fails. Items that a later format
 forbids but that still grade to right or wrong are served: options marked not to be reordered keep
-their order (CONT.25), and a number tolerance the author set is honoured (CONT.48). Why: the least
+their order (CONT.25), a number tolerance the author set is honoured, and a typed short answer
+keeps the format's default leeway (letter case set aside) (CONT.48). Why: the least
 the engine can do and still run the pack; the sources ask at minimum for feedback on whether an
 answer was right, and a fixed option order or an author's tolerance still gives an engine-graded
 answer (CONT.21). (A1 audit: kept; reason restated; the two served item kinds are stated.)
@@ -471,13 +510,49 @@ the sources do not describe; and as an optional offer it must not hold back due 
 podcast also describes projects becoming required units that count toward completion; it says this
 of the coding-project courses, which a still later source (jm:math-academy-podcast-7-part-1,
 2026-02) gives as not yet released, so it is treated as planned, like coding questions (CONT.34).
-(A1 audit: added.) (listed in decisions.md)
+(A1 audit: added. Q11 re-check: the podcast says the engine change behind required projects is
+finished, but names as using it only the machine-learning course and, loosely, other courses to
+come, in the future tense; that course was still unreleased in 2026-02, waiting on the coding interface,
+and no later source (through the FAQ of 2026-10) names a released course with required projects
+or multisteps, or describes how one would be placed in the graph, retaken or remediated. The FAQ
+still treats multisteps beside quizzes as tasks passed overall. Kept. Reversed in part on the
+owner's fidelity rule: the sources describe required projects as a finished engine feature, and an
+engine that serves any course must have it, so required multisteps are restored (CONT.49 to
+CONT.52, G-CONT.21 to G-CONT.24); this gap now covers optional multisteps only.) (listed in decisions.md)
 
 **G-CONT.20** What a multistep earns in XP. Sources: XP stands for minutes of focused work (book p.
 309) and is banded by how well a task went (book p. 311); no figure for a multistep is given.
 Default chosen: 1.5 XP per question, banded as a quiz, with CONT.46's pass. Why: a multistep is
 scored like a quiz (CONT.46), so it is paid by the quiz's per-question rule rather than a new
 figure. (A1 audit: added.) (listed in decisions.md)
+
+**G-CONT.21** What a required multistep counts toward. Sources: projects become units of a course
+just as topics are; every one must be passed, and they enter completion and progress
+(jm:math-academy-podcast-1); no formula. Default chosen: complete means every topic learned and
+every required multistep passed; progress and the estimate count each as one more unit (XP.26,
+XP.27); a pass is never undone. Why: the plainest reading of "as a topic is" for the two measures
+the sources name; nothing sourced takes a project's pass away. (Q11: added.) (listed in decisions.md)
+
+**G-CONT.22** Where a required multistep sits in the graph. Sources: projects are graph nodes
+linked to the rest and handled by the graph traversals (jm:math-academy-podcast-1); the links are
+not described. Default chosen: its prerequisites are its linked topics; nothing depends on it; no
+schedule, credit or diagnostic of its own. Why: a multistep may be taken once its linked topics
+are learned (CONT.35), which is exactly a prerequisite link; any link onward, schedule or credit
+would be invented. (Q11: added.) (listed in decisions.md)
+
+**G-CONT.23** How a required multistep is served. Sources: multisteps come one every so many XP
+(jm:math-academy-podcast-1, jm:the-future-of-multistep-tasks-on-math-academy); projects are worked
+into task selection, with no rule given. Default chosen: the CONT.35 rule for all multisteps, plus
+an immediate offer when selection has nothing to offer. Why: the one sourced serving rule; the
+addition only keeps completion reachable once every topic is learned and no XP is being earned.
+(Q11: added.) (listed in decisions.md)
+
+**G-CONT.24** What follows a failed required multistep. Sources: every project must be passed
+(jm:math-academy-podcast-1); a multistep passes overall (book p. 448); no retake or remediation
+rule. Default chosen: it stays open and returns by CONT.51 as a fresh full run, any number of
+times; no remedial review of its own. Why: a unit that must be passed has to come back until it
+is, as a failed lesson does; the per-topic failed events (CONT.45) already drive the topics'
+reviews, so a further remedial step would be new. (Q11: added.) (listed in decisions.md)
 
 ## Tests
 
@@ -532,7 +607,9 @@ figure. (A1 audit: added.) (listed in decisions.md)
   is shown in its written order.
 - CONT.26: expected 1/2: answers 0.5 and 2/4 are right, 0.51 is wrong; expected x^2 + 2x: answer
   x(x + 2) is right; with a required form that lists only x^2 + 2x, answer x(x + 2) is wrong and
-  x^2+2x is right; expected answer "rhombus" listed: "rhombus " is right, "square" wrong.
+  x^2+2x is right, and so is x^2 + 2*x; listing x(x+2), answer x*(x + 2) is right and (x+2)x is
+  wrong; expected answer "rhombus" listed: "rhombus " is right, "Rhombus" and "square" wrong, and
+  "Rhombus" is right when the author set letter case aside for that question.
 - CONT.27: a stepped question of 3 parts answered R,R,R is one right answer; answered R,W it ends
   after part 2, shows its solution and counts as one wrong answer; a part that is a select answer
   is graded as CONT.42.
@@ -549,7 +626,8 @@ figure. (A1 audit: added.) (listed in decisions.md)
   KP or a split, and does not make its questions easier than the topic needs.
 - CONT.33: authoring review: after a fix, review and quiz accuracy on the topic are compared with
   before, not only the lesson pass rate.
-- CONT.34: no task offers a "skip, I know this" choice, a timed fact drill, or a coding question.
+- CONT.34: no task offers a "skip, I know this" choice, a timed fact drill, or a coding question;
+  a required multistep asks no coding question.
 - CONT.35: a course with multisteps M1 then M2, M1 linked to an unlearned topic, M2 to learned
   ones: at 99 XP no multistep is on the menu; at 100 XP M2 is added as an added task; a course
   with no takable multistep never adds one, and adds M1 once its topics are all learned and 100 XP
@@ -589,5 +667,17 @@ figure. (A1 audit: added.) (listed in decisions.md)
   and course progress is the same as before it.
 - CONT.47: a multistep of 10 questions has nominal 15 XP; all right earns 23, 9 right 15, 8 right
   11, 6 right 4, 3 right 0; the award counts toward the next quiz's 100 XP.
+- CONT.49: a course with topics A, B and required multistep M (linked to A and B): with A and B
+  learned and M not passed, progress is 2 of 3 and the course is not complete (no promotion);
+  once M passes it is complete; A later losing credit leaves M passed.
+- CONT.50: M is not takable while A is unlearned; no topic lists M as a prerequisite; the
+  diagnostic never asks about M.
+- CONT.51: with A and B learned, no lesson candidate and nothing due, M is added to the menu at
+  once with only 20 XP earned since the last multistep; with lessons still offered it waits for
+  100 XP like an optional one.
+- CONT.52: M answered with 7 of 10 right fails, gives its events and XP, creates no remedial
+  review, and is offered again by CONT.51 starting at question 1; passed on that run, it is never
+  offered again.
 - CONT.48: a format-1 number question expecting 3.14 with tolerance 0.01: 3.15 is right, 3.16
-  wrong; with no tolerance, 3.15 is wrong.
+  wrong; with no tolerance, 3.15 is wrong; a format-1 typed answer listing "rhombus" with no case
+  setting accepts "Rhombus".

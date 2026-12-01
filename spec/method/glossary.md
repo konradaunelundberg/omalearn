@@ -18,7 +18,8 @@ these senses; where an area's own term list repeats one, the statement named her
 - **wrong-answer note**: an authored note for one foreseen wrong answer, shown with the solution
   after that answer is graded (CONT.41).
 - **multistep task**: a context worked through in ordered questions, each linked to a different
-  learned topic; offered every 100 XP when one can be taken (CONT.30, CONT.35 to CONT.47).
+  learned topic; offered every 100 XP when one can be taken (CONT.30, CONT.35 to CONT.47). A
+  required one counts toward completion and must be passed (CONT.49 to CONT.52).
 - **direct prerequisite**: a topic that must be learned before another is ready (GRAPH.8).
 - **post-requisite**: a topic that has the given topic as a direct prerequisite (GRAPH.8).
 - **ancestor / descendant**: reachable backwards / forwards through direct prerequisites (GRAPH.9).
@@ -50,7 +51,7 @@ these senses; where an area's own term list repeats one, the statement named her
   ancestors (GRAPH.35), with some of each in a course (GRAPH.41); the first ranking tier of lessons
   (SEL.17).
 - **next course / promotion**: the course a course leads on to, and the move to it when the
-  enrolled course is complete (every topic learned) (GRAPH.37); a promotion-only course is entered
+  enrolled course is complete (every topic learned, every required multistep passed) (GRAPH.37); a promotion-only course is entered
   no other way (GRAPH.38).
 - **lower courses**: the courses that lead to a course through next-course links (GRAPH.39).
 - **holistic mode / holistic topics**: a course mode the learner switches on, adding lower-course

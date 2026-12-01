@@ -203,8 +203,8 @@ refreshed by a small supplemental diagnostic (`placement.md`). [book p. 479; jm:
 
 **GRAPH.37** Courses of one graph may form a sequence: a course may name one next course, another
 course of the same graph that a learner goes on to after this one. A course is complete for a
-learner when every one of its topics is learned (GRAPH.12), which is when its progress (XP.27)
-reaches the whole course. When the enrolled course becomes complete and names a next course, the
+learner when every one of its topics is learned (GRAPH.12) and every required multistep it holds
+is passed (CONT.49), which is when its progress (XP.27) reaches the whole course. When the enrolled course becomes complete and names a next course, the
 learner is promoted: the next course becomes the enrolled course at once, and if it is complete
 too, promotion goes on along the sequence. Promotion keeps the whole profile: topics of the
 finished course stay learned and keep their schedules (REP.7). A complete course that names no

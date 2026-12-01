@@ -182,10 +182,14 @@ and I5.20 is the simulation.
   `core/include/omalearn/engine.h`, `tests/core/runtime_tests.cpp`, `tests/golden/engine.json`.
   Screens keep their version-1 shapes: inputs the method drops, such as `confidence`, are
   accepted and ignored. Desktop and CLI tests that assert old teaching behaviour are updated
-  here.
+  here. From here the runtime serves no format-1 selfrated or multi-answer item (CONT.38, via
+  `served()`); the core, desktop and web tests that drive selfrating are changed with it (Q6).
 - [ ] **I5.17** Screens version 2 (`spec/screens.md`) in the core and CLI: inputs, the menu
   kinds, `summary` XP band, `status()` goal, pace, completion and progress, the review
-  reference (REV.10), and the local UTC offset. Old inputs stay accepted until I5.18, so
+  reference (REV.10), and the local UTC offset. Stepped items are shown part by part and join
+  the uniform pick of their bank like any other question (CONT.12, CONT.27), dropping the interim
+  rule that serves one only when its KP has nothing else, and its note in
+  `spec/course-format.md` (Q10). Old inputs stay accepted until I5.18, so
   `bin/ci` stays green. Files: `spec/screens.md`,
   `core/src/runtime/screens.cpp`, `apps/cli/main.cpp`, `tests/cli/`.
 - [ ] **I5.18** Front ends on screens 2: desktop QML (drop confidence, selfrate and the
@@ -210,9 +214,11 @@ and I5.20 is the simulation.
   grading beside the solution (at quiz end for quizzes; with the right answer when a format-1
   item has no solution, CONT.37); one fixed option order per item and per blank, drawn from the
   item's identity, not the session seed, with format-1 `shuffle: false` kept (CONT.25);
-  value-less typed answers and form matching that ignores spacing and operator-sign typing
-  (CONT.26; reconcile the `text` kind's `caseSensitive`/`normalize` as ways of listing
-  variants); format-1 `tolerance`/`relTolerance` honoured (CONT.48) and refused in format 2
+  value-less typed answers and form matching that ignores spacing and operator-sign typing,
+  a left-out multiplication sign included, while order, brackets and case count (CONT.26; the
+  `text` kind stays a format-2 kind; its `caseSensitive`/`normalize` are the author's short way
+  of listing variants, so in format 2 they set nothing aside beyond spacing unless written, and
+  in format 1 the old default of ignoring case stays, CONT.48); format-1 `tolerance`/`relTolerance` honoured (CONT.48) and refused in format 2
   (CONT.36). Files: `spec/course-format.md` (drop "the only feedback an answer gets"),
   `spec/screens.md` and `spec/record-format.md` (the `misconception` field is shown and
   written again), `core/src/course/validate.cpp`, `core/src/course/pack.cpp`,
@@ -228,8 +234,12 @@ and I5.20 is the simulation.
   run (context, every question in order, right/wrong and solution after each, lesson reference,
   no clock, resume); per-answer events applied at the end as a quiz's (QUIZ.31-33) with
   conditional loss and firming; practice answers for speed; pass at 80 percent; XP 1.5 per
-  question banded as a quiz. Record: the multistep XP clock, the open multistep with answers,
-  the finished ones. Files: `spec/course-format.md`, `spec/record-format.md`, `spec/screens.md`,
+  question banded as a quiz. Required multisteps (Q11; CONT.49-52, XP.26, XP.27, GRAPH.37): a
+  `required` mark in the pack; course completion, promotion, progress and the completion
+  estimate count them; their prerequisites are their linked topics; served by the same rule,
+  plus an immediate offer when selection offers nothing (SEL.23); a failed one returns as a
+  fresh run until passed; a pass is never undone. Record: the multistep XP clock, the open
+  multistep with answers, the finished ones and which required ones are passed. Files: `spec/course-format.md`, `spec/record-format.md`, `spec/screens.md`,
   new `core/include/omalearn/multistep.h`, `core/src/model/multistep.cpp`,
   `core/src/runtime/`, `apps/`, i18n, tests and a fixture course with multisteps. Depends on
   I5.5, I5.6, I5.7, I5.9, I5.10, I5.13, I5.15, I5.17, I5.18.
@@ -311,22 +321,45 @@ by changing the spec and ticking the question.
   a shared topic keeps its one module (GRAPH.32, G-GRAPH.11 amended, glossary; course-format.md
   module row says so). I5.3's behaviour matches.
 
-- [ ] Q6 (from I5.4) CONT.38: the runtime still serves format-1 selfrated and multi-answer
+- [x] Q6 (from I5.4) CONT.38: the runtime still serves format-1 selfrated and multi-answer
   items (removing them breaks the selfrate tests in core, desktop and web); `served()` exists
   and I5.16-I5.18 plan to drop them. Confirm that staging, or must they stop now?
-- [ ] Q7 (from I5.4) CONT.22: is the `text` kind (free answer matched against a list of accepted
+  Answer: the staging is fine; CONT.38 is the end state, not a deadline. I5.16 (widened) makes the
+  runtime stop serving them, with the core, desktop and web tests; I5.18 drops the selfrate UI.
+- [x] Q7 (from I5.4) CONT.22: is the `text` kind (free answer matched against a list of accepted
   answers) an allowed format-2 format? I5.4 kept it.
-- [ ] Q8 (from I5.4) CONT.26: how strict is a "required form"? I5.4 compares the text with
+  Answer: yes. A typed answer with no value is free response (CONT.22, CONT.26), matched against
+  the author's list by CONT.26's rule. Case, punctuation and accents are set aside only where the
+  author asks (a short way of listing variants); format 1 keeps its old case default (CONT.48,
+  G-CONT.8, G-CONT.13). Code: I5.31 (widened).
+- [x] Q8 (from I5.4) CONT.26: how strict is a "required form"? I5.4 compares the text with
   spaces removed and operator signs unified, so `x(x+2)` matches but `(x+2)x` does not unless
   listed.
-- [ ] Q9 (from I5.4) CONT.25: format 1 still honours `shuffle: false` (right option fixed in
+  Answer: that strict. Only spacing and how an operator sign is typed are set aside, a written or
+  left-out multiplication sign included (`x*(x+2)` matches `x(x+2)`); order, brackets and case
+  count, and the value must also agree (CONT.26, G-CONT.8, tests). I5.4 matches; the left-out
+  sign goes with I5.31 if not already so.
+- [x] Q9 (from I5.4) CONT.25: format 1 still honours `shuffle: false` (right option fixed in
   place). Should format-1 packs ignore it?
-- [ ] Q10 (from I5.4) CONT.27: stepped items need screens 2 (I5.17) to show part by part; until
+  Answer: no, keep honouring it: CONT.25 (as amended in A1) keeps a format-1 question marked not
+  to be reordered in its written order (G-CONT.13); format 2 has no such mark (CONT.36). Every
+  other question gets one fixed order from its identity, not the seed: I5.31.
+- [x] Q10 (from I5.4) CONT.27: stepped items need screens 2 (I5.17) to show part by part; until
   then the runtime serves a stepped item only when its KP has nothing else. Acceptable?
-- [ ] Q11 (from A1 content) CONT.46: jm:math-academy-podcast-1 (2025-10) says projects become
+  Answer: yes as an interim only. The method has stepped questions as ordinary bank members
+  picked uniformly (CONT.11, CONT.12, CONT.27); I5.17 (widened) ends the restriction.
+- [x] Q11 (from A1 content) CONT.46: jm:math-academy-podcast-1 (2025-10) says projects become
   required units counting toward completion; the audit read this as planned (coding-project
   courses, unreleased per a 2026-02 source). Re-check whether required multisteps/projects are
   current; if so, CONT.46 and G-CONT.19 change.
+  Answer: restored. The podcast describes required projects as a finished engine feature (units
+  like topics, each must be passed, counted in completion and progress, nodes in the graph); the
+  course using it being unreleased does not keep it out of a course-agnostic engine. A course may
+  mark a multistep required (CONT.49); its prerequisites are its linked topics (CONT.50); served
+  by CONT.35's rule plus an immediate offer when selection offers nothing (CONT.51); a failed one
+  returns as a fresh run until passed (CONT.52). XP.26, XP.27, GRAPH.37 and the glossary count
+  them; CONT.46 and G-CONT.19 now cover optional multisteps; gaps G-CONT.21-24. Code: I5.32
+  (widened).
 
 ## Owner
 
@@ -340,6 +373,8 @@ A1 fidelity audit outcome (the sources decide; nothing here needs the owner):
   G-GRAPH.14); holistic mode restored (GRAPH.39-40, G-GRAPH.15); core marks now closed over the
   whole graph with the per-course balance as a warning (GRAPH.35, GRAPH.41, G-GRAPH.12, G-GRAPH.16);
   other G-GRAPH rows kept with sourced reasons. Code: I5.33, I5.34.
+- content (Q11 re-check): required multisteps that count toward course completion restored
+  (CONT.49-52, G-CONT.19 reversed, G-CONT.21-24; XP.26-27, GRAPH.37). Code: I5.32.
 - Still to audit: lessons, repetition, fire, selection, reviews, quizzes, placement,
   speed, remediation (the review-storm concern, REP.20/QUIZ.33/REV.27, goes to the I5.20
   simulation).
@@ -373,3 +408,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-01 A1 audit xp (committed separately, recovered from an interrupted job): daily goal setting (XP.24), weekly leagues XP.29-33 restored, G-XP.7/9/10/13 kept with sourced reasons; I5.9 widened, I5.30 filed.
 - 2026-12-01 A1 audit content: multisteps restored (CONT.30/35/43-47, G-CONT.12/18-20), wrong-answer notes (CONT.41, G-CONT.5/16), select questions (CONT.42, G-CONT.17), fixed option order per question (CONT.25, G-CONT.7), typed short answers (CONT.26), format-1 tolerance (CONT.48); SPEED.7, PLACE.28/30 touched; other G-CONT rows kept with reasons. I5.31, I5.32 filed; Q11 filed. Doubts: multistep 80% pass and 1.5 XP/question borrowed from quizzes; next multistep can be due at once after a long-waiting one; I5.31 must reconcile `text` caseSensitive/normalize with CONT.26 (see Q7, Q8).
 - 2026-12-01 A1 audit graph: restored course sequences and promotion (GRAPH.37-38; FAQ, book pp. 409/451, podcast 4-1), holistic mode (GRAPH.39-40; book p. 457, FAQ) with PLACE.31 widened, core marks closed over all ancestors plus a balance warning (GRAPH.35, GRAPH.41, GRAPH.30); G-GRAPH.12 changed, G-GRAPH.14-16 added, G-GRAPH.1-11/13 kept with sourced reasons; glossary and README contract needs updated. I5.33, I5.34 filed. Test-prep mode (G-SEL.11) left for the selection audit; GRAPH.37 only refers to it.
+- 2026-12-01 Q6-Q11 answered: Q6 staging kept, I5.16 stops format-1 selfrated/multi-answer; Q7 `text` kind allowed in format 2, case/punctuation ignored only where the author asks (CONT.26, CONT.48); Q8 required form = spacing and sign spelling only, explicit or implied multiplication equal; Q9 format 1 keeps `shuffle: false`; Q10 interim only, I5.17 ends it; Q11 reversed under the fidelity rule: required multisteps restored (CONT.49-52, G-CONT.21-24, XP.26-27, GRAPH.37), I5.32 widened.
