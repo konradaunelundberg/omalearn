@@ -304,7 +304,7 @@ Fetched with `tools/cleanroom/justinmath.py fetch <slug>` into `reference/justin
 | jm:who-does-what-at-math-academy | Q&A: Who Does What at Math Academy | content, overview | 2024-08: roles: content team writes lessons, worked examples and questions; Skycak builds the algorithms |
 | jm:the-future-of-proof-based-courses-on-math-academy | The Future of Proof-Based Courses on Math … | content | 2024-09: the curriculum is still being built out toward proof-based courses |
 | jm:the-future-of-math-facts-practice-on-math-academy | The Future of Math Facts Practice on … | content, quizzes | 2024-11: plans for timed fact-retrieval practice extending beyond times tables |
-| jm:the-future-of-multistep-tasks-on-math-academy | The Future of Multistep Tasks on Math … | content | 2024-11: plans for multistep tasks that combine learned skills |
+| jm:the-future-of-multistep-tasks-on-math-academy | The Future of Multistep Tasks on Math … | content, xp | 2024-11: plans for multistep tasks that combine learned skills |
 | jm:what-is-the-limiting-factor-to-producing-more-courses-more-quickly | Q&A: What’s the limiting factor to MA … | content | 2025-09: new course types need new infrastructure: coding, test prep, proofs, fact drills |
 | jm:math-academy-podcast-7-part-1 | 2025 in Review: Content Production (podcast #7, … | content | 2026-02: podcast: 2025 content releases |
 | jm:8-failure-modes-to-watch-out-for-in-math-learning-resources | 8 Failure Modes to Watch Out for … | content, lessons | 2026-10: lists eight ways learning materials waste effort, starting with missing scaffolding between steps |
@@ -387,7 +387,7 @@ Fetched with `tools/cleanroom/justinmath.py fetch <slug>` into `reference/justin
 | jm:math-academy-podcast-1 | The Long Game: Building Minds and Machines … | overview | 2025-10: podcast: ML course status and wider topics |
 | jm:math-academy-is-the-digital-cognitive-equivalent-of-a-physical-gym | For a While, YouTube Thought I Was … | overview | 2025-11: usage and retention data look like a gym's |
 | jm:math-academy-podcast-2 | Teach Like Your Life Depends On It … | overview, lessons | 2025-11: podcast: how a tutor would teach if their life depended on it |
-| jm:math-academy-podcast-3 | Waging War on Mediocrity: Tales From the … | overview | 2025-11: podcast: getting new ideas past school bureaucracies |
+| jm:math-academy-podcast-3 | Waging War on Mediocrity: Tales From the … | overview, xp | 2025-11: podcast: getting new ideas past school bureaucracies |
 | jm:the-core-of-a-super-efficient-learning-process | The Core of a Super-Efficient Learning Process | overview, lessons | 2025-11: short explicit instruction, immediate practice with feedback until solid, then mix and review |
 | jm:math-academy-podcast-5-part-1 | Building Without Bloat (podcast #5, Part 1) | overview | 2025-12: podcast: team and building without bloat |
 | jm:math-academy-podcast-7-part-2 | Earning the Right to Scale (podcast #7, … | overview | 2026-02: podcast: scaling lessons, including task-processing load |
@@ -617,12 +617,27 @@ links each point of failure to weak prerequisites); use it only for colour.
 - **primary** book pp. 416–420 FAQ Remediation, superseded by the FAQ post's Remediation section:
   pause and retry, key-prerequisite reviews, then lessons, slow peel-back.
 - book pp. 75–76: worked example of targeted remedial review.
-- book p. 404: quiz follow-up reviews and retake.
+- book p. 404: quiz follow-up reviews and retake; p. 293 and p. 300 (each missed quiz question ->
+  remedial review; retake if less than "well").
+- book p. 211, p. 313: retry another day; re-attempt with new questions after a delay.
+- book p. 377, p. 417, p. 440, p. 448, glossary p. 470: conditionally completed topics fall back
+  fast; well-evidenced topics are peeled back slowly (anti-gaming, also p. 312).
+- book p. 409 (struggle slows pace, more frequent reviews), p. 431 (warning signs: more than 1 in
+  10 lessons failed), p. 435 and p. 467 (twice at the same worked example -> prerequisite reviews
+  before the re-attempt), p. 466 (never lower the bar), p. 474 and p. 479 (glossary).
+- book pp. 127–131: causes of struggle (missing foundations, practice, motivation).
+- jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures ("plateaus", 2023
+  wording of the trigger), jm:different-students-need-different-amounts-of-practice ("a day's
+  rest"), jm:the-most-important-thing-to-understand-about-building-educational-knowledge-graphs
+  (key prerequisites per knowledge point).
+- jm:math-academy-podcast-6-part-3: planned final exam, retake after remediation below about 90%;
+  throttle after repeated failures.
 - jm:aha-moments-indicate-missing-prerequisites, jm:why-focus-on-filling-in-prerequisite-knowledge,
   jm:the-math-death-spiral-how-knowledge-gaps-lead-to-student-failure,
   jm:if-youre-making-silly-mistakes-then-you-need-more-practice,
-  jm:students-dont-need-a-million-different-explanations, jm:math-academy-podcast-6-part-1,
-  jm:math-academy-podcast-6-part-3: rationale.
+  jm:silly-mistakes-mean-you-need-more-practice,
+  jm:students-dont-need-a-million-different-explanations: rationale.
+- jm:math-academy-podcast-6-part-1: only about university remedial courses; context, no mechanism.
 
 ### xp
 
@@ -630,14 +645,21 @@ links each point of failure to weak prerequisites); use it only for colour.
   by performance band, penalties, closing loopholes, progress vs XP.
 - **primary** book pp. 433–442 FAQ XP and Practice Schedules, superseded by the FAQ post's
   sections of the same name.
-- book pp. 387–389: XP per unit time as an efficiency measure.
+- book pp. 387–389: pace (XP per weekday), efficiency multiplier, course XP benchmarks, minimum pace.
+- book pp. 49–50 (course length in XP), pp. 152–153 (optional weekly leaderboards), p. 406 (lower
+  pace -> wave of reviews), p. 419 (pass without full XP), pp. 431–432 (warning signs: negative XP,
+  half or fewer XP per minute), p. 440 (completion date), p. 451, p. 467 (30 XP quiz window).
 - book pp. 345–352 (Ch. 26), p. 499: habits, streaks (in progress).
 - jm:what-is-the-highest-sustainable-daily-xp-on-math-academy, jm:timescales-for-tracking,
   jm:we-are-working-on-streaks, jm:how-to-get-learners-to-perceive-their-progress,
   jm:the-utility-of-gamification-in-learning (book chapter), jm:math-academy-podcast-5-part-2,
-  jm:math-academy-podcast-2 (negative XP), jm:study-sessions-should-be-short-and-frequent-as-opposed-to-long-and-sparse.
-- **Thin:** the performance thresholds for each XP band and per-task XP values; grep pp. 309–313
-  and the FAQ post.
+  jm:math-academy-podcast-2 (negative XP, honeymoon penalty ramp ~48:55), jm:study-sessions-should-be-short-and-frequent-as-opposed-to-long-and-sparse,
+  jm:self-reported-study-time-is-incredibly-unreliable, jm:is-there-a-maximum-daily-math-study-duration,
+  jm:record-for-most-work-done-on-math-academy-on-a-single-date-as-of-july-2024, jm:math-academy-podcast-3
+  (class XP targets and accountability), jm:the-future-of-multistep-tasks-on-math-academy (100 XP per multistep),
+  jm:the-optimal-training-schedule, jm:practice-more-often-not-longer, `podcast` (course XP totals).
+- **Thin (confirmed in S2.xp):** no source gives per-task XP values, band thresholds, bonus size or
+  the penalty trigger; only the honeymoon ramp (podcast-2) has numbers.
 
 ### content
 
@@ -652,5 +674,15 @@ links each point of failure to weak prerequisites); use it only for colour.
   jm:simple-representative-concrete-examples, jm:8-failure-modes-to-watch-out-for-in-math-learning-resources,
   jm:math-academy-podcast-7-part-1 (answer formats, multiple choice), jm:the-future-of-multistep-tasks-on-math-academy,
   jm:you-can-explain-anything-if-you-break-it-into-small-enough-steps, jm:who-does-what-at-math-academy.
-- **Thin:** answer formats (multiple choice vs free response) appear only in podcasts; grep
-  "multiple choice" in the posts.
+- book p. 165: lesson = introduction + 3–4 KPs, "10+" questions with full solutions per KP.
+- book pp. 176, 182, 189: minimum effective dose of explanation, ~3 practice per worked example.
+- book pp. 243–244: a lesson covers every problem type of its topic; application, connection and
+  multi-part topics. book p. 448: one topic per multistep/quiz question.
+- book pp. 299–300, 418, 428, 436, 464, 466 (FAQ): no hints, no re-explanation, solution after
+  every graded answer, answer-position check, review questions from the lesson's pool.
+- jm:math-academy-podcast-6-part-2 (problems of one to two minutes),
+  jm:the-biggest-lever-you-can-pull-to-make-learning-fun-is-to-not-overwhelm-the-learner (feedback
+  on every problem), jm:short-video-transcripts (hints as crutch; concrete examples first),
+  jm:the-pedagogically-optimal-way-to-learn-math, jm:the-future-of-proof-based-courses-on-math-academy.
+- **Thin:** answer formats (multiple choice, free response, dynamic select) appear only in
+  jm:math-academy-podcast-7-part-1 (09:35–34:00).
