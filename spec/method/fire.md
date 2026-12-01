@@ -64,10 +64,11 @@ proportion to W(A, B), the weight of A encompassing B. [book p. 365, 373; gap: G
 
 ### What sends flow
 
-**FIRE.10** Every explicit repetition event sends flow: a passed lesson (its first event, REP.6),
-a review, and each quiz event on a topic. Lessons send credit even though they are blocked
-practice of a new topic, and learning a new topic can knock out due reviews of the topics it
-encompasses. [book p. 77, 278, 328, 384, 405, 421; jm:why-not-just-learn-from-a-textbook; jm:can-you-automate-a-math-teacher; gap: G-FIRE.5]
+**FIRE.10** Every explicit repetition event of REP.13 sends flow: a passed lesson (its first event,
+REP.6), a review (remedial ones included), each quiz or retake answer (QUIZ.31), and each multistep
+answer (CONT.45). Lessons send credit even though they are blocked practice of a new topic, and
+learning a new topic can knock out due reviews of the topics it fully encompasses (FIRE.25).
+[book p. 77, 278, 328, 384, 405, 421; jm:why-not-just-learn-from-a-textbook; jm:can-you-automate-a-math-teacher; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures; gap: G-FIRE.5]
 
 **FIRE.11** A failed lesson creates no repetition event (REP.5) and so sends no flow, neither
 credit nor penalty. [gap: G-FIRE.5]
@@ -131,13 +132,12 @@ events occur. [gap: G-FIRE.5]
 
 ### Knocking out
 
-**FIRE.25** A due topic is knocked out when implicit credit lifts its memory above the due
-threshold of REP.10; it is then not due, with no further rule. Credit too small for that leaves the
-topic due but with more `reps`, so the following wait is longer. A knock-out holds only as long as
-memory stays above the threshold: a credit that lifts a topic just past 0.5 makes it due again
-shortly after (its due time by REP.10 is near the event), so selection meets it again. This agrees
-with the book's case of a small credit that pushes the next review out a little without clearing a
-due one, which concerns a topic already below the threshold. [book p. 77–79, 405, 413; jm:the-math-academy-way-faq]
+**FIRE.25** A due topic is knocked out when implicit credit makes it not due (its memory rises
+above the due threshold of REP.10), with no further rule. Only credit through a full encompassing
+(W = 1, a trunk of weight-1 encompassings) can do this; credit through a partial encompassing
+leaves a due topic due (FIRE.28) but with more `reps`, so its following waits are longer. Credit
+arriving before the topic is due is not a knock-out but fends off the coming review: it moves the
+due date later (FIRE.23). [book p. 77–79, 366–367, 384, 405, 410, 413; jm:the-math-academy-way-faq; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures]
 
 **FIRE.26** A due topic is never held back waiting for a knock-out (REP.11); it stays due until an
 explicit review or implicit credit clears it. [jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures]
@@ -148,6 +148,16 @@ explicit review or implicit credit clears it. [jm:individualized-spaced-repetiti
 topic on average when the encompassings are well set, and that over a long knowledge profile the
 learner does about a couple of reviews per lesson; with no encompassings at all, every review is
 explicit. These are checks on content and simulations, not rules the engine enforces. [book p. 384–385, 406; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures; jm:the-math-academy-way-faq]
+
+### Partial credit on a due topic
+
+**FIRE.28** When the receiver of implicit credit is due at the event's time (current memory at or
+below 0.5, REP.10) and W(source, receiver) is below 1, its new memory is the smaller of 0.5 and the
+value REP.20 gives. Everything else of the update holds as written: `reps` rises by REP.18 and
+`last` becomes the event's time, so the topic stays due and still needs its review, explicit or
+through a full encompassing, while the waits after that review are longer. Several partial credits
+never add up to a knock-out. Implicit credit to a topic not yet due, and every implicit penalty,
+are not limited by this rule. [book p. 366, 413; jm:the-math-academy-way-faq; gap: G-FIRE.8]
 
 ## Gaps
 
@@ -162,7 +172,7 @@ inferred one. Default chosen: product of weights along a path, the strongest pat
 exist, an explicit weight on the pair always wins, implicit events do not re-send (FIRE.6 to
 FIRE.8, FIRE.13). Why: the product is the plain reading of "unhindered" and "fades", and matches
 the weight's reading as a fraction of problems; taking the strongest path never counts the same
-practice twice and keeps W within [0, 1]. (listed in decisions.md)
+practice twice and keeps W within [0, 1]. (A1 audit: kept.) (listed in decisions.md)
 
 **G-FIRE.2** Whether penalties going up use the encompassing weights. Sources say penalties climb
 many layers but give no scaling. Default chosen: the same effective weight as credit, read from the
@@ -175,30 +185,47 @@ the weight sets the size of the credit; the update formula is per topic; early i
 discounted. Default chosen: raw credit W times the source's raw credit, then the receiver's own
 update (early discount, decay, speed, last) applies (FIRE.21, FIRE.22). Why: reuses the one update
 rule of `repetition.md`; the discount and decay describe the receiver's memory, not the source's.
-(listed in decisions.md)
+(A1 audit: kept.) (A1 audit: kept.) (listed in decisions.md)
 
-**G-FIRE.4** What the speed-below-1 shut-off covers. Sources name only incoming credit. Default
-chosen: penalties still arrive, and credit still reaches topics beyond the blocked one (FIRE.19,
-FIRE.20). Why: the text names credit only; a fail on a component is evidence against a hard topic
-too; the credit to deeper topics is evidence about the source work, not about the blocked topic.
-(listed in decisions.md)
+**G-FIRE.4** What the speed-below-1 shut-off covers. The sources describe it as incoming credit
+that would trickle down from the advanced topics encompassing the slow one, forcing explicit
+reviews; they say nothing of penalties or of topics further down. Default chosen: penalties still
+arrive, and credit still reaches topics beyond the blocked one (FIRE.19, FIRE.20). Why: the rule's
+own description names only the downward credit into the slow topic; a fail on a component is
+evidence against a hard topic too; the credit to deeper topics is evidence about the source work,
+not about the blocked topic. (A1 audit: kept.) (listed in decisions.md)
 
-**G-FIRE.5** Which events send flow and at what grain. Sources: a completed learning task updates
-states through FIRe; elsewhere every answer is pictured as a fractional repetition; lessons and
-reviews are named, quizzes are not. Default chosen: every explicit repetition event sends flow once
-(lesson pass, review, quiz event); a failed lesson sends nothing; flow follows each event in order
-(FIRE.10 to FIRE.12, FIRE.24). Why: one rule for all events, at the grain the repetition model
-already uses; a failed lesson has no event (REP.5, G-LES.6). (listed in decisions.md)
+**G-FIRE.5** Which events send flow and at what grain. Sources: the book (2026) says a completed
+learning task updates states through FIRe; an earlier reply (2024) pictures every answer as a
+fractional repetition; lessons and reviews are named, quizzes and multisteps are not. Default
+chosen: every explicit repetition event of REP.13 sends flow once (lesson pass, review, each quiz,
+retake or multistep answer, those areas giving one event per answer); a failed lesson sends
+nothing; flow follows each event in order (FIRE.10 to FIRE.12, FIRE.24). Why: the later source
+speaks of the completed task, and per-answer events where an area gives them keep every answer
+flowing as the earlier reply says; one rule for all events at the grain the repetition model
+already uses; a failed lesson has no event (REP.5, G-LES.6). (A1 audit: kept; multistep answers
+added to the list.) (listed in decisions.md)
 
 **G-FIRE.6** Which topics can receive. A source remark limits implicit knock-outs to the review
 phase. Default chosen: only topics with a schedule receive; flow never creates one, and unlearned
 topics still pass flow through (FIRE.14, FIRE.15). Why: a topic with no schedule has nothing to
-update, and new topics are learned through lessons. (listed in decisions.md)
+update, and new topics are learned through lessons. (A1 audit: kept.) (listed in decisions.md)
 
 **G-FIRE.7** A minimum credit worth applying. Sources say tiny weights are not worth setting, yet
 show small credit being applied. Default chosen: no minimum; any W above 0 is applied, W = 0 sends
 nothing (FIRE.16). Why: the one example applies a small credit, and a threshold would be a new
-parameter. (listed in decisions.md)
+parameter. (A1 audit: kept.) (listed in decisions.md)
+
+**G-FIRE.8** How much implicit credit knocks out a due review. Sources: a review on a topic that
+fully encompasses others gives them repetitions and knocks out their due reviews; a topic that
+needs only part of another (or only its idea) does not give full practice of it and so does not
+knock out its due review, while the bit of credit it gives still pushes the later reviews out;
+partial encompassings give only a fraction of a repetition. Default chosen: only W = 1 knocks out;
+partial credit on a due topic raises `reps` and sets `last` but cannot lift memory above 0.5
+(FIRE.25, FIRE.28). Why: the threshold is the one the sources name (full practice), so no new
+number; capping memory at the due threshold is the least change to the one update rule that keeps
+the topic due while its later waits grow. (A1 audit: added; earlier text let any credit that
+lifted memory past 0.5 knock out a due topic, against book p. 413.) (listed in decisions.md)
 
 ## Tests
 
@@ -225,7 +252,8 @@ days; "a perfect pass" has `q` 1.
   then A gets raw credit −0.5, `reps` 2.5, `memory` max(0, 0.707 − 0.5) ≈ 0.207, and A is due at
   day 7.
 - FIRE.10: given w(A, B) = 1, B scheduled (2, 1, 0), when A's lesson is passed perfectly at day 7,
-  then B gets `reps` 3; the same holds when the source is a review or a quiz event on A.
+  then B gets `reps` 3; the same holds when the source is a review, a quiz or retake answer, or a
+  multistep answer on A.
 - FIRE.11: given w(A, B) = 1, B scheduled, when A's lesson attempt fails, then B is unchanged.
 - FIRE.12: a review on A with answers R, W, R, R passed (`q` 0.75) sends one implicit event to each
   receiver, with raw credit W · 0.75, not one event per answer.
@@ -236,7 +264,7 @@ days; "a perfect pass" has `q` 1.
 - FIRE.15: given w(A, B) = 1, w(B, C) = 1, B unlearned and C scheduled, when A passes, then B
   still has no schedule and C receives full credit.
 - FIRE.16: given W(A, B) = 0 and B scheduled (2, 1, 0), when A passes perfectly at day 7, then B's
-  `last` stays 0; given W(A, B) = 0.05, then B's `reps` rises by 0.05.
+  `last` stays 0; given W(A, B) = 0.05, then B's `reps` rises by 0.05 and B stays due (FIRE.28).
 - FIRE.17: given S scheduled in an earlier course, S' in the current course with w(S', S) = 1 and
   no prerequisite path between them, when S' is passed, then S receives credit.
 - FIRE.18: given w(A, B) = 1 and B scheduled with speed 0.8, when A passes perfectly, then B's
@@ -257,10 +285,16 @@ days; "a perfect pass" has `q` 1.
 - FIRE.24: given w(A, B) = 1, a review on A and then a review on B in one session, then B's
   explicit update starts from the state left by A's implicit event.
 - FIRE.25: given W(A, B) = 1 and B scheduled (2, 1, 0) and due at day 7, when A passes perfectly at
-  day 7, then B has `reps` 3, `memory` 1 and is next due at day 21; with W(A, B) = 0.4 instead, B
-  has `reps` 2.4, `memory` 0.9, not due, next due ≈ day 14.83; with W(A, B) = 0.2 and the pass at
-  day 14 (B's memory 0.25), B has `memory` 0.45, is still due, and `reps` is 2.2.
+  day 7, then B has `reps` 3, `memory` 1, is knocked out and next due at day 21; with W(A, B) = 0.4
+  instead, B has `reps` 2.4 and `memory` 0.5 and is still due; given B not yet due, (2, 1, 0) at
+  day 3, and W(A, B) = 0.4, B has `memory` ≈ 0.949, `reps` ≈ 2.206 and is next due ≈ day 10.46
+  instead of day 7.
 - FIRE.26: given B due and no source event sends it credit, then B stays due at every later time.
 - FIRE.27: a simulation of a course with its authored weights and a learner model calibrated to
   the method reports explicit reviews per topic near 1; the same course with all weights removed
   needs every review explicit and reports many more.
+- FIRE.28: given W(A, B) = 0.5 and B scheduled (2, 1, 0), when A passes perfectly at day 14 (B's
+  memory 0.25), then B has `reps` 2.5, `memory` 0.5, `last` 14 and is due; when a second such pass
+  comes at day 14, B is still due with `reps` 3; given W(A, B) = 1 instead, the first pass leaves B
+  with `memory` 1, not due. Given w(A, B) = 0.5 and A scheduled (3, 1, 0), when B fails with `q` 0
+  at day 14 (A due, memory 0.5), then A has `memory` 0 and `reps` 2.5: penalties are not capped.

@@ -10,7 +10,7 @@ Re-check every row of `spec/method/decisions.md` and every `gap:` in `spec/metho
 sources; restore any sourced behaviour a gap dropped or narrowed (spec first, then I tasks).
 One area per job; tick each when audited.
 
-- [x] graph · [x] lessons · [x] repetition · [ ] fire · [ ] selection · [ ] reviews ·
+- [x] graph · [x] lessons · [x] repetition · [x] fire · [ ] selection · [ ] reviews ·
   [ ] quizzes · [ ] placement · [ ] speed · [ ] remediation · [x] xp · [x] content
   (start with content, xp: CONT.35 multistep, CONT.40 feedback, XP.24 goal are named examples)
 
@@ -131,8 +131,10 @@ and I5.20 is the simulation.
 - [ ] **I5.6** Speed (SPEED.1-22): accuracy records, propagation by W, the neighbourhood
   prior, and speed. Pure. Files: new `core/include/omalearn/speed.h`,
   `core/src/model/speed.cpp`, tests. Depends on I5.3.
-- [ ] **I5.7** Flow (FIRE.1-26): one function that applies a source event and its implicit
-  credit or penalty through W, with the FIRE.18 block and knock-outs (FIRE.25). Files: new
+- [ ] **I5.7** Flow (FIRE.1-28): one function that applies a source event and its implicit
+  credit or penalty through W, with the FIRE.18 block and knock-outs (FIRE.25: only W = 1 knocks
+  out a due topic; FIRE.28: partial credit on a due topic caps memory at 0.5, REP.20); every REP.13
+  event sends flow, including multistep and retake answers (FIRE.10, A1 audit). Files: new
   `core/include/omalearn/flow.h`, `core/src/model/flow.cpp`, tests. Depends on I5.3, I5.5
   and I5.6.
 - [ ] **I5.8** Task run rules: the lesson KP and attempt machine (LES.11-19, reach, q), the
@@ -162,7 +164,8 @@ and I5.20 is the simulation.
   and I5.10.
 - [ ] **I5.13** Selection (SEL.1-26): candidates, predicted outcome, knock-outs, gain,
   covering lessons, greedy reviews, ranking, the reviews-since-lesson counter, the sticky
-  menu, and added tasks. Pure, over the learner state. Files: new
+  menu, and added tasks. Pure, over the learner state. Implicit knock-outs need W = 1 (SEL.10,
+  SEL.11, SEL.16 tests changed in the A1 fire audit). Files: new
   `core/include/omalearn/menu.h`, `core/src/model/menu.cpp`, tests. Depends on I5.3, I5.5,
   I5.7 and I5.11.
 - [ ] **I5.14** The learner reducer: one pure `apply(state, event)` combining I5.5-I5.13
@@ -406,6 +409,10 @@ A1 fidelity audit outcome (the sources decide; nothing here needs the owner):
   knowledge profile restored (REP.27, G-REP.10); other G-REP rows kept with sourced reasons. Code:
   I5.5, I5.36. Left for later audits: QUIZ.10 (quizzes limited to the enrolled graph), G-PLACE.2
   (new diagnostic after long breaks).
+- fire: only a full encompassing (W = 1) knocks out a due review; partial implicit credit on a due
+  topic lengthens later waits but leaves it due (book p. 413; FIRE.25, FIRE.28, G-FIRE.8); every
+  explicit event, multistep and retake answers included, sends flow (FIRE.10, G-FIRE.5); G-FIRE.1-7
+  kept with sourced reasons. Code: I5.7, I5.13.
 - Still to audit: fire, selection, reviews, quizzes, placement,
   speed, remediation (the review-storm concern, REP.20/QUIZ.33/REV.27, goes to the I5.20
   simulation).
@@ -442,3 +449,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-01 Q6-Q11 answered: Q6 staging kept, I5.16 stops format-1 selfrated/multi-answer; Q7 `text` kind allowed in format 2, case/punctuation ignored only where the author asks (CONT.26, CONT.48); Q8 required form = spacing and sign spelling only, explicit or implied multiplication equal; Q9 format 1 keeps `shuffle: false`; Q10 interim only, I5.17 ends it; Q11 reversed under the fidelity rule: required multisteps restored (CONT.49-52, G-CONT.21-24, XP.26-27, GRAPH.37), I5.32 widened.
 - 2026-12-01 A1 audit lessons: reference mode (LES.27, G-LES.10) and content flags (LES.28, G-LES.11) restored; LES.7-9 widened (untimed, solution stays, look-back to intro, earlier KPs, answered solutions, prerequisites); G-LES.1-9 kept with sourced reasons; CONT.20/44, REV.10 aligned; I5.35 filed.
 - 2026-12-01 A1 audit repetition: early discount covers fails (REP.15-16, G-REP.7 changed); reviews across graphs (REP.7, SEL.8, REV.21, FIRE.22; G-REP.11 reversed); mastery shading restored (REP.27, G-REP.10); REP.13 adds remedial and multistep events; G-REP.1-6/8/9 kept with sourced reasons. I5.5 widened, I5.36 filed.
+- 2026-12-01 A1 audit fire: knock-outs need W = 1 and partial credit leaves a due topic due (FIRE.25, new FIRE.28, G-FIRE.8; book p. 413); FIRE.10 covers every REP.13 event (G-FIRE.5 widened); G-FIRE.1-7 kept; SEL.10/11/16 tests and REP.20 aligned; I5.7, I5.13 widened

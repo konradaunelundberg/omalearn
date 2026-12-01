@@ -105,7 +105,8 @@ these senses; where an area's own term list repeats one, the statement named her
   (FIRE.15, FIRE.18).
 - **flow**: implicit credit to encompassed topics on a pass and penalty to encompassing ones on a
   fail (FIRE.2, FIRE.3, FIRE.9).
-- **knock out**: implicit credit lifts a due topic's memory above 0.5 (FIRE.25); for selection, a
+- **knock out**: implicit credit through a full encompassing (W = 1) lifts a due topic's memory above
+  0.5 (FIRE.25, FIRE.28); for selection, a
   task whose predicted pass would do so (SEL.11).
 
 ## Selection, reviews, quizzes

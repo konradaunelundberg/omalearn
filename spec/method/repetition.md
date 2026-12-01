@@ -119,7 +119,8 @@ never feels `decay`; `reps` never goes below 0. [book p. 372–373; jm:individua
 repetitions, at speed 0.5 it is worth half of one, and fails move back by the same factor.
 [book p. 263, 373; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures; jm:cognitive-science-of-learning-spaced-repetition]
 
-**REP.20** The new `memory` is the current memory (REP.9) plus `credit`, kept between 0 and 1.
+**REP.20** The new `memory` is the current memory (REP.9) plus `credit`, kept between 0 and 1
+(at most 0.5 for partial implicit credit on a due topic, FIRE.28).
 [jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures; gap: G-REP.3]
 
 **REP.21** After the update, `last` becomes the event's time, and the next interval is

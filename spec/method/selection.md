@@ -80,7 +80,8 @@ the implicit credit `fire.md` sends for that pass. [book p. 369; jm:individualiz
 
 **SEL.11** A task knocks out a due topic when, in its predicted outcome, that topic would no longer
 be due (its memory would be above 0.5, REP.10). Credit that moves a due topic forward but leaves it
-due does not knock it out. [book p. 77; book p. 258; book p. 405; book p. 413; jm:the-math-academy-way-faq; gap: G-SEL.4]
+due does not knock it out; implicit credit can knock out only through a full encompassing
+(FIRE.25, FIRE.28). [book p. 77; book p. 258; book p. 405; book p. 413; jm:the-math-academy-way-faq; gap: G-SEL.4]
 
 **SEL.12** The gain of a task is the total, over every topic of the learner's profile, of the rise
 in `reps` in its predicted outcome. Gain measures how far a task pushes future reviews back across
@@ -178,7 +179,8 @@ memory. (listed in decisions.md)
 
 **G-SEL.4** How a candidate's effect is predicted, and how much credit counts as a knock-out. Not
 given. Default chosen: predict a pass with every question right, using the repetition and fire
-rules as written; a knock-out means the topic stops being due. Why: the method expects tasks to be
+rules as written; a knock-out means the topic stops being due (which implicit credit achieves only
+through a full encompassing, G-FIRE.8). Why: the method expects tasks to be
 passed; reuses the existing rules and the existing due threshold, adding no new number.
 (listed in decisions.md)
 
@@ -253,10 +255,11 @@ out at time `t`. "Knocks out" is computed with the stated `fire.md` credit.
   out; a topic with no schedule never does.
 - SEL.9: topic X fails its review at time 5.0 and stays due: at 5.5 no review of X is offered; a
   lesson that knocks out X may be; at 6.0 a review of X can be offered.
-- SEL.10: a lesson candidate whose pass would send `fire.md` credit 0.6 to due topic P (memory
-  0.3) gives P a predicted memory of 0.9.
-- SEL.11: in that case the lesson knocks out P; with credit 0.1 instead, P's predicted memory is
-  0.4, still due, and P is not knocked out.
+- SEL.10: a lesson candidate on A with W(A, P) = 1, due topic P at memory 0.3: its predicted pass
+  sends P credit 1 and gives P a predicted memory of 1.
+- SEL.11: in that case the lesson knocks out P; with W(A, P) = 0.6 instead, P's predicted memory is
+  0.5 (FIRE.28), still due, and P is not knocked out; with W(A, P) = 1 and P's speed below 1, P gets
+  nothing and is not knocked out.
 - SEL.12: a review on a topic at memory 0.7 with `reps` 2 predicts a rise of 0.6 in its `reps`
   (REP.15); with no implicit credit elsewhere, its gain is 0.6.
 - SEL.13: a due topic with speed below 1 is never knocked out by a lesson; it gets a review.
@@ -264,8 +267,8 @@ out at time `t`. "Knocks out" is computed with the stated `fire.md` credit.
   the covering lessons are L1 then L3; L2 is not chosen as a covering lesson.
 - SEL.15: due topic P knocked out by a lesson on the menu has no review on the menu.
 - SEL.16: due topic O (memory 0.4, no prerequisites, no lesson knocks it out) and not-yet-due
-  topic N (memory 0.7) whose pass sends O credit 0.5: N's review knocks out O with gain
-  0.6 + 0.5 = 1.1, O's own review has gain 1, so the review offered is on N, not O. Given two
+  topic N (memory 0.7) with W(N, O) = 1: N's review knocks out O with gain 0.6 + 1 = 1.6, O's own
+  review has gain 1, so the review offered is on N, not O. Given two
   reviews each knocking out one of two due topics, both are chosen, the larger gain first.
 - SEL.17: with no due topics, a supplemental lesson with 5 descendants ranks below a core lesson
   with 0; a foundation lesson ranks below both; two core lessons with equal counts and gain are
