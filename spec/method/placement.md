@@ -263,7 +263,8 @@ in PLACE.29) and an unlearned one stays unlearned. No flow is sent. [book p. 441
 made the work far too hard. It wipes the knowledge profile of the graph the course belongs to:
 every topic of that graph loses its schedule and marks and becomes unlearned, and what other areas
 keep for those topics goes with them (waiting and remedial lessons, outstanding remedial reviews),
-as do unfinished tasks on that graph and its stored diagnostic answers. XP already earned, the
+as do unfinished tasks on that graph, its stored diagnostic answers and the fact schedules of its
+topics' facts (FACT.24). XP already earned, the
 question history and content flags stay. The learner then takes a first diagnostic on the course
 (PLACE.5) to place them afresh. [book p. 441; jm:the-math-academy-way-faq; jm:math-academy-podcast-5-part-1; gap: G-PLACE.20]
 

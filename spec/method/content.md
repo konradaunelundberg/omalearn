@@ -307,9 +307,11 @@ needs or hints. [book pp. 304–305; jm:math-academy-podcast-4-part-2]
 quizzes and later topics that build on the topic; a gain seen only inside the lesson suggests the
 lesson primes the answers rather than teaching. [book p. 458; jm:the-math-academy-way-faq]
 
-**CONT.34** Formats and tools the sources describe only as plans are not part of the method here:
-no "I already know this" shortcut, no timed fact drills, no coding questions. Required multisteps
-(CONT.49) are part of the method, but their questions use the formats of CONT.22, never code.
+**CONT.34** Formats and tools the sources describe only as plans, with no rules for them, are not
+part of the method here: no "I already know this" shortcut and no coding questions. Required
+multisteps (CONT.49) are part of the method, but their questions use the formats of CONT.22, never
+code. Timed fact practice, also described as being built but with a full design, is part of the
+method (`facts`, FACT.1 to FACT.24).
 [jm:the-future-of-proof-based-courses-on-math-academy; jm:the-future-of-math-facts-practice-on-math-academy;
 jm:what-is-the-limiting-factor-to-producing-more-courses-more-quickly; jm:math-academy-podcast-1]
 
@@ -628,8 +630,8 @@ reviews, so a further remedial step would be new. (Q11: added.) (listed in decis
   KP or a split, and does not make its questions easier than the topic needs.
 - CONT.33: authoring review: after a fix, review and quiz accuracy on the topic are compared with
   before, not only the lesson pass rate.
-- CONT.34: no task offers a "skip, I know this" choice, a timed fact drill, or a coding question;
-  a required multistep asks no coding question.
+- CONT.34: no task offers a "skip, I know this" choice or a coding question; a required multistep
+  asks no coding question; a pack with fact sets serves fact drills (FACT.14).
 - CONT.35: a course with multisteps M1 then M2, M1 linked to an unlearned topic, M2 to learned
   ones: at 99 XP no multistep is on the menu; at 100 XP M2 is added as an added task; a course
   with no takable multistep never adds one, and adds M1 once its topics are all learned and 100 XP

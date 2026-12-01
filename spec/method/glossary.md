@@ -117,7 +117,7 @@ these senses; where an area's own term list repeats one, the statement named her
 ## Selection, reviews, quizzes
 
 - **task**: one unit of work the learner can start: lesson, review, quiz, retake, course exam,
-  practice test or diagnostic (selection terms; XP terms).
+  practice test, multistep, fact drill or diagnostic (selection terms; XP terms).
 - **menu**: the tasks offered now; not a queue (SEL.2, SEL.4).
 - **added task**: a task from another area that sits outside the places (SEL.26).
 - **due set**: topics due now (selection terms; REP.10).
@@ -213,3 +213,16 @@ these senses; where an area's own term list repeats one, the statement named her
 - **progress**: share of the enrolled course's topics learned (XP.27).
 - **session seed**: the argument that makes every random draw reproducible (CONT.12, CONT.25,
   QUIZ.10); time and seed are arguments, never read by the engine.
+
+## Facts
+
+- **fact**: a prompt with one short answer, to be recalled at once rather than worked out; on any
+  topic, arithmetic or higher (FACT.2, FACT.4).
+- **fact set**: an ordered group of at most 10 facts on one topic, with a time limit per asking,
+  5 seconds unless the author sets one (FACT.4, FACT.6).
+- **eligible fact**: a fact whose topic is learned (FACT.8). **New fact**: eligible, never drilled.
+- **fact schedule**: a fact's `reps`, `memory` and `last`, kept by the repetition rules (FACT.10).
+- **fact drill**: the timed rapid-fire task on facts; a **review drill** holds up to 10 due facts,
+  shakiest first, an **introducing drill** the new facts of one set (FACT.11, FACT.12).
+- **asking / miss**: one timed showing of a fact in a drill / an asking answered wrong or too late
+  (FACT.15).

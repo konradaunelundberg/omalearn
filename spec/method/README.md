@@ -30,7 +30,7 @@ One file per area (`graph.md`, `repetition.md`, ...), plus `glossary.md` (terms)
 
 Rules: our own words only (`tools/cleanroom/check` enforces it); one behaviour per statement;
 numbers exact when the sources give them; statement ids never reused once published.
-Prefixes: GRAPH, LES, REP, FIRE, SEL, REV, QUIZ, PLACE, SPEED, REM, XP, CONT.
+Prefixes: GRAPH, LES, REP, FIRE, SEL, REV, QUIZ, PLACE, SPEED, REM, XP, CONT, FACT.
 
 A statement retired after publication keeps its id and reads "(retired: see X)". Cross-references
 between areas cite statement ids rather than restating a rule.
@@ -82,6 +82,9 @@ Record, per learner:
   that graph's course pack to ask its reviews (REP.7, SEL.8).
 - Multisteps: the XP since the last multistep was added (CONT.35), the waiting or open multistep
   with its answers so far (CONT.43, CONT.44), and the multisteps finished (CONT.46).
+- Facts: a fact schedule (`reps`, `memory`, `last`) per practised fact (FACT.10); the drill on the
+  menu and an unfinished drill with its facts, order and askings so far (FACT.14, FACT.19); each
+  asking's answer time, to decide a miss (FACT.15).
 - Leagues: whether the learner has opted out, and their tier (XP.29, XP.30). Showing and settling
   a league also needs the week XP of its other members (XP.31, XP.32), which one learner's record
   does not hold.
@@ -96,7 +99,8 @@ question (CONT.29); multistep tasks in course order, each a context and ordered 
 one topic each, with their own answers and solutions (CONT.30, CONT.35); per course, an optional
 practice-test mark with the full number of questions, the time limit and the score table
 (QUIZ.47); an optional topic difficulty figure per topic, a pooled accuracy strictly between 0 and 1
-(SPEED.15). Format 1 only: a
+(SPEED.15); optional fact sets per topic, ordered, each with up to 10 facts (prompt, answer,
+format) and an optional time limit per asking (FACT.4 to FACT.7). Format 1 only: a
 not-to-be-reordered mark on options (CONT.25) and a number tolerance (CONT.48).
 
 Contradictions with `spec/lesson-style.md`, resolved in I5.1 (kept as a record):

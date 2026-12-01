@@ -113,7 +113,7 @@ jm:the-math-academy-way-faq; gap: G-XP.6]
 
 **XP.15** The full penalty grows while the learner keeps blowing off tasks. A run is a sequence of
 finished lessons, reviews and quizzes that are all blown off, with no other finished lesson,
-review or quiz between them; diagnostics neither extend nor end a run. The first blown-off task
+review or quiz between them; diagnostics and fact drills (FACT.22) neither extend nor end a run. The first blown-off task
 of a run carries a full penalty of -10 XP, and each later one in the same run -20 XP. The run
 ends at the first finished lesson, review or quiz that is not blown off. [book p. 313;
 jm:math-academy-podcast-2; gap: G-XP.7]

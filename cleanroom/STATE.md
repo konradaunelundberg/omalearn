@@ -13,12 +13,16 @@ One area per job; tick each when audited.
 - [x] graph · [x] lessons · [x] repetition · [x] fire · [x] selection · [x] reviews ·
   [x] quizzes · [x] placement · [x] speed · [x] remediation · [x] xp · [x] content
   (start with content, xp: CONT.35 multistep, CONT.40 feedback, XP.24 goal are named examples)
-- [ ] **A1.facts** (S, after the remaining areas) Timed rapid-fire math-facts practice (found by the
+- [x] **A1.facts** (S, after the remaining areas) Timed rapid-fire math-facts practice (found by the
   quizzes audit: podcast 7-1, jm post on math-facts practice) is sourced but specced nowhere: spec it
   (area file, statements, gaps in decisions.md) and file its I task. Inputs from the remediation
   audit: the FAQ's automaticity paragraph (after its layering answer) plans automaticity
   interventions with flashcard-style practice for learners who recalculate facts instead of
   retrieving them; CONT.34 still says "no timed fact drills" and must be reconciled.
+- [ ] **A1.skip** (S) Found by A1.facts: CONT.34 still leaves out the "I already know this" choice as
+  planned, but the sources give it a rule (a couple of questions from the topic's last KP; credit
+  if both are right). Re-check it against the Fidelity rules and spec it if sourced (statements,
+  gaps in decisions.md), then file its I task. Also re-check CONT.34's coding questions the same way.
 
 ## Areas
 
@@ -386,6 +390,25 @@ and I5.20 is the simulation.
   passing within two attempts, per KP attempts reaching and failing at it, per question answers
   (any task) and right answers; topics under 95% first-try or 99% two-try first, lowest first.
   Tests: REM.29, REM.30 cases. Depends on I5.8, I5.9, I5.11.
+- [ ] **I5.42** Timed fact practice (A1.facts; FACT.1-24, G-FACT.1-14; CONT.34, LES.7, SEL.1, REM.29,
+  PLACE.38, SPEED.7, XP.15, REP.13 aligned). Course pack (`spec/course-format.md`, old packs load):
+  optional ordered fact sets per topic, each up to 10 facts (prompt, answer in a CONT.22 format, id)
+  with an optional per-asking time limit (default 5 s). Validation fails on a fact in two sets, an
+  empty set or a fact without an answer; more than 10 facts is a warning. Core: a fact is eligible
+  once its topic has a schedule, on any graph; each practised fact has its own schedule under the
+  REP rules with its topic's speed. While a drill can be built, one drill is an added task; when
+  started it is a review drill (up to 10 due facts, lowest memory first) or else an introducing
+  drill (one set's new facts alone; ancestor topics first, then topic id, then author order). Each
+  asking is timed; wrong or late is a miss; a miss returns after two other askings, filled by
+  already-right facts. The drill ends only when every fact's latest asking is right, and resumes if
+  left. At the end, one event per fact (pass when the first asking was right, quality the share
+  right). Drill answers change nothing else (no topic event, speed, remediation or bank history); a
+  finished drill gives 1 XP with no bands or penalty and no effect on runs; it is listed in the task
+  history as a fact drill; a clean slate wipes the graph's fact schedules. Record
+  (`spec/record-format.md`, old records load): fact schedules, the unfinished drill with its order,
+  askings and answer times. Screens (`spec/screens.md`): drill asking with countdown, right/wrong
+  with the right answer after a miss; both i18n folders; tests for FACT.1-24 (small fact-set
+  fixture). Depends on I5.5, I5.9, I5.13, I5.39, I5.41.
 
 ## Phase 6: Sweep (I)
 
@@ -484,7 +507,8 @@ Nothing here needs the owner. The A1 fidelity audit of all twelve areas is compl
 decided every point): `spec/method/decisions.md` and the gap texts in each area file give the
 sourced reason for every gap kept, changed, reversed or restored, and the "A1 audit" lines in the
 Log below list what each area restored and which I tasks (I5.30-I5.41, plus widened ones) build
-it. Left over: A1.facts (timed math-facts practice, specced nowhere yet); the review-storm concern
+it. A1.facts specced timed fact practice (`spec/method/facts.md`, I5.42). Left over: A1.skip (the
+"I already know this" choice CONT.34 still leaves out); the review-storm concern
 (REP.20, QUIZ.33, REV.27) and the steeper speed curve (SPEED.3) go to the I5.20 simulation.
 
 Note for when course work opens:
@@ -527,3 +551,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-02 A1 audit placement: learner-triggered refresher diagnostic averaged into the profile (PLACE.36-37, G-PLACE.2 reversed, G-PLACE.19) and clean slate (PLACE.38, G-PLACE.20; book p. 441); suspect answers re-assessed (PLACE.35, G-PLACE.18 reversed; book p. 376); supplemental exams replay quiz and exam answers too (G-PLACE.17 changed); first diagnostic after a clean slate, not on promotion (G-PLACE.1 changed); placement shown as progress (PLACE.39); PLACE.4/10-12/21/24/29/34 widened; G-PLACE.3-16 kept. GRAPH.12, REP.5, REM.21, XP.27, glossary aligned. I5.39 filed.
 - 2026-12-02 A1 audit speed: speed = odds(accuracy)/odds(0.8) within 0.5..2 (SPEED.3/14/16; G-SPEED.1, 7 changed; book p. 263 2x example); topic difficulty restored as an optional pooled figure in the pack (SPEED.15/17/21, G-SPEED.6 reversed); overall accuracy (SPEED.27, G-SPEED.13) and learning efficiency display (SPEED.26, G-SPEED.12) added; throttle loosening stays a plan only (SPEED.19, G-SPEED.11); G-SPEED.2-4/8-11 kept. I5.6 widened, I5.40 filed. Owner list: stale placement entry fixed.
 - 2026-12-02 A1 audit remediation: remedial reviews served at once, never held by REV.23's 24-hour wait (REM.13, G-REM.8 changed, REV.23/G-REV.5 aligned); task history for learners and adults to read the misuse signs (REM.29, G-REM.10) and authors' content report at topic/KP/question level (REM.30, G-REM.11) restored; G-REM.1-7 and 9 kept; glossary plateau wording fixed. I5.11 widened, I5.41 filed. A1 area audit complete (A1.facts remains); Owner section summarised.
+- 2026-12-02 A1.facts: timed fact practice specced as new area `facts` (FACT.1-24, G-FACT.1-14): per-topic fact sets, timed askings (5 s default), misses re-asked spaced until right, one schedule per fact under REP rules, review-before-introducing drills as one added task, 1 XP, no topic effects; SAT rapid-fire practice runs as fact drills (G-FACT.3); CONT.34 reconciled, LES.7, SEL.1, REM.29, PLACE.38, SPEED.7, XP.15, REP.13 aligned; 6 jm sources added; I5.42 and A1.skip filed.

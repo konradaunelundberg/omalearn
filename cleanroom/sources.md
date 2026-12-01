@@ -304,6 +304,12 @@ Fetched with `tools/cleanroom/justinmath.py fetch <slug>` into `reference/justin
 | jm:who-does-what-at-math-academy | Q&A: Who Does What at Math Academy | content, overview | 2024-08: roles: content team writes lessons, worked examples and questions; Skycak builds the algorithms |
 | jm:the-future-of-proof-based-courses-on-math-academy | The Future of Proof-Based Courses on Math … | content | 2024-09: the curriculum is still being built out toward proof-based courses |
 | jm:the-future-of-math-facts-practice-on-math-academy | The Future of Math Facts Practice on … | content, quizzes | 2024-11: plans for timed fact-retrieval practice extending beyond times tables |
+| jm:yes-you-need-to-be-automatic-on-math-facts | Yes, You Need to be Automatic on … | facts | 2025-10: facts recall needed at every level; rapid flashcard-style training announced as coming |
+| jm:when-should-students-memorize-math-facts | When Should Students Memorize Math Facts? | facts | 2024-10: grasp roughly what a fact means before memorising it |
+| jm:students-need-to-memorize-math-facts | Students Need To Memorize Math Facts | facts | 2026-01: recomputing a fact trains the procedure, not recall of the fact |
+| jm:why-4x8-and-6x8-are-perhaps-surprisingly-some-of-the-hardest-multiplication-facts-for-students-to-remember | Why 4x8 and 6x8 Are … Hardest … | facts | 2024-05: related facts interfere; learn them apart, then mix |
+| jm:what-happens-when-students-dont-know-their-math-facts | What Happens When Students Don't Know … | facts | 2026-09: missing facts make later algebra and calculus slow |
+| jm:if-you-want-to-learn-algebra-you-need-to-have-automaticity-on-basic-arithmetic | If You Want to Learn Algebra … | facts, speed | 2024-05: automaticity on arithmetic; understanding, untimed, then timed practice |
 | jm:the-future-of-multistep-tasks-on-math-academy | The Future of Multistep Tasks on Math … | content, xp | 2024-11: plans for multistep tasks that combine learned skills |
 | jm:what-is-the-limiting-factor-to-producing-more-courses-more-quickly | Q&A: What’s the limiting factor to MA … | content | 2025-09: new course types need new infrastructure: coding, test prep, proofs, fact drills |
 | jm:math-academy-podcast-7-part-1 | 2025 in Review: Content Production (podcast #7, … | content | 2026-02: podcast: 2025 content releases |
@@ -686,3 +692,23 @@ links each point of failure to weak prerequisites); use it only for colour.
   jm:the-pedagogically-optimal-way-to-learn-math, jm:the-future-of-proof-based-courses-on-math-academy.
 - **Thin:** answer formats (multiple choice, free response, dynamic select) appear only in
   jm:math-academy-podcast-7-part-1 (09:35–34:00).
+
+### facts
+
+- **primary** jm:the-future-of-math-facts-practice-on-math-academy: the one design source (small
+  sets, per-question timing, misses re-asked later, hardest facts, prerequisite facts first).
+- **primary** book pp. 400–401 / jm:the-math-academy-way-faq (automaticity paragraph after the
+  layering answer): recalculating learners need flashcard-style practice built into the system.
+- jm:yes-you-need-to-be-automatic-on-math-facts, jm:math-academy-podcast-1 (~1:59–2:06),
+  jm:fast-correct-answers-do-matter-in-mathematics and
+  jm:if-you-want-to-learn-algebra-you-need-to-have-automaticity-on-basic-arithmetic (timed only
+  after untimed success), book pp. 288–289, book pp. 247–248 and
+  jm:why-4x8-and-6x8-are-perhaps-surprisingly-some-of-the-hardest-multiplication-facts-for-students-to-remember
+  (interference), book pp. 384–385 (flashcards and plain spaced repetition),
+  jm:math-academy-podcast-7-part-1 (rapid-fire problem practice in SAT prep),
+  jm:math-academy-podcast-8-part-2 (~52:30, a times-table check at five seconds a question).
+- Colour: jm:when-should-students-memorize-math-facts, jm:students-need-to-memorize-math-facts,
+  jm:what-happens-when-students-dont-know-their-math-facts, jm:the-future-of-proof-based-courses-on-math-academy,
+  jm:what-is-the-limiting-factor-to-producing-more-courses-more-quickly, book p. 236.
+- **Status:** every source through the FAQ of 2026-10 gives fact practice as being built, with a
+  described design; the SAT prep rapid-fire practice is described as live (2026-02) with no rules.

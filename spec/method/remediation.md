@@ -182,7 +182,7 @@ alert, no message. The learner and the adults helping them read them from the ta
 
 **REM.29** The learner and the adults helping them can look through the learner's finished tasks,
 newest first. Each entry gives the task's kind (lesson, the kind of review, quiz or retake, course
-exam, practice test, multistep, diagnostic), its topic or topics, whether it passed or failed
+exam, practice test, multistep, diagnostic, fact drill), its topic or topics, whether it passed or failed
 (where the task has an outcome), the XP it earned with a penalty shown as negative, and when it
 was started and finished. Nothing in the engine reads this history to decide anything.
 [book p. 431; jm:the-math-academy-way-faq; jm:math-academy-podcast-2; gap: G-REM.10]

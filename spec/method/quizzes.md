@@ -300,7 +300,7 @@ illustration; with QUIZ.17 it gives the illustrated 15 minutes. A1 audit: kept; 
 quiz is ended); illustration of 15 minutes; per-question limits are described only for a
 separate facts-practice feature. Default chosen: 90 seconds per question at the start, one clock
 for the quiz (QUIZ.17). Why: 15 minutes for 10 questions; scaling with length keeps short quizzes
-equally timed. A1 audit: kept; only the math-facts feature times single questions.
+equally timed. A1 audit: kept; only the math-facts feature times single questions (FACT.15).
 
 **G-QUIZ.5** How quizzes are made tougher. Sources: difficulty is calibrated toward 80 to 85
 percent, tougher after doing well; a properly calibrated time constraint; mechanism not given.

@@ -42,7 +42,8 @@ Every term is defined once in `glossary.md`.
 **SEL.1** This area decides which lessons and which reviews are offered. Tasks that other areas
 create (the diagnostic, PLACE.5; quizzes and retakes, QUIZ.7 and QUIZ.28; course exams and
 practice tests, QUIZ.40, QUIZ.41, QUIZ.45 and QUIZ.48; remedial reviews, REV.27
-and REM.11; returned and remedial lessons, REM.7 and REM.17) are added to the menu by those areas,
+and REM.11; returned and remedial lessons, REM.7 and REM.17; multisteps, CONT.35; fact drills,
+FACT.14) are added to the menu by those areas,
 outside the counts of SEL.4 (SEL.26). [book p. 405; book p. 421; jm:the-math-academy-way-faq]
 
 **SEL.2** The offer is a menu, not a queue: the learner may start any offered task, in any order.

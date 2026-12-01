@@ -49,7 +49,8 @@ in `graph` and `selection`. [book p. 211; book pp. 213–214; book p. 473]
 **LES.7** The only evidence a lesson uses about an answer is whether it was right or wrong. Answer
 time, reopening the worked example, or any account of the learner's working play no part in
 passing or failing. A lesson has no clock: the learner gets as many questions as the KP rule
-allows, at their own pace; timed practice belongs to quizzes. [jm:the-math-academy-way-faq;
+allows, at their own pace; timed practice belongs to quizzes and fact drills (FACT.15), after the
+lesson. [jm:the-math-academy-way-faq;
 book p. 293; gap: G-LES.4]
 
 **LES.8** After every answer, right or wrong, the learner is told whether it was correct and is
