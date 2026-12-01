@@ -6,19 +6,23 @@ The diagnostic: a short adaptive exam that estimates which topics of a course an
 a learner already knows, so that lessons start on the knowledge frontier. This area decides when a
 diagnostic runs, which topics it can ask about, which question comes next, when it stops, how the
 answers become per-topic evidence, what state a placed topic starts with, and how credit given only
-conditionally is taken back later. The graph terms (ancestor, descendant, distance, module, leaf
+conditionally is taken back later; also how a learner refreshes or wipes a placement and how a
+changed graph is caught up with. The graph terms (ancestor, descendant, distance, module, leaf
 topic, foundations, mastery floor) are `graph.md`; the schedule a placed topic gets is
 `repetition.md`; effective encompassing weights are `fire.md` (FIRE.6); which task is offered when
 is `selection.md`.
 
 Terms used here:
 
-- **diagnostic**: one run of the exam for one learner on one course.
+- **diagnostic**: one run of the exam for one learner on one course. There are three kinds: a
+  **first** diagnostic (PLACE.5), a **refresher** the learner asks for (PLACE.36) and a
+  **supplemental** one after the graph changes (PLACE.31).
+- **clean slate**: wiping a learner's profile so that a first diagnostic starts over (PLACE.38).
 - **scope**: the topics a diagnostic can give evidence about (PLACE.4).
 - **pool**: the topics of a course a diagnostic may ask about directly (PLACE.6).
 - **balance**: a real number per scope topic during a diagnostic; its sign says known (positive)
-  or not known (zero or below), its size how sure the evidence is (PLACE.13).
-- **answer weight**: how much one answer moves balances (PLACE.14).
+  or not known (zero or below), its size how sure the evidence is (PLACE.15).
+- **answer weight**: how much one answer moves balances (PLACE.16).
 - **span** of a pool topic: the scope topics whose balance an answer on it can move (PLACE.9).
 - **placed** / **conditionally placed**: a topic credited by a diagnostic with a balance of at
   least 1 / above 0 but below 1 (PLACE.21).
@@ -44,15 +48,19 @@ claim to know a topic) earns credit. [book p. 95–96; book p. 378; book p. 446;
 
 ### When it runs, and what it covers
 
-**PLACE.4** The scope of a diagnostic is every topic of the course and of its foundations
-(GRAPH.34) that the learner has not yet learned (GRAPH.12). Mastery floor topics (GRAPH.33) are
-never in scope: they are never asked about and never receive evidence. [book p. 79–80; book p. 303; book p. 369; book p. 411; book p. 446; jm:the-math-academy-way-faq; gap: G-PLACE.2]
+**PLACE.4** The scope of a first or supplemental diagnostic is every topic of the course and of its
+foundations (GRAPH.34) that the learner has not yet learned (GRAPH.12); a refresher's scope also
+holds the learned ones (PLACE.36). Mastery floor topics (GRAPH.33) are never in scope: they are
+never asked about and never receive evidence. [book p. 79–80; book p. 303; book p. 369; book p. 411; book p. 446; jm:the-math-academy-way-faq; gap: G-PLACE.2]
 
-**PLACE.5** A learner who starts a course in which they have learned no topic of the course itself
-gets the diagnostic as their first task in it, and no lesson of that course is offered until the
-diagnostic is finished. A learner may also ask for a new diagnostic on their current course at any
-time. Nothing else starts a diagnostic, except a supplemental one (PLACE.31). A diagnostic is put
-on the menu as an added task (SEL.26). [book p. 79; book p. 214; book p. 441; book p. 446; jm:the-math-academy-way-faq; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures; gap: G-PLACE.1]
+**PLACE.5** A learner who enrols in a course in which they have learned no topic of the course
+itself, or whose profile a clean slate has just wiped (PLACE.38), gets a first diagnostic as their
+first task in it, and no lesson of that course is offered until the diagnostic is finished.
+Promotion to a next course (GRAPH.37) starts no diagnostic: the promoted learner goes on from the
+frontier their own work has reached. At any time a learner may ask for a refresher on their current
+course (PLACE.36), for instance after a long break, or for a clean slate (PLACE.38). Nothing else
+starts a diagnostic, except a supplemental one (PLACE.31). A diagnostic is put on the menu as an
+added task (SEL.26). [book p. 79; book p. 214; book p. 441; book p. 446; jm:the-math-academy-way-faq; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures; gap: G-PLACE.1]
 
 ### The pool
 
@@ -79,9 +87,10 @@ topics joined to P by an effective encompassing weight above 0 in either directi
 
 **PLACE.10** A pool topic may be asked when it is in scope, has not been asked yet in this
 diagnostic, and its span contains at least one topic whose balance is still exactly 0. Each pool
-topic is asked at most once per diagnostic. [book p. 446; jm:the-math-academy-way-faq; gap: G-PLACE.5]
+topic is asked at most once per diagnostic, apart from the one re-assessment of PLACE.35. [book p. 446; jm:the-math-academy-way-faq; gap: G-PLACE.5]
 
-**PLACE.11** Of the topics that may be asked, the next question goes to the one the diagnostic is
+**PLACE.11** A pending re-assessment (PLACE.35) is always asked first. Otherwise, of the topics
+that may be asked, the next question goes to the one the diagnostic is
 least sure about: the smallest absolute balance. Ties go to the topic with the largest worst case:
 count the topics at balance 0 that a right answer would move and those a wrong answer would move,
 and take the topic whose smaller count is largest. Remaining ties go to the topic first in the
@@ -89,7 +98,8 @@ course's topic order. Because it asks
 where it is least sure, a learner should expect to get about half of the questions right, unless
 they know nearly all or nearly none of the course. [jm:the-math-academy-way-faq; book p. 375; gap: G-PLACE.5]
 
-**PLACE.12** A diagnostic ends when no pool topic may be asked (PLACE.10). There is no fixed
+**PLACE.12** A diagnostic ends when no pool topic may be asked (PLACE.10) and no re-assessment is
+pending (PLACE.35). There is no fixed
 number of questions. As a yardstick, the sources report 20 to 40 questions for lower-grade courses
 and 40 to 60 for higher-grade ones, each answer informing about 10 topics on average. [book p. 375; book p. 444–446; jm:the-math-academy-way-faq; gap: G-PLACE.6]
 
@@ -134,7 +144,8 @@ gets only that amount, and a topic reached by both PLACE.18 and PLACE.19 gets th
 
 ### Credit at the end
 
-**PLACE.21** When the diagnostic ends, every scope topic with a balance b above 0 is credited:
+**PLACE.21** When a first or supplemental diagnostic ends, every scope topic with a balance b
+above 0 is credited (a refresher ends by PLACE.37 instead):
 with b at least 1 it is placed; with b above 0 and below 1 it is conditionally placed. A topic with
 balance 0 or less gets nothing and stays unlearned. [book p. 377–379; book p. 470; jm:the-math-academy-way-faq; gap: G-PLACE.13]
 
@@ -150,9 +161,11 @@ ready-makers for their post-requisites, they are never offered as lessons while 
 and they are reviewed, receive implicit credit and penalties, and appear on quizzes like any other
 learned topic. [book p. 377; book p. 470; jm:the-math-academy-way-faq]
 
-**PLACE.24** A diagnostic never changes a topic outside its scope: topics already learned before
-it (by lesson or by an earlier diagnostic) keep their state, and floor topics keep having no
-schedule (GRAPH.33, PLACE.4). A second diagnostic can therefore only add credit. [book p. 446; jm:the-math-academy-way-faq; gap: G-PLACE.2]
+**PLACE.24** A diagnostic never changes a topic outside its scope, and floor topics keep having no
+schedule (GRAPH.33, PLACE.4). So a first or supplemental diagnostic leaves every topic learned
+before it (by lesson or by an earlier diagnostic) as it was and can only add credit, while a
+refresher, whose scope holds learned topics, can also lower or remove theirs (PLACE.37).
+[book p. 441; book p. 446; jm:the-math-academy-way-faq; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures; gap: G-PLACE.2]
 
 **PLACE.25** Placement errs low on purpose. Since a wrong answer on a topic cancels a right answer
 on anything built on it (PLACE.17), a learner with a hole is placed at the bottom of their lowest
@@ -179,8 +192,8 @@ How this meets remediation after a failed lesson is REM.21.
 
 **PLACE.29** A topic that loses conditional credit loses its schedule and its conditional mark: it
 is unlearned again and becomes a lesson candidate once ready (GRAPH.11). The failed event itself is
-first handled as usual (repetition and FIRe), then the credit is removed. Fully placed topics and
-topics learned through a lesson are never removed this way. [book p. 377; book p. 448; jm:the-math-academy-way-faq; gap: G-PLACE.15]
+first handled as usual (repetition and FIRe), then the credit is removed. Only topics that carry a
+conditional mark are removed this way; fully placed, firm and lesson-learned topics never are. [book p. 377; book p. 448; jm:the-math-academy-way-faq; gap: G-PLACE.15]
 
 **PLACE.30** A topic stops being conditional, and is from then on treated like any learned topic,
 the first time it passes an explicit repetition event of its own: a passed review on it, or a quiz
@@ -190,40 +203,95 @@ its schedule back slowly, as for every learned topic (REV.24). [book p. 417; boo
 ### Supplemental diagnostics
 
 **PLACE.31** When a new version of the graph is loaded (GRAPH.36) for a learner who has taken a
-diagnostic on their current course, all diagnostic answers the learner has given on that course
-are replayed under PLACE.15 to PLACE.20 on the new graph and the new pool. If some pool topic may
-then be asked by PLACE.10, counting only scope topics with replayed balance 0 that no earlier
-diagnostic asked directly, the learner gets a supplemental diagnostic. Switching holistic mode on
-(GRAPH.40) widens the scope and is handled the same way. [book p. 380; book p. 479; book p. 448–449; jm:the-math-academy-way-faq; gap: G-PLACE.17]
+diagnostic on their current course, every assessment answer they have given on that graph since
+their first diagnostic on the course (or since their last clean slate, PLACE.38) is replayed under
+PLACE.15 to PLACE.20 on the new graph, from balance 0, over the scope of PLACE.4. The answers
+replayed are those of every diagnostic (first, refresher, supplemental; only answers that stand,
+PLACE.35) and of every assessment (QUIZ.51), in the order given, each weighed by PLACE.16 from its
+time and scored right or wrong as its own task scored it. The targets are the scope topics whose
+replayed balance is exactly 0 and that no diagnostic since then asked directly. If some pool topic
+of the new pool may then be asked by PLACE.10, with targets in place of topics at balance 0, the
+learner gets a supplemental diagnostic. Switching holistic mode on (GRAPH.40) widens the scope and
+is handled the same way. [book p. 380; book p. 479; book p. 448–449; jm:the-math-academy-way-faq; gap: G-PLACE.17]
 
 **PLACE.32** A supplemental diagnostic runs by the same rules as any diagnostic, starting from the
 replayed balances instead of 0 and asking only about topics not asked before; it usually needs no
-more than a few questions. It has nothing to do with how well the learner is doing. [book p. 380; book p. 448–449; jm:the-math-academy-way-faq; gap: G-PLACE.17]
+more than a few questions. When it ends, or at once when PLACE.31 finds no question to ask, the
+scope topics are credited by PLACE.21 and PLACE.22 from their balances, except a topic that has lost
+credit since the first diagnostic (PLACE.29, PLACE.37, REM.16), which stays unlearned: the failure
+that took its credit came after the answers replayed. It has nothing to do with how well the
+learner is doing. [book p. 380; book p. 448–449; jm:the-math-academy-way-faq; gap: G-PLACE.17]
 
 ### Running a diagnostic
 
 **PLACE.33** A diagnostic can be paused and resumed; balances, answers and the questions already
 asked are kept. The learner is advised to finish it within one or two days, but no limit is
-enforced. [book p. 443; jm:the-math-academy-way-faq; gap: G-PLACE.1]
+enforced. A learner who switches to another course part way through leaves the diagnostic paused;
+it resumes when they come back to that course. [book p. 443; jm:the-math-academy-way-faq; jm:math-academy-podcast-5-part-1; gap: G-PLACE.1]
 
-**PLACE.34** An answer, once given, is final: the diagnostic does not ask a topic again to check a
-result it suspects was wrong. [book p. 376; gap: G-PLACE.18]
+**PLACE.34** Apart from the one re-assessment of PLACE.35, an answer once given is final: no topic
+is asked again, and answers are not checked any other way. [book p. 376; gap: G-PLACE.18]
+
+**PLACE.35** The diagnostic re-assesses answers it suspects were scored wrongly. A wrong answer on a
+topic A is suspect while a right answer on a descendant of A stands in the same diagnostic: that
+question exercised A (PLACE.13), so the two conflict, and the method names a slip on the simpler
+question as the risk. An "I don't know" answer is never suspect; it is the learner's own statement.
+A topic with a suspect answer is asked once more, with a question not yet asked, before any other
+question (PLACE.11); when several are suspect, the one answered first goes first. The new answer
+replaces the old one: the balances are those that the standing answers give by PLACE.15 to
+PLACE.20. Each topic is re-assessed at most once per diagnostic, and a re-assessed answer is never
+suspect again. [book p. 376; book p. 380–381; book p. 443; book p. 447; gap: G-PLACE.18]
+
+### Refresher and clean slate
+
+**PLACE.36** A refresher is a diagnostic the learner asks for on their current course, to be
+combined with the profile they have. Its scope is every topic of the course and its foundations
+except the mastery floor, learned or not. It runs like a first diagnostic over the course's pool,
+from balance 0 (PLACE.9 to PLACE.20, PLACE.33 to PLACE.35); only its end differs (PLACE.37). It
+can place a learner further, as a rusty learner's returning memory allows, and it can peel the
+frontier back after forgetting. [book p. 441; book p. 446; jm:the-math-academy-way-faq; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures; gap: G-PLACE.19]
+
+**PLACE.37** When a refresher ends, each scope topic's new value is v = (r + b) / 2: the average of
+its `reps` before the refresher (r, 0 for an unlearned topic) and its final balance (b). With v above
+0 the topic is credited as by PLACE.21 and PLACE.22 with v in place of b: its schedule becomes
+`reps` = v, `memory` = 1, `last` = the end of the refresher, replacing any earlier schedule, and it
+is placed when v is at least 1 and conditionally placed below that, replacing any earlier mark.
+With v at 0 or below, a learned topic loses its credit (schedule and marks removed, unlearned, as
+in PLACE.29) and an unlearned one stays unlearned. No flow is sent. [book p. 441; jm:the-math-academy-way-faq; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures; gap: G-PLACE.19]
+
+**PLACE.38** A learner may ask for a clean slate on their current course, for when forgetting has
+made the work far too hard. It wipes the knowledge profile of the graph the course belongs to:
+every topic of that graph loses its schedule and marks and becomes unlearned, and what other areas
+keep for those topics goes with them (waiting and remedial lessons, outstanding remedial reviews),
+as do unfinished tasks on that graph and its stored diagnostic answers. XP already earned, the
+question history and content flags stay. The learner then takes a first diagnostic on the course
+(PLACE.5) to place them afresh. [book p. 441; jm:the-math-academy-way-faq; jm:math-academy-podcast-5-part-1; gap: G-PLACE.20]
+
+### The result
+
+**PLACE.39** A learner's placement is reported as their progress in the course (XP.27) once the
+diagnostic has ended. The share of diagnostic questions answered right is not a measure of
+placement, gives no score and is used for nothing: since questions go where the diagnostic is least
+sure (PLACE.11), most learners get about half of them right. [book p. 443; jm:the-math-academy-way-faq]
 
 ## Gaps
 
-**G-PLACE.1** When a diagnostic runs. Sources: every new student takes one; one may be retaken at
-any time; after a break one is recommended; students should finish within a day or two. Default
-chosen: automatic only on a course where no course topic is learned yet, blocking that course's
-lessons until done; otherwise on the learner's request; pausing allowed with no time limit. Why:
-matches "on joining" and the retake advice without adding a trigger the sources do not describe.
-(listed in decisions.md)
+**G-PLACE.1** When a diagnostic runs. Sources: every new student takes one on joining; a learner
+may trigger one at any time, to be averaged into the profile, or a clean slate; one is recommended
+after a long break; finish within a day or two; a learner can quit part way and change course.
+Nothing says a diagnostic follows promotion. Default chosen: a first diagnostic, automatic and
+blocking that course's lessons, on a course enrolled in with no course topic learned, and after a
+clean slate; none on promotion; refreshers and clean slates on request; pausing allowed with no time
+limit, a course switch leaving it paused. Why: matches "on joining" and the learner-triggered
+options; a promoted learner's frontier already rests on their own work, and no source adds that
+trigger. (A1 audit: changed, refresher and clean slate restored; listed in decisions.md)
 
-**G-PLACE.2** How a later diagnostic combines with an existing profile. Sources name two options
-(averaging into the profile, by an unstated rule, or wiping it) and say a retake can place further.
-Default chosen: a diagnostic only covers topics not yet learned and never changes learned ones, so
-a retake only adds credit; no averaging and no wipe. Why: the averaging rule is not given, a wipe
-is a destructive second mode, and loss after a break is already handled by reviews (REP.24).
-(listed in decisions.md)
+**G-PLACE.2** How a later diagnostic combines with the profile. Sources: a triggered diagnostic is
+averaged into the existing profile, it can place a rusty learner further and it peels back the
+frontier after a break; no averaging rule is given. Default chosen: a first or supplemental
+diagnostic changes only unlearned topics; a refresher (PLACE.36, PLACE.37) changes learned ones too.
+Why: the earlier choice (only ever add credit) dropped the sourced averaging and peel-back. (A1
+audit: reversed; listed in decisions.md)
 
 **G-PLACE.3** Whether the learner sees right/wrong during the diagnostic. Sources: helpers must not
 comment on correctness; the aim is a placement, not a score. Default chosen: no feedback and no
@@ -300,15 +368,38 @@ assume the topic are passed; no end point. Default chosen: at the topic's first 
 review or right quiz answer. Why: that is the first direct evidence after the diagnostic.
 (listed in decisions.md)
 
-**G-PLACE.17** Supplemental diagnostics. Sources: given after graph changes, on topics never asked
-directly whose balance over all assessment answers since the diagnostic is 0; at most a handful of
-questions. Default chosen: replay only diagnostic answers on the new graph; ask only by the normal
-rules about topics never asked. Why: the sources do not say how later task answers feed balances.
-(listed in decisions.md)
+**G-PLACE.17** Supplemental diagnostics. Sources: given after graph changes, on topics not asked
+directly whose balance is 0 once every assessment answer from the first diagnostic on is
+counted; at most a handful of questions. Default chosen: replay every standing diagnostic
+answer and every assessment answer (QUIZ.51) on that graph since the first diagnostic (or the last
+clean slate), each weighed and propagated as a diagnostic answer; ask by the normal rules about
+topics never asked; then credit the scope by PLACE.21, except topics that lost credit since. Why:
+"assessment" is what the sources call quizzes and the diagnostic; lessons and reviews are not
+replayed; a later failure outweighs older answers. (A1 audit: changed, had replayed diagnostic
+answers only; listed in decisions.md)
 
-**G-PLACE.18** Re-checking suspect answers. Sources: suspect answers are detected and re-assessed,
-with no trigger or form given. Default chosen: not done; answers are final. Why: no rule to build
-it from; PLACE.28 already undoes weak credit quickly. (listed in decisions.md)
+**G-PLACE.18** Re-checking suspect answers. Sources: answers suspected of being scored wrongly are
+detected and assessed again, with no trigger or form given; the two conflicts the sources name are
+an advanced topic right with a simpler one wrong, and right but slow; silly mistakes are the risk
+they name. Default chosen: a wrong answer (not "I don't know") on a topic with a right answer on a
+descendant is asked once more, first, with a new question, the new answer replacing the old; slow
+answers are left to their weight (PLACE.16). Why: the only conflict that can mark a single answer as
+false from right/wrong data; the replacement reads "re-assessing" literally. (A1 audit: reversed,
+had dropped re-assessment; listed in decisions.md)
+
+**G-PLACE.19** How a refresher is averaged in. Sources: a triggered diagnostic is averaged into the
+profile; a diagnostic credits a topic with repetitions equal to its balance. Default chosen: scope
+includes learned topics; at the end v = (reps before + final balance) / 2 per scope topic, credited
+as a diagnostic credit when above 0, credit removed when 0 or below. Why: the plain mean of the
+old and the new value, both measured in repetitions by the sources' own rule; no other formula is
+given. (A1 audit: added; listed in decisions.md)
+
+**G-PLACE.20** What a clean slate wipes. Sources: it wipes the existing profile and has the learner
+take a diagnostic to recalibrate. Default chosen: every topic state of the course's graph, with
+what other areas keep per topic, unfinished tasks there and the stored diagnostic answers; XP, the
+question history and content flags stay; then a first diagnostic. Why: the profile is per graph
+(GRAPH.3); effort already done and the record of asked questions are not knowledge. (A1 audit:
+added; listed in decisions.md)
 
 ## Tests
 
@@ -319,10 +410,13 @@ it from; PLACE.28 already undoes weak credit quickly. (listed in decisions.md)
 - PLACE.3: given two learners with identical answers and times but different stated grades, then
   their placements are identical.
 - PLACE.4: given course {C}, foundation F→C and floor topic E→F, when the diagnostic runs, then E is
-  never asked and gets no schedule; given F already learned, then F is not asked and keeps its state.
+  never asked and gets no schedule; given F already learned, then F is not asked and keeps its state;
+  when the learner asks for a refresher instead, then F is in its scope and E still is not.
 - PLACE.5: given a learner enrolling in a course with no course topic learned, then the first task is
   the diagnostic and no lesson of that course is offered until it ends; given one course topic
-  learned by lesson, then no diagnostic is started automatically.
+  learned by lesson, then no diagnostic is started automatically; given a learner promoted from X to
+  its next course Y with no topic of Y learned, then no diagnostic starts and Y's frontier lessons
+  are offered.
 - PLACE.6: given two learners on the same course, then their pools are identical.
 - PLACE.7: given a chain A→B→C→D→E, then C is covered by {A, E}; given the chain A→B→…→H, then D is
   not covered by {A, H} (H is 4 links away) but is covered by {A, G}; A, having no ancestor, is
@@ -361,8 +455,9 @@ it from; PLACE.28 already undoes weak credit quickly. (listed in decisions.md)
   reps 2.5, memory 1, last 0; no other schedule changes at that moment.
 - PLACE.23: given A→B with A conditionally placed, then B is on the frontier and A's lesson is not
   offered.
-- PLACE.24: given topic T learned by lesson with reps 3, when the learner takes a new diagnostic and
-  misses everything, then T's schedule is unchanged.
+- PLACE.24: given topic T learned by lesson with reps 3, when a supplemental diagnostic runs and every
+  answer is wrong, then T's schedule is unchanged; when a refresher runs instead, then T's state
+  follows PLACE.37.
 - PLACE.25: given A→B with B answered right and A answered wrong, then neither is credited and A's
   lesson is offered.
 - PLACE.26: given every course topic learned by lesson, when the learner asks for a diagnostic, then
@@ -375,15 +470,35 @@ it from; PLACE.28 already undoes weak credit quickly. (listed in decisions.md)
   its credit; when instead a review on X is passed, then nothing is removed.
 - PLACE.29: given X→Y→Z with X and Z conditionally placed and Y placed, when a review on X fails,
   then X's failed event is applied, then X and Z have no schedule and are unlearned, and Y keeps its
-  schedule.
+  schedule; given X learned by lesson with no conditional mark, then a failure never removes it.
 - PLACE.30: given X conditionally placed, when a review on X is passed and a later review on X is
   failed, then X keeps a schedule (only `reps` falls).
 - PLACE.31: given a learner with a finished diagnostic and a new graph adding topic N between two
   topics that were never asked, with replayed balance 0 at N, then a supplemental diagnostic is
-  given; given the new graph changes nothing the replay depends on, then none is given.
+  given; given the new graph changes nothing the replay depends on, then none is given; given a
+  right quiz answer since the diagnostic on a descendant of N, then N's replayed balance is that
+  answer's weight and no supplemental is given for N.
 - PLACE.32: given a supplemental diagnostic, then it never asks a topic asked on an earlier
-  diagnostic, and it starts from the replayed balances.
+  diagnostic, and it starts from the replayed balances; given an unlearned topic T with replayed
+  balance 1 that lost conditional credit after the first diagnostic, then T stays unlearned; given a
+  new topic with replayed balance 1 and no question needed, then it is placed at once.
 - PLACE.33: given a diagnostic paused after 5 answers and resumed two days later, then the next
-  question is the one PLACE.11 picks from the 5 kept answers.
+  question is the one PLACE.11 picks from the 5 kept answers; given a switch to another course and
+  back, then the same diagnostic resumes.
 - PLACE.34: given a right answer on P, then P is never asked again in that diagnostic, whatever
   later answers show.
+- PLACE.35: given A→D, when A is answered wrong and then D right, then the next question is on A, with
+  a question not asked before; when that answer is right, then the balances are those of D right and
+  A right alone (A at +2, D at +1), and A is never asked a third time; given A answered "I don't
+  know" and D right, then A is not asked again.
+- PLACE.36: given a learner with topic T learned by lesson, when they ask for a refresher, then T is in
+  its scope and may be asked; given T on the mastery floor, then it is not.
+- PLACE.37: at the end of a refresher, reps 3 and balance 1 give reps 2, placed; unlearned and balance 2
+  give reps 1, placed; reps 1 and balance −1 give 0, the topic loses its credit; conditionally placed
+  with reps 0.5 and balance 1 give 0.75, conditionally placed; in every credited case memory is 1 and
+  last is the refresher's end.
+- PLACE.38: given a learner with learned topics in graph G and in graph H, when they ask for a clean
+  slate on a course of G, then every topic of G is unlearned with no schedule, H is unchanged, XP is
+  unchanged, and the next task is a first diagnostic on the course.
+- PLACE.39: given a diagnostic with 20 of 40 answers right that credits 30 of 100 course topics, then
+  the reported placement is 30% and nothing reports 50%.

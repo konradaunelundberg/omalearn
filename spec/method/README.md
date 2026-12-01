@@ -62,8 +62,11 @@ Record, per learner:
   midterm and final retakes (QUIZ.45); whether the final is passed (QUIZ.46); the XP since the last
   practice test and the latest estimated score (QUIZ.48, QUIZ.50). Open assessments of every kind
   are kept like an open quiz (QUIZ.51).
-- Diagnostics: every answer with its time and "I don't know" (PLACE.16), asked topics, paused
-  state (PLACE.33), and whether a course has had one (PLACE.5).
+- Diagnostics: kind (first, refresher, supplemental), every answer with its time and "I don't know"
+  (PLACE.16), which answers a re-assessment replaced (PLACE.35), asked topics, paused state (PLACE.33,
+  kept across course switches), and whether a course has had one (PLACE.5). For the supplemental
+  replay, every assessment answer with its topic, time and result (PLACE.31), and the time of the
+  last clean slate per graph (PLACE.38); which topics lost credit and when (PLACE.32).
 - Speed: two accuracies per topic (SPEED.6).
 - XP: per finished task its nominal XP, band, award and finish time (XP.4, XP.10, XP.22); answer
   times (XP.13); the count of blown-off tasks and the current run (XP.15, XP.16).

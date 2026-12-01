@@ -43,7 +43,7 @@ recent repetition event on the topic). [book p. 251, 257–258, 363, 372–373; 
 
 **REP.5** A topic with no schedule gets one when its lesson is passed (REP.6) or when a diagnostic
 credits it (PLACE.22); until then it is never due for review. A failed lesson does not create one.
-A schedule is deleted only when its topic loses credit (PLACE.29, REM.16); a later lesson pass then
+A schedule is deleted only when its topic loses credit (PLACE.29, REM.16, PLACE.37, PLACE.38), and a refresher's credit replaces it (PLACE.37); a later lesson pass then
 creates a fresh one by REP.6 (REM.19). [jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures; gap: G-REP.1]
 
 **REP.6** A lesson passed on a topic with no schedule is the topic's first repetition event,
@@ -211,7 +211,8 @@ time, and large after a long break, which is the summer-slide case the sources n
 **G-REP.9** When a forgotten topic is re-taught. The book says severe forgetting may need
 re-teaching; a later reply recommends a new diagnostic after long breaks. Default chosen: no
 re-teach trigger here; failures with large `decay` lower `reps` toward 0 and short intervals do the
-work (REP.24). Re-learning and diagnostics belong to `remediation` and `placement`. Why: no
+work (REP.24). Re-learning and diagnostics belong to `remediation` and `placement` (the learner's
+refresher and clean slate, PLACE.36 to PLACE.38). Why: no
 mechanism for the trigger is described.
 
 **G-REP.10** How the knowledge profile's baseline-to-full-mastery shading reads `reps`. The

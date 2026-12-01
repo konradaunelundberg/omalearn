@@ -33,7 +33,8 @@ these senses; where an area's own term list repeats one, the statement named her
 - **encompass**: A encompasses B when W(A, B) > 0 (GRAPH.22, FIRE.6).
 - **ready**: every direct prerequisite is learned (GRAPH.10).
 - **learned**: the lesson was passed, or a diagnostic placed or conditionally placed the topic, or it
-  is on the mastery floor; stops only on lost credit (GRAPH.12, PLACE.29, REM.16).
+  is on the mastery floor; stops only on lost credit (GRAPH.12, PLACE.29, REM.16) or a refresher or clean
+  slate (PLACE.37, PLACE.38).
 - **knowledge frontier**: topics not learned but ready (GRAPH.11).
 - **knowledge profile**: the learner's state for every topic of one graph; a learner has one per
   graph used, and graphs share no topics or credit, though reviews go on in all of them
@@ -157,7 +158,14 @@ these senses; where an area's own term list repeats one, the statement named her
 
 ## Placement
 
-- **diagnostic**: one run of the placement exam on one course (PLACE.1, PLACE.5).
+- **diagnostic**: one run of the placement exam on one course (PLACE.1, PLACE.5): a first one, a
+  refresher (PLACE.36) or a supplemental one (PLACE.31).
+- **refresher**: a diagnostic the learner asks for, averaged into the profile, learned topics in
+  scope (PLACE.36, PLACE.37).
+- **clean slate**: the learner's wipe of one graph's profile, followed by a first diagnostic
+  (PLACE.38).
+- **re-assessment**: one more question on a topic whose wrong answer conflicts with a right answer
+  on a descendant (PLACE.35).
 - **scope**: the topics a diagnostic can give evidence about (PLACE.4).
 - **pool**: the topics it may ask about directly (PLACE.6 to PLACE.8).
 - **balance**: per-topic evidence during a diagnostic (PLACE.15 to PLACE.20).
@@ -165,7 +173,8 @@ these senses; where an area's own term list repeats one, the statement named her
 - **span**: the scope topics one pool topic's answer can move (PLACE.9). Not the lesson "reach".
 - **placed / conditionally placed**: credited with balance at least 1 / between 0 and 1 (PLACE.21).
 - **firm**: a conditional topic that has stopped being conditional (PLACE.30).
-- **lose credit**: a learned topic drops its schedule and is unlearned (PLACE.29, REM.16).
+- **lose credit**: a learned topic drops its schedule and is unlearned (PLACE.29, REM.16, PLACE.37,
+  PLACE.38).
 - **placement evidence vs flow**: balances spread evidence during a diagnostic (PLACE.15 to
   PLACE.20); flow moves schedules afterwards (FIRE); the diagnostic's credit sends no flow (PLACE.22).
 

@@ -184,7 +184,7 @@ lost (PLACE.29). [book p. 440; book p. 313–314; jm:the-math-academy-way-faq; g
 **XP.27** Course progress is the share of the enrolled course's topics that are learned
 (GRAPH.12); a course with required multisteps counts each as one more unit, done once passed
 (CONT.49). It is never worked out from XP. It rises when a topic becomes learned, by a lesson
-pass or by a diagnostic, and falls when a topic loses its credit (PLACE.29, REM.16). In ordinary
+pass or by a diagnostic, and falls when a topic loses its credit (PLACE.29, REM.16) or a refresher or clean slate removes it (PLACE.37, PLACE.38). In ordinary
 learning, with no diagnostic running, this means it rises only on lessons, as the sources say,
 and on passing a required multistep. Since reviews
 grow as more is learned, progress per XP is fast early in a course and slower later. A course with

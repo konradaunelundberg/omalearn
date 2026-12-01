@@ -78,7 +78,7 @@ add its post-requisites to the frontier. [book p. 79; book p. 243; book p. 474; 
 
 **GRAPH.12** For graph purposes a topic is learned when its lesson was passed, when a diagnostic
 placed or conditionally placed it (PLACE.21, PLACE.23), or when it is on the mastery floor of the
-course being taken. A topic stops being learned only when it loses credit (PLACE.29, REM.16). [book p. 75; book p. 375; book p. 470; gap: G-GRAPH.8]
+course being taken. A topic stops being learned only when it loses credit (PLACE.29, REM.16) or a refresher or clean slate takes it (PLACE.37, PLACE.38). [book p. 75; book p. 375; book p. 470; gap: G-GRAPH.8]
 
 **GRAPH.13** Distance is defined only between a topic and one of its ancestors: it is the smallest
 number of direct prerequisite links on a chain that runs from the ancestor down to the other topic,

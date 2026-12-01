@@ -11,7 +11,7 @@ sources; restore any sourced behaviour a gap dropped or narrowed (spec first, th
 One area per job; tick each when audited.
 
 - [x] graph · [x] lessons · [x] repetition · [x] fire · [x] selection · [x] reviews ·
-  [x] quizzes · [ ] placement · [ ] speed · [ ] remediation · [x] xp · [x] content
+  [x] quizzes · [x] placement · [ ] speed · [ ] remediation · [x] xp · [x] content
   (start with content, xp: CONT.35 multistep, CONT.40 feedback, XP.24 goal are named examples)
 - [ ] **A1.facts** (S, after the remaining areas) Timed rapid-fire math-facts practice (found by the
   quizzes audit: podcast 7-1, jm post on math-facts practice) is sourced but specced nowhere: spec it
@@ -336,6 +336,29 @@ and I5.20 is the simulation.
   before the first. One assessment open at a time; answers are QUIZ.31-35 events; 1.5 XP per
   question. Screens (`spec/screens.md`), `spec/record-format.md`, both i18n folders, tests.
   Depends on I5.12, I5.34, I5.36, I5.37.
+- [ ] **I5.39** Placement restored by the A1 audit (PLACE.4, PLACE.5, PLACE.10-12, PLACE.21,
+  PLACE.24, PLACE.29, PLACE.31-39, G-PLACE.1, G-PLACE.2, G-PLACE.17-20; GRAPH.12, REP.5, REM.21,
+  XP.27 aligned). Diagnostic kinds first / refresher / supplemental. First diagnostic automatic on
+  enrolling in a course with no course topic learned and after a clean slate, never on promotion;
+  a paused diagnostic survives a course switch and resumes on return. Re-assessment (PLACE.35): a
+  wrong answer (not "I don't know") on A while a right answer on a descendant of A stands is
+  re-asked once, before anything else, with an unasked question; the new answer replaces the old
+  and balances are recomputed from standing answers; the stop rule waits for it. Refresher
+  (PLACE.36-37): learner input; scope includes learned topics (floor excluded); at its end each
+  scope topic gets v = (reps before, 0 if unlearned, + final balance) / 2; v > 0 sets reps v,
+  memory 1, last = end, placed at v >= 1 else conditional (replacing schedule and mark); v <= 0
+  removes credit; no flow. Clean slate (PLACE.38): learner input; wipes every topic state of the
+  course's graph plus per-topic remediation state, unfinished tasks there and stored diagnostic
+  answers; XP, question history and flags kept; then a first diagnostic. Supplemental replay
+  (PLACE.31-32): replay every standing diagnostic answer and every assessment answer (QUIZ.51) on
+  the graph since the first diagnostic or last clean slate, weighed by PLACE.16; targets are
+  never-asked scope topics at replayed 0; ask if a pool topic reaches a target; at the end (or at
+  once with no question) credit by PLACE.21 except topics that lost credit since. Placement shown
+  as progress (PLACE.39); no accuracy score. Only conditional-marked topics are removed by
+  PLACE.28-29. Record (`spec/record-format.md`, old records load): diagnostic kind, replaced
+  answers, assessment answers kept for replay, clean-slate time per graph, credit-loss times.
+  Screens (`spec/screens.md`): ask for a refresher, ask for a clean slate (with a confirmation),
+  both i18n folders, tests. Depends on I5.10, I5.12, I5.34, I5.38.
 
 ## Phase 6: Sweep (I)
 
@@ -519,3 +542,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-01 A1 audit selection: gravity (SEL.27-28, G-SEL.11 reversed), test-prep mode (SEL.29-30, G-SEL.13), review period before final exams (SEL.31, G-SEL.14, inactive until quizzes audit), non-interference by module/confusion marks over 3 days (SEL.24, G-SEL.10 changed); SEL.14/17/18/22/23/25 widened, GRAPH.37 holds; G-SEL.1-9/12 kept with sourced reasons. I5.37 filed.
 - 2026-12-01 A1 audit reviews: early reviews of test-prep mode and the review period made a third review kind under the same rules (REV.2-4, REV.21, REV.24; G-REV.6-7 widened; glossary, XP.6 aligned); G-REV.1-5/9-11 kept with sourced reasons; no source mixes confusable topics inside a review. I5.37 widened.
 - 2026-12-02 A1 audit quizzes: course exams (QUIZ.39-46, G-QUIZ.15-17; midterms at progress markers, optional final after a reviews-only period, pass 0.9, retakes) and SAT-style practice tests (QUIZ.47-50, G-QUIZ.18) restored, SEL.31 active (G-SEL.14); quizzes draw from every graph (QUIZ.10, G-QUIZ.6) spread across modules (QUIZ.37); confusion marks unused (QUIZ.38, G-QUIZ.14); assessments defined (QUIZ.51) and SEL.1, REV.27, REP.13, SPEED.7, FIRE.10, XP.7/10/23/27, glossary, README aligned; G-QUIZ.1-5/7-13 kept. I5.12 widened, I5.38 filed.
+- 2026-12-02 A1 audit placement: learner-triggered refresher diagnostic averaged into the profile (PLACE.36-37, G-PLACE.2 reversed, G-PLACE.19) and clean slate (PLACE.38, G-PLACE.20; book p. 441); suspect answers re-assessed (PLACE.35, G-PLACE.18 reversed; book p. 376); supplemental exams replay quiz and exam answers too (G-PLACE.17 changed); first diagnostic after a clean slate, not on promotion (G-PLACE.1 changed); placement shown as progress (PLACE.39); PLACE.4/10-12/21/24/29/34 widened; G-PLACE.3-16 kept. GRAPH.12, REP.5, REM.21, XP.27, glossary aligned. I5.39 filed.

@@ -138,7 +138,7 @@ on attempts and no other escalation. [book p. 417; jm:the-math-academy-way-faq; 
 weak. A topic learned through its lesson, or placed without the conditional mark, loses credit
 through failure only by REM.16 (a plateau, then a failed remedial review). A conditionally placed
 topic loses credit at its first failure as PLACE.28–PLACE.29 define, which includes the first
-failed lesson KP that names it as a key prerequisite. No other rule removes credit. [book p. 312;
+failed lesson KP that names it as a key prerequisite. Apart from a refresher or clean slate the learner asks for (PLACE.37, PLACE.38), no other rule removes credit. [book p. 312;
 book p. 377; book p. 417; book p. 448; jm:the-math-academy-way-faq]
 
 ### Other failures
