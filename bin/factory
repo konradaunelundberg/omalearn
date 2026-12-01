@@ -7,12 +7,14 @@
     bin/factory pause | resume
     bin/factory install   # install and start the systemd user service
     bin/factory log [N]   # last N log lines (default 20)
+    bin/factory watch     # follow the running sessions live (Ctrl-C to stop)
+    bin/factory window    # open watch in a new terminal window
 
 Settings and mission: cleanroom/factory.md (re-read before every job). Logs and state:
 ~/.local/state/omalearn-factory/. It never stops on its own: usage limits are waited out until
 their reset time, the token guard's 5-minute halt gets a cool-down, and failures back off.
 """
-import datetime as dt, json, os, re, signal, subprocess, sys, time
+import datetime as dt, glob, json, os, re, signal, subprocess, sys, time
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 CONFIG = os.path.join(ROOT, "cleanroom", "factory.md")
@@ -234,6 +236,80 @@ def show_log(n):
         rest = {k: v for k, v in e.items() if k not in ("t", "event", "tail", "session") and v not in (None, "", 0)}
         print(e["t"][5:16], e["event"], json.dumps(rest)[:220])
 
+TRANSCRIPTS = os.path.expanduser("~/.claude/projects/" + re.sub(r"[^A-Za-z0-9]", "-", ROOT))
+C = {"dim": "\033[2m", "bold": "\033[1m", "cyan": "\033[36m", "yellow": "\033[33m", "green": "\033[32m", "off": "\033[0m"}
+
+def describe(block):
+    i = block.get("input") or {}
+    arg = (i.get("command") or i.get("description") or i.get("file_path") or i.get("pattern")
+           or i.get("prompt") or json.dumps(i))
+    return block["name"] + ": " + " ".join(str(arg).split())[:150]
+
+def render(line, who):
+    try:
+        e = json.loads(line)
+    except ValueError:
+        return
+    if e.get("type") != "assistant":
+        return
+    try:
+        t = dt.datetime.fromisoformat(e["timestamp"].replace("Z", "+00:00")).astimezone().strftime("%H:%M:%S")
+    except (KeyError, ValueError):
+        t = ""
+    tag = f"{C['yellow']}{who}{C['off']} " if who else ""
+    for b in e["message"].get("content") or []:
+        if b.get("type") == "text" and b["text"].strip():
+            text = b["text"].strip()
+            print(f"{C['dim']}{t}{C['off']} {tag}{C['bold']}{text[:1200]}{C['off']}")
+        elif b.get("type") == "tool_use":
+            print(f"{C['dim']}{t}{C['off']} {tag}{C['cyan']}{describe(b)}{C['off']}")
+
+def watch():
+    """Follow every transcript of the factory's sessions (main session and its agents)."""
+    pos, names = {}, {}
+    print(f"{C['green']}Watching the factory (Ctrl-C to stop). Status:{C['off']}")
+    status()
+    print()
+    first, last_log = True, os.path.getsize(LOG) if os.path.exists(LOG) else 0
+    while True:
+        files = sorted(glob.glob(os.path.join(TRANSCRIPTS, "*.jsonl")) +
+                       glob.glob(os.path.join(TRANSCRIPTS, "*", "subagents", "*.jsonl")), key=os.path.getmtime)
+        for f in files:
+            if f not in pos:
+                recent = time.time() - os.path.getmtime(f) < 600
+                if first and not recent:
+                    pos[f] = os.path.getsize(f); continue
+                pos[f] = 0
+                if f.endswith(".jsonl") and "/subagents/" in f:
+                    try:
+                        names[f] = json.load(open(f[:-6] + ".meta.json")).get("agentType", "agent")
+                    except (OSError, ValueError):
+                        names[f] = "agent"
+            size = os.path.getsize(f)
+            if size > pos[f]:
+                with open(f) as fh:
+                    fh.seek(pos[f])
+                    chunk = fh.read()
+                cut = chunk.rfind("\n") + 1
+                pos[f] += len(chunk[:cut].encode())
+                for line in chunk[:cut].splitlines():
+                    render(line, names.get(f, ""))
+        if os.path.exists(LOG) and os.path.getsize(LOG) > last_log:
+            with open(LOG) as fh:
+                fh.seek(last_log); new = fh.read()
+            last_log += len(new.encode())
+            for l in new.splitlines():
+                e = json.loads(l)
+                rest = {k: v for k, v in e.items() if k not in ("t", "event", "tail", "session") and v not in (None, "", 0)}
+                print(f"{C['green']}== factory {e['event']} {json.dumps(rest)[:200]}{C['off']}")
+        first = False
+        time.sleep(1)
+
+def window():
+    subprocess.Popen(["setsid", "-f", "xdg-terminal-exec", "--title=OmaLearn factory",
+                      os.path.join(ROOT, "bin", "factory"), "watch"],
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
 def install():
     unit_dir = os.path.expanduser("~/.config/systemd/user")
     os.makedirs(unit_dir, exist_ok=True)
@@ -266,6 +342,10 @@ def main():
         set_setting("state", "paused" if cmd == "pause" else "running")
         print(f"state: {'paused' if cmd == 'pause' else 'running'} (takes effect after the current job)")
     elif cmd == "install": install()
+    elif cmd == "watch":
+        try: watch()
+        except KeyboardInterrupt: pass
+    elif cmd == "window": window()
     else: print(__doc__)
 
 if __name__ == "__main__":
