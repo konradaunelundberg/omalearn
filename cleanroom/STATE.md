@@ -30,8 +30,8 @@ personalisation · `remediation` what happens after failure · `xp` effort accou
 
 ## Phase 3: Method spec (one per area, after its notes)
 
-- [x] **S3.graph** · [x] **S3.lessons** · [x] **S3.repetition** · [ ] **S3.fire** ·
-  [ ] **S3.selection** · [ ] **S3.reviews** · [ ] **S3.quizzes** · [ ] **S3.placement** ·
+- [x] **S3.graph** · [x] **S3.lessons** · [x] **S3.repetition** · [x] **S3.fire** ·
+  [x] **S3.selection** · [x] **S3.reviews** · [ ] **S3.quizzes** · [ ] **S3.placement** ·
   [ ] **S3.speed** · [ ] **S3.remediation** · [ ] **S3.xp** · [ ] **S3.content**
 - [ ] **S3.cross** Read all areas together: consistent terms (`spec/method/glossary.md`), no
   contradictions, every gap in `spec/method/decisions.md`. Carry-overs: G-LES.5 vs content's
@@ -39,8 +39,16 @@ personalisation · `remediation` what happens after failure · `xp` effort accou
   placed = learned) vs placement; GRAPH gap 12 (core flag) only if selection uses it; REP.18's
   speed default 1 has no gap row; implicit credit off below speed 1 must land in fire or speed;
   REP.5 placement start state; LES.19 "further progress" for remediation; REP.22 failed review
-  stays due (same session?) for selection/reviews; sources.md says lessons interleave (book:
-  blocked).
+  stays due: answered (G-SEL.3, G-REV.5, 1 day), check remediation's retry delay matches;
+  sources.md says lessons interleave (book: blocked). From S3.fire/selection/reviews: tiny credit
+  on an exactly-due topic knocks it out (FIRE.25 + REP.10) vs book p. 413; implicit penalties
+  via REP.20 may be harsh; quiz events send flow (G-FIRE.5) and one remedial review per missed
+  topic (REV.27): quizzes should cite, not restate; REV.25 vs remediation; placement must say
+  how a failed review removes conditional credit (REV.26) and that floor topics have no schedule
+  (G-FIRE.6); G-REV.4 may reuse lesson questions (book: never) vs content pool gap and G-LES.5;
+  selection uses the core flag (SEL.17, keep G-GRAPH.12); SEL.19 review counter counts remedial
+  and post-quiz reviews; tier-vs-knockout order in SEL.17; menu state (previous menu, reviews
+  since last lesson) must enter the record format.
 
 ## Phase 4: Gap analysis (I)
 
@@ -80,3 +88,4 @@ Nothing yet.
 - 2026-12-01 S2.quizzes S2.placement S2.speed notes written (git-ignored); sources.md mappings for the three areas corrected. Quizzes: all learned topics, one per question, timed, closed book, no hints, unanswered = wrong, aim ~80-85%, each miss triggers a review, low score earns a retake; gaps: trigger, length, time limit, topic choice, retake threshold, schedule effect. Placement: 20-60 questions, per-topic +/- balance (right raises topic and prerequisites, wrong lowers topic and post-requisites), positive balance becomes repetitions, ask where least sure (FAQ post); gaps: question choice formula, stopping rule, propagation amounts. Speed: per-topic ratio of learner ability (recency-weighted accuracy spread through the graph; quiz and non-quiz averaged) to topic difficulty, scales credit, below 1 no implicit credit, timing never used; gaps: accuracy-to-speed formula, recency weights, bounds; topic difficulty needs many learners, default neutral.
 - 2026-12-01 S2.remediation S2.xp S2.content notes written (git-ignored); sources.md area lists extended for all three. Remediation: failed lesson pauses that path, retry ~1 day later with new questions (targets 95% first try, 99% within two); second failure with no progress brings remedial reviews on the key prerequisites of the stuck knowledge point, a failed remedial review brings that prerequisite's lesson; credit removed slowly when evidence is strong, fast for barely-credited placement topics; never lower the bar (no hints, no re-explanation); gaps: retry delay, third+ failures, KP with no key prerequisites, repeated failed reviews, quiz retake threshold. XP: 1 XP ~ 1 focused minute, fixed per task, six award levels (bonus to negative), penalties only for a pattern of rushing/guessing with a newcomer ramp (later podcast), pace = XP per weekday (baseline 40), progress counts lessons not XP; gaps: XP per task type, award thresholds, rushing detection, default daily goal, pace window. Content: lesson = intro + usually 3-4 KPs of rising difficulty, each a worked example and 2-5 adaptive questions from a pool of 10+ with full solutions (reviews draw from the same pool), 1-2 minute problems, solution shown after every answer, formats multiple choice / free response / dynamic select; gaps: pool size and picking, dynamic-select scoring, format choice, free-response equivalence; several spec/lesson-style.md rules (>=6 items, 5 options) are not in the sources. Phase 2 complete.
 - 2026-12-01 S3.graph S3.lessons S3.repetition specs written (GRAPH.1-36, LES.1-25, REP.1-26; 31 gap rows in decisions.md). Lessons: KP passes at 2nd correct, fails at 4th wrong, any KP fail fails the lesson, no partial credit. Repetition: reps/memory/last per topic, interval ladder 1/7/14/30/60 days then doubling, due at memory <= 0.5. Departures worth the owner's skim: G-REP.7 (early-pass discount applies to passes only, the source discounts both), G-REP.2 (ladder from an informal reply), G-GRAPH.1 (key prerequisites must be ancestors), G-LES.7 (resume unfinished attempt). Cross-area doubts added to S3.cross.
+- 2026-12-01 S3.fire S3.selection S3.reviews specs written (FIRE.1-27, SEL.1-25, REV.1-27; 29 gap rows, 60 total). Fire: derived weight = explicit pair weight else strongest path product (G-FIRE.1), implicit raw credit = W x source raw credit, speed < 1 blocks incoming credit only, flow never creates a schedule. Selection: menu of up to 3 lessons and 3 reviews, greedy cover of due topics by knock-out, lesson forced after 3 reviews during a backlog, 24 h prerequisite throttle and 24 h wait after a failed review. Reviews: 3-5 questions, pass = 3 correct with the last two correct, stop when settled, q = fraction right. Owner skim: G-FIRE.1, G-SEL.1, G-SEL.6, G-REV.1. Doubts added to S3.cross.

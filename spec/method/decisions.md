@@ -36,3 +36,32 @@ choice can be overturned here and the spec follows.
 | G-REP.8 | decay = max(1, days since last event / interval), applied to fails only | The plain overdue ratio; 1 when on time, large after long breaks (summer slide) | 2026-12-01 |
 | G-REP.9 | No re-teach trigger in the repetition model; overdue fails drive reps toward 0 | No trigger mechanism is described; re-learning and diagnostics belong to remediation and placement | 2026-12-01 |
 | G-REP.10 | No mastery thresholds on reps | Display only; no thresholds are given and no decision uses them | 2026-12-01 |
+| G-FIRE.1 | Effective weight: explicit weight if set (an explicit 0 blocks), else the strongest path's product of weights; implicit events do not re-send | Product reads "unhindered on full, fading on partial"; strongest path never double counts and stays in [0, 1] | 2026-12-01 |
+| G-FIRE.2 | Penalties climb with the same effective weight W(advanced, failed topic) as credit | One weight per pair; no other scaling is given | 2026-12-01 |
+| G-FIRE.3 | Implicit raw credit = W times the source's raw credit; the receiver's own early discount, decay, speed and last apply | Reuses the one update rule; discount and decay describe the receiver's memory | 2026-12-01 |
+| G-FIRE.4 | Speed below 1 blocks incoming credit only: penalties still arrive, and credit still reaches topics beyond the blocked one | The source names credit only; deeper credit is evidence about the source work | 2026-12-01 |
+| G-FIRE.5 | Every explicit repetition event (lesson pass, review, quiz event) sends flow once, in event order; a failed lesson sends nothing; no per-answer flow | One rule at the repetition model's grain; a failed lesson has no event | 2026-12-01 |
+| G-FIRE.6 | Only topics with a schedule receive; flow never creates a schedule; unlearned topics still pass flow through | Nothing to update without a schedule; new topics are learned by lessons | 2026-12-01 |
+| G-FIRE.7 | No minimum credit: any W above 0 is applied, W = 0 sends no event | The book's one example applies small credit; a threshold would be a new parameter | 2026-12-01 |
+| G-REV.1 | A review passes at 3 correct answers with its last two answers correct; same rule for every topic and learner | Simplest rule passing the FAQ's late-success sequence and failing its late-struggle one; needs a majority of 5 and repeated success | 2026-12-01 |
+| G-REV.2 | A review ends as soon as its outcome is settled (pass, or pass no longer reachable within 5) | Further questions could not change the result; gives 3 questions when perfect, up to 5 when struggling | 2026-12-01 |
+| G-REV.3 | Questions go to the least-used KP, not the previous question's KP when there is a choice, seed breaks ties | Simplest even, interleaved spread over the topic's KPs | 2026-12-01 |
+| G-REV.4 | Never a question from the lesson or earlier reviews while unasked ones remain; then the one asked longest ago | Matches G-LES.5; reuse only on an exhausted bank | 2026-12-01 |
+| G-REV.5 | After a failed review, no new explicit review of that topic for 1 day | Sources give a delay with changed questions but no length; 1 day is the shortest interval and the lesson retry delay | 2026-12-01 |
+| G-REV.6 | Failed scheduled or quiz-remedial reviews never bring back the lesson | Only failed key-prerequisite remedial reviews are said to; matches G-REP.9 | 2026-12-01 |
+| G-REV.7 | Remedial reviews follow the scheduled-review rules; when not due they are early events | Sources describe no difference; the early discount already covers them | 2026-12-01 |
+| G-REV.8 | After a quiz, one remedial review per topic with a miss, however many misses | One review already tests the whole topic | 2026-12-01 |
+| G-REV.9 | An unfinished review is kept and resumes | Matches G-LES.7 | 2026-12-01 |
+| G-REV.10 | Full solution shown after every review answer, as in lessons | Sources mention feedback in review practice; one feedback behaviour for all practice | 2026-12-01 |
+| G-REV.11 | A review's repetition event: time of the last answer, q = fraction right | REP.12 defines q so; the outcome is known at the last answer | 2026-12-01 |
+| G-SEL.1 | The menu holds at most 3 lessons and 3 reviews chosen by selection | Sources give a menu of diverse tasks but no size; 3 reviews matches the review stretch | 2026-12-01 |
+| G-SEL.2 | A topic is held back for 24 hours after a direct prerequisite was first passed as a lesson; fixed for all learners | Sources describe a same-day depth limit, currently strict, with no numbers or calibration rule | 2026-12-01 |
+| G-SEL.3 | A failed review's own review returns only after 24 hours; implicit knock-out may clear it sooner | Same delay as a failed lesson; an immediate retry after seeing the solution tests short-term memory | 2026-12-01 |
+| G-SEL.4 | A candidate's effect is predicted as a pass with every question right; knock-out = the topic stops being due | Reuses the repetition and fire rules and the due threshold; no new number | 2026-12-01 |
+| G-SEL.5 | Compression is greedy: covering lessons first, then reviews, most due topics knocked out first, gain as tie-break | Algorithm is private; simplest cover; gain carries the preference for a review on a newer topic | 2026-12-01 |
+| G-SEL.6 | Lesson importance: tier (core, supplemental, foundation), knock-outs, course descendants, gain, id, in that order | Core first and foundations when needed are stated orderings; the two named factors follow | 2026-12-01 |
+| G-SEL.7 | With a backlog, lessons that knock out nothing wait until 3 reviews have been finished since the last lesson attempt | Later source: a lesson forced every ~3 reviews; gives the 25% minimum | 2026-12-01 |
+| G-SEL.8 | Offered tasks stay while valid; knocked-out reviews leave; non-covering lessons step aside during a review stretch | Reconciles "tasks usually stay" with "reviews vanish after a lesson" | 2026-12-01 |
+| G-SEL.9 | Nothing is offered when nothing is due and no lesson candidate exists | Early reviews are served only to knock out due ones or in test-prep mode (a setting) | 2026-12-01 |
+| G-SEL.10 | No similarity measure between topics; spread comes from the 24-hour hold and the ranking | Sources give no measure or separation time for the engine | 2026-12-01 |
+| G-SEL.11 | No learner-set targets, course phases or test-prep mode | Each is a setting; the project has none; the core method works without them | 2026-12-01 |
