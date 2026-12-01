@@ -65,3 +65,46 @@ choice can be overturned here and the spec follows.
 | G-SEL.9 | Nothing is offered when nothing is due and no lesson candidate exists | Early reviews are served only to knock out due ones or in test-prep mode (a setting) | 2026-12-01 |
 | G-SEL.10 | No similarity measure between topics; spread comes from the 24-hour hold and the ranking | Sources give no measure or separation time for the engine | 2026-12-01 |
 | G-SEL.11 | No learner-set targets, course phases or test-prep mode | Each is a setting; the project has none; the core method works without them | 2026-12-01 |
+| G-SPEED.1 | Speedup = accuracy / 0.8; baseline speed 1 at 80% accuracy | Book gives a ratio only; the podcast calls 80% accuracy typical of average aptitude | 2026-12-01 |
+| G-SPEED.2 | Recency weighting: running average, step 0.1 per full-weight answer | Simplest recency weighting; remembers about one lesson of answers | 2026-12-01 |
+| G-SPEED.3 | Per topic, quiz and non-quiz accuracies kept apart and averaged; lessons, reviews, quizzes count; placement answers do not | Podcast's averaging applied per topic; placement answers concern untaught topics | 2026-12-01 |
+| G-SPEED.4 | Answers propagate one step to every topic with effective weight W > 0, weighted by W (right down, wrong up) | Reuses fire's weights and directions; sources give no weights | 2026-12-01 |
+| G-SPEED.5 | Starting accuracy = mean over neighbours with records, else learner's mean, else 0.8; fixed at creation | Unweighted mean is the simplest combination of the named neighbourhood | 2026-12-01 |
+| G-SPEED.6 | Topic difficulty neutral (slowdown 1) for every topic | Needs many learners' data; book says ability alone suffices if measured well | 2026-12-01 |
+| G-SPEED.7 | Speed floor 0.5; maximum 1.25 from the formula | Speed 0 would freeze a schedule; 0.5 is the book's slow example | 2026-12-01 |
+| G-SPEED.8 | Speed 1 with no data (the REP.18 default) | Baseline is the neutral assumption before evidence | 2026-12-01 |
+| G-SPEED.9 | Answer time plays no part in speed | Sources measure ability by accuracy only | 2026-12-01 |
+| G-SPEED.10 | Speed read at each repetition event, after its task's answers are counted | Only use of speed; latest evidence is best | 2026-12-01 |
+| G-SPEED.11 | Speed acts only through REP.18 and FIRE.18, not on lessons, questions or scaffolding | The only uses the sources give | 2026-12-01 |
+| G-SPEED.12 | No learning-efficiency percentage or pace factor computed | No formula published; no decision depends on them | 2026-12-01 |
+| G-QUIZ.1 | A quiz is due after 100 XP outside quizzes since the last original quiz, once 5 topics are eligible; one open at a time | About one quiz every couple of days at a typical pace; XP is the cadence measure the sources use | 2026-12-01 |
+| G-QUIZ.2 | After 30 XP of other work while a quiz waits, the menu offers only the quiz | Simplest reading of the stated 30 XP window; the quiz never expires | 2026-12-01 |
+| G-QUIZ.3 | 10 questions, fewer when fewer topics are eligible | Middle of the illustrated 7 to 12 | 2026-12-01 |
+| G-QUIZ.4 | One clock per quiz, 90 seconds per question at the start (15 minutes for 10) | Matches the illustrated 15 minutes; only a whole-quiz clock is described | 2026-12-01 |
+| G-QUIZ.5 | Calibration moves the time per question 10 s after each original quiz (down above 0.85, up below 0.8), within 60 to 120 s | Time is the only quiz condition tied to calibration; band is the stated 80 to 85% target | 2026-12-01 |
+| G-QUIZ.6 | Eligible: scheduled, off the mastery floor, schedule at least 1 day old; topics drawn uniformly with the seed | Simplest broad mix keeping old topics; 1 day keeps out same-sitting topics | 2026-12-01 |
+| G-QUIZ.7 | A KP picked with the seed, question by the review rules | Reuses REV.5 to REV.7; no KP ranking given | 2026-12-01 |
+| G-QUIZ.8 | Questions one at a time, no skip or going back, results and solutions only at the end | No skip button exists; end feedback keeps test conditions | 2026-12-01 |
+| G-QUIZ.9 | Score = fraction right; a quiz passes at 0.8, below earns a retake | Bottom of the target band counts as doing well | 2026-12-01 |
+| G-QUIZ.10 | One optional retake on the same topics with new questions, after all follow-up reviews and 1 day; dropped at the next quiz; no calibration effect | Sources describe one retake after the reviews; 1 day matches G-REV.5 | 2026-12-01 |
+| G-QUIZ.11 | Each quiz question is one repetition event: pass = right, quality 1 or 0, at the answer time | REP.12 quality over the event's questions; one question per topic | 2026-12-01 |
+| G-QUIZ.12 | The quiz clock runs in real time and ends the quiz at its limit; the normal retake rule still applies | Matches the reported interrupted quiz; the refusal is of a do-over on request | 2026-12-01 |
+| G-QUIZ.13 | No cross-learner topic difficulty from quizzes | One learner, no population | 2026-12-01 |
+| G-PLACE.1 | Diagnostic is automatic only on a course with no course topic learned (blocks its lessons until done); otherwise on request; pausable, no time limit | Matches "on joining" and the retake advice; no trigger the sources do not describe | 2026-12-01 |
+| G-PLACE.2 | A diagnostic covers only unlearned topics and never changes learned ones; a retake only adds credit; no averaging, no wipe | Averaging rule not given; a wipe is a destructive second mode; post-break loss is handled by reviews | 2026-12-01 |
+| G-PLACE.3 | No right/wrong feedback or solutions during the diagnostic | Helpers must not comment on correctness; feedback would teach mid-exam | 2026-12-01 |
+| G-PLACE.4 | Pool = minimal cover (ancestor and descendant each within 3 links, else in pool), one removal pass in course order | No algorithm given; true minimum is costly; fixed order is repeatable | 2026-12-01 |
+| G-PLACE.5 | Next question: smallest absolute balance among pool topics that can still inform a topic at 0; ties to best worst-case count, then course order; each topic once | Later source: ask where most unsure; balance is the stated confidence | 2026-12-01 |
+| G-PLACE.6 | Stop when no question could inform a topic still at 0; no question cap | Plain reading of "evidence for every topic"; a cap is a new number | 2026-12-01 |
+| G-PLACE.7 | Diagnostic question from the topic's last knowledge point | Most advanced kind of problem; KPs rise in difficulty | 2026-12-01 |
+| G-PLACE.8 | "I don't know" = wrong answer of weight 1 | Sources treat missed questions as not known | 2026-12-01 |
+| G-PLACE.9 | Propagated evidence at full weight at every distance, summed, once per topic per answer | Plain reading of the balance; decay would be invented | 2026-12-01 |
+| G-PLACE.10 | Right answer weight 1 up to 180 s, then 180 / t; wrong answers never discounted | 3 minutes is the only time in the sources | 2026-12-01 |
+| G-PLACE.11 | Leaf-topic spread gives half the answer weight to sibling leaf topics only | "Some credit"; lands below 1 so it is only conditional | 2026-12-01 |
+| G-PLACE.12 | Encompassings carry diagnostic evidence scaled by effective weight, FIRe directions, for topics not reached by prerequisite links | Sources name encompassings without detail; reuses FIRe weights | 2026-12-01 |
+| G-PLACE.13 | Conditionally placed = final balance above 0 and below 1 | One fast right answer gives 1, the confident case | 2026-12-01 |
+| G-PLACE.14 | Credited topic starts with reps = balance, memory 1, last = diagnostic end; no speed scaling, no FIRe flow | Sources give reps only; topic just shown; balance already spread | 2026-12-01 |
+| G-PLACE.15 | Failed review or wrong quiz answer on Z, or failed lesson KP (on each key prerequisite Z), removes credit of conditionally placed Z and its conditionally placed descendants; schedule deleted | The tasks the sources name; firm topics follow the slow rules | 2026-12-01 |
+| G-PLACE.16 | Conditional credit becomes firm at the topic's first passed review or right quiz answer | First direct evidence after the diagnostic | 2026-12-01 |
+| G-PLACE.17 | Supplemental diagnostic replays stored diagnostic answers on the new graph; asks only never-asked topics | Sources do not say how later task answers feed balances | 2026-12-01 |
+| G-PLACE.18 | No re-checking of suspect diagnostic answers | No trigger or form given; weak credit is undone fast anyway | 2026-12-01 |
