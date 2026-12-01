@@ -180,11 +180,15 @@ these senses; where an area's own term list repeats one, the statement named her
 
 ## Speed
 
-- **speed**: learning speed on a topic, at least 0.5; 1 is baseline (SPEED.1, SPEED.16).
+- **speed**: learning speed on a topic, between 0.5 and 2; 1 is baseline (SPEED.1, SPEED.16).
 - **accuracy record**: a topic's practice and assessment accuracies (SPEED.6).
 - **assessment answer / practice answer**: an answer in an assessment (QUIZ.51) / in a lesson or review
   (SPEED.7, QUIZ.34).
 - **starting prediction**: the accuracy a new record starts from (SPEED.13).
+- **topic difficulty**: a topic's pooled assessment accuracy over many learners, given with the
+  course pack (SPEED.15).
+- **overall accuracy**: the learner's accuracy over all topics together (SPEED.27).
+- **learning efficiency**: progress per unit of work; shown as a percentage (SPEED.23, SPEED.26).
 
 ## XP
 

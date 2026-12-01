@@ -172,8 +172,9 @@ in the same quiz on a topic that has lost its credit gives no event. [book p. 44
 `speed` area weighs separately; weak quiz results with strong lesson results slow the pace.
 [book p. 403; jm:math-academy-podcast-6-part-3; jm:math-academy-podcast-clip-transcripts]
 
-**QUIZ.35** Quiz results feed only this learner's own state. A topic's difficulty measured from
-quiz results across many learners is not available to the engine. [book p. 410; gap: G-QUIZ.13]
+**QUIZ.35** Quiz results feed only this learner's own state. A topic's difficulty pooled from
+assessment results across many learners is not computed by the engine; where the course pack
+gives it, `speed` uses it (SPEED.15). [book p. 410; gap: G-QUIZ.13]
 
 **QUIZ.36** A quiz is not a review for `selection`'s count of reviews since the last lesson
 (SEL.19). [book p. 406]
@@ -362,8 +363,10 @@ request, not the retake every low score earns. A1 audit: kept; the same FAQ (p. 
 retake after the follow-up reviews, and the 2024 post already had it.
 
 **G-QUIZ.13** Topic difficulty from quiz results across all learners. The book uses it to set
-first intervals; the engine has one learner. Default chosen: not used (QUIZ.35). Why: no population
-exists; the `speed` area owns topic difficulty. A1 audit: kept.
+first intervals; the engine has one learner. Default chosen: not pooled by the engine (QUIZ.35); a
+figure given with the course pack enters speed (SPEED.15, G-SPEED.6). Why: no population exists in
+one learner's record; the `speed` area owns topic difficulty. A1 audit: kept; the speed audit
+restored the figure.
 
 **G-QUIZ.14** Confusable topics in an assessment (A1 audit: added). Sources: non-interference
 keeps related material apart while it is being learned (book pp. 247–250, 321) and is applied to

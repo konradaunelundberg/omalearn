@@ -67,7 +67,8 @@ Record, per learner:
   kept across course switches), and whether a course has had one (PLACE.5). For the supplemental
   replay, every assessment answer with its topic, time and result (PLACE.31), and the time of the
   last clean slate per graph (PLACE.38); which topics lost credit and when (PLACE.32).
-- Speed: two accuracies per topic (SPEED.6).
+- Speed: two accuracies per topic (SPEED.6) and two overall accuracies (SPEED.27); the learning
+  efficiency percentage is worked out from task results already kept (SPEED.26).
 - XP: per finished task its nominal XP, band, award and finish time (XP.4, XP.10, XP.22); answer
   times (XP.13); the count of blown-off tasks and the current run (XP.15, XP.16).
 - The enrolled course (SEL.5), changed by promotion (GRAPH.37); holistic mode on or off per
@@ -91,7 +92,8 @@ formats with select questions' drop-down blanks (CONT.22, CONT.42), typed answer
 question (CONT.29); multistep tasks in course order, each a context and ordered questions linked to
 one topic each, with their own answers and solutions (CONT.30, CONT.35); per course, an optional
 practice-test mark with the full number of questions, the time limit and the score table
-(QUIZ.47). Format 1 only: a
+(QUIZ.47); an optional topic difficulty figure per topic, a pooled accuracy strictly between 0 and 1
+(SPEED.15). Format 1 only: a
 not-to-be-reordered mark on options (CONT.25) and a number tolerance (CONT.48).
 
 Contradictions with `spec/lesson-style.md`, resolved in I5.1 (kept as a record):

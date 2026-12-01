@@ -11,7 +11,7 @@ sources; restore any sourced behaviour a gap dropped or narrowed (spec first, th
 One area per job; tick each when audited.
 
 - [x] graph · [x] lessons · [x] repetition · [x] fire · [x] selection · [x] reviews ·
-  [x] quizzes · [x] placement · [ ] speed · [ ] remediation · [x] xp · [x] content
+  [x] quizzes · [x] placement · [x] speed · [ ] remediation · [x] xp · [x] content
   (start with content, xp: CONT.35 multistep, CONT.40 feedback, XP.24 goal are named examples)
 - [ ] **A1.facts** (S, after the remaining areas) Timed rapid-fire math-facts practice (found by the
   quizzes audit: podcast 7-1, jm post on math-facts practice) is sourced but specced nowhere: spec it
@@ -131,8 +131,10 @@ and I5.20 is the simulation.
   A1 audit: the early discount applies to fails too (REP.15-16); repetition events also come from
   multistep answers (REP.13); a profile progress value per topic, `(reps-1)/4` clamped 0..1,
   mastery floor = 1 (REP.27).
-- [ ] **I5.6** Speed (SPEED.1-22): accuracy records, propagation by W, the neighbourhood
-  prior, and speed. Pure. Files: new `core/include/omalearn/speed.h`,
+- [ ] **I5.6** Speed (SPEED.1-22, SPEED.27): accuracy records, propagation by W, the neighbourhood
+  prior, and speed. A1 audit: speed = odds ratio within 0.5..2 (SPEED.14, SPEED.16), the topic
+  difficulty slowdown (SPEED.15, 1 without a figure), the learner's overall accuracy as the prior
+  fallback (SPEED.13, SPEED.27); difficulty figure and efficiency display are I5.40. Pure. Files: new `core/include/omalearn/speed.h`,
   `core/src/model/speed.cpp`, tests. Depends on I5.3.
 - [ ] **I5.7** Flow (FIRE.1-28): one function that applies a source event and its implicit
   credit or penalty through W, with the FIRE.18 block and knock-outs (FIRE.25: only W = 1 knocks
@@ -359,6 +361,15 @@ and I5.20 is the simulation.
   answers, assessment answers kept for replay, clean-slate time per graph, credit-loss times.
   Screens (`spec/screens.md`): ask for a refresher, ask for a clean slate (with a confirmation),
   both i18n folders, tests. Depends on I5.10, I5.12, I5.34, I5.38.
+- [ ] **I5.40** Speed restored by the A1 audit (SPEED.3, SPEED.15-17, SPEED.25-27; QUIZ.35, README
+  contract needs). Course pack (`spec/course-format.md`, old packs load): an optional difficulty
+  figure per topic, strictly between 0 and 1, read into SPEED.15's slowdown; validation rejects
+  values outside (0, 1). Record (`spec/record-format.md`, old records load): the learner's two
+  overall accuracies (SPEED.27), starting at 0.8 when absent. Learning efficiency percentage
+  (SPEED.26): pass rate x mean of assessment and practice shares over the XP.25 span, whole
+  percent, none with no finished pass/fail task; shown beside pace in `spec/screens.md`, both
+  i18n folders; no teaching decision reads it, and no pace multiplier is computed (SPEED.25).
+  Tests: SPEED.15-17, SPEED.26, SPEED.27 cases. Depends on I5.6, I5.9.
 
 ## Phase 6: Sweep (I)
 
@@ -501,10 +512,24 @@ A1 fidelity audit outcome (the sources decide; nothing here needs the owner):
   G-QUIZ.14: interleaving wants confusable topics mixed). G-QUIZ.1-5 and 7-13 kept with sourced
   reasons. Code: I5.12 widened, I5.38 filed. Timed rapid-fire math-facts practice (podcast 7-1,
   jm) is specced nowhere yet: task A1.facts.
-- Still to audit: placement, speed, remediation. Carried: remediation: REM.13 holds a quiz follow-up review 24 hours after a failed review of the
-  same topic although the sources say "immediately" (G-REM.8); speed: throttle
-  loosening by accuracy is a plan only; placement: FAQ "clean slate" reset. The
-  review-storm concern (REP.20/QUIZ.33/REV.27) goes to the I5.20 simulation.
+- speed: speed can reach the book's 2x example again (speed = odds(accuracy)/odds(0.8) within 0.5..2,
+  SPEED.14, SPEED.16, G-SPEED.1 and G-SPEED.7 changed); topic difficulty restored as a pooled
+  figure given with the course pack (SPEED.15, G-SPEED.6 reversed; QUIZ.35, G-QUIZ.13 aligned);
+  the podcast's overall accuracy added as the prior fallback (SPEED.27, G-SPEED.5 changed,
+  G-SPEED.13); the learning efficiency percentage restored as a display (SPEED.26, G-SPEED.12
+  changed; the pace multiplier stays a population finding). Throttle loosening by accuracy is
+  only an intention in the sources, so the hold stays fixed (SPEED.19, G-SPEED.11); retakes count
+  as assessment answers (SPEED.7, QUIZ.34, QUIZ.51 agree); a failed task's own answers lowering
+  its penalty's speed is the sourced scaling of losses (G-SPEED.10 kept); FIRE.18's strict
+  "below 1" matches book pp. 263-264. G-SPEED.2-4, 8-11 kept. Code: I5.6 widened, I5.40.
+- placement: learner-triggered refresher diagnostic averaged into the profile (PLACE.36-37,
+  G-PLACE.2 reversed, G-PLACE.19); clean slate restored (PLACE.38, G-PLACE.20; book p. 441); suspect
+  answers re-assessed (PLACE.35, G-PLACE.18 reversed); supplemental exams replay quiz and exam answers
+  (G-PLACE.17 changed); placement shown as progress (PLACE.39); G-PLACE.3-16 kept. Code: I5.39.
+- Still to audit: remediation. Carried: REM.13 holds a quiz follow-up review 24 hours after a
+  failed review of the same topic although the sources say "immediately" (G-REM.8). The
+  review-storm concern (REP.20/QUIZ.33/REV.27) and the steeper speed curve (SPEED.3: FIRE.18 flips
+  near 80%, failed tasks soften their own penalties) go to the I5.20 simulation.
 
 From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items" per KP (it has 8; LES.4, CONT.13).
   The factory may not write course content, so it was left as is: add 2 items per KP (or change `tools/lessons/dividing_fractions.py`, `KINDS` and the 9s in `_pick`) when course work opens.
@@ -543,3 +568,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-01 A1 audit reviews: early reviews of test-prep mode and the review period made a third review kind under the same rules (REV.2-4, REV.21, REV.24; G-REV.6-7 widened; glossary, XP.6 aligned); G-REV.1-5/9-11 kept with sourced reasons; no source mixes confusable topics inside a review. I5.37 widened.
 - 2026-12-02 A1 audit quizzes: course exams (QUIZ.39-46, G-QUIZ.15-17; midterms at progress markers, optional final after a reviews-only period, pass 0.9, retakes) and SAT-style practice tests (QUIZ.47-50, G-QUIZ.18) restored, SEL.31 active (G-SEL.14); quizzes draw from every graph (QUIZ.10, G-QUIZ.6) spread across modules (QUIZ.37); confusion marks unused (QUIZ.38, G-QUIZ.14); assessments defined (QUIZ.51) and SEL.1, REV.27, REP.13, SPEED.7, FIRE.10, XP.7/10/23/27, glossary, README aligned; G-QUIZ.1-5/7-13 kept. I5.12 widened, I5.38 filed.
 - 2026-12-02 A1 audit placement: learner-triggered refresher diagnostic averaged into the profile (PLACE.36-37, G-PLACE.2 reversed, G-PLACE.19) and clean slate (PLACE.38, G-PLACE.20; book p. 441); suspect answers re-assessed (PLACE.35, G-PLACE.18 reversed; book p. 376); supplemental exams replay quiz and exam answers too (G-PLACE.17 changed); first diagnostic after a clean slate, not on promotion (G-PLACE.1 changed); placement shown as progress (PLACE.39); PLACE.4/10-12/21/24/29/34 widened; G-PLACE.3-16 kept. GRAPH.12, REP.5, REM.21, XP.27, glossary aligned. I5.39 filed.
+- 2026-12-02 A1 audit speed: speed = odds(accuracy)/odds(0.8) within 0.5..2 (SPEED.3/14/16; G-SPEED.1, 7 changed; book p. 263 2x example); topic difficulty restored as an optional pooled figure in the pack (SPEED.15/17/21, G-SPEED.6 reversed); overall accuracy (SPEED.27, G-SPEED.13) and learning efficiency display (SPEED.26, G-SPEED.12) added; throttle loosening stays a plan only (SPEED.19, G-SPEED.11); G-SPEED.2-4/8-11 kept. I5.6 widened, I5.40 filed. Owner list: stale placement entry fixed.
