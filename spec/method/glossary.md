@@ -122,6 +122,16 @@ these senses; where an area's own term list repeats one, the statement named her
 - **backlog**: due topics no menu lesson knocks out (SEL.15).
 - **review stretch**: a backlog spell with fewer than 3 reviews since the last lesson (selection
   terms; SEL.19).
+- **gravity mark / pulled lesson**: a learner's mark on a course topic, at most 5 per course, and a
+  lesson candidate on the way to an unlearned marked topic, offered first (SEL.27, SEL.28).
+- **close lesson**: a candidate sharing a module or a confusion mark with a lesson on the menu or
+  passed in the last 3 days; taken last (SEL.24).
+- **test-prep mode**: a per-course mode the learner switches on: no promotion, early reviews
+  (SEL.29, GRAPH.37).
+- **early review**: a review offered on a topic not yet due, in test-prep mode or a review period
+  (SEL.30).
+- **review period**: the reviews-only phase from a course's completion to its passed final exam
+  (SEL.31).
 - **review**: a task testing one learned topic with no teaching (REV.1).
 - **scheduled review**: a review served because its topic is due (REV.2, SEL.16).
 - **remedial review**: a review served after a plateau (REM.11) or a missed quiz question (REV.27).

@@ -23,6 +23,15 @@ Terms used here:
 - **review stretch**: a time with a backlog during which the learner has finished fewer than 3
   reviews since their last lesson attempt (SEL.18).
 - **enrolled course**: the one course the learner is currently taking.
+- **gravity mark**: a learner's mark on a topic of a course that pulls lessons towards it (SEL.27).
+- **pulled lesson**: a lesson candidate on the way to an unlearned gravity topic (SEL.28).
+- **test-prep mode**: a per-course mode the learner switches on to keep a finished course fresh
+  with early reviews instead of moving on (SEL.29).
+- **early review**: a review offered on a topic that is not due (SEL.30).
+- **review period**: the reviews-only phase between the end of a course's lessons and its final
+  exam (SEL.31).
+- **close lesson**: a lesson candidate of the same module as, or marked as interfering with, a
+  lesson on the menu or one recently passed (SEL.24).
 
 Every term is defined once in `glossary.md`.
 
@@ -93,7 +102,8 @@ follows from SEL.10 and SEL.11; no extra rule. [book pp. 263–264; book p. 302]
 
 ### Building the menu
 
-**SEL.14** Covering lessons are chosen first, one at a time while lesson places remain: each time,
+**SEL.14** Covering lessons are chosen first (after any pulled lessons, SEL.28), one at a time
+while lesson places remain: each time,
 the lesson candidate that knocks out the most due topics not yet knocked out by lessons already
 chosen is added, provided it knocks out at least one; ties go by SEL.17. [book p. 77; book p. 260; book p. 369; book p. 421; jm:max-efficiency-learning-in-a-nutshell; jm:the-math-academy-way-faq; gap: G-SEL.5]
 
@@ -111,10 +121,11 @@ due is chosen this way when it knocks out a due topic and gains more than that t
 of the enrolled course, then its supplemental topics, then foundation topics), then the number of
 due topics knocked out, then the number of enrolled-course topics that are descendants of the
 topic, then the gain (SEL.12), then the smaller topic id. In SEL.14 the count of new knock-outs
-decides first and this ranking only breaks ties; in SEL.18 this ranking decides alone. [book p. 262; book pp. 303–304; book pp. 391–392; book p. 421; jm:the-math-academy-way-faq; gap: G-SEL.6]
+decides first and this ranking only breaks ties; in SEL.18 and SEL.28 this ranking decides,
+with close lessons last (SEL.24). [book p. 262; book pp. 303–304; book pp. 391–392; book p. 421; jm:the-math-academy-way-faq; gap: G-SEL.6]
 
 **SEL.18** After the covering lessons and the reviews are chosen, the free lesson places are
-filled in the order of SEL.17, unless the learner is in a review stretch: there is a backlog and
+filled in the order of SEL.17, close lessons last (SEL.24), unless the learner is in a review stretch: there is a backlog and
 the learner has finished fewer than 3 reviews since their last finished lesson attempt. During a
 review stretch only covering lessons are offered. [book p. 314; book p. 406; book p. 421; jm:the-math-academy-way-faq; gap: G-SEL.7]
 
@@ -136,27 +147,74 @@ it is in the backlog, it is a target of SEL.16 straight away. [book p. 421; jm:i
 on the previous menu (and not since finished) is kept first, before any new choice, if it is
 still valid: a lesson while its topic is still a lesson candidate and, during a review stretch,
 it still knocks out a due topic; a review while its topic is still a review candidate and it
-knocks out at least one backlog topic. Kept tasks count towards the places of SEL.4 and towards
+knocks out at least one backlog topic, or, for an early review (SEL.30), while test-prep mode or
+the review period still holds and its topic is still a candidate of SEL.30. Kept tasks count towards the places of SEL.4 and towards
 what is already knocked out in SEL.14 and SEL.16. A review whose due topics were knocked out
 meanwhile is withdrawn. While QUIZ.8 lets the menu show only the quiz, kept tasks are hidden, not
 dropped, and come back by this rule once the quiz is started. [book pp. 421–422; jm:the-math-academy-way-faq; gap: G-SEL.8]
 
 **SEL.23** When nothing is due and no lesson candidate exists (for instance at the end of a course
-with every reachable topic learned), the menu offers nothing from this area; it never adds reviews
-of topics that are not due just to fill the menu. [book p. 262; book p. 405; book pp. 314–315; gap: G-SEL.9]
+with every reachable topic learned), the menu offers nothing from this area; outside test-prep
+mode (SEL.29) and the review period (SEL.31) it never adds reviews of topics that are not due just
+to fill the menu. [book p. 262; book p. 405; book pp. 314–315; book p. 409; jm:math-academy-podcast-6-part-3; gap: G-SEL.9]
 
-**SEL.24** Selection has no measure of how similar two topics are. Spreading related material
-over time comes only from the 24-hour hold of SEL.7 and from the ranking of SEL.17, which favours
-lessons that open more of the course. [book pp. 247–249; book p. 278; book pp. 415–416; gap: G-SEL.10]
+**SEL.24** Related lessons are kept apart in time and on the menu. A lesson candidate is close
+when its topic shares a module (GRAPH.32) with, or is marked in the course pack as easily confused
+with (either side of the mark), a topic whose lesson is on the menu or was passed less than 3
+days earlier. Where SEL.18 and SEL.28 fill lesson places, every candidate that is not close is
+taken, in their order, before any close one; a close lesson is still offered when no other
+candidate is left. Covering lessons (SEL.14) and reviews are chosen without this rule. Each lesson
+taken counts for the closeness of the next choice. [book pp. 247–249; book p. 278; book p. 321; book p. 422; jm:the-math-academy-way-faq; jm:math-academy-podcast-6-part-3; gap: G-SEL.10]
 
-**SEL.25** Selection uses only the learner's results (right or wrong, per question, through the
-schedules and lesson outcomes) and the times of finished tasks; it never asks the learner for a
-preference, a target or a mode. [book p. 264; gap: G-SEL.11]
+**SEL.25** Selection uses the learner's results (right or wrong, per question, through the
+schedules and lesson outcomes), the times of finished tasks, the course phase (SEL.31), and two
+things the learner sets: gravity marks (SEL.27) and test-prep mode (SEL.29). It asks for no other
+preference. [book p. 264; book p. 451; jm:math-academy-podcast-7-part-2; gap: G-SEL.11]
 
 **SEL.26** Tasks added by other areas (SEL.1) do not take lesson or review places and are not
 chosen by SEL.14 to SEL.18; each stays until its own area removes it. They count as already on the
 menu when knock-outs are worked out (SEL.15, SEL.16), and they are listed before this area's
 lessons and reviews, in the order they were added. [book p. 421; jm:the-math-academy-way-faq; gap: G-SEL.12]
+
+### Gravity: topics the learner wants sooner
+
+**SEL.27** The learner (or a parent or teacher acting for them) may put a gravity mark on a topic
+of the enrolled course, to reach it sooner, and may take a mark off at any time. A course holds at
+most 5 gravity marks; a further mark is refused until one is taken off. Marks belong to their course:
+they are kept when the learner moves to another course, count only towards their own course's
+limit, and pull only while their course is the enrolled course. A mark on a learned topic stays
+but pulls nothing. [jm:math-academy-podcast-1; jm:math-academy-podcast-5-part-1; jm:math-academy-podcast-7-part-2; gap: G-SEL.11]
+
+**SEL.28** A lesson candidate (SEL.5) is pulled when its topic is an unlearned gravity topic of
+the enrolled course or an unlearned ancestor of one. Gravity never offers a topic beyond the
+frontier or held back by SEL.7: the prerequisites on the way are learned first, one layer a day.
+Pulled lessons take lesson places before every other new choice (after kept tasks, SEL.22, and
+before covering lessons, SEL.14), one at a time in the order of SEL.17 with close lessons last
+(SEL.24); during a review stretch (SEL.18) only pulled lessons that knock out at least one due
+topic are taken. The rest of the menu is built as before. [jm:math-academy-podcast-1; jm:math-academy-podcast-5-part-1; jm:math-academy-podcast-7-part-2; jm:math-academy-podcast-6-part-3; gap: G-SEL.11]
+
+### Test-prep mode and the review period
+
+**SEL.29** Test-prep mode is a setting of a course for a learner, off until the learner switches
+it on, and switched off again only by the learner. It is meant for keeping a finished course fully
+fresh before an outside exam. While it is on for the enrolled course, the learner is not promoted
+(GRAPH.37) and early reviews are offered (SEL.30); lessons are offered as usual. [book p. 409; book p. 451; jm:the-math-academy-way-faq; gap: G-SEL.13]
+
+**SEL.30** While test-prep mode is on for the enrolled course, or that course is in its review
+period (SEL.31), the review places left free once SEL.16 has run are filled with early reviews.
+An early-review candidate is a review candidate (SEL.8) that is a topic of the enrolled course, is
+not due, and has no review or added task on it on the menu. Candidates are taken lowest current
+memory (REP.9) first, then the smaller topic id. An early review is an ordinary review task
+(`reviews.md`); its effect on the schedule follows the early discount (REP.15, REP.16), and it
+counts in SEL.19 like any review. [book p. 272; book p. 409; book p. 451; jm:the-math-academy-way-faq; gap: G-SEL.13]
+
+**SEL.31** A course that ends in a final exam has two phases for a learner: the instruction
+phase, while lessons and reviews run as above, and then a review period, from the moment every
+topic of the course is learned and every required multistep passed (the completion of GRAPH.37)
+until its final exam is passed. During the review period this area offers no lessons, keeps the
+learner enrolled in the course, and offers reviews by SEL.16 and SEL.30. Which courses have a
+final exam, when the exam is offered, and what follows a fail are `quizzes.md`'s; until it defines
+them, no course has a final exam and no review period occurs. [jm:math-academy-podcast-6-part-3; jm:math-academy-podcast-1; jm:math-academy-podcast-9; gap: G-SEL.14]
 
 ## Gaps
 
@@ -168,8 +226,10 @@ choice keeps it a menu; 3 reviews matches the review stretch of SEL.18. (listed 
 a day overloads working memory, that a limiter exists and is quick to cut in ("one a day"), and
 that it should one day adapt to accuracy; no numbers. Default chosen: a topic is held back for 24
 hours after any of its direct prerequisites was first learned by a lesson, fixed for every
-learner. Why: the stated current behaviour; 24 hours puts a night of consolidation in between; no
-adaptation rule is described. (listed in decisions.md)
+learner, for gravity and ordinary selection alike. Why: the stated current behaviour ("one a
+day", quick to cut in); 24 hours puts a night of consolidation in between; the loosening by
+accuracy is a stated plan with no rule; the working-memory reason the sources give holds whatever
+pulls the learner along a path. (listed in decisions.md)
 
 **G-SEL.3** Whether a failed review is offered again at once. The sources say a failed lesson
 waits until another day and a failure keeps the topic due; nothing on reviews. Default chosen: its
@@ -205,28 +265,56 @@ exactly 25%. (listed in decisions.md)
 
 **G-SEL.8** When offered tasks leave the menu. The sources say tasks usually stay and also that
 reviews vanish after a lesson knocks them out. Default chosen: tasks stay while valid (SEL.22);
-non-covering lessons step aside during a review stretch. Why: reconciles both answers with the one
+non-covering lessons step aside during a review stretch; early reviews stay while their mode or
+period holds. Why: reconciles both answers with the one
 rule that matters, never asking for redundant review. (listed in decisions.md)
 
-**G-SEL.9** What is offered when nothing is due and no lesson is left. Default chosen: nothing.
-Why: the sources serve early reviews only as a way to knock out due ones (or in a test-prep mode,
-which is a setting); idle time costs nothing. (listed in decisions.md)
+**G-SEL.9** What is offered when nothing is due and no lesson is left. Default chosen: nothing,
+except in test-prep mode and the review period (SEL.30). Why: the sources serve an explicit review
+only when no lesson can knock it out, keep knowledge fully fresh only through test-prep mode, and
+describe a learner at the end of a course's lessons as simply waiting; idle time costs nothing.
+(listed in decisions.md)
 
-**G-SEL.10** Non-interference between similar topics. The sources say related material should be
-spaced apart and tasks kept diverse, but give no similarity measure or separation time for the
-engine. Default chosen: no similarity measure; spread comes from SEL.7 and SEL.17. Why: any
-measure would be a new mechanism. (listed in decisions.md)
+**G-SEL.10** How related lessons are kept apart. The sources say related material is spaced out in
+time and the menu holds diverse, non-overlapping tasks, but give the engine no measure; the
+founders call two questions of one module too similar and to be spread out, and the study the book
+cites separated related lists by 3 days. Default chosen: a candidate is close when it shares a
+module, or an author's confusion mark, with a lesson on the menu or one passed in the last 3 days;
+close lessons go last when places are filled, never barred. Why: module is the closeness the
+sources themselves use, the author's mark names the most related pairs directly, 3 days is the
+sources' own separation, and ordering keeps compression and the frontier untouched. (listed in
+decisions.md)
 
-**G-SEL.11** Learner-set targets that pull selection towards chosen topics, course phases (review
-period and final exam) and test-prep mode. Described in podcasts and the FAQ as features or plans.
-Default chosen: none. Why: each is a learner or course setting, and the project has no settings;
-the core method works without them. (listed in decisions.md)
+**G-SEL.11** Gravity details. Sources: learners, parents and teachers put gravity on a few
+topics, which pulls the learner along their prerequisites as fast as possible without skipping
+any, limited to five or seven per course, kept per course, with a same-day depth throttle.
+Default chosen: at most 5 marks per course on enrolled-course topics; pulled lessons take places
+first, in the usual ranking, under SEL.7 and the review stretch. Why: 5 is the first figure given
+and matches "a handful"; putting pulled lessons first is the "as soon as possible" of the sources;
+keeping the throttle and the forced reviews changes which lessons are offered, not the balance.
+(listed in decisions.md)
 
 **G-SEL.12** Where tasks from other areas sit on the menu and whether they cover due topics.
 Sources: the dashboard shows lessons, reviews, quizzes and remedial tasks together; no order is
 given. Default chosen: outside the places of SEL.4, counted as on the menu for knock-outs, listed
 first in the order added (SEL.26). Why: those tasks have their own triggers, and an added review or
 lesson on a topic already does that topic's work. (listed in decisions.md)
+
+**G-SEL.13** Test-prep mode details. Sources: a learner enables it in a course to stay on that
+course's content instead of being promoted and gets many early reviews for a few weeks, to be fully
+fresh for an outside exam; reviews are best picked among topics due or closest to due. Default
+chosen: per course, off until switched on, off only by the learner; free review places filled with
+early reviews of the enrolled course's learned topics, lowest memory first; lessons unchanged.
+Why: the book's own rule for picking review topics; the existing early discount prices the
+reviews; nothing in the sources stops lessons. (listed in decisions.md)
+
+**G-SEL.14** The review period before a final exam. Sources: courses with a final exam get an
+instruction phase, then a pure review period, then the final, remediation and a retake below about
+90%; the exam is generated like a quiz; length and trigger are not given. Default chosen: the
+period runs from course completion to a passed final, offers reviews only (due ones, then early ones
+as in test-prep mode) and keeps the learner enrolled; the exam itself waits for `quizzes.md`. Why:
+"pure review" read literally, filled with the one early-review rule the sources give. (listed in
+decisions.md)
 
 ## Tests
 
@@ -284,10 +372,32 @@ out at time `t`. "Knocks out" is computed with the stated `fire.md` credit.
   the next menu with a free review place.
 - SEL.22: a menu with lessons L1, L2 and review R; the learner finishes L1, which knocks out R's
   topic: R is withdrawn, L2 is kept in its place, and a new lesson fills the free place.
-- SEL.23: course finished, nothing due: the menu from this area is empty.
-- SEL.24: two frontier topics with the same prerequisites and similar content are offered
-  together when the ranking puts both in the top 3; nothing else separates them.
-- SEL.25: the menu is the same for two learners with identical results and task times, whatever
-  the time each spent per question.
+- SEL.23: course finished, nothing due, test-prep mode off, no final exam: the menu from this
+  area is empty.
+- SEL.24: no backlog; candidates ranked A1, A2, A3, B1 by SEL.17, A1-A3 in module A, B1 in
+  module B: the menu offers A1, B1, then A2 (A2 and A3 are close once A1 is taken). If a lesson of
+  module B was passed 2 days ago, B1 is close too and the menu is A1, A2, A3; 4 days ago, it is not.
+  Topics X and Y in different modules with X marked as confused with Y: with Y's lesson on the
+  menu, X goes after every candidate that is not close. A covering lesson is chosen though close.
+- SEL.25: the menu is the same for two learners with identical results, task times, gravity marks
+  and modes, whatever the time each spent per question.
 - SEL.26: given a remedial review on P added by remediation and 3 other backlog topics, then the menu
   holds the remedial review first and still up to 3 reviews from this area, none of them on P.
+- SEL.27: with 5 marks on course C, a 6th is refused; after one is taken off, it is accepted. The
+  learner moves to course D: C's marks stay, D accepts 5 of its own, and C's marks pull nothing
+  until C is enrolled again. A mark on a learned topic pulls no lesson.
+- SEL.28: gravity on T, whose unlearned ancestors on the frontier are P1 (ranked 5th by SEL.17)
+  and P2 (ranked 9th): with no backlog, P1 and P2 take the first two lesson places, the third goes
+  by SEL.14 and SEL.18. P1 passed at 10.0 and its dependent Q leads to T: Q is not offered before
+  11.0. During a review stretch, P1 is offered only if it knocks out a due topic. A topic beyond the
+  frontier with gravity on it is never offered.
+- SEL.29: test-prep mode is off for a new learner; switched on for course C, C stays enrolled when
+  complete though it names a next course; switched off, promotion follows (GRAPH.37).
+- SEL.30: test-prep mode on, nothing due, course topics A (memory 0.6), B (0.9), C (0.7), D
+  (0.95) learned: the menu offers early reviews of A, C, B in that order. A topic of another course
+  or a foundation topic is not offered early. With one backlog topic, it takes the first review
+  place and two early reviews follow. Mode off: no early review.
+- SEL.31: with no course marked as having a final exam, completing a course never starts a review
+  period. Given a course with a final exam (once `quizzes.md` defines it) that the learner has just
+  completed: the menu holds no lesson, due reviews first, then early reviews of the course, and the
+  learner stays enrolled until the final is passed.

@@ -10,7 +10,7 @@ Re-check every row of `spec/method/decisions.md` and every `gap:` in `spec/metho
 sources; restore any sourced behaviour a gap dropped or narrowed (spec first, then I tasks).
 One area per job; tick each when audited.
 
-- [x] graph · [x] lessons · [x] repetition · [x] fire · [ ] selection · [ ] reviews ·
+- [x] graph · [x] lessons · [x] repetition · [x] fire · [x] selection · [ ] reviews ·
   [ ] quizzes · [ ] placement · [ ] speed · [ ] remediation · [x] xp · [x] content
   (start with content, xp: CONT.35 multistep, CONT.40 feedback, XP.24 goal are named examples)
 
@@ -293,6 +293,18 @@ and I5.20 is the simulation.
   include due topics of every graph the learner has schedules in, cleared only within their own
   graph; skip a graph whose pack is missing; record/contract and front ends updated; plus showing
   knowledge-profile shading (REP.27) in the front ends.
+- [ ] **I5.37** Gravity, test-prep mode and non-interference in selection (A1 audit; SEL.14,
+  SEL.17, SEL.18, SEL.22-25, SEL.27-30, GRAPH.37, G-SEL.10, G-SEL.11, G-SEL.13): record format 2
+  holds per course gravity marks (at most 5, refused beyond, kept across course switches) and
+  test-prep mode (off by default); v1 records keep loading. Inputs: add/remove a gravity mark,
+  switch test-prep mode. Menu order: kept tasks, pulled lessons (gravity topics and their unlearned
+  ancestors on the frontier, under the SEL.7 hold and the review stretch), covering lessons, backlog
+  reviews, early reviews in test-prep mode (enrolled course, lowest memory first), remaining
+  lessons. Close lessons (same module or `interferesWith`, against lessons on the menu or passed
+  within 3 days) go last when places are filled. No promotion while test-prep mode is on. Screens
+  for marking topics and the mode switch; `spec/record-format.md`, `spec/screens.md`, both i18n
+  folders, tests. Depends on I5.10, I5.13, I5.34. SEL.31 (review period) is out of scope until the
+  quizzes audit defines final exams.
 
 ## Phase 6: Sweep (I)
 
@@ -413,9 +425,18 @@ A1 fidelity audit outcome (the sources decide; nothing here needs the owner):
   topic lengthens later waits but leaves it due (book p. 413; FIRE.25, FIRE.28, G-FIRE.8); every
   explicit event, multistep and retake answers included, sends flow (FIRE.10, G-FIRE.5); G-FIRE.1-7
   kept with sourced reasons. Code: I5.7, I5.13.
-- Still to audit: fire, selection, reviews, quizzes, placement,
-  speed, remediation (the review-storm concern, REP.20/QUIZ.33/REV.27, goes to the I5.20
-  simulation).
+- selection: gravity restored (SEL.27-28, G-SEL.11 reversed: up to 5 target topics per course
+  pull lessons along their prerequisites, never past the frontier or the daily hold); test-prep
+  mode restored (SEL.29-30, G-SEL.13: no promotion, early reviews of the course, lowest memory
+  first); a reviews-only period before a course's final exam specified, waiting on the quizzes
+  audit (SEL.31, G-SEL.14); related lessons spread by module and confusion marks over 3 days
+  (SEL.24, G-SEL.10 changed); G-SEL.1-9 and 12 kept with sourced reasons. Code: I5.37.
+- Still to audit: reviews, quizzes, placement, speed, remediation. Carried from selection:
+  quizzes must specify final exams and midterms (SEL.31, GRAPH.37 hold depend on them; synthetic
+  exams spread across modules); reviews must acknowledge early reviews (SEL.30, REV.2) and back
+  the `interferesWith` mixing of confusable topics in reviews and quizzes; speed: throttle
+  loosening by accuracy is a plan only; placement: FAQ "clean slate" reset. The
+  review-storm concern (REP.20/QUIZ.33/REV.27) goes to the I5.20 simulation.
 
 From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items" per KP (it has 8; LES.4, CONT.13).
   The factory may not write course content, so it was left as is: add 2 items per KP (or change `tools/lessons/dividing_fractions.py`, `KINDS` and the 9s in `_pick`) when course work opens.
@@ -450,3 +471,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-01 A1 audit lessons: reference mode (LES.27, G-LES.10) and content flags (LES.28, G-LES.11) restored; LES.7-9 widened (untimed, solution stays, look-back to intro, earlier KPs, answered solutions, prerequisites); G-LES.1-9 kept with sourced reasons; CONT.20/44, REV.10 aligned; I5.35 filed.
 - 2026-12-01 A1 audit repetition: early discount covers fails (REP.15-16, G-REP.7 changed); reviews across graphs (REP.7, SEL.8, REV.21, FIRE.22; G-REP.11 reversed); mastery shading restored (REP.27, G-REP.10); REP.13 adds remedial and multistep events; G-REP.1-6/8/9 kept with sourced reasons. I5.5 widened, I5.36 filed.
 - 2026-12-01 A1 audit fire: knock-outs need W = 1 and partial credit leaves a due topic due (FIRE.25, new FIRE.28, G-FIRE.8; book p. 413); FIRE.10 covers every REP.13 event (G-FIRE.5 widened); G-FIRE.1-7 kept; SEL.10/11/16 tests and REP.20 aligned; I5.7, I5.13 widened
+- 2026-12-01 A1 audit selection: gravity (SEL.27-28, G-SEL.11 reversed), test-prep mode (SEL.29-30, G-SEL.13), review period before final exams (SEL.31, G-SEL.14, inactive until quizzes audit), non-interference by module/confusion marks over 3 days (SEL.24, G-SEL.10 changed); SEL.14/17/18/22/23/25 widened, GRAPH.37 holds; G-SEL.1-9/12 kept with sourced reasons. I5.37 filed.

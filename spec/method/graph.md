@@ -209,7 +209,8 @@ learner is promoted: the next course becomes the enrolled course at once, and if
 too, promotion goes on along the sequence. Promotion keeps the whole profile: topics of the
 finished course stay learned and keep their schedules (REP.7). A complete course that names no
 next course stays the enrolled course. While the learner has test-prep mode on for the enrolled
-course (that mode belongs to selection, G-SEL.11), no promotion happens. Next-course links must not
+course (SEL.29), or the course is in its review period before a final exam (SEL.31), no promotion
+happens. Next-course links must not
 form a cycle and must name a course of the same graph. [book pp. 72–73; book p. 409; book p. 451; jm:the-math-academy-way-faq; jm:math-academy-podcast-4-part-1; gap: G-GRAPH.14]
 
 **GRAPH.38** A course may be marked as reached only by promotion: a learner cannot enrol in it

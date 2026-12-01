@@ -62,7 +62,9 @@ Record, per learner:
 - XP: per finished task its nominal XP, band, award and finish time (XP.4, XP.10, XP.22); answer
   times (XP.13); the count of blown-off tasks and the current run (XP.15, XP.16).
 - The enrolled course (SEL.5), changed by promotion (GRAPH.37); holistic mode on or off per
-  course (GRAPH.40). The daily goal, once set (XP.24).
+  course (GRAPH.40); gravity marks per course (SEL.27); test-prep mode on or off per course
+  (SEL.29); the time each lesson was last passed, for closeness (SEL.24). The daily goal, once set
+  (XP.24).
 - Across graphs: the menu reads the schedules of every graph the learner has learned in, and needs
   that graph's course pack to ask its reviews (REP.7, SEL.8).
 - Multisteps: the XP since the last multistep was added (CONT.35), the waiting or open multistep
@@ -74,7 +76,7 @@ Record, per learner:
 Course pack: several courses over one graph, each with an optional next course, a promotion-only
 mark and a not-holistic mark (GRAPH.37, GRAPH.38, GRAPH.40); the core or supplemental mark on any
 topic of the graph (GRAPH.35), the mastery floor (GRAPH.33), modules
-(GRAPH.32), key prerequisites per KP (GRAPH.15), explicit weights (GRAPH.22), the four answer
+(GRAPH.32), marks that two topics are easily confused (SEL.24), key prerequisites per KP (GRAPH.15), explicit weights (GRAPH.22), the four answer
 formats with select questions' drop-down blanks (CONT.22, CONT.42), typed answers with no value
 (CONT.26), optional wrong-answer notes per foreseen wrong answer (CONT.41); no separate diagnostic
 question (CONT.29); multistep tasks in course order, each a context and ordered questions linked to
