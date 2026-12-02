@@ -704,3 +704,21 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 I5.15 (I, 25407ec): record format 2 in `spec/record-format.md` (events `menu`, `started`, `asked`, `diagnostic-started`; optional fields default); `RecordReader`/`replayRecord` (`record.h`, `replay.cpp`) read v1 and v2 into the reducer; reducer gains open task (`TaskStarted`/`TaskAnswered`), `DiagnosticEnded`, `QuizEnded`, `RecordedQuiz`, v1 `RecordedResult` kept over replayed answers, `Profile::scheduledAt` (QUIZ.10); v1 fixture `tests/fixtures/records/v1-colours.jsonl`; 412 core cases, goldens unchanged; Q32-Q34 filed; supplemental `diagnostic-started` (PLACE.31) left to I5.39d, runtime switch to I5.16a.
+
+## Archived 2026-12-02 09:02
+
+### Phase 5: Implementation (I; filled in by I4.1)
+
+- [x] **I5.32b** Multistep follow-ups (I5.32 leftovers; CONT.43, CONT.44, CONT.46, CONT.49, CONT.52):
+  the web front end (`apps/web/public/js/screens.js`, `public/i18n`): menu label and detail for
+  `multistep`, the `multistep-context` screen, the context above multistep questions with the
+  open-the-lesson button, the step counter, the summary note for a required multistep not passed,
+  nb strings; a desktop test and a web test that drive a whole multistep run (optional and
+  required, a failed required one returning) on `tests/fixtures/multistep`. Q47/Q48 need no code
+  change; add core tests for the widened CONT.51 test line (required multistep added at once with a
+  quiz waiting and no lesson or review) and CONT.45 test line (an unfinished run moves no speed
+  accuracy; finished, its answers are counted before its events).
+
+### Log
+
+- 2026-12-02 Q32-Q34 answered (v1 replay): Q32 corrected, a v1 record without placement stops owing the first diagnostic for good once a course topic is learned (book p. 79, 214; G-PLACE.1; code in I5.16a); Q33 confirmed, a failing v1 quiz earns its retake (QUIZ.27-29); Q34 confirmed, a v1 review on an unscheduled topic gives no schedule but keeps its answers and XP (REV.1, REP.5, XP.22); record-format v1 bullets, G-QUIZ.10, G-REP.1 and rows extended.
