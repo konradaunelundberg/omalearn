@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { loadCore, readPackage, selectFixture, web } from './node.mjs';
+import { loadCore, readPackage, selectFixture, multistepFixture, web } from './node.mjs';
 import { Session } from '../public/js/session.js';
 import { setTable } from '../public/js/i18n.js';
 import { html } from '../public/js/text.js';
@@ -360,5 +360,120 @@ test('the menu sets the daily goal and shows the league, or the way back in (XP.
   assert.match(v.node.textContent, /tier 1 kept/);
   button(v, 'Join leagues').click();
   assert.deepEqual(sent.at(-1), { leagues: true });
+  s.close();
+});
+
+test('multistep runs, optional and required; a required one not passed comes back from the start (CONT.43, CONT.44, CONT.46, CONT.49, CONT.52)', async () => {
+  const course = core.buildPack(readPackage(multistepFixture));
+  const { s, sent, view, box } = await session(7, course);
+  // Every question of the fixture says its answer: "Type 21." or "Pick Yes.".
+  const word = (shown) => shown.prompt.split(' ')[1].slice(0, -1);
+  const answer = (shown, ok = true) => {
+    if (shown.kind === 'choice') return shown.options.findIndex((o) => (o === word(shown)) === ok);
+    return ok ? word(shown) : '999';
+  };
+  /** Plays the open task to its summary, wrong on the questions (from 0) listed. */
+  async function play(misses = []) {
+    let asked = 0;
+    for (let guard = 0; guard < 200 && s.screen.kind !== 'summary'; guard++) {
+      if (['question', 'quiz-question'].includes(s.screen.kind)) {
+        box.t += 20 / 86400;
+        await s.answer({ answer: answer(s.screen.item, !misses.includes(asked++)) });
+      } else await s.proceed();
+    }
+    assert.equal(s.screen.kind, 'summary');
+  }
+  /** Takes lessons, reviews and quizzes, a day at a time, until a multistep is on the menu. */
+  async function untilMultistep() {
+    for (let guard = 0; guard < 80; guard++) {
+      const menu = s.rt.menu(s.clock());
+      const offer = menu.find((t) => t.kind === 'multistep');
+      if (offer) return offer;
+      const next = menu.find((t) => ['lesson', 'review', 'quiz'].includes(t.kind));
+      if (next) {
+        await s.begin(next);
+        await play();
+        await s.proceed();
+      } else box.t += 1;
+    }
+    assert.fail('no multistep came');
+  }
+  /** Runs the multistep offered, checking what each screen shows; returns the summary's view. */
+  async function run(offer, misses) {
+    // CONT.43, CONT.49: on the menu, its kind and title, its length and XP.
+    let v = view();
+    const entry = buttons(v).find((b) => b.textContent.includes(offer.title));
+    assert.ok(entry, 'the multistep is on the menu');
+    assert.match(entry.textContent, offer.required ? /Required multistep task/ : /^\d?Multistep task/);
+    assert.match(entry.textContent, new RegExp(`${offer.questions} questions · ${offer.xp} XP`));
+    await s.begin(offer);
+    // CONT.44: its situation first, then the questions in order, the situation above each.
+    assert.equal(s.screen.kind, 'multistep-context');
+    v = view();
+    assert.match(v.node.textContent, /The situation/);
+    assert.ok(v.node.textContent.includes(s.screen.context));
+    assert.ok(button(v, 'Begin'));
+    const context = s.screen.context;
+    await s.proceed();
+    let asked = 0;
+    while (s.screen.kind !== 'summary') {
+      if (s.screen.kind === 'question') {
+        v = view();
+        assert.equal(s.screen.task.kind, 'multistep');
+        assert.match(v.node.textContent, new RegExp(`Question ${asked + 1} of ${offer.questions}`));
+        assert.ok(withClass(v, 'context')[0]?.textContent.includes(context), 'the situation is above the question');
+        assert.ok(button(v, 'Open the lesson'));
+        assert.ok(!button(v, "Don't know"));
+        if (asked === 0) {
+          // CONT.44, REV.10: the linked topic's lesson can be read; back to the same question.
+          assert.equal(v.letter('o'), true);
+          assert.deepEqual(sent.at(-1), { openLesson: true });
+          await s.answer(sent.at(-1));
+          assert.equal(s.screen.kind, 'reference');
+          await s.proceed();
+          assert.equal(s.screen.kind, 'question');
+        }
+        box.t += 20 / 86400;
+        await s.answer({ answer: answer(s.screen.item, !misses.includes(asked++)) });
+        assert.equal(s.screen.kind, 'feedback');
+        assert.match(view().node.textContent, /Solution/);
+      } else await s.proceed();
+    }
+    assert.equal(asked, offer.questions); // CONT.44: every question is asked
+    return view();
+  }
+
+  await s.begin(task(s, 'placement'));
+  while (s.screen.kind === 'placement-question') await s.answer({ dontKnow: true });
+  await s.proceed();
+
+  // An optional multistep, failed: done all the same (CONT.46), with no note that it comes back.
+  let offer = await untilMultistep();
+  assert.equal(offer.id, 'warmup');
+  let v = await run(offer, [1]);
+  assert.equal(s.screen.passed, false);
+  assert.match(v.node.textContent, /Not passed yet/);
+  assert.doesNotMatch(v.node.textContent, /take it again later|comes back soon/);
+  await s.proceed();
+
+  // The required one, failed: it says it comes back, and does, from its first question (CONT.52).
+  offer = await untilMultistep();
+  assert.equal(offer.id, 'final');
+  assert.equal(offer.required, true);
+  v = await run(offer, [1, 2]);
+  assert.equal(s.screen.passed, false);
+  assert.match(v.node.textContent, /You can take it again later, from the start\./);
+  await s.proceed();
+  assert.equal(s.status.complete, false);
+
+  offer = await untilMultistep();
+  assert.equal(offer.id, 'final');
+  assert.ok(!offer.answered);
+  v = await run(offer, []);
+  assert.equal(s.screen.passed, true);
+  assert.doesNotMatch(v.node.textContent, /take it again later/);
+  await s.proceed();
+  assert.equal(s.status.complete, true); // CONT.49, GRAPH.37
+  assert.ok(!s.rt.menu(s.clock()).some((t) => t.kind === 'multistep'));
   s.close();
 });

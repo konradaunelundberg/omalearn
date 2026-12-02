@@ -121,6 +121,8 @@ textarea { resize: vertical; min-height: 6rem; }
 .prompt { font-size: 1.2rem; margin: 0.5rem 0 1.25rem; }
 .prompt.small { font-size: 1rem; color: var(--muted); margin-bottom: 0.5rem; }
 .prompt p:first-child { margin-top: 0; }
+/* CONT.44: a multistep's situation, above each of its questions. */
+.md.context { color: var(--muted); border-left: 3px solid var(--surface); padding-left: 0.8rem; margin-bottom: 1rem; }
 .options { display: grid; gap: 0.55rem; }
 .option { width: 100%; text-align: left; padding: 0.8rem 1rem; gap: 0.9rem; }
 .option[aria-checked="true"] { border-color: var(--accent); background: var(--accent-soft); }

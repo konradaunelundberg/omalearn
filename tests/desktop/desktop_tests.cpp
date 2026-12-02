@@ -66,12 +66,12 @@ QJsonObject table(const QString &language)
     return QJsonDocument::fromJson(f.readAll()).object();
 }
 
-/** Whether an item named `name` is on screen, with `text`, anywhere under `item`. */
+/** Whether an item named `name` (any item, for an empty name) is on screen, with `text`, anywhere under `item`. */
 bool showing(QQuickItem *item, const QString &name, const QString &text)
 {
     if (!item || !item->isVisible())
         return false;
-    if (item->objectName() == name && item->property("text").toString().contains(text))
+    if ((name.isEmpty() || item->objectName() == name) && item->property("text").toString().contains(text))
         return true;
     for (QQuickItem *child : item->childItems())
         if (showing(child, name, text))
@@ -453,6 +453,130 @@ private slots:
         }
         QVERIFY(noted);
         QVERIFY(done);
+        window = nullptr;
+    }
+
+    /**
+     * Whole multistep runs through the app's keys: an optional one failed (done all the same,
+     * CONT.46), then the required one failed, which says it comes back and does, from its first
+     * question, and passed (CONT.49, CONT.52). Each shows its situation first and above every
+     * question, a step counter, and the lesson to open (CONT.43, CONT.44).
+     */
+    void multistepRuns()
+    {
+        QTemporaryDir data;
+        skew = 0;
+        App app({data.path(), MULTISTEP_FIXTURE_DIR});
+        window = app.window();
+        QVERIFY(QTest::qWaitForWindowExposed(window));
+        QCOMPARE(app.study().courseId(), QString("test.multistep"));
+        QQuickItem *root = app.window()->contentItem();
+
+        struct Run
+        {
+            QString id;
+            QList<int> misses;
+            bool passed;
+        };
+        const QList<Run> runs{{"warmup", {1}, false}, {"final", {1, 2}, false}, {"final", {}, true}};
+        for (const Run &run : runs) {
+            // Plain study, a day at a time, until the multistep is on the menu.
+            QVariantMap offer;
+            int index = -1;
+            for (int n = 0; n < 3000 && index < 0; ++n) {
+                const QVariantMap screen = app.study().screen();
+                if (screen["kind"] == "menu") {
+                    const QVariantList tasks = screen["tasks"].toList();
+                    int other = -1;
+                    for (int i = 0; i < tasks.size(); ++i) {
+                        if (tasks[i].toMap()["kind"] == "multistep") {
+                            index = i;
+                            offer = tasks[i].toMap();
+                        } else if (other < 0) {
+                            other = i;
+                        }
+                    }
+                    if (index >= 0)
+                        break;
+                    if (other < 0)
+                        nextDay(app);
+                    else
+                        app.study().begin(other);
+                } else {
+                    step(app);
+                }
+                if (QTest::currentTestFailed())
+                    return;
+            }
+            QVERIFY2(index >= 0, "no multistep came");
+            QVERIFY(index < 9);
+            QCOMPARE(offer["id"].toString(), run.id);
+            const bool required = offer["required"].toBool();
+            const int questions = offer["questions"].toInt();
+            QTest::qWait(100);
+            QVERIFY(showing(root, "", offer["title"].toString()));
+            QVERIFY(showing(root, "", required ? "Required multistep task" : "Multistep task"));
+            QVERIFY(showing(root, "", QString("%1 questions").arg(questions)));
+
+            key(Qt::Key(Qt::Key_1 + index));
+            QCOMPARE(kind(app), QString("multistep-context"));
+            const QString context = app.study().screen()["context"].toString();
+            QVERIFY(!context.isEmpty());
+            QTest::qWait(100);
+            QVERIFY(showing(root, "", "The situation"));
+            QVERIFY(showing(root, "", context));
+            key(Qt::Key_Return);
+
+            int asked = 0;
+            for (int n = 0; n < 50 && kind(app) != "summary"; ++n) {
+                const QVariantMap screen = app.study().screen();
+                if (screen["kind"] != "question") {
+                    QCOMPARE(screen["kind"].toString(), QString("feedback"));
+                    QVERIFY(!screen["solution"].toString().isEmpty());
+                    key(Qt::Key_Return);
+                    continue;
+                }
+                const QVariantMap task = screen["task"].toMap();
+                QCOMPARE(task["kind"].toString(), QString("multistep"));
+                QCOMPARE(task["question"].toInt(), asked + 1); // CONT.44, CONT.52: in order, from the first
+                QCOMPARE(screen["context"].toString(), context);
+                QTest::qWait(100); // the answer field takes the cursor
+                QVERIFY(showing(root, "", QString("question %1 of %2").arg(asked + 1).arg(questions)));
+                const QVariantMap item = screen["item"].toMap();
+                if (asked == 0) {
+                    // CONT.44, REV.10: the linked topic's lesson, and back to the same question.
+                    key(Qt::Key_Escape);
+                    key(Qt::Key_O);
+                    QCOMPARE(kind(app), QString("reference"));
+                    QTest::qWait(100);
+                    key(Qt::Key_Return);
+                    QCOMPARE(kind(app), QString("question"));
+                    QCOMPARE(app.study().screen()["item"].toMap()["id"], item["id"]);
+                    QTest::qWait(100);
+                }
+                const bool right = !run.misses.contains(asked);
+                const QVariant answer = answerFor(item);
+                if (item["kind"] == "choice") {
+                    const int i = right ? answer.toInt() : (answer.toInt() + 1) % int(item["options"].toList().size());
+                    key(Qt::Key(Qt::Key_1 + i));
+                } else {
+                    type(right ? answer.toString() : QString("999"));
+                }
+                key(Qt::Key_Return);
+                QCOMPARE(kind(app), QString("feedback"));
+                QCOMPARE(app.study().screen()["correct"].toBool(), right);
+                ++asked;
+            }
+            QCOMPARE(asked, questions); // CONT.44: every question is asked
+            const QVariantMap summary = app.study().screen();
+            QCOMPARE(summary["kind"].toString(), QString("summary"));
+            QCOMPARE(summary["passed"].toBool(), run.passed);
+            QTest::qWait(100);
+            QCOMPARE(showing(root, "", "You can take it again later, from the start."), required && !run.passed);
+            key(Qt::Key_Return);
+            QCOMPARE(kind(app), QString("menu"));
+        }
+        QVERIFY(app.study().status()["complete"].toBool()); // CONT.49, GRAPH.37
         window = nullptr;
     }
 

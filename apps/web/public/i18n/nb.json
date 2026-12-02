@@ -61,7 +61,7 @@
  "Open a course pack": "Åpne en kurspakke",
  "Open a course to begin. OmaLearn works offline once a course is open; nothing you do leaves this device.": "Åpne et kurs for å begynne. OmaLearn virker uten nett når et kurs er åpnet; ingenting du gjør forlater denne enheten.",
  "Open the lesson": "Åpne leksjonen",
- "Open the lesson (reviews)": "Åpne leksjonen (repetisjoner)",
+ "Open the lesson (reviews and multistep tasks)": "Åpne leksjonen (repetisjoner og flertrinnsoppgaver)",
  "Or drop a course pack or a course folder anywhere on this page.": "Eller slipp en kurspakke eller en kursmappe hvor som helst på siden.",
  "pack": "pakke",
  "Part %1": "Del %1",
@@ -119,5 +119,10 @@
  "You": "Du",
  "League, tier %1": "Liga, nivå %1",
  "Leave leagues": "Gå ut av ligaer",
- "The daily goal is a whole number of XP, 1 or more.": "Dagsmålet er et helt antall XP, 1 eller mer."
+ "The daily goal is a whole number of XP, 1 or more.": "Dagsmålet er et helt antall XP, 1 eller mer.",
+ "Multistep task": "Flertrinnsoppgave",
+ "Required multistep task": "Obligatorisk flertrinnsoppgave",
+ "Begin": "Begynn",
+ "The situation": "Situasjonen",
+ "You can take it again later, from the start.": "Du kan ta den igjen senere, fra begynnelsen."
 }

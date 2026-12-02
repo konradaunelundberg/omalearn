@@ -63,6 +63,9 @@ test('task labels come from the kind and its parameters, in the learner\'s langu
   assert.deepEqual(taskLabel({ kind: 'lesson', remedial: true, topic: 'a', topicTitle: 'Brøk', title: 'x' }, app), ['Leksjon igjen', 'Brøk']);
   assert.deepEqual(taskLabel({ kind: 'quiz', questions: 8, title: 'x' }, app), ['Prøve', '8 spørsmål']);
   assert.deepEqual(taskLabel({ kind: 'quiz', retake: true, questions: 1, title: 'x' }, app), ['Ny prøve', '1 spørsmål']);
+  // CONT.43, CONT.49: a multistep is labelled by its kind, and its title is the course's.
+  assert.deepEqual(taskLabel({ kind: 'multistep', id: 'm', questions: 3, required: false, title: 'Tre steg' }, app), ['Flertrinnsoppgave', 'Tre steg']);
+  assert.deepEqual(taskLabel({ kind: 'multistep', id: 'm', questions: 3, required: true, title: 'Tre steg' }, app), ['Obligatorisk flertrinnsoppgave', 'Tre steg']);
   assert.equal(t('Question %1 of %2', 2, 5), 'Spørsmål 2 av 5');
   await useLanguage('en');
   assert.deepEqual(taskLabel({ kind: 'lesson', topic: 'a', topicTitle: 'Fractions', title: 'Fractions' }, app), ['Lesson', 'Fractions']);

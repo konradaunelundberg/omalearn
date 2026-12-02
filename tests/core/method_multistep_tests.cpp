@@ -24,6 +24,20 @@ const std::vector<bool> ALL = {true, true, true};
 
 json multistepPack() { return buildPack(fixture::package(MULTISTEP_FIXTURE_DIR)); }
 
+/** Whether two speed states hold the same topic records and overall accuracies. */
+bool sameAccuracies(const SpeedState &a, const SpeedState &b)
+{
+    const auto same = [](const Accuracy &x, const Accuracy &y) {
+        return x.assessment == doctest::Approx(y.assessment) && x.practice == doctest::Approx(y.practice);
+    };
+    if (a.topics.size() != b.topics.size() || !same(a.overall, b.overall))
+        return false;
+    for (size_t t = 0; t < a.topics.size(); ++t)
+        if (a.topics[t].has_value() != b.topics[t].has_value() || (a.topics[t] && !same(*a.topics[t], *b.topics[t])))
+            return false;
+    return true;
+}
+
 } // namespace
 
 TEST_CASE("CONT.35, XP.23: a multistep is due after 100 XP since the last one was added, the clock starting again")
@@ -202,6 +216,85 @@ TEST_CASE("CONT.47, SEL.19, SEL.26, SPEED.7: in the reducer a multistep earns XP
     CHECK(s.multisteps.done[0]);
     CHECK_FALSE(has(Offer::Multistep));
     CHECK(s.speed.topics[0].has_value()); // SPEED.7: counted on the linked topic
+}
+
+TEST_CASE("CONT.51, SEL.23, SEL.26: with no lesson or review but a quiz waiting, a required multistep still comes at once")
+{
+    const auto learner = [](bool quizWaiting) {
+        Profile p = newProfile(profileCourse(buildGraph({topic("A"), topic("B")}), {0, 1}, {}, {{{0, 1}, true}}));
+        p.diagnosticDue = false;
+        p.schedules[0] = Schedule{4, 1, 0}; // learned, with long intervals: nothing due
+        p.schedules[1] = Schedule{4, 1, 0};
+        p.scheduledAt = {0.0, 0.0}; // a day old, so a waiting quiz has topics to ask (QUIZ.10, QUIZ.52)
+        p.multisteps.clockXp = 20; // far from the 100 XP of CONT.35
+        if (quizWaiting)
+            p.quiz.waitingXp = 0;
+        return apply(p, MenuAsked{1.5});
+    };
+    for (const bool quizWaiting : {false, true}) {
+        const Profile s = learner(quizWaiting);
+        const auto has = [&](Offer o) {
+            return std::any_of(s.menu.added.begin(), s.menu.added.end(), [&](const MenuTask &t) { return t.offer == o; });
+        };
+        CHECK(s.menu.lessons.empty());
+        CHECK(s.menu.reviews.empty());
+        REQUIRE(s.multisteps.current);
+        CHECK(s.multisteps.current->multistep == 0);
+        CHECK(has(Offer::Multistep));
+        CHECK(has(Offer::Quiz) == quizWaiting); // the quiz stays beside it (CONT.43)
+    }
+}
+
+TEST_CASE("CONT.45, SPEED.7, SPEED.18: an unfinished multistep moves no speed accuracy; finished, its answers count before its events")
+{
+    const Graph graph = buildGraph({topic("A"), topic("B")});
+    const MultistepDef def{{0, 1}, false};
+    Profile p = newProfile(profileCourse(graph, {0, 1}, {}, {def}));
+    p.diagnosticDue = false;
+    p.schedules[0] = placedSchedule(1, 0);
+    p.schedules[1] = placedSchedule(1, 0);
+    p.multisteps.clockXp = 100;
+    p = apply(p, MenuAsked{1});
+    REQUIRE(p.multisteps.current);
+    p = apply(p, MultistepStarted{1});
+    const Profile begun = p;
+
+    // Left after one answer: no accuracy has moved and no schedule has changed.
+    p = apply(p, MultistepAnswered{false, 30, 1.01});
+    REQUIRE(p.multisteps.current);
+    CHECK(sameAccuracies(p.speed, begun.speed));
+    CHECK(p.speed.overall.practice == begun.speed.overall.practice);
+    for (size_t t = 0; t < 2; ++t)
+        CHECK(p.schedules[t]->reps == begun.schedules[t]->reps);
+
+    // Finished: both answers counted as practice, in answer order, and then the events, which read
+    // the speeds that include them.
+    p = apply(p, MultistepAnswered{true, 30, 1.02});
+    CHECK_FALSE(p.multisteps.current);
+    const std::vector<MultistepAnswer> answers = {{false, 30, 1.01}, {true, 30, 1.02}};
+    SpeedState counted = begun.speed;
+    countMultistepAnswers(graph, begun.course->weights, counted, def, answers);
+    CHECK(sameAccuracies(p.speed, counted));
+    CHECK(p.speed.overall.practice == doctest::Approx(counted.overall.practice));
+    CHECK_FALSE(sameAccuracies(p.speed, begun.speed));
+
+    const auto eventsWith = [&](SpeedState speed) {
+        Schedules schedules = begun.schedules;
+        std::vector<bool> conditional = begun.conditional;
+        applyMultistepEvents(graph, begun.course->weights, schedules, conditional, def, answers,
+                             [&](int t) { return topicSpeed(graph, speed, t, std::nullopt); });
+        return schedules;
+    };
+    const Schedules after = eventsWith(counted);
+    for (size_t t = 0; t < 2; ++t) {
+        REQUIRE(p.schedules[t]);
+        REQUIRE(after[t]);
+        CHECK(p.schedules[t]->reps == doctest::Approx(after[t]->reps));
+        CHECK(p.schedules[t]->last == doctest::Approx(after[t]->last));
+    }
+    // Read before the answers were counted, B's passed event would come out otherwise.
+    const Schedules early = eventsWith(begun.speed);
+    CHECK(early[1]->reps != doctest::Approx(after[1]->reps));
 }
 
 TEST_CASE("CONT.31: a multistep without questions, or with a question on an unknown or repeated topic, is an error")

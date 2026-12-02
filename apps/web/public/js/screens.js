@@ -13,7 +13,7 @@ const bandLabel = (band) => ({ bonus: t('Bonus XP'), full: t('Full XP'), most: t
 function taskBar(s, app, extra) {
   const task = s.task;
   if (!task) return null;
-  const kind = { lesson: t('Lesson'), review: t('Review'), quiz: t('Quiz') }[task.kind] || '';
+  const kind = { lesson: t('Lesson'), review: t('Review'), quiz: t('Quiz'), multistep: t('Multistep task') }[task.kind] || '';
   let progress = '';
   if (task.points) progress = t('%1 of %2', task.point + 1, task.points);
   if (task.questions && s.kind !== 'summary') progress = t('Question %1 of %2', task.question, task.questions);
@@ -46,9 +46,9 @@ function onward(cls, label, app, ...body) {
 
 /**
  * A question: the answer goes as soon as it is given; only right or wrong counts (LES.7).
- * extras: [label, letter key, fn] buttons beside Answer.
+ * extras: [label, letter key, fn] buttons beside Answer; above: shown between the bar and the question.
  */
-function asking(s, app, { cls, extras = [], bar }) {
+function asking(s, app, { cls, extras = [], bar, above }) {
   const box = answerBox(s.item, () => next());
   const note = h('p', { class: 'hint wait', hidden: true });
   const choosing = ['choice', 'select'].includes((s.item.kind === 'stepped' ? s.item.parts[s.item.part] : s.item).kind);
@@ -64,7 +64,7 @@ function asking(s, app, { cls, extras = [], bar }) {
   const keys = Object.fromEntries(extras.map(([, key, fn]) => [key, fn]));
   setTimeout(() => box.focus(), 0);
   return {
-    node: page(cls, bar ?? taskBar(s, app), issue(s), box.node, note,
+    node: page(cls, bar ?? taskBar(s, app), above, issue(s), box.node, note,
       actions(button(t('Answer'), 'Enter', () => next(), 'primary'),
         extras.map(([label, key, fn]) => button(t(label), key.toUpperCase(), fn, 'quiet')))),
     primary: next,
@@ -111,13 +111,16 @@ export function taskLabel(task) {
     case 'review': return [task.remedial ? t('Extra review') : t('Review'), task.topicTitle];
     case 'quiz': return [task.retake ? t('Quiz retake') : t('Quiz'), tn('%n question(s)', task.questions)];
     case 'placement': return [t('Placement'), t('Find out where I should start')];
+    // CONT.43, CONT.49: one longer task in steps; a required one counts toward finishing the course.
+    case 'multistep': return [task.required ? t('Required multistep task') : t('Multistep task'), task.title];
     default: return ['', task.title];
   }
 }
 
-/** What a menu task is worth, and a quiz's time limit (XP.4-7, QUIZ.17). */
+/** What a menu task is worth, a quiz's time limit and a multistep's length (XP.4-7, QUIZ.17, CONT.44). */
 function taskSize(task) {
   const parts = [];
+  if (task.kind === 'multistep') parts.push(tn('%n question(s)', task.questions));
   if (task.xp) parts.push(t('%1 XP', task.xp));
   if (task.kind === 'quiz' && task.minutes) parts.push(t('%1 min', Math.round(task.minutes)));
   return parts.join(' · ');
@@ -209,14 +212,21 @@ export const screens = {
     onward('example', 'Back to the question', app, taskBar(s, app), h('h1', {}, s.title || ''), md(s.intro, 'div', 'md lead'),
       ...(s.points || []).map((p) => h('div', {}, h('h2', {}, p.title || ''), md(p.explanation), worked(p.example)))),
 
+  // CONT.44: a multistep begun shows its shared situation, then its questions in order.
+  'multistep-context': (s, app) =>
+    onward('intro', 'Begin', app, taskBar(s, app), h('h1', {}, s.title || s.task?.title || ''),
+      h('h3', {}, t('The situation')), md(s.context, 'div', 'md lead')),
+
   // LES.9, REV.9: no "I don't know" here. A lesson may look back at the example (LES.9); a
-  // review may open its lesson (REV.10).
+  // review may open its lesson (REV.10), and so may a multistep question (CONT.44), whose
+  // situation stays above it.
   'question': (s, app) =>
     asking(s, app, {
       cls: 'question',
+      above: s.context ? md(s.context, 'div', 'md context') : null,
       extras: [
         ...(s.canShowExample ? [['Show example', 'e', () => app.answer({ showExample: true })]] : []),
-        ...(s.task?.kind === 'review' ? [['Open the lesson', 'o', () => app.answer({ openLesson: true })]] : []),
+        ...(['review', 'multistep'].includes(s.task?.kind) ? [['Open the lesson', 'o', () => app.answer({ openLesson: true })]] : []),
       ],
     }),
 
@@ -254,6 +264,8 @@ export const screens = {
       s.blownOff ? h('p', { class: 'issue' }, t('Too many answers were rushed, so this task costs XP. Take your time.')) : null,
       quiz && s.timeUp ? h('p', { class: 'lead' }, t('The time ran out. The questions not answered count as wrong.')) : null,
       !quiz && !s.passed ? h('p', { class: 'lead' }, t('This one comes back soon, with more help.')) : null,
+      // CONT.52: a required multistep not passed comes back later, from its first question.
+      s.required && !s.passed ? h('p', { class: 'lead' }, t('You can take it again later, from the start.')) : null,
       quiz ? h('ol', { class: 'results' }, s.questions.map((q) =>
         h('li', { class: q.correct ? 'right' : 'wrong' },
           md(q.prompt, 'div', 'prompt small'),
