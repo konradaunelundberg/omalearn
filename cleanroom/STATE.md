@@ -22,11 +22,6 @@ area file, and every gap has one decisions row. Not yet named in `tests/` or `co
 ids, which is the queue still to build (SEL, REM, QUIZ, PLACE, FACT almost wholly). Q items and
 A1 still come first; these go before the next I5 task they name, otherwise in this order.
 
-- [x] **R1.5** (I) One task vocabulary before I5.14's reducer: `EventSource` (flow.h),
-  `AnswerSource` (speed.h) and `XpTaskKind` (xp.h) become one `TaskKind` (the `AnswerSource` set)
-  with `eventSource(TaskKind)` for flow, and `taskrun`/`xp` take the same answer struct
-  `{correct, seconds}` (drop the `rights()` conversion in `method_xp_tests.cpp`). After I5.10 and
-  Q15; no behaviour change.
 
 ## Areas
 
@@ -590,7 +585,6 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 
 ## Log
 
-- 2026-12-02 I5.6 pure `speed` module (speed.h/.cpp, 27 tests named by SPEED.1-22, SPEED.27): assessment and practice accuracies (mean = topic accuracy), answer sources per SPEED.7, step 0.1 x W flow to neighbours, neighbourhood prior with overall-accuracy fallback, speed = odds(a)/odds(0.8) x difficulty slowdown within 0.5..2; no runtime change, goldens unchanged; Q12 filed (record creation order). c78bd88
 - 2026-12-02 Q12 answered: records created by one answer all predict from the state before it, then the answer moves them all (SPEED.12 sentence and test, G-SPEED.5 extended, decisions row; sources silent, book p. 302, 371 call the start a prediction from what is known); confirms I5.6, no code change
 - 2026-12-02 I5.7 pure `flow` module (flow.h/.cpp, 27 tests named by FIRE.1-26, FIRE.28): applySourceEvent applies the source event then implicit credit/penalty through W, passes through unscheduled topics, speed < 1 blocks credit not penalties, partial credit caps a due topic's memory at 0.5, knock-outs reported; FIRE.27 left to I5.20; goldens unchanged; Q13 filed (FIRE.9 example vs early-fail discount) (bcc81a0)
 - 2026-12-02 Q13 answered: implicit penalties to a not-yet-due topic take its early discount (REP.16, FIRE.22; book p. 373 discounts any early rawDelta); FIRE.9 sentence added and example corrected (≈ −0.293, reps ≈ 2.707, memory ≈ 0.414); no gap change; I5.44 filed to pin the FIRE.9 test
