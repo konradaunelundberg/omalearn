@@ -62,7 +62,10 @@ Older answers therefore fade by a factor 0.9 with each later full-weight answer 
 **SPEED.9** A correct answer on topic A also counts as a correct answer, of the same kind
 (assessment or practice), on every topic B with effective weight W(A, B) > 0 (FIRE.6), with
 weight `v` = W(A, B). Correct answers so travel down to the simpler topics A encompasses.
-[book p. 370; gap: G-SPEED.4]
+Together with SPEED.10 this is one-sided by design: a simpler topic gains accuracy from success
+above it and an advanced topic loses accuracy from failure below it, never the reverse. So a
+learner who does well on advanced work runs faster on its components, which therefore tend to
+receive implicit credit (FIRE.18). [book p. 364, 370; gap: G-SPEED.4]
 
 **SPEED.10** A wrong answer on topic B also counts as a wrong answer, of the same kind, on every
 topic A with W(A, B) > 0, with weight `v` = W(A, B). Wrong answers so travel up to the advanced
@@ -313,7 +316,8 @@ times. (listed in decisions.md)
 - SPEED.8: given practice accuracy 0.8 and a wrong practice answer on the topic, then it becomes
   0.72; a right one from 0.8 gives 0.82.
 - SPEED.9: given W(A, B) = 0.5 and a right practice answer on A with B's practice accuracy 0.8,
-  then B's becomes 0.8 + 0.05 · 0.2 = 0.81; a topic C with W(A, C) = 0 is unchanged.
+  then B's becomes 0.8 + 0.05 · 0.2 = 0.81; a topic C with W(A, C) = 0 is unchanged. A wrong
+  answer on A leaves B's accuracy unchanged.
 - SPEED.10: given W(A, B) = 1 and a wrong quiz answer on B with A's assessment accuracy 0.8, then
   A's becomes 0.72; A's practice accuracy is unchanged.
 - SPEED.11: given A encompasses B (W = 1) and B encompasses C (W = 1), with W(A, C) = 1 by FIRE.6,

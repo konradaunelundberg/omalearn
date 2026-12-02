@@ -54,7 +54,10 @@ weights have no cycle (GRAPH.29), the definition in FIRE.6 always ends. [gap: G-
 **FIRE.9** Penalties use the same effective weights as credit: a fail on B penalises A in
 proportion to W(A, B), the weight of A encompassing B. The penalty reaches A as an implicit event
 (FIRE.21, FIRE.22), so when A is not yet due it is discounted by A's own early discount like any
-early fail (REP.16). [book p. 365, 373; gap: G-FIRE.2]
+early fail (REP.16). Penalties climb through as many layers as W reaches, and nothing caps how
+many topics one fail may make due: the method lets a weak foundation pull down everything built
+fully on it, and clears such a pile through compression (SEL.16), where one passed review high in
+a full chain knocks out the topics below it (FIRE.25). [book p. 364–365, 373; gap: G-FIRE.2]
 
 ### What sends flow
 
@@ -99,7 +102,10 @@ courses (GRAPH.27). Separate graphs never credit each other (REP.7). [book p. 36
 **FIRE.18** A receiver whose learning speed (SPEED.16 to SPEED.18, read as in REP.18) is strictly
 less than 1 gets no implicit credit: the credit it would have received is
 dropped and its schedule is untouched, so its reviews must be done explicitly. A speed of exactly
-1 receives credit as normal. [book p. 263–264; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures; jm:cognitive-science-of-learning-spaced-repetition]
+1 receives credit as normal. The test is made afresh for each implicit event with the speed of
+that moment; the method gives no smoothing around 1 beyond the recency weighting of accuracy
+(SPEED.8), so a topic whose speed hovers near 1 may be blocked for one event and not the next.
+[book p. 263–264; book p. 370; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures; jm:cognitive-science-of-learning-spaced-repetition]
 
 **FIRE.19** The rule of FIRE.18 blocks credit only. A receiver with speed below 1 still receives
 implicit penalties. [book p. 263–264; gap: G-FIRE.4]
@@ -143,7 +149,14 @@ explicit review or implicit credit clears it. [jm:individualized-spaced-repetiti
 **FIRE.27** The method's yardsticks are that most courses need roughly one explicit review per
 topic on average when the encompassings are well set, and that over a long knowledge profile the
 learner does about a couple of reviews per lesson; with no encompassings at all, every review is
-explicit. These are checks on content and simulations, not rules the engine enforces. [book p. 384–385, 406; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures; jm:the-math-academy-way-faq]
+explicit. These are checks on content and simulations, not rules the engine enforces. The learner
+they describe is the method's average real learner, the same one whose lesson pass rates are
+LES.25's; a learner who aced every task would need fewer explicit reviews. The per-topic figure
+counts the explicit reviews done while the course is being learned, from its first lesson until
+its last topic is learned. The per-lesson figure counts reviews against lessons over a long
+profile in which new lessons keep coming, which is what the method assumes. Neither figure counts
+time after the learner stops taking lessons: no new work then sends credit (FIRE.10), so every
+review is explicit, as with no encompassings. [book p. 384–385, 406; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures; jm:the-math-academy-way-faq]
 
 ### Partial credit on a due topic
 
@@ -248,6 +261,10 @@ days; "a perfect pass" has `q` 1.
   discount is ≈ 0.586 (REP.16): A's credit ≈ −0.293, `reps` ≈ 2.707, `memory` ≈ 0.707 − 0.293
   ≈ 0.414, and A is due at day 7. The same fail at day 14 (A's memory 0.5) costs the full −0.5:
   `reps` 2.5 and `memory` 0.
+  Given a chain D ⊃ C ⊃ B ⊃ A of weight-1 encompassings, B, C and D scheduled (3, 1, 0) and A due
+  at day 7, when A fails a review with `q` 0 at day 7, then B, C and D each get raw credit −1,
+  discounted to ≈ −0.586 (at speed 1), and all three are due. When D's review is then passed
+  perfectly with the speeds of A, B and C still at least 1, A, B and C are knocked out (FIRE.25).
 - FIRE.10: given w(A, B) = 1, B scheduled (2, 1, 0), when A's lesson is passed perfectly at day 7,
   then B gets `reps` 3; the same holds when the source is a review, an answer in any assessment
   (quiz, retake, course exam or its retake, practice test) or a multistep answer on A.
@@ -266,7 +283,8 @@ days; "a perfect pass" has `q` 1.
   no prerequisite path between them, when S' is passed, then S receives credit.
 - FIRE.18: given w(A, B) = 1 and B scheduled with speed 0.8, when A passes perfectly, then B's
   schedule is unchanged and B stays due when it was due; with B's speed exactly 1, B receives the
-  credit.
+  credit. Given B's speed just under 1 at one pass of A and just over 1 at the next, then the
+  first credit is dropped and the second received.
 - FIRE.19: given w(A, B) = 1, A scheduled (3, 1, 0) with speed 0.5, when B fails with `q` 0 at
   day 14, then A's `reps` becomes 3 − 0.5 = 2.5.
 - FIRE.20: given w(A, B) = 1, w(B, C) = 1, B with speed 0.5 and C with speed 1, both scheduled,
@@ -288,8 +306,10 @@ days; "a perfect pass" has `q` 1.
   instead of day 7.
 - FIRE.26: given B due and no source event sends it credit, then B stays due at every later time.
 - FIRE.27: a simulation of a course with its authored weights and a learner model calibrated to
-  the method reports explicit reviews per topic near 1; the same course with all weights removed
-  needs every review explicit and reports many more.
+  the method (first-try lesson pass rate near LES.25's 95%) reports explicit reviews per topic near
+  1, counted from the first lesson until the last topic is learned; the same course with all
+  weights removed needs every review explicit and reports many more. Reviews after the last lesson
+  are reported apart and not compared with either figure.
 - FIRE.28: given W(A, B) = 0.5 and B scheduled (2, 1, 0), when A passes perfectly at day 14 (B's
   memory 0.25), then B has `reps` 2.5, `memory` 0.5, `last` 14 and is due; when a second such pass
   comes at day 14, B is still due with `reps` 3; given W(A, B) = 1 instead, the first pass leaves B

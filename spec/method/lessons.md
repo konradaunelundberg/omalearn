@@ -135,7 +135,10 @@ gap: G-LES.5]
 **LES.25** The method's yardsticks for a well-built course are that about 95% of lesson attempts
 pass the first time, about 99% within two attempts, and about 80% of first failures pass on the
 second attempt after the pause. These are checks on content and simulations, not rules the engine
-enforces. [book p. 305; jm:the-math-academy-way-faq; jm:math-academy-podcast-4-part-2]
+enforces. They are averages over the real learners who use the method as intended, not figures any
+single learner must reach. A learner who fails more than one lesson in ten is, by the method's own
+reckoning, a sign of misuse (REM.28); such a learner lies outside these yardsticks, and a course is
+not judged by how that learner fares. [book p. 305; book p. 397; book p. 431; jm:the-math-academy-way-faq; jm:math-academy-podcast-4-part-2]
 
 **LES.26** A question counts as asked of a learner once it has been shown to them in any task:
 a lesson attempt, a review, any assessment of QUIZ.51 (quiz, retake, course exam or its retake,
@@ -289,7 +292,8 @@ does nothing else with it. Why: the sources give the flag only one use, content 
   repeated.
 - LES.25: a simulation over the course with a learner model calibrated to the method reports first-
   try and two-try pass rates; these figures are compared with 95% and 99%, not asserted by the
-  engine.
+  engine. A simulated learner whose first-try rate falls below 90% is reported as outside the
+  yardstick, not as a failure of the course.
 - LES.26: given a question Q of T's last KP shown on the diagnostic and T's lesson later taken,
   then Q is not asked in that KP while its bank has another question.
   Given a question Q of T's last KP shown in a skip check and a diagnostic later asking T, then the

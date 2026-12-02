@@ -265,6 +265,12 @@ and I5.20 is the simulation.
   menu) test lines, and the REP.27 test line on `reps` 4. `spec/record-format.md`,
   `spec/screens.md` as changed; CLI, desktop and web; i18n if text changes.
 
+- [ ] **I5.52** Tests for the Q67-Q69 answers (FIRE.9, FIRE.18, FIRE.27, LES.25): the FIRE.9 chain
+  test (A fails at day 7, B-D due with ≈ −0.586; D passed with A-C at speed ≥ 1 knocks them out), the
+  FIRE.18 flip test (speed just under then just over 1), and `tests/sim` reporting a learner under
+  90% first try as outside the LES.25 yardstick and reviews after the last lesson apart from FIRE.27's
+  count. Gain: four new test lines checked; engine unchanged unless a test fails.
+
 ## Phase 6: Sweep (I)
 
 - [ ] **I6.1** Rewrite `docs/ARCHITECTURE.md` and `docs/models/` from the new code; remove what no
@@ -961,20 +967,43 @@ by changing the spec and ticking the question.
   Answer: yes, as built. Such a review is offered on this menu (SEL.8) and kept like any task
   (SEL.22, book p. 422), so the menu as offered lists it; replay works the menu out again and
   never acts on `tasks`, so nothing depends on it. No change. Code: no.
-- [ ] Q67 (from I5.20) LES.25, FIRE.27: what learner do the yardsticks assume, and over what span
+- [x] Q67 (from I5.20) LES.25, FIRE.27: what learner do the yardsticks assume, and over what span
   does FIRE.27's "about one review per topic" count? Built (`tests/sim`, `docs/simulation.md`):
   independent right answers with p 0.8; the count runs until the last lesson passes (1.04 at p 0.8),
   since afterwards nothing knocks reviews out (3.36 over 90 days). LES.25 fails at p 0.7 (93.8%
   first try) and p 0.6 (83.7%; 97.4% within two).
-- [ ] Q68 (from I5.20) SPEED.9, SPEED.10, FIRE.18: propagation lifts credit receivers' speed (right
+  Answer: the sources say. Both yardsticks are averages over the method's real learners using it as
+  intended (book pp. 305, 384, 397); a perfect learner would need fewer reviews (book p. 384), and a
+  learner failing more than 1 lesson in 10 is the sign of misuse (book p. 431, REM.28), outside the
+  yardsticks: p 0.6 (83.7%) is such a learner; p 0.7 is a weaker-than-average learner, not a course
+  fault. The per-topic count runs while the course is being learned, first lesson to last topic
+  learned ("courses can be learned with", book p. 384; lessons assumed never to run out); the
+  per-lesson figure is over a long profile with lessons still coming (book p. 406); time after
+  lessons stop is counted by neither. LES.25, FIRE.27 sentences and test lines. No gap. Code: no
+  (the simulation already counts over this span).
+- [x] Q68 (from I5.20) SPEED.9, SPEED.10, FIRE.18: propagation lifts credit receivers' speed (right
   answers travel down, wrong ones up): mean receiver speed 1.55 at p 0.8 and 1.22 at p 0.6, so
   FIRE.18 blocks 6.7% and 42% of credit. Near speed 1 (0.9-1.1) 45% of offers are blocked, and a
   learner at p 0.8 sees about 2.3 block/allow flips in 90 days. Is the upward bias as the sources
   describe, and do they give anything that steadies FIRE.18 near 1?
-- [ ] Q69 (from I5.20) FIRE.9, REP.16, REP.22: one failed review on a low topic made up to 4 topics
+  Answer: yes, as built. The drift is the sourced one-way propagation (book p. 370: right answers
+  down, wrong ones up; logic of book p. 364), so components of work done well run fast and take
+  credit; the sim's independent answers make it look larger than for a real learner, whose success
+  above implies skill below. The sources give FIRE.18 as a plain switch ("whenever" speed < 1, book
+  pp. 263-264) with recency weighting (SPEED.8) as the only smoothing; no hysteresis or band, so
+  none is added. SPEED.9 and FIRE.18 now say this, with test lines. Code: no.
+- [x] Q69 (from I5.20) FIRE.9, REP.16, REP.22: one failed review on a low topic made up to 4 topics
   of a 5-topic chain due at once; at p 0.6 the backlog grows (46% of reviews fail, 16 reviews per
   topic in 90 days, topics due per morning 0.66 -> 2.1 over two weeks). Do the sources limit how far
   implicit penalties reach or how many reviews they may make due at once?
+  Answer: no limit, as built. Penalties climb as many layers as the graph goes ("growing trees",
+  book p. 365); no cap on reach or on topics made due appears anywhere. What the sources give
+  against the pile is already specced: the early discount (REP.16), speed scaling of losses
+  (REP.19, SPEED.10 lowers advanced topics' speed after failures below), compression with full
+  knock-outs (SEL.16, FIRE.25: one pass high in a full chain clears it), and review stretches that
+  hold lessons back while a backlog lasts (SEL.18-SEL.20, book pp. 405-406, which calls such spells
+  normal). A learner failing 46% of reviews is outside the method's yardsticks (REM.28, no engine
+  action). FIRE.9 now states the unlimited reach and the clearing path, with a test line. Code: no.
 
 ## Owner
 
@@ -1033,3 +1062,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
   `docs/simulation.md`. At p 0.8: 99.0% first-try passes (LES.25), 1.04 reviews per lesson while
   learning (FIRE.27), fewer with weights; diagnostic leaves ~2.7-3.5 topics due on day 2 (PLACE.22).
   SPEED.15 and PLACE.40-47 not built yet, not measured. Goldens unchanged. Q67-Q69 filed.
+- 2026-12-02 job 95: Q67-Q69 answered (spec): yardsticks are averages over real learners using the method (<1 lesson fail in 10, REM.28), FIRE.27 counted first lesson to last topic learned (LES.25, FIRE.27); speed drift and plain FIRE.18 switch as built, no smoothing beyond SPEED.8 (SPEED.9, FIRE.18); no cap on penalty reach, the pile is cleared by REP.16/REP.19/SEL.16/FIRE.25/SEL.18-20 (FIRE.9). No gap or code change; new test lines queued as I5.52.
