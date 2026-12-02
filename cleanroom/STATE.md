@@ -27,7 +27,7 @@ A1 still come first; these go before the next I5 task they name, otherwise in th
   with `eventSource(TaskKind)` for flow, and `taskrun`/`xp` take the same answer struct
   `{correct, seconds}` (drop the `rights()` conversion in `method_xp_tests.cpp`). After I5.10 and
   Q15; no behaviour change.
-- [ ] **R1.6** (orchestrator, STATE.md only) Split tasks too large for one job: I5.16 into (a)
+- [x] **R1.6** (orchestrator, STATE.md only) Split tasks too large for one job: I5.16 into (a)
   lesson and review flows plus resume, with goldens, (b) diagnostic and quiz flows, (c) CONT.38
   serving and the selfrate test changes; I5.39 into re-assessment, refresher, clean slate,
   supplemental replay (each with its record and screen parts); look at I5.37 and I5.38 the same
@@ -86,7 +86,7 @@ and I5.20 is the simulation.
 - [ ] **I5.10** Placement (PLACE.4-34), the first-diagnostic rules: scope, minimal-cover pool,
   span, next topic, stopping, balances with time weights, crediting, conditional loss and
   firming. Diagnostic kinds, re-assessment, refresher, clean slate and supplemental replay
-  (PLACE.31-38) are I5.39's (R1.2). Pure. Files: new `core/include/omalearn/placement.h`,
+  (PLACE.31-38) are I5.39a-d's (R1.2). Pure. Files: new `core/include/omalearn/placement.h`,
   `core/src/model/placement.cpp`, tests. Depends on I5.3 and I5.5.
 - [ ] **I5.11** Remediation (REM.4-23): waiting lessons, pause and return, plateau detection,
   remedial reviews and lessons, and credit loss from a failed remedial review. A1 audit: a
@@ -121,16 +121,21 @@ and I5.20 is the simulation.
   `core/src/runtime/record.cpp`, `core/src/runtime/state.h`, `tests/core/runtime_tests.cpp`,
   with a v1 record fixture that must keep replaying. This task adds the reader for v1 and
   v2 into the reducer, tested at reducer level. The runtime keeps writing v1 and running the
-  old flow until I5.16.
-- [ ] **I5.16** Switch the runtime to the reducer: menu from I5.13, lesson, review,
-  diagnostic and quiz flows from I5.8, I5.10 and I5.12, resume from the record, and XP from
-  I5.9. Then rerun `bin/golden` and check every changed value against the cited statements.
-  Files: `core/src/runtime/*.cpp`, `core/include/omalearn/runtime.h`,
-  `core/include/omalearn/engine.h`, `tests/core/runtime_tests.cpp`, `tests/golden/engine.json`.
-  Screens keep their version-1 shapes: inputs the method drops, such as `confidence`, are
-  accepted and ignored. Desktop and CLI tests that assert old teaching behaviour are updated
-  here. From here the runtime serves no format-1 selfrated or multi-answer item (CONT.38, via
-  `served()`); the core, desktop and web tests that drive selfrating are changed with it (Q6).
+  old flow until I5.16a.
+- [ ] **I5.16a** Switch the runtime to the reducer, part 1 (R1.6): menu from I5.13, lesson and
+  review flows from I5.8, XP from I5.9, resume from the record. Then rerun `bin/golden` and check
+  every changed value against the cited statements. Files: `core/src/runtime/*.cpp`,
+  `core/include/omalearn/runtime.h`, `core/include/omalearn/engine.h`,
+  `tests/core/runtime_tests.cpp`, `tests/golden/engine.json`. Screens keep their version-1 shapes:
+  inputs the method drops, such as `confidence`, are accepted and ignored. Desktop and CLI tests
+  that assert old lesson or review behaviour are updated here.
+- [ ] **I5.16b** Switch the runtime to the reducer, part 2 (R1.6): diagnostic and quiz flows from
+  I5.10 and I5.12 on the reducer, version-1 screen shapes kept; rerun `bin/golden` and check every
+  changed value; desktop and CLI tests that assert old diagnostic or quiz behaviour updated.
+  Depends on I5.16a.
+- [ ] **I5.16c** Serving (R1.6; CONT.38, Q6): from here the runtime serves no format-1 selfrated or
+  multi-answer item (via `served()`); the core, desktop and web tests that drive selfrating are
+  changed with it. Depends on I5.16a.
 - [ ] **I5.17** Screens version 2 (`spec/screens.md`) in the core and CLI: inputs, the menu
   kinds, `summary` XP band, `status()` goal, pace, completion and progress, the review
   reference (REV.10), and the local UTC offset. Stepped items are shown part by part and join
@@ -234,65 +239,79 @@ and I5.20 is the simulation.
   include due topics of every graph the learner has schedules in, cleared only within their own
   graph; skip a graph whose pack is missing; record/contract and front ends updated; plus showing
   knowledge-profile shading (REP.27) in the front ends.
-- [ ] **I5.37** Gravity, test-prep mode and non-interference in selection (A1 audit; SEL.14,
-  SEL.17, SEL.18, SEL.22-25, SEL.27-30, GRAPH.37, G-SEL.10, G-SEL.11, G-SEL.13): record format 2
-  holds per course gravity marks (at most 5, refused beyond, kept across course switches) and
-  test-prep mode (off by default); v1 records keep loading. Inputs: add/remove a gravity mark,
-  switch test-prep mode. Menu order: kept tasks, pulled lessons (gravity topics and their unlearned
-  ancestors on the frontier, under the SEL.7 hold and the review stretch), covering lessons, backlog
-  reviews, early reviews in test-prep mode (enrolled course, lowest memory first), remaining
-  lessons. Close lessons (same module or `interferesWith`, against lessons on the menu or passed
-  within 3 days) go last when places are filled. No promotion while test-prep mode is on. Screens
-  for marking topics and the mode switch; `spec/record-format.md`, `spec/screens.md`, both i18n
-  folders, tests. Early reviews are a third review kind (REV.3): marked early on the menu and in
-  the record, run by the ordinary review rules (REV.4-REV.18), priced as early events (REV.21),
-  worth 4 XP (XP.6), and a failed one never brings back the lesson (REV.24). Depends on I5.10,
-  I5.13, I5.34. SEL.31 (review period) is I5.38's.
-- [ ] **I5.38** Course exams, review period and practice tests (A1 audit; QUIZ.39-51, SEL.1,
-  SEL.31, REV.27, REP.13, SPEED.7, FIRE.10, XP.7, XP.10, XP.23, XP.27, GRAPH.37, G-QUIZ.15-18,
+- [ ] **I5.37a** Gravity and pulled lessons (A1 audit, R1.6; SEL.14, SEL.17, SEL.18, SEL.22,
+  SEL.25, SEL.27, SEL.28, G-SEL.11): record format 2 holds per course gravity marks (at most 5,
+  refused beyond, kept across course switches); v1 records keep loading. Inputs: add/remove a
+  gravity mark. Menu order: kept tasks, pulled lessons (gravity topics and their unlearned
+  ancestors on the frontier, under the SEL.7 hold and the review stretch), covering lessons,
+  backlog reviews, remaining lessons. Screen for marking topics; `spec/record-format.md`,
+  `spec/screens.md`, both i18n folders, tests. Depends on I5.10, I5.13, I5.34.
+- [ ] **I5.37b** Test-prep mode and early reviews (A1 audit, R1.6; SEL.23, SEL.29, SEL.30,
+  GRAPH.37, G-SEL.13): record format 2 holds per course test-prep mode (off by default); v1
+  records keep loading. Input: switch test-prep mode. Early reviews (enrolled course, lowest memory
+  first) take the menu place after backlog reviews and before remaining lessons. No promotion
+  while test-prep mode is on. Early reviews are a third review kind (REV.3): marked early on the
+  menu and in the record, run by the ordinary review rules (REV.4-REV.18), priced as early events
+  (REV.21), worth 4 XP (XP.6), and a failed one never brings back the lesson (REV.24). Screen for
+  the mode switch; `spec/record-format.md`, `spec/screens.md`, both i18n folders, tests. Depends
+  on I5.37a. SEL.31 (review period) is I5.38a's.
+- [ ] **I5.37c** Non-interference (A1 audit, R1.6; SEL.24, G-SEL.10): close lessons (same module
+  or `interferesWith`, against lessons on the menu or passed within 3 days) go last when places
+  are filled. Selection and its tests only. Depends on I5.13.
+- [ ] **I5.38a** Course exams and review period (A1 audit, R1.6; QUIZ.39-46, QUIZ.51, SEL.1,
+  SEL.31, REV.27, REP.13, SPEED.7, FIRE.10, XP.7, XP.10, XP.27, GRAPH.37, G-QUIZ.15-17,
   G-SEL.14): the record holds per learner and course the final-exam switch (off), midterm markers
   (progress values, k/(N+1) for N evenly spaced), spent markers, the optional start window, the
-  review-period start with which course topics have had a passed event since, pending retakes,
-  final passed, practice-test XP since the last one and the latest estimated score; v1 records
-  keep loading. Inputs: change the exam settings (learner, or directing parent/teacher as XP.24),
-  start/answer/finish an assessment. Midterm due when progress first reaches a marker (one at a
-  time, markers passed meanwhile spent); review period (SEL.31: reviews only, early reviews) while
-  the final is on and the course is complete, final due once every course topic has a passed event
-  since the period began (QUIZ.41); exam = one question per module holding an eligible topic,
-  never fewer than a quiz, drawn by QUIZ.37, time = current time per question x count; pass at
-  0.9, misses become remedial reviews, no time recalibration; one optional midterm retake (gone
-  when the next midterm is due), final retaken until passed; passing the final ends the period,
-  completes the course and allows promotion (GRAPH.37). Practice tests: course-pack mark with
-  full question count, time limit and score table (`spec/course-format.md`, QUIZ.47); due every
-  500 XP of other tasks while the course is enrolled, never forced; topics from the course and
-  lower courses, time scaled when fewer topics; no pass or retake; misses become remedial reviews;
-  estimated score (scaled, round half up) shown in place of the progress share, "no estimate yet"
-  before the first. One assessment open at a time; answers are QUIZ.31-35 events; 1.5 XP per
-  question. Screens (`spec/screens.md`), `spec/record-format.md`, both i18n folders, tests.
-  Depends on I5.12, I5.34, I5.36, I5.37.
-- [ ] **I5.39** Placement restored by the A1 audit (PLACE.4, PLACE.5, PLACE.10-12, PLACE.21,
-  PLACE.24, PLACE.29, PLACE.31-39, G-PLACE.1, G-PLACE.2, G-PLACE.17-20; GRAPH.12, REP.5, REM.21,
-  XP.27 aligned). Diagnostic kinds first / refresher / supplemental. First diagnostic automatic on
-  enrolling in a course with no course topic learned and after a clean slate, never on promotion;
-  a paused diagnostic survives a course switch and resumes on return. Re-assessment (PLACE.35): a
-  wrong answer (not "I don't know") on A while a right answer on a descendant of A stands is
-  re-asked once, before anything else, with an unasked question; the new answer replaces the old
-  and balances are recomputed from standing answers; the stop rule waits for it. Refresher
-  (PLACE.36-37): learner input; scope includes learned topics (floor excluded); at its end each
-  scope topic gets v = (reps before, 0 if unlearned, + final balance) / 2; v > 0 sets reps v,
-  memory 1, last = end, placed at v >= 1 else conditional (replacing schedule and mark); v <= 0
-  removes credit; no flow. Clean slate (PLACE.38): learner input; wipes every topic state of the
-  course's graph plus per-topic remediation state, unfinished tasks there and stored diagnostic
-  answers; XP, question history and flags kept; then a first diagnostic. Supplemental replay
-  (PLACE.31-32): replay every standing diagnostic answer and every assessment answer (QUIZ.51) on
+  review-period start with which course topics have had a passed event since, pending retakes and
+  final passed; v1 records keep loading. Inputs: change the exam settings (learner, or directing
+  parent/teacher as XP.24), start/answer/finish an assessment. Midterm due when progress first
+  reaches a marker (one at a time, markers passed meanwhile spent); review period (SEL.31: reviews
+  only, early reviews) while the final is on and the course is complete, final due once every
+  course topic has a passed event since the period began (QUIZ.41); exam = one question per module
+  holding an eligible topic, never fewer than a quiz, drawn by QUIZ.37, time = current time per
+  question x count; pass at 0.9, misses become remedial reviews, no time recalibration; one
+  optional midterm retake (gone when the next midterm is due), final retaken until passed; passing
+  the final ends the period, completes the course and allows promotion (GRAPH.37). One assessment
+  open at a time; answers are QUIZ.31-35 events; 1.5 XP per question. Screens
+  (`spec/screens.md`), `spec/record-format.md`, both i18n folders, tests. Depends on I5.12, I5.34,
+  I5.36, I5.37b.
+- [ ] **I5.38b** Practice tests (A1 audit, R1.6; QUIZ.47-51, XP.10, XP.23, G-QUIZ.18):
+  course-pack mark with full question count, time limit and score table
+  (`spec/course-format.md`, QUIZ.47); the record holds practice-test XP since the last one and the
+  latest estimated score; due every 500 XP of other tasks while the course is enrolled, never
+  forced; topics from the course and lower courses, time scaled when fewer topics; no pass or
+  retake; misses become remedial reviews; estimated score (scaled, round half up) shown in place
+  of the progress share, "no estimate yet" before the first; 1.5 XP per question, one assessment
+  open at a time (as I5.38a). Screens, `spec/record-format.md`, both i18n folders, tests. Depends
+  on I5.38a.
+- [ ] **I5.39a** Diagnostic kinds and re-assessment (A1 audit, R1.6; PLACE.4, PLACE.5,
+  PLACE.10-12, PLACE.24, PLACE.29, PLACE.33-35, PLACE.39, G-PLACE.1, G-PLACE.2, G-PLACE.18;
+  GRAPH.12, REP.5, REM.21, XP.27 aligned). Diagnostic kinds first / refresher / supplemental.
+  First diagnostic automatic on enrolling in a course with no course topic learned and after a
+  clean slate, never on promotion; a paused diagnostic survives a course switch and resumes on
+  return. Re-assessment (PLACE.35): a wrong answer (not "I don't know") on A while a right answer
+  on a descendant of A stands is re-asked once, before anything else, with an unasked question;
+  the new answer replaces the old and balances are recomputed from standing answers; the stop rule
+  waits for it. Placement shown as progress (PLACE.39); no accuracy score. Only conditional-marked
+  topics are removed by PLACE.28-29. Record (`spec/record-format.md`, old records load): diagnostic
+  kind, replaced answers. Tests. Depends on I5.10, I5.34.
+- [ ] **I5.39b** Refresher diagnostic (A1 audit, R1.6; PLACE.36, PLACE.37, G-PLACE.19): learner
+  input; scope includes learned topics (floor excluded); at its end each scope topic gets v = (reps
+  before, 0 if unlearned, + final balance) / 2; v > 0 sets reps v, memory 1, last = end, placed at
+  v >= 1 else conditional (replacing schedule and mark); v <= 0 removes credit; no flow. Screen to
+  ask for a refresher (`spec/screens.md`), both i18n folders, record kind, tests. Depends on
+  I5.39a.
+- [ ] **I5.39c** Clean slate (A1 audit, R1.6; PLACE.38, G-PLACE.20): learner input; wipes every
+  topic state of the course's graph plus per-topic remediation state, unfinished tasks there and
+  stored diagnostic answers; XP, question history and flags kept; then a first diagnostic. Record:
+  clean-slate time per graph. Screen to ask for a clean slate, with a confirmation; both i18n
+  folders, tests. Depends on I5.39a.
+- [ ] **I5.39d** Supplemental replay (A1 audit, R1.6; PLACE.21, PLACE.31, PLACE.32, QUIZ.51,
+  G-PLACE.17): replay every standing diagnostic answer and every assessment answer (QUIZ.51) on
   the graph since the first diagnostic or last clean slate, weighed by PLACE.16; targets are
   never-asked scope topics at replayed 0; ask if a pool topic reaches a target; at the end (or at
-  once with no question) credit by PLACE.21 except topics that lost credit since. Placement shown
-  as progress (PLACE.39); no accuracy score. Only conditional-marked topics are removed by
-  PLACE.28-29. Record (`spec/record-format.md`, old records load): diagnostic kind, replaced
-  answers, assessment answers kept for replay, clean-slate time per graph, credit-loss times.
-  Screens (`spec/screens.md`): ask for a refresher, ask for a clean slate (with a confirmation),
-  both i18n folders, tests. Depends on I5.10, I5.12, I5.34, I5.38.
+  once with no question) credit by PLACE.21 except topics that lost credit since. Record:
+  assessment answers kept for replay, credit-loss times. Tests. Depends on I5.12, I5.38b, I5.39c.
 - [ ] **I5.40** Speed restored by the A1 audit (SPEED.3, SPEED.15-17, SPEED.25-27; QUIZ.35, README
   contract needs). Course pack (`spec/course-format.md`, old packs load): an optional difficulty
   figure per topic, strictly between 0 and 1, read into SPEED.15's slowdown; validation rejects
@@ -331,7 +350,7 @@ and I5.20 is the simulation.
   (`spec/record-format.md`, old records load): fact schedules, the unfinished drill with its order,
   askings and answer times. Screens (`spec/screens.md`): drill asking with countdown, right/wrong
   with the right answer after a miss; both i18n folders; tests for FACT.1-24 (small fact-set
-  fixture). Depends on I5.5, I5.9, I5.13, I5.39, I5.41.
+  fixture). Depends on I5.5, I5.9, I5.13, I5.39a, I5.41.
 - [ ] **I5.43** "I already know this" skip check (A1.skip; PLACE.40-47, XP.34, G-PLACE.21-25,
   G-XP.16; CONT.34, LES.9, LES.26, REP.5, SEL.7, SEL.19, SPEED.7, REM.29, README contract needs
   aligned). Core: every lesson task on the menu (new, pulled, covering, returned, remedial) with no
@@ -349,12 +368,13 @@ and I5.20 is the simulation.
   (`spec/record-format.md`, old records load): the unfinished check with its questions and
   answers, finished checks, a topic's origin "skip check". Screens (`spec/screens.md`): the choice
   on a lesson, the check's question and feedback screens; both i18n folders. Tests: PLACE.40-47,
-  XP.34 cases. Depends on I5.8, I5.9, I5.11, I5.13, I5.39, I5.41.
-- [ ] **I5.44** FIRE.9 test (Q13): tighten the existing FIRE.9 test to the example in
+  XP.34 cases. Depends on I5.8, I5.9, I5.11, I5.13, I5.39a, I5.41.
+- [ ] **I5.44+I5.45** (one job, R1.6; both `taskrun`)
+  **I5.44** FIRE.9 test (Q13): tighten the existing FIRE.9 test to the example in
   `spec/method/fire.md` (A at day 7: credit ≈ −0.293, `reps` ≈ 2.707, `memory` ≈ 0.414, due; at
   day 14: `reps` 2.5, `memory` 0). Test only; the flow code already follows FIRE.22. Depends on
   I5.7.
-- [ ] **I5.45** Diagnostic question picker (Q14): the diagnostic draws its question for a topic
+  **I5.45** Diagnostic question picker (Q14): the diagnostic draws its question for a topic
   from the topic's last KP (`diagnosticKp`, PLACE.13) with the same rule as re-attempts and skip
   checks: never-asked questions first, then the one shown longest ago, the pick among those by the
   session seed (CONT.12, LES.24, LES.26); the showing goes into the one shared question history.
@@ -597,3 +617,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-02 R1.10, R1.12 (spec, 3e24ffb): G-XP.5 cited by XP.5 and XP.7 (re-checked: sources still silent on re-attempt XP); glossary is now the one place terms are defined (13 area term lists replaced by a pointer; graded task, finished, answer time, tier, alpha, odds, week moved in; post-requisite cites GRAPH.11/13, waiting lesson REM.7/15/17, local day/week covers XP.22-31); README says statements are ordered by subject. No rule changes. Note for R1.9: "week" is defined only in the glossary, and its "task" entry lists skip check.
 - 2026-12-02 R1.3 (tools, ad7821e): `tools/cleanroom/check` now also fails on undefined cited ids (range ends included) in spec/, STATE.md, core/, tests/, apps/; uncited or unretired gaps; gaps without exactly one decisions row; statements without a test line; method TEST_CASEs naming no id; source citations in code. All pass; info lines list ids not yet named in tests per area (e.g. SEL 31/31, REM 30/30, FACT 24/24 unbuilt).
 - 2026-12-02 R1.4 (tests, 0bcb6d7): golden snapshots for the pure modules in `tests/core/method_golden_tests.cpp` (schedule, flow, speed, xp, taskrun; seeded tables, cases name their REP/FIRE/SPEED/XP/LES/REV ids); shared `golden.h/.cpp` helper moved out of engine_tests so both files write one engine.json; bin/golden added 5 keys, no existing value changed.
+- 2026-12-02 R1.6 (orchestrator, STATE.md only): split I5.16 into a (menu, lesson/review flows, XP, resume, goldens), b (diagnostic and quiz flows), c (CONT.38 serving, selfrate tests); I5.37 into a (gravity, pulled lessons), b (test-prep mode, early reviews), c (non-interference); I5.38 into a (course exams, review period), b (practice tests); I5.39 into a (kinds, re-assessment), b (refresher), c (clean slate), d (supplemental replay); I5.44 and I5.45 paired into one job; dependents repointed.
