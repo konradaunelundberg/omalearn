@@ -116,7 +116,9 @@ review stretch only covering lessons are offered. Each step judges the stretch o
 (SEL.15) as it stands when that step runs: the keeping of lessons (SEL.22) and the pulled lessons
 (SEL.28) on the backlog left by the added tasks and the kept lessons that are still lesson
 candidates, before any new covering lesson; this fill on the backlog left once the covering lessons
-are chosen too. [book p. 314; book p. 406; book p. 421; book p. 422; jm:the-math-academy-way-faq; gap: G-SEL.7; gap: G-SEL.8]
+are chosen too. When the fill finds the stretch over, the lessons skipped for it earlier in the
+same working-out come first: kept lessons (SEL.22), then pulled lessons (SEL.28), then the other
+candidates. [book p. 314; book p. 406; book p. 421; book p. 422; jm:the-math-academy-way-faq; jm:math-academy-podcast-1; gap: G-SEL.7; gap: G-SEL.8; gap: G-SEL.11]
 
 **SEL.19** The count of reviews since the last lesson goes up by 1 for every finished review task
 of any kind (passed or failed, including remedial reviews and reviews after a quiz), goes back to
@@ -138,7 +140,8 @@ still valid. A lesson is valid while its topic is still a lesson candidate and, 
 stretch (judged as SEL.18 says, before new covering lessons), it still knocks out a due topic. If
 the stretch no longer holds when SEL.18's fill is judged (the covering lessons left no backlog),
 the lessons withdrawn for it in this working-out are kept after all, in the previous menu's order
-while lesson places remain, before the fill takes new candidates. A
+while lesson places remain, before the fill takes new candidates (and before the pulled
+lessons skipped for the stretch, SEL.28). A
 review is valid while its topic is still a review candidate and it knocks out at least one backlog
 topic (SEL.15, after all lessons of this working-out are chosen) that no added review (SEL.26)
 and no kept review before it in the previous menu's order already knocks out, so two reviews never
@@ -190,7 +193,10 @@ frontier or held back by SEL.7: the prerequisites on the way are learned first, 
 Pulled lessons take lesson places before every other new choice (after kept tasks, SEL.22, and
 before covering lessons, SEL.14), one at a time in the order of SEL.17 with close lessons last
 (SEL.24); during a review stretch (SEL.18) only pulled lessons that knock out at least one due
-topic are taken. The rest of the menu is built as before. [jm:math-academy-podcast-1; jm:math-academy-podcast-5-part-1; jm:math-academy-podcast-7-part-2; jm:math-academy-podcast-6-part-3; gap: G-SEL.11]
+topic are taken. If the stretch no longer holds when SEL.18's fill is judged (the covering lessons
+left no backlog), the pulled lessons skipped for it come back with their priority: after the kept
+lessons restored by SEL.22 and before the fill takes other candidates, in the same order, while
+lesson places remain. The rest of the menu is built as before. [jm:math-academy-podcast-1; jm:math-academy-podcast-5-part-1; jm:math-academy-podcast-7-part-2; jm:math-academy-podcast-6-part-3; gap: G-SEL.11]
 
 ### Test-prep mode and the review period
 
@@ -299,6 +305,10 @@ Default chosen: at most 5 marks per course on enrolled-course topics; pulled les
 first, in the usual ranking, under SEL.7 and the review stretch. Why: 5 is the first figure given
 and matches "a handful"; putting pulled lessons first is the "as soon as possible" of the sources;
 keeping the throttle and the forced reviews changes which lessons are offered, not the balance.
+A pulled lesson skipped for a review stretch comes back with its priority when the covering
+lessons end the stretch (Q31, sources silent on the order): the stretch was the only thing holding
+it back, the sources ask for the pull "as quickly as possible", and SEL.22 treats a kept lesson
+withdrawn for the stretch the same way; kept lessons come first, as kept tasks precede new choices.
 (listed in decisions.md)
 
 **G-SEL.12** Where tasks from other areas sit on the menu and whether they cover due topics.
@@ -379,7 +389,8 @@ out at time `t`. "Knocks out" is computed with the stated `fire.md` credit.
 - SEL.18: backlog present, 1 review finished since the last lesson, no covering lesson: the menu
   has reviews only; after 3 reviews: lessons appear; with no backlog, lessons fill the 3 places.
   0 reviews since the last lesson, due topic P, no kept lesson knocks out P, a new lesson L does:
-  L is chosen as a covering lesson, the backlog is then empty, so the free places are filled.
+  L is chosen as a covering lesson, the backlog is then empty, so the free places are filled,
+  first with any kept lesson and then any pulled lesson skipped for the stretch, then by SEL.17.
 - SEL.19: review, review, quiz, remedial review gives a count of 3; a failed lesson attempt then
   resets it to 0, as does a finished returned or remedial lesson; a diagnostic leaves it unchanged;
   closing and reopening the app keeps the count.
@@ -416,7 +427,11 @@ out at time `t`. "Knocks out" is computed with the stated `fire.md` credit.
   and P2 (ranked 9th): with no backlog, P1 and P2 take the first two lesson places, the third goes
   by SEL.14 and SEL.18. P1 passed at 10.0 and its dependent Q leads to T: Q is not offered before
   11.0. During a review stretch, P1 is offered only if it knocks out a due topic. A topic beyond the
-  frontier with gravity on it is never offered.
+  frontier with gravity on it is never offered. 0 reviews since the last lesson, due topic D,
+  pulled P1 knocks out nothing, a new lesson L knocks out D, candidate C ranks above P1 by SEL.17:
+  P1 is skipped, L is chosen, the backlog is empty, so P1 takes the next place before C. With a
+  kept lesson K also withdrawn for the stretch: L, then K, then P1. Same, but a second due topic
+  that no lesson knocks out: P1 stays skipped.
 - SEL.29: test-prep mode is off for a new learner; switched on for course C, C stays enrolled when
   complete though it names a next course; switched off, promotion follows (GRAPH.37).
 - SEL.30: test-prep mode on, nothing due, course topics A (memory 0.6), B (0.9), C (0.7), D

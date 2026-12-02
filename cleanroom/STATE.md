@@ -75,6 +75,8 @@ and I5.20 is the simulation.
   in SEL.14 (added reviews and all menu lessons do) and are checked against the backlog after all
   lessons; a kept lesson withdrawn for the stretch is kept after all when covering lessons end it
   (SEL.22); SEL.14, SEL.18, SEL.22, SEL.24, SEL.26 test lines.
+  Q31 (same module): pulled lessons skipped for the stretch come back, after the restored kept
+  lessons and before the fill, when covering lessons end it (SEL.28); SEL.18, SEL.28 test lines.
 - [ ] **I5.15** Record format 2 (`spec/record-format.md`): the new events (`asked`,
   `started`, `menu`, `diagnostic-started`), the changed fields, and v1 replay mapped onto the
   reducer as in gap-analysis "Contract changes". Files: `spec/record-format.md`,
@@ -670,11 +672,20 @@ by changing the spec and ticking the question.
   extended; G-SEL.8, G-SEL.12 and rows extended. Code: yes, the restore of stretch-withdrawn kept
   lessons and judging kept reviews after the lessons in `buildMenu`, carried by I5.14 (note added).
 
-- [ ] Q31 (from the Q30 answer) SEL.18, SEL.22, SEL.28: during a review stretch a pulled (gravity)
+- [x] Q31 (from the Q30 answer) SEL.18, SEL.22, SEL.28: during a review stretch a pulled (gravity)
   lesson that knocks out nothing is skipped before the covering lessons are chosen. If those
   covering lessons then end the stretch, should it come back with its SEL.28 priority (like a
   stretch-withdrawn kept lesson does by SEL.22), or enter the fill only by SEL.17 rank as now
   specced?
+  Answer: it comes back with its SEL.28 priority (spec corrected). Sources silent on the order
+  within one working-out; the podcasts ask for the pull "as quickly as possible" (podcast 1,
+  podcast 7-2), the stretch was the only thing holding it back and no longer holds by its own
+  definition, and SEL.22 already does the same for kept lessons. When the fill finds the stretch
+  over: kept lessons withdrawn for it first (kept tasks precede new choices), then the skipped
+  pulled lessons in SEL.17 order with close ones last, then the other candidates, while places
+  remain. SEL.18, SEL.22, SEL.28 changed; SEL.18 and SEL.28 test lines extended; G-SEL.11 and its
+  row extended. Code: yes, in `buildMenu` the skipped pulled lessons go before the fill when the
+  stretch ends, carried by I5.14 (note added).
 
 ## Owner
 
@@ -713,3 +724,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-02 Q25-Q28 answered (quizzes): Q25 a wrong quiz answer on a conditionally placed topic sends its failed event and penalty first, then the credit goes (QUIZ.33 rewritten to match PLACE.29, CONT.45 tests explicit, G-PLACE.15); Q26 a retake asks only the original topics still eligible (QUIZ.27, G-QUIZ.10); Q27 a quiz starts with however few eligible topics, and one with none leaves the menu unrun (QUIZ.14, new QUIZ.52, G-QUIZ.3); Q28 built reading confirmed, pending retake dropped when the next quiz is due (QUIZ.29). Code: Q25-Q27 fixes noted under I5.14.
 - 2026-12-02 I5.13 pure selection module (menu.h/.cpp, method_menu_tests.cpp naming SEL.1-26, REM.7, REM.15, REM.31, QUIZ.52): predicted pass with knock-outs and gain via schedule/flow (W = 1 for implicit knock-outs), lesson candidates (frontier, 24 h hold, waiting/remedial excluded), review candidates across graphs, added tasks (remedial reviews/lessons, returned lessons re-checked against REM.15, quiz/retake only while eligible), sticky menu, covering lessons, greedy reviews, ranking with close lessons last, review counter; no runtime change, goldens unchanged; SEL.27-31 left to I5.37/I5.38; Q29-Q30 filed. a3ea222
 - 2026-12-02 Q29-Q30 answered (selection): Q29 an added (remedial) review counts as knocked out for SEL.14 (confirmed), a kept review does not, so a new covering lesson is chosen and the kept review withdrawn (corrected, book p. 421); Q30 (a) stretch judged step by step on the backlog as it stands (confirmed) and stretch-withdrawn kept lessons are kept after all when covering lessons end the stretch (corrected), (b) and (c) confirmed; SEL.14, 18, 22, 24, 26, G-SEL.8, G-SEL.12 and rows updated; three buildMenu changes noted under I5.14; Q31 filed (pulled lesson priority after a stretch ends).
+- 2026-12-02 Q31 answered (selection): a pulled (gravity) lesson skipped for a review stretch comes back with its SEL.28 priority when the covering lessons end the stretch, after the restored kept lessons and before the fill (corrected; sources silent on order, gravity pull "as quickly as possible", jm:math-academy-podcast-1); SEL.18, SEL.22, SEL.28, G-SEL.11 and row updated; buildMenu change noted under I5.14.
