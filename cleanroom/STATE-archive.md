@@ -671,3 +671,30 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 I5.14a (I, 0daac8e; I5.14 split into a: module fixes, b: reducer): quiz QUIZ.33 failed event before credit loss, QUIZ.27 `retakeTopics`, QUIZ.52 `withdrawUnaskable` (start with nothing eligible now removes), QUIZ.14/29 tests; menu reordered (kept lessons, pulled, covering, kept reviews judged after lessons, new reviews, fill), SEL.14 kept reviews do not knock out, SEL.22 withdrawn kept lesson restored, SEL.26 bug fixed (added reviews leave the backlog), SEL.28 pulled lessons via new `MenuState::gravity` (pure part of I5.37a); 387 core cases, goldens unchanged, no questions
+
+## Archived 2026-12-02 08:45
+
+### Phase 5: Implementation (I; filled in by I4.1)
+
+- [x] **I5.32** Multistep tasks (A1 audit; CONT.30, CONT.31, CONT.35, CONT.43-47, SPEED.7,
+  PLACE.28, PLACE.30): a `multisteps` list in the course pack, in course order, each a context
+  and ordered questions of any item kind with a linked topic, an answer and a solution; load
+  errors and warnings of CONT.31; the due rule on the positive-XP clock since the last one was
+  added (XP.23), only when one is takable, added to the menu as an added task that knocks out
+  nothing (CONT.46, an exception to SEL.26's knock-out counting) and does not move SEL.19; the
+  run (context, every question in order, right/wrong and solution after each, lesson reference,
+  no clock, resume); per-answer events applied at the end as a quiz's (QUIZ.31-33) with
+  conditional loss and firming; practice answers for speed; pass at 80 percent; XP 1.5 per
+  question banded as a quiz. Required multisteps (Q11; CONT.49-52, XP.26, XP.27, GRAPH.37): a
+  `required` mark in the pack; course completion, promotion, progress and the completion
+  estimate count them; their prerequisites are their linked topics; served by the same rule,
+  plus an immediate offer when selection offers nothing (SEL.23); a failed one returns as a
+  fresh run until passed; a pass is never undone. Record: the multistep XP clock, the open
+  multistep with answers, the finished ones and which required ones are passed. Files: `spec/course-format.md`, `spec/record-format.md`, `spec/screens.md`,
+  new `core/include/omalearn/multistep.h`, `core/src/model/multistep.cpp`,
+  `core/src/runtime/`, `apps/`, i18n, tests and a fixture course with multisteps. Depends on
+  I5.5, I5.6, I5.7, I5.9, I5.10, I5.13, I5.15, I5.17, I5.18.
+
+### Log
+
+- 2026-12-02 I5.14b (I, 197b251): learner reducer `profile.h`/`profile.cpp`, pure `apply(Profile, ProfileEvent)` over the enrolled course (asked, lesson/review finished, diagnostic started/answered, quiz started/answered, menu asked); rule order SPEED.18, event+flow, PLACE.28-30/REM.16, remediation, XP, menu; quiz limit/due/withdraw around timed events; Q24 via schedule diff and new `dropRemedialReview` (REM.31); PLACE.6 pool order (Q20); 12 whole-session cases (the four named sessions, REM.13/16, REM.31); no runtime or golden change, no questions. Left to later tasks: cross-graph (I5.36), diagnostic menu offer (I5.16b), gravity (I5.37a), refresher/clean slate (I5.39), started events (I5.15), difficulty (I5.40).
