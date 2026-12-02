@@ -16,8 +16,8 @@ Card {
     readonly property bool select: asked.kind === "select"
     readonly property bool typed: asked.kind !== "choice" && !select
     readonly property bool placement: screen.kind === "placement-question"
-    // REV.10: a review question can open its topic's lesson.
-    readonly property bool review: screen.kind === "question" && (screen.task || {}).kind === "review"
+    // REV.10: a review question can open its topic's lesson; CONT.44: so can a multistep question.
+    readonly property bool review: screen.kind === "question" && ["review", "multistep"].includes((screen.task || {}).kind)
     property int chosen: -1
     // A select question's option picked in each blank (-1 for none yet), and the blank digits fill next.
     property var picks: []
@@ -94,6 +94,8 @@ Card {
     onLiveChanged: focusField.restart()
     Timer { id: focusField; interval: 0; onTriggered: if (card.live && field.item) field.item.forceActiveFocus() }
 
+    // CONT.44: a multistep's shared context stays beside each of its questions.
+    Md { visible: !!card.screen.context; source: card.screen.context || ""; color: theme.muted }
     Kicker { text: card.placement ? qsTr("Question %1").arg(card.screen.number) : qsTr("Question") }
     Md { visible: !(card.select && !card.stepped) && source !== ""; source: card.item.prompt || ""; font.pixelSize: 19 }
 

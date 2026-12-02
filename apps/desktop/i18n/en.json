@@ -10,5 +10,9 @@
  "Timed · %n question(s) · about %1 min": {
   "one": "Timed · %n question · about %1 min",
   "other": "Timed · %n questions · about %1 min"
+ },
+ "%n question(s)": {
+  "one": "%n question",
+  "other": "%n questions"
  }
 }

@@ -24,6 +24,7 @@ Column {
         switch (task.kind) {
         case "placement": return qsTr("Find out where I should start")
         case "quiz": return task.retake ? qsTr("Quiz retake") : qsTr("Quiz")
+        case "multistep": return task.title
         case "lesson":
         case "review": return task.topicTitle
         }
@@ -37,6 +38,9 @@ Column {
         case "review": return (task.remedial ? qsTr("Extra review") : qsTr("Review")) + " · " + qsTr("%1 XP").arg(task.xp || 0)
         case "quiz": return qsTr("Timed · %n question(s) · about %1 min", "", task.questions).arg(Math.round(task.minutes || 0))
                      + " · " + qsTr("%1 XP").arg(task.xp || 0)
+        // CONT.43, CONT.49: one longer task in steps; a required one counts toward finishing the course.
+        case "multistep": return (task.required ? qsTr("Required multistep task") : qsTr("Multistep task"))
+                                 + " · " + qsTr("%n question(s)", "", task.questions) + " · " + qsTr("%1 XP").arg(task.xp || 0)
         }
         return ""
     }

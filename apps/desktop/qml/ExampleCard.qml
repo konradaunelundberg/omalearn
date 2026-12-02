@@ -2,12 +2,14 @@ import QtQuick
 import QtQuick.Controls
 
 // A lesson's introduction, a knowledge point's explanation and worked example, or a review's look
-// at its topic's lesson (`reference`, REV.10: every point, then back to the question).
+// at its topic's lesson (`reference`, REV.10: every point, then back to the question), or a
+// multistep's shared context before its first question (CONT.44).
 Card {
     id: card
     property var screen: ({})
     readonly property bool intro: screen.kind === "lesson-intro"
     readonly property bool reference: screen.kind === "reference"
+    readonly property bool context: screen.kind === "multistep-context"
     readonly property var example: screen.example || null
 
     function primary() { if (live) study.proceed() }
@@ -50,8 +52,8 @@ Card {
         }
     }
 
-    Kicker { text: card.intro ? qsTr("In this lesson") : card.screen.title || "" }
-    Md { source: card.intro || card.reference ? card.screen.intro || "" : card.screen.explanation || "" }
+    Kicker { text: card.intro ? qsTr("In this lesson") : card.context ? qsTr("The situation") : card.screen.title || "" }
+    Md { source: card.context ? card.screen.context || "" : card.intro || card.reference ? card.screen.intro || "" : card.screen.explanation || "" }
     Column {
         width: parent.width
         spacing: 6
@@ -96,7 +98,7 @@ Card {
     Worked { example: card.reference ? null : card.example }
     Button {
         visible: card.live
-        text: card.intro ? qsTr("Begin") : card.reference ? qsTr("Back to the question") : qsTr("Try a question")
+        text: card.intro || card.context ? qsTr("Begin") : card.reference ? qsTr("Back to the question") : qsTr("Try a question")
         highlighted: true
         focusPolicy: Qt.NoFocus
         onClicked: card.primary()

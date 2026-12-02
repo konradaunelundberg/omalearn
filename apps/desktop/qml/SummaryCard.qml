@@ -41,6 +41,8 @@ Card {
         text: (card.screen.blownOff ? qsTr("Too many answers were rushed, so this task costs XP. Take your time.") + " " : "")
               + (card.quiz && card.screen.timeUp ? qsTr("The time ran out. The questions not answered count as wrong.") + " " : "")
               + (!card.quiz && !card.screen.passed ? qsTr("This one comes back soon, with more help.") : "")
+              // CONT.52: a required multistep not passed comes back later, from its first question.
+              + (card.screen.required && !card.screen.passed ? qsTr("You can take it again later, from the start.") : "")
         color: card.screen.blownOff ? theme.warn : theme.muted
         font.pixelSize: 16
         wrapMode: Text.Wrap

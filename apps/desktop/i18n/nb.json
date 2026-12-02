@@ -149,5 +149,13 @@
  "You": "Du",
  "Leave leagues": "Gå ut av ligaer",
  "Join leagues": "Bli med i ligaer",
- "The daily goal is a whole number of XP, 1 or more.": "Dagsmålet er et helt antall XP, 1 eller mer."
+ "The daily goal is a whole number of XP, 1 or more.": "Dagsmålet er et helt antall XP, 1 eller mer.",
+ "Multistep task": "Flertrinnsoppgave",
+ "Required multistep task": "Obligatorisk flertrinnsoppgave",
+ "The situation": "Situasjonen",
+ "You can take it again later, from the start.": "Du kan ta den igjen senere, fra begynnelsen.",
+ "%n question(s)": {
+  "one": "%n spørsmål",
+  "other": "%n spørsmål"
+ }
 }

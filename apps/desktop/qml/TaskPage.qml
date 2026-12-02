@@ -19,6 +19,7 @@ Column {
         case "lesson": return qsTr("Lesson")
         case "review": return qsTr("Review")
         case "quiz": return qsTr("Quiz")
+        case "multistep": return qsTr("Multistep task")
         }
         return qsTr("Placement test")
     }
@@ -27,6 +28,8 @@ Column {
         text: page.kicker() + (page.task.kind === "quiz" && page.screen.kind !== "summary"
                                ? " · " + qsTr("question %1 of %2").arg(page.task.question).arg(page.task.questions)
                                  + " · " + qsTr("%1 min left").arg(Math.max(0, Math.ceil(page.secondsLeft / 60)))
+                               : page.task.kind === "multistep" && page.screen.kind !== "summary"
+                               ? " · " + qsTr("question %1 of %2").arg(page.task.question).arg(page.task.questions)
                                : "")
     }
     Text {
@@ -38,8 +41,9 @@ Column {
         wrapMode: Text.Wrap
     }
     Segments {
-        count: page.task.kind === "lesson" ? page.task.points : page.task.kind === "quiz" ? page.task.questions : 1
-        done: page.task.kind === "lesson" ? page.task.point : page.task.kind === "quiz" ? page.task.question - 1 : 0
+        readonly property bool counted: page.task.kind === "quiz" || page.task.kind === "multistep"
+        count: page.task.kind === "lesson" ? page.task.points : counted ? page.task.questions : 1
+        done: page.task.kind === "lesson" ? page.task.point : counted ? page.task.question - 1 : 0
         finished: page.screen.kind === "summary" || page.screen.kind === "placed"
     }
     Item { width: 1; height: 4 }
@@ -56,6 +60,7 @@ Column {
                 switch (modelData.kind) {
                 case "feedback": return "FeedbackCard.qml"
                 case "lesson-intro":
+                case "multistep-context":
                 case "example":
                 case "reference": return "ExampleCard.qml"
                 case "summary":
