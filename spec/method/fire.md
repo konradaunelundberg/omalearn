@@ -60,7 +60,9 @@ lead from A to B, the strongest one counts; chains never add up, so W stays with
 weights have no cycle (GRAPH.29), the definition in FIRE.6 always ends. [gap: G-FIRE.1]
 
 **FIRE.9** Penalties use the same effective weights as credit: a fail on B penalises A in
-proportion to W(A, B), the weight of A encompassing B. [book p. 365, 373; gap: G-FIRE.2]
+proportion to W(A, B), the weight of A encompassing B. The penalty reaches A as an implicit event
+(FIRE.21, FIRE.22), so when A is not yet due it is discounted by A's own early discount like any
+early fail (REP.16). [book p. 365, 373; gap: G-FIRE.2]
 
 ### What sends flow
 
@@ -250,8 +252,10 @@ days; "a perfect pass" has `q` 1.
   W(A, D) = 0.5, W(A, E) = 0.25; two paths of 0.3 each give W = 0.3, not 0.6.
 - FIRE.8: two learners on the same graph get the same W for every pair.
 - FIRE.9: given w(A, B) = 0.5, A scheduled (3, 1, 0), when B fails a review with `q` 0 at day 7,
-  then A gets raw credit −0.5, `reps` 2.5, `memory` max(0, 0.707 − 0.5) ≈ 0.207, and A is due at
-  day 7.
+  then A gets raw credit −0.5; A's memory before the event is ≈ 0.707, so A is not yet due and the
+  discount is ≈ 0.586 (REP.16): A's credit ≈ −0.293, `reps` ≈ 2.707, `memory` ≈ 0.707 − 0.293
+  ≈ 0.414, and A is due at day 7. The same fail at day 14 (A's memory 0.5) costs the full −0.5:
+  `reps` 2.5 and `memory` 0.
 - FIRE.10: given w(A, B) = 1, B scheduled (2, 1, 0), when A's lesson is passed perfectly at day 7,
   then B gets `reps` 3; the same holds when the source is a review, a quiz or retake answer, or a
   multistep answer on A.

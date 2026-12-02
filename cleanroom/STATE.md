@@ -427,6 +427,10 @@ and I5.20 is the simulation.
   answers, finished checks, a topic's origin "skip check". Screens (`spec/screens.md`): the choice
   on a lesson, the check's question and feedback screens; both i18n folders. Tests: PLACE.40-47,
   XP.34 cases. Depends on I5.8, I5.9, I5.11, I5.13, I5.39, I5.41.
+- [ ] **I5.44** FIRE.9 test (Q13): tighten the existing FIRE.9 test to the example in
+  `spec/method/fire.md` (A at day 7: credit ≈ −0.293, `reps` ≈ 2.707, `memory` ≈ 0.414, due; at
+  day 14: `reps` 2.5, `memory` 0). Test only; the flow code already follows FIRE.22. Depends on
+  I5.7.
 
 ## Phase 6: Sweep (I)
 
@@ -528,11 +532,17 @@ by changing the spec and ticking the question.
   by one answer predicts from the state before it (neighbours and overall accuracy), then the
   answer moves all; gap G-SPEED.5 extended. Code: no change.
 
-- [ ] Q13 (from I5.7) FIRE.9, REP.16, FIRE.22: FIRE.9's test example (w(A, B) = 0.5, A at
+- [x] Q13 (from I5.7) FIRE.9, REP.16, FIRE.22: FIRE.9's test example (w(A, B) = 0.5, A at
   (3, 1, 0), B fails with q 0 at day 7) expects A at reps 2.5 and memory ~0.207, the undiscounted
   penalty. But at day 7 A's memory is 0.707, so A is not due, and REP.16 and FIRE.22 (A1 audit)
   discount early fails too: credit ~-0.293, reps ~2.707, memory ~0.414. Which is right? The code
   follows the statements (via `applyCredit`); the test checks only what both readings share.
+  Answer: the statements are right, the example was stale (written before the A1 audit reversed the
+  fail exemption of G-REP.7). The sources discount the size of any early repetition's raw credit,
+  negative credit flowing up included, and the receiver's own memory decides (FIRE.22). FIRE.9 now
+  says so and its example gives credit ≈ −0.293, `reps` ≈ 2.707, `memory` ≈ 0.414 (due at day 7),
+  plus the full −0.5 at day 14; no gap changes. Code: no change; the FIRE.9 test should pin these
+  values (I5.44).
 
 ## Owner
 
@@ -591,3 +601,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-02 I5.6 pure `speed` module (speed.h/.cpp, 27 tests named by SPEED.1-22, SPEED.27): assessment and practice accuracies (mean = topic accuracy), answer sources per SPEED.7, step 0.1 x W flow to neighbours, neighbourhood prior with overall-accuracy fallback, speed = odds(a)/odds(0.8) x difficulty slowdown within 0.5..2; no runtime change, goldens unchanged; Q12 filed (record creation order). c78bd88
 - 2026-12-02 Q12 answered: records created by one answer all predict from the state before it, then the answer moves them all (SPEED.12 sentence and test, G-SPEED.5 extended, decisions row; sources silent, book p. 302, 371 call the start a prediction from what is known); confirms I5.6, no code change
 - 2026-12-02 I5.7 pure `flow` module (flow.h/.cpp, 27 tests named by FIRE.1-26, FIRE.28): applySourceEvent applies the source event then implicit credit/penalty through W, passes through unscheduled topics, speed < 1 blocks credit not penalties, partial credit caps a due topic's memory at 0.5, knock-outs reported; FIRE.27 left to I5.20; goldens unchanged; Q13 filed (FIRE.9 example vs early-fail discount) (bcc81a0)
+- 2026-12-02 Q13 answered: implicit penalties to a not-yet-due topic take its early discount (REP.16, FIRE.22; book p. 373 discounts any early rawDelta); FIRE.9 sentence added and example corrected (≈ −0.293, reps ≈ 2.707, memory ≈ 0.414); no gap change; I5.44 filed to pin the FIRE.9 test
