@@ -58,7 +58,7 @@ modules beside the old ones, with no runtime change, so goldens stay put. I5.14 
 switch the record, the runtime and the front ends over to them. I5.19 removes the old models,
 and I5.20 is the simulation.
 
-- [ ] **I5.32** Multistep tasks (A1 audit; CONT.30, CONT.31, CONT.35, CONT.43-47, SPEED.7,
+- [x] **I5.32** Multistep tasks (A1 audit; CONT.30, CONT.31, CONT.35, CONT.43-47, SPEED.7,
   PLACE.28, PLACE.30): a `multisteps` list in the course pack, in course order, each a context
   and ordered questions of any item kind with a linked topic, an answer and a solution; load
   errors and warnings of CONT.31; the due rule on the positive-XP clock since the last one was
@@ -76,6 +76,13 @@ and I5.20 is the simulation.
   new `core/include/omalearn/multistep.h`, `core/src/model/multistep.cpp`,
   `core/src/runtime/`, `apps/`, i18n, tests and a fixture course with multisteps. Depends on
   I5.5, I5.6, I5.7, I5.9, I5.10, I5.13, I5.15, I5.17, I5.18.
+- [ ] **I5.32b** Multistep follow-ups (I5.32 leftovers; CONT.43, CONT.44, CONT.46, CONT.49, CONT.52):
+  the web front end (`apps/web/public/js/screens.js`, `public/i18n`): menu label and detail for
+  `multistep`, the `multistep-context` screen, the context above multistep questions with the
+  open-the-lesson button, the step counter, the summary note for a required multistep not passed,
+  nb strings; a desktop test and a web test that drive a whole multistep run (optional and
+  required, a failed required one returning) on `tests/fixtures/multistep`. After Q47/Q48 are
+  answered, apply any code change they name.
 - [ ] **I5.33** Core marks over the whole graph (A1 audit; GRAPH.35, GRAPH.30, GRAPH.41): the core
   closure covers every ancestor of a core topic, foundations and floor topics included, not only
   the course's own topics (format-2 error, format-1 warning); a format-2 course of two or more
@@ -851,3 +858,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-02 I5.31 (I, 0dc52cd, 19ecd44): select questions with inline drop-down blanks `[[n]]` (also as stepped parts), wrong-answer notes in both formats (by option or by value; feedback, quiz summary, `answered.misconception`), fixed option order per item/blank from its identity, form matching ignoring spacing and operator-sign typing, format-2 `text` case-sensitive, format-1 tolerances kept and refused in format 2; new fixture `tests/fixtures/select`, desktop `selectWithNotes`, web test; no golden change. Q44-Q46 filed. Left: no select item in `tests/fixtures/course` (would move goldens), no CLI end-to-end select test; desktop `placementLessonSummary` flaked once (`triedD`), passed on rerun.
 - 2026-12-02 R20261202-08.1 (I, 66e4e01): on an expression question with `forms`, a wrong-answer note matches only an answer of its value written as the note (`written` rule; CONT.26, CONT.41); new content test, two old CONT.41 test answers rewritten to the note's writing; bin/ci passes (agent saw the desktop Qt test fail 2 of 5 runs, not reproduced, case unknown).
 - 2026-12-02 Q44-Q46 (S, 28d388b): `[[n]]` kept (counted from 1, may sit inside TeX math), blank options now Markdown with math (CONT.42); all notes of wrong blanks shown in blank order (G-CONT.5); format-1 note on a right answer loads with a warning, never shown, format 2 refuses (CONT.40, G-CONT.16); every format-2 kind allowed in format 1. New I5.48 for the code. check green.
+- 2026-12-02 I5.32 (I, 4edf8b5, a8217c1): multistep tasks: pure `multistep.h/.cpp`; pack `multisteps` (CONT.30/31, load errors), reducer events MultistepStarted/Answered, due rule on the positive-XP clock (XP.23), menu `multistep` added task knocking out nothing (CONT.46, SEL.26, SEL.19), run with context screen, solution after each, open the lesson, resume; end applied as a quiz (QUIZ.31-33), speed at the end, pass at 80 percent, XP 1.5 per question; required multisteps (CONT.49-52, XP.26/27, GRAPH.37) in completion, progress, estimate, immediate offer when no lesson or review is selected, fresh rerun until passed; record v2 additive `multistep` fields, screens and course-format contracts; CLI; desktop screens and nb strings; fixture `tests/fixtures/multistep`; no golden change, bin/ci and check green. Branch rebased over Q44-Q46 (STATE.md conflict merged). Q47, Q48 filed; web and run tests left as I5.32b.
