@@ -55,7 +55,7 @@ modules beside the old ones, with no runtime change, so goldens stay put. I5.14 
 switch the record, the runtime and the front ends over to them. I5.19 removes the old models,
 and I5.20 is the simulation.
 
-- [ ] **I5.12** Quizzes (QUIZ.6-38, REV.27): the due rule, the quiz-only menu, topic draw,
+- [x] **I5.12** Quizzes (QUIZ.6-38, REV.27): the due rule, the quiz-only menu, topic draw,
   clock and expiry, scoring, time-per-question adaptation, remedial reviews and retakes, and
   per-answer events with conditional loss (QUIZ.33). A1 audit: eligible topics come from every
   graph the learner has learned in, skipping a graph whose pack is missing (QUIZ.10, G-QUIZ.6);
@@ -90,7 +90,8 @@ and I5.20 is the simulation.
   v2 into the reducer, tested at reducer level. The runtime keeps writing v1 and running the
   old flow until I5.16a. Format 2 stays open for additive optional fields until I5.18 ships
   (R1.7): I5.30 and I5.36-I5.41 add fields to version 2, never a version 3 per task; readers
-  give a missing field its default.
+  give a missing field its default. From I5.12: the record must also give, per topic, when its
+  current schedule began (QUIZ.10's 24-hour rule; `QuizGraph` in `quiz.h` takes it).
 - [ ] **I5.16a** Switch the runtime to the reducer, part 1 (R1.6): menu from I5.13, lesson and
   review flows from I5.8, XP from I5.9, resume from the record. Then rerun `bin/golden` and check
   every changed value against the cited statements. Files: `core/src/runtime/*.cpp`,
@@ -604,6 +605,24 @@ by changing the spec and ticking the question.
   yes, in I5.14 (drop open remedial reviews of a topic when it loses its schedule; REM.15 and the
   retake check ignore them), with the REM.31 tests.
 
+- [ ] Q25 (from I5.12) QUIZ.33, PLACE.29: QUIZ.33 says a wrong quiz answer on a conditionally
+  placed topic is not applied; PLACE.29 says the failed event is first handled as usual
+  (repetition and FIRe), then the credit removed, and the CONT.45 test also gives B a failed
+  event. Does that wrong answer send its failed event and implicit penalty to prerequisites
+  before the credit goes, or nothing? Built: QUIZ.33 literally (no event, no flow; the topic and
+  its conditional descendants lose credit); the other answer is a two-line change in
+  `applyQuizEvents`.
+- [ ] Q26 (from I5.12) QUIZ.27, QUIZ.2: a retake asks the same topics. If one lost its schedule
+  since the original (PLACE.29, REM.16) and is unlearned, is it still asked or left out? Built:
+  still asked, but its answer gives no event (no schedule).
+- [ ] Q27 (from I5.12) QUIZ.14, QUIZ.6: when a waiting quiz is started with fewer than 5 eligible
+  topics, or none (topics can lose their schedule meanwhile), what happens? Built: draws from
+  whatever is eligible; with none the start is refused and the quiz keeps waiting, so after
+  30 XP the menu could offer only a quiz that cannot start.
+- [ ] Q28 (from I5.12) QUIZ.29: is an earned retake not yet on the menu (remedial reviews
+  unfinished or 24 hours not passed) also removed when the next original quiz becomes due?
+  Built: yes, `addQuiz` drops any pending retake.
+
 ## Owner
 
 Nothing here needs the owner. The A1 fidelity audit of all twelve areas is complete (the sources
@@ -621,6 +640,7 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 
 ## Log
 
+- 2026-12-02 I5.12 pure quiz module (quiz.h/.cpp, 54 tests naming QUIZ.4, 6-15, 17-19, 21-35, 37, 38, REV.27): due rule and 30 XP window, eligible topics across graphs (missing pack skipped), module-spread draw, clock and expiry, scoring, time-per-question, remedial reviews and retakes (REM.31 included), conditional loss; QUIZ.16/20 go to screens (I5.16), QUIZ.36 to I5.13; record needs schedule-start times (noted in I5.15); Q25-Q28 filed; 3fe5a90
 - 2026-12-02 Q13 answered: implicit penalties to a not-yet-due topic take its early discount (REP.16, FIRE.22; book p. 373 discounts any early rawDelta); FIRE.9 sentence added and example corrected (≈ −0.293, reps ≈ 2.707, memory ≈ 0.414); no gap change; I5.44 filed to pin the FIRE.9 test
 - 2026-12-02 I5.8 pure `taskrun` module (taskrun.h/.cpp, 32 tests named by LES.10-26, REV.6-19, QUIZ.15, PLACE.13, CONT.12, CONT.25): lesson attempt replay with reach, further progress and the pass event (q = right/asked), review pass/fail machine and event, one shared question history with never-asked-first then oldest-shown picking, review/quiz/diagnostic KP choice, per-question option order; no runtime change, goldens unchanged; Q14 filed (diagnostic question draw) (58dbead)
 - 2026-12-02 Q14 answered: a diagnostic picks from the last KP by LES.24's rule (never-asked first, then oldest shown, seeded among those allowed), not uniformly from the bank; PLACE.13, LES.26, CONT.12 updated, G-PLACE.7 extended (sources silent on repeat diagnostics; book p. 313, 464, 445-446, jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures); I5.45 filed (diagnostic question picker)
