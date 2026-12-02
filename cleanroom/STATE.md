@@ -61,7 +61,9 @@ and I5.20 is the simulation.
   `core/include/omalearn/runtime.h`, `core/include/omalearn/engine.h`,
   `tests/core/runtime_tests.cpp`, `tests/golden/engine.json`. Screens keep their version-1 shapes:
   inputs the method drops, such as `confidence`, are accepted and ignored. Desktop and CLI tests
-  that assert old lesson or review behaviour are updated here.
+  that assert old lesson or review behaviour are updated here. Q32: replay of a version-1 record
+  enrolled without `placement` clears the owed first diagnostic once a course topic becomes
+  learned (passed lesson), for good (`spec/record-format.md`, Version 1; PLACE.5 test line).
 - [ ] **I5.16b** Switch the runtime to the reducer, part 2 (R1.6): diagnostic and quiz flows from
   I5.10 and I5.12 on the reducer, version-1 screen shapes kept; rerun `bin/golden` and check every
   changed value; desktop and CLI tests that assert old diagnostic or quiz behaviour updated.
@@ -657,18 +659,38 @@ by changing the spec and ticking the question.
   row extended. Code: yes, in `buildMenu` the skipped pulled lessons go before the fill when the
   stretch ends, carried by I5.14 (note added).
 
-- [ ] Q32 (from I5.15) PLACE.5, PLACE.4: a version-1 record enrolled without a placement test
+- [x] Q32 (from I5.15) PLACE.5, PLACE.4: a version-1 record enrolled without a placement test
   (the learner skipped it) has no diagnostic answers. Replay now leaves the first diagnostic owed
   (PLACE.5), so a learner with only v1 lessons and reviews is offered it again. Should a v1
   learner who already has scheduled topics still owe it, or count as having done it?
+  Answer: neither quite; it stops being owed (spec corrected). The owed first diagnostic of a v1
+  record without `placement` lapses for good as soon as replay leaves a topic of the course itself
+  learned (GRAPH.12; in v1 a passed lesson), and stays lapsed if that topic later loses credit; a
+  v1 record with no course topic learned still owes it. Not "done": no diagnostic credit or answers
+  are invented. Sources: the diagnostic finds the frontier of a learner with no profile yet (book
+  p. 79, p. 214) and the estimate then improves through lessons (p. 214); PLACE.5 owes none to a
+  learner with a course topic learned, and a refresher stays on request (PLACE.36). Record-format
+  v1 `enrolled` bullet changed; G-PLACE.1, its row and the PLACE.5 test line extended. Code: yes,
+  replay clears the owed first diagnostic when a v1 course topic becomes learned, carried by I5.16a
+  (note added).
 - [ ] Q33 (from I5.15) QUIZ.9, QUIZ.27, QUIZ.29: replay takes every version-1 quiz as an
   original quiz (never a retake). Built: a failing v1 quiz earns a retake by QUIZ.27, and the
   next v1 quiz takes its place and drops it (QUIZ.29). Is earning a retake from an old quiz
   intended, or should a v1 quiz earn none?
+  Answer: intended (confirmed). A failing v1 quiz is an original quiz and earns its retake by
+  QUIZ.27, offered by QUIZ.28 and dropped by QUIZ.29: the retake exists to recheck failed material
+  after its remedial reviews (book p. 293, 404), the v1 material was failed the same, and the
+  retake is only an offer. Earning none would drop sourced behaviour. Record-format v1 quiz bullet,
+  G-QUIZ.10, its row and the QUIZ.27 test line extended. Built: yes.
 - [ ] Q34 (from I5.15) REV.1, REP.12: a version-1 review can land on a topic that has no
   schedule under the rebuilt schedules (the v1 result differed from the new rules earlier).
   Built: its answers count for speed and its recorded XP stays, nothing else. Should it instead
   give the topic a schedule (as a lesson pass would), or be dropped entirely?
+  Answer: neither; as built (confirmed). A review teaches nothing new and is only for learned
+  topics (REV.1), and only a lesson pass or a credit creates a schedule (REP.5), so it gives none;
+  dropping it would discard answers (question history, LES.26; speed) and an award (XP.22) that
+  happened. Record-format v1 bullet gives the reasons; G-REP.1, its row and the REP.5 test line
+  extended. Built: yes (question history included, as the record format already said).
 
 ## Owner
 
@@ -707,3 +729,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-02 I5.14a (I, 0daac8e; I5.14 split into a: module fixes, b: reducer): quiz QUIZ.33 failed event before credit loss, QUIZ.27 `retakeTopics`, QUIZ.52 `withdrawUnaskable` (start with nothing eligible now removes), QUIZ.14/29 tests; menu reordered (kept lessons, pulled, covering, kept reviews judged after lessons, new reviews, fill), SEL.14 kept reviews do not knock out, SEL.22 withdrawn kept lesson restored, SEL.26 bug fixed (added reviews leave the backlog), SEL.28 pulled lessons via new `MenuState::gravity` (pure part of I5.37a); 387 core cases, goldens unchanged, no questions
 - 2026-12-02 I5.14b (I, 197b251): learner reducer `profile.h`/`profile.cpp`, pure `apply(Profile, ProfileEvent)` over the enrolled course (asked, lesson/review finished, diagnostic started/answered, quiz started/answered, menu asked); rule order SPEED.18, event+flow, PLACE.28-30/REM.16, remediation, XP, menu; quiz limit/due/withdraw around timed events; Q24 via schedule diff and new `dropRemedialReview` (REM.31); PLACE.6 pool order (Q20); 12 whole-session cases (the four named sessions, REM.13/16, REM.31); no runtime or golden change, no questions. Left to later tasks: cross-graph (I5.36), diagnostic menu offer (I5.16b), gravity (I5.37a), refresher/clean slate (I5.39), started events (I5.15), difficulty (I5.40).
 - 2026-12-02 I5.15 (I, 25407ec): record format 2 in `spec/record-format.md` (events `menu`, `started`, `asked`, `diagnostic-started`; optional fields default); `RecordReader`/`replayRecord` (`record.h`, `replay.cpp`) read v1 and v2 into the reducer; reducer gains open task (`TaskStarted`/`TaskAnswered`), `DiagnosticEnded`, `QuizEnded`, `RecordedQuiz`, v1 `RecordedResult` kept over replayed answers, `Profile::scheduledAt` (QUIZ.10); v1 fixture `tests/fixtures/records/v1-colours.jsonl`; 412 core cases, goldens unchanged; Q32-Q34 filed; supplemental `diagnostic-started` (PLACE.31) left to I5.39d, runtime switch to I5.16a.
+- 2026-12-02 Q32-Q34 answered (v1 replay): Q32 corrected, a v1 record without placement stops owing the first diagnostic for good once a course topic is learned (book p. 79, 214; G-PLACE.1; code in I5.16a); Q33 confirmed, a failing v1 quiz earns its retake (QUIZ.27-29); Q34 confirmed, a v1 review on an unscheduled topic gives no schedule but keeps its answers and XP (REV.1, REP.5, XP.22); record-format v1 bullets, G-QUIZ.10, G-REP.1 and rows extended.

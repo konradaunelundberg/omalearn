@@ -134,8 +134,12 @@ Version 1 was written by the old engine. Its events, as read now:
 
 Replaying a version-1 record:
 
-- `enrolled` with `placement` starts the first diagnostic. Without it the diagnostic stays owed
-  (PLACE.5).
+- `enrolled` with `placement` starts the first diagnostic. Without it the first diagnostic is
+  owed (PLACE.5) until replay leaves a topic of the course itself learned (GRAPH.12), which in
+  version 1 means a passed lesson. From then on it is not owed, and stays so even if that topic
+  loses its credit later: PLACE.5 owes none to a learner who has learned a course topic, and they go
+  on from the frontier their own work reached (G-PLACE.1). A refresher stays theirs to ask for
+  (PLACE.36). A learner whose version-1 record learned no course topic still owes it.
 - `placement-answered` is a diagnostic answer of weight 1 (as if answered at once, PLACE.16);
   `declined` is "I don't know" (PLACE.14). Its question goes into the question history.
 - `placed` ends the diagnostic there, crediting from the answers so far (PLACE.21, PLACE.22).
@@ -146,11 +150,14 @@ Replaying a version-1 record:
 - A lesson's or review's `finished` keeps its recorded pass or fail, with q from that task's
   answers on that topic (REP.12); a failed lesson's `stuckAt` gives its reach (LES.19:
   `stuckAt` + 1). A review on a topic that has no schedule under the rebuilt schedules counts
-  only its answers (for speed) and its XP.
+  only its answers (question history, and speed) and its XP: it gives the topic no schedule, since
+  a review teaches nothing new and only a lesson pass or a diagnostic credit creates one (REV.1,
+  REP.5), and it is not dropped, since its answers and award happened (LES.26, XP.22; G-REP.1).
 - A quiz's `finished` is an original quiz (QUIZ.9) on the topics it asked, in order, answered as
   recorded at the times of its `answered` events (at the `finished` time when they do not match),
   graded and applied by the quiz rules (QUIZ.21-34). It takes the place of a waiting quiz and
-  drops a pending retake (QUIZ.29). It is never a retake.
+  drops a pending retake (QUIZ.29). It is never a retake. One that did not pass earns a retake
+  like any original quiz (QUIZ.27), offered by QUIZ.28 and dropped by QUIZ.29 (G-QUIZ.10).
 - Every `xp` stays in the total as recorded (XP.22) and counts on the quiz clocks (QUIZ.6,
   QUIZ.8); no penalty run follows from a version-1 task.
 - There is no menu history and no unfinished task: a version-1 `active.json` is dropped.

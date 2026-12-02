@@ -157,7 +157,12 @@ Each default below is the simplest choice that fits the published structure.
 of the "repetition 1 interval" right after a lesson and say lesson quality moves it, and say review
 tasks come after the lesson. Default chosen: the passed lesson is the first event on a zero state
 (REP.5, REP.6); a failed lesson creates no schedule. Why: it reuses the one update rule and gives
-the lesson-quality and speed effect the FAQ describes, with no extra mechanism.
+the lesson-quality and speed effect the FAQ describes, with no extra mechanism. Q34: a review
+on a topic with no schedule (possible only in an old record replayed under the rebuilt schedules)
+creates none and moves nothing; its answers still enter the question history (LES.26) and the
+speed evidence, and its XP stays (XP.22). Why: a review teaches nothing new and is only for learned
+topics (REV.1), so a lesson pass or a credit is the only way in (REP.5); dropping it would discard
+answers and XP that happened.
 
 **G-REP.2** The interval as a function of `reps`. Only illustrations exist: a day, a week, several
 weeks, then years for a word; a back-of-envelope ladder of about 1 day, 1 week, 2 weeks, 1 month,
@@ -234,7 +239,9 @@ Unless stated, speed 1, `reps` and `memory` from the stated state, times in days
   fail an earlier one than the current interval would.
 - REP.4: a new schedule after a lesson has `reps` ≥ 0, `memory` in [0, 1] and `last` equal to the
   lesson's time; two learners, or two topics, have independent schedules.
-- REP.5: a topic whose lesson was failed, or never taken, has no schedule and is never due.
+- REP.5: a topic whose lesson was failed, or never taken, has no schedule and is never due. A
+  passed review replayed from a version-1 record on a topic with no schedule leaves it with none,
+  while its answers are in the question history and its XP in the total.
 - REP.6: a perfect lesson at time 0 gives `reps` 1, `memory` 1, due at day 1; a lesson passed with
   `q` 0.6 gives `reps` 0.6, `memory` 0.6, due at day log2(1.2) ≈ 0.263; at speed 3 a perfect lesson
   gives `reps` 3 and due at day 14.

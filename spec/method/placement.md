@@ -326,7 +326,12 @@ blocking that course's lessons, on a course enrolled in with no course topic lea
 clean slate; none on promotion; refreshers and clean slates on request; pausing allowed with no time
 limit, a course switch leaving it paused. Why: matches "on joining" and the learner-triggered
 options; a promoted learner's frontier already rests on their own work, and no source adds that
-trigger. (listed in decisions.md)
+trigger. Q32: a learner whose old record (the record contract's version 1) skipped the placement
+test owes the first diagnostic only until replay leaves a course topic learned by a passed lesson;
+then it is no longer owed, for good. The diagnostic exists to find the frontier of a learner with
+no knowledge profile yet (book p. 79, p. 214), the estimate then improves as lessons are done
+(p. 214), and PLACE.5 owes none to a learner with a course topic learned; the refresher (PLACE.36)
+remains for one who wants it. (listed in decisions.md)
 
 **G-PLACE.2** How a later diagnostic combines with the profile. Sources: a triggered diagnostic is
 averaged into the existing profile, it can place a rusty learner further and it peels back the
@@ -506,7 +511,10 @@ credit; diagnostic answers are treated the same way (SPEED.7, SEL.19). (listed i
   the diagnostic and no lesson of that course is offered until it ends; given one course topic
   learned by lesson, then no diagnostic is started automatically; given a learner promoted from X to
   its next course Y with no topic of Y learned, then no diagnostic starts and Y's frontier lessons
-  are offered.
+  are offered. Given an old (version 1) record enrolled without the placement test, then after
+  replay of its enrolment alone the diagnostic is owed; after replay of a passed lesson on a course
+  topic it is not, and still is not after that topic loses its credit; given such a record with only
+  failed lessons, then it is still owed.
 - PLACE.6: given two learners on the same course, then their pools are identical. Given a course
   listing B then A, foundations G and E, and floor topic D, then the diagnostic order is B, A, E, G
   and D is not in it.

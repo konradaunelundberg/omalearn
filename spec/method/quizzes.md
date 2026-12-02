@@ -355,7 +355,10 @@ quiz with new questions. Q26: a topic that lost its schedule since the original 
 the retake (QUIZ.27): a quiz asks learned topics (QUIZ.2), and the lost topic is relearned by its
 lesson instead. Q28: a retake still waiting for its reviews or its 24 hours is dropped at the next
 quiz too (QUIZ.29): the sources never let one quiz's retake outlive the next quiz, and one rule
-for both states is the simplest.
+for both states is the simplest. Q33: a quiz read from an old record (the record contract's
+version 1) is an original quiz, and one that did not pass earns its retake like any other: the
+retake exists to recheck failed material after its remedial reviews (book p. 293, 404), that
+material was failed just the same, and the retake is only an offer, gone at the next quiz.
 
 **G-QUIZ.11** How a quiz answer moves a schedule. Sources: broad assessments advance spaced
 repetition; quiz answers are explicit events. Default chosen: one event per question, pass = right,
@@ -483,7 +486,9 @@ missed timed question; nothing in the sources forces, passes or retakes a practi
 - QUIZ.27: an original quiz on topics T1..T10 scoring 0.6 earns a retake on T1..T10 with no
   question repeated from the original while each bank has others; if T3 lost its schedule
   (PLACE.29) before the retake is started, the retake asks T1, T2 and T4..T10, 9 questions in 9
-  times the time per question, and its score is out of 9.
+  times the time per question, and its score is out of 9. A failing quiz replayed from a version-1
+  record earns a retake the same way, offered once its remedial reviews are done and 24 hours have
+  passed, and dropped when the next quiz (another version-1 quiz included) takes its place.
 - QUIZ.28: the retake does not appear while one of the quiz's remedial reviews is unfinished, nor
   before 24 hours after the quiz ended; it appears once both hold.
 - QUIZ.29: with a retake on the menu, other tasks are still offered; when the next quiz becomes
