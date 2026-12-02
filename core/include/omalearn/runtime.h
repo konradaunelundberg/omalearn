@@ -44,8 +44,9 @@ public:
     /** Continues past a screen that asks nothing (intro, example, feedback, summary). */
     nlohmann::json proceed(Day now);
     /**
-     * An outside opinion on the open self-rated answer: `{"item", "rating", "reason"?}`.
-     * Ignored unless that answer's feedback is open. Returns the current screen.
+     * An outside opinion on a self-rated answer: `{"item", "rating", "reason"?}`. Always ignored,
+     * as no self-rated item is served (CONT.38); kept for version-1 front ends until they drop
+     * it. Returns the current screen.
      */
     nlohmann::json secondOpinion(const nlohmann::json &opinion, Day now);
     /** The current screen: the open task's, or the menu. */

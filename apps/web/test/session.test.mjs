@@ -1,6 +1,7 @@
 // A whole study session on the fixture course, through the same Session the page uses:
-// placement, a lesson with a miss, a review days later, a self-rated answer; then the record
-// replays to the same learner. (The fixture course is too small for a quiz, QUIZ.6.)
+// placement, a lesson with a miss, a review days later, a lesson whose self-rated items are never
+// asked (CONT.38); then the record replays to the same learner. (The fixture course is too small
+// for a quiz, QUIZ.6.)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore, readPackage, fixture } from './node.mjs';
@@ -34,7 +35,7 @@ function input(screen, right) {
     answer = shown.options.findIndex((o) => (o === want) === right);
   } else if (i.kind === 'text') answer = right ? i.accept[0] : 'no idea';
   else if (i.kind === 'number') answer = right ? String(i.value) : '999';
-  else answer = right ? i.answer : 'something';
+  else throw new Error(`an item of kind ${i.kind} was served (CONT.38)`);
   return { answer };
 }
 
@@ -67,8 +68,7 @@ async function finish(s, misses = [], seen = new Set()) {
     if (k === 'question' || k === 'quiz-question') {
       s.time += 20 / 86400;
       await s.answer(input(s.screen, !misses.includes(asked++)));
-    } else if (k === 'selfrate') await s.answer({ rating: 'good' });
-    else if (k === 'feedback') {
+    } else if (k === 'feedback') {
       assert.ok(s.screen.solution, 'feedback always shows the solution');
       seen.add(s.screen.correct ? 'right' : 'miss');
       await s.proceed();
@@ -132,11 +132,14 @@ test('a whole session, and its record replays to the same learner', async () => 
   await finish(s);
   await s.proceed();
 
-  // Self-rated answers in the mixing lesson.
+  // CONT.38: the mixing lesson asks only m3, never the self-rated m1 and m2.
   await s.begin(awaitTask(s, 'lesson', 'mixing'));
   const mixSeen = await finish(s);
-  assert.ok(mixSeen.has('selfrate'));
+  assert.ok(!mixSeen.has('selfrate'));
   await s.proceed();
+  const mixAsked = store.record().map((l) => JSON.parse(l)).filter((e) => e.type === 'asked' && e.topic === 'mixing');
+  assert.ok(mixAsked.length > 0);
+  assert.ok(mixAsked.every((e) => e.item === 'm3'));
 
   // The record replays to the same learner, from the stored lines alone.
   const live = s.rt.status(s.time);

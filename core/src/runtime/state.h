@@ -35,8 +35,6 @@ constexpr int RECORD_VERSION = RECORD_FORMAT_VERSION;
 /** The saved open task's layout (active.json); a save without it, or with another, is dropped. */
 constexpr int ACTIVE_FORMAT = 2;
 constexpr double SECONDS_PER_DAY = 86400;
-/** A second opinion this many rating steps from the learner's replaces it, unless they keep theirs. */
-constexpr int OPINION_STEPS = 2;
 /** Topic state `mastered`: a repetition interval (REP.8) of at least this many days. */
 constexpr double MASTERED_DAYS = 30;
 /** The menu's `minutes` for a review: a label for front ends only. */
@@ -49,16 +47,16 @@ constexpr double REVIEW_MENU_MINUTES = 3.5;
 
 /** What the open task is. */
 enum class ActiveKind { Placement, Lesson, Review, Quiz };
-/** The screen the open task is on. */
-enum class Stage { PlacementQuestion, Placed, LessonIntro, Example, Question, Selfrate, Feedback, Summary };
+/**
+ * The screen the open task is on. There is no `selfrate` screen: no self-rated item is served
+ * (CONT.38), and a save on one does not read, so it is dropped.
+ */
+enum class Stage { PlacementQuestion, Placed, LessonIntro, Example, Question, Feedback, Summary };
 
 constexpr const char *ACTIVE_KINDS[] = {"placement", "lesson", "review", "quiz"};
-constexpr const char *STAGES[] = {"placement-question", "placed", "lesson-intro", "example",
-                                  "question",           "selfrate", "feedback",   "summary"};
+constexpr const char *STAGES[] = {"placement-question", "placed", "lesson-intro", "example", "question", "feedback", "summary"};
 /** Confidences, as version-1 records hold them; read for `status().calibration` only. */
 constexpr const char *CONFIDENCES[] = {"sure", "unsure", "guessing"};
-/** Self-ratings 1 to 4. */
-constexpr const char *RATINGS[] = {"again", "hard", "good", "easy"};
 /** XP bands (XP.10), in `XpBand` order. */
 constexpr const char *XP_BANDS[] = {"bonus", "full", "most", "little", "zero", "penalty"};
 
@@ -81,9 +79,6 @@ inline void to_json(json &j, Stage e) { j = nameOf(e); }
 inline void from_json(const json &j, ActiveKind &e) { e = fromName<ActiveKind>(j.get<std::string>()); }
 inline void from_json(const json &j, Stage &e) { e = fromName<Stage>(j.get<std::string>()); }
 
-/** A rating by name or as 1 to 4; 0 if it is neither. */
-int ratingOf(const json &v);
-
 inline std::invalid_argument misuse(const std::string &message) { return std::invalid_argument(message); }
 
 // --- State -------------------------------------------------------------------------------
@@ -94,20 +89,10 @@ struct Pending
     bool correct = false;
     std::string response;
     double seconds = 0;
-    int selfRating = 0;
-    int secondOpinion = 0;
-    std::string reason;
-    bool kept = false;
     bool committed = false;
-
-    int rating() const
-    {
-        const bool replaced = secondOpinion && !kept && std::abs(secondOpinion - selfRating) >= OPINION_STEPS;
-        return replaced ? secondOpinion : selfRating;
-    }
 };
 
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Pending, correct, response, seconds, selfRating, secondOpinion, reason, kept, committed)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Pending, correct, response, seconds, committed)
 
 /**
  * The open task, as saved to active.json. The record has the task too (its `started`, `asked`
@@ -213,7 +198,7 @@ struct Runtime::State
     bool fitsRecord(const Active &a) const;
 
     // Showing items, and the diagnostic (placement.cpp)
-    const json &pickItem(int topic, int point, bool checkableFirst, Rng &r) const;
+    const json &pickItem(int topic, int point, Rng &r) const;
     void show(const json &item, int topic, int point, Day now);
     json placementNext(Day now);
     json placementDone(Day now);
@@ -227,6 +212,7 @@ struct Runtime::State
     json begin(const json &request, Day now);
     int lessonPoint() const;
     json question(Day now);
+    void ask(int topic, int point, Rng &r, Day now);
     json example(int point, Day now);
     bool hasExample(int point) const;
     json answer(const json &input, Day now);
@@ -235,7 +221,6 @@ struct Runtime::State
     void finishQuiz(const PenaltyState &before, Day now);
     json quizTimeUp(Day now);
     json proceed(Day now);
-    json secondOpinion(const json &opinion, Day now);
 
     // Screens and status (screens.cpp)
     static json withIssue(json screen, const std::string &issue)

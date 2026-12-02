@@ -2,6 +2,8 @@
 // open task as saved to active.json. The record format is spec/record-format.md.
 #include "state.h"
 
+#include "check.h"
+
 namespace omalearn {
 
 using json = nlohmann::json;
@@ -177,11 +179,20 @@ void Runtime::State::rebuildActive(Day now)
     }
     const int topic = indexOf((*last)["topic"]);
     const json &item = itemJson(topic, (*last)["item"]);
-    show(item, topic, pointOf(topic, item["id"]), (*last)["at"]);
+    const int point = pointOf(topic, item["id"]);
     if ((*last)["type"] == "asked") {
+        if (served(item)) {
+            show(item, topic, point, (*last)["at"]);
+        } else {
+            // CONT.38: an older record left a question open that is no longer served; the same
+            // knowledge point asks one that is.
+            Rng r = rng("item:" + std::to_string(learner().history.size()));
+            ask(topic, point, r, now);
+        }
         active->stage = Stage::Question;
         return;
     }
+    show(item, topic, point, (*last)["at"]);
     Pending done;
     done.correct = (*last)["correct"];
     done.response = (*last).value("response", "");
@@ -189,12 +200,16 @@ void Runtime::State::rebuildActive(Day now)
     done.committed = true;
     active->pending = done;
     active->stage = Stage::Feedback;
+    if (!served(item))
+        proceed(now); // CONT.38: no screen shows an item that is no longer served
 }
 
 /** Whether a saved open task is the one the record has open, at the same answer. */
 bool Runtime::State::fitsRecord(const Active &a) const
 {
     const Profile &p = learner();
+    if (!a.item.empty() && !served(itemJson(a.itemTopic, a.item)))
+        return false; // CONT.38: a save on an item no longer served
     if (a.finished || a.stage == Stage::Placed)
         return !active; // a summary: nothing open in the record
     switch (a.kind) {

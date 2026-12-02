@@ -78,10 +78,9 @@ The new modules are written only from `spec/method/` and cite its statement ids.
    (a file on desktop, IndexedDB on the web); the core never does.
 4. **One boundary: JSON.** `Runtime` takes and returns JSON values with documented shapes (see
    `spec/`), so the WebAssembly binding is a few lines and any future binding will be too.
-5. **No network in the core, AI is optional.** Answers are checked by exact rules or by the
-   learner's self-rating. When Claude is available, the desktop app can ask it for a second
-   opinion on a free answer and reports the verdict to the core as an event, and it can draft a
-   course package from material. Neither is needed to study.
+5. **No network in the core, AI is optional.** Answers are checked by exact rules; no
+   self-rated question is served (CONT.38). When Claude is available, the desktop app can draft
+   a course package from material. That is not needed to study.
 6. **No build step where we can avoid one.** The web UI is plain JavaScript modules loaded by the
    browser; only the core is compiled. Dependencies are few, vendored and MIT/BSD-style.
 7. **Front ends own presentation only.** They render Markdown (with optional `$…$` TeX), lay out
@@ -103,7 +102,7 @@ public:
   json begin(const json &task, Day now);     // start a lesson/review/quiz/placement; returns a screen
   json answer(const json &inputs, Day now);  // check, update, return the next screen
   json proceed(Day now);                     // continue past an explanation
-  json secondOpinion(const json &opinion, Day now);  // Claude's verdict on a self-rated answer
+  json secondOpinion(const json &opinion, Day now);  // ignored now (CONT.38); goes with the old UI
   json screen(Day now) const;                // the current screen again
   json active() const;                       // the open task, to save (active.json)
   json resume(const json &active, Day now);  // reopen a saved task

@@ -57,12 +57,7 @@ json Runtime::State::screen(Day now) const
         s["task"] = taskScreen();
     if (stage == Stage::PlacementQuestion) {
         s["number"] = active->answered + 1;
-        const json &item = itemJson(active->itemTopic, active->item);
-        s["item"] = itemScreen(item);
-        if (item["kind"] == "selfrated") {
-            s["answer"] = item["answer"];
-            s["rubric"] = item["rubric"];
-        }
+        s["item"] = itemScreen(itemJson(active->itemTopic, active->item));
     } else if (stage == Stage::Placed) {
         // PLACE.21, PLACE.22: what the diagnostic credited; GRAPH.13: what is ready next.
         const std::vector<bool> known = learnedTopics(graph(), creditedTopics(learner()), method->masteryFloor);
@@ -94,12 +89,6 @@ json Runtime::State::screen(Day now) const
         s["item"] = itemScreen(item);
         if (active->kind == ActiveKind::Lesson)
             s["canShowExample"] = hasExample(active->point);
-    } else if (stage == Stage::Selfrate) {
-        const json &item = itemJson(active->itemTopic, active->item);
-        s["item"] = itemScreen(item);
-        s["response"] = active->pending->response;
-        s["answer"] = item["answer"];
-        s["rubric"] = item["rubric"];
     } else if (stage == Stage::Feedback) {
         const json &item = itemJson(active->itemTopic, active->item);
         const Pending &p = *active->pending;
@@ -108,14 +97,6 @@ json Runtime::State::screen(Day now) const
         s["response"] = p.response;
         s["expected"] = expectedText(item, comma);
         s["solution"] = item["solution"]; // CONT.40: the one solution is the feedback
-        if (p.selfRating) {
-            s["selfRating"] = RATINGS[p.selfRating - 1];
-            s["rating"] = RATINGS[p.rating() - 1];
-        }
-        if (p.secondOpinion)
-            s["secondOpinion"] = {{"rating", RATINGS[p.secondOpinion - 1]}, {"reason", p.reason},
-                                  {"used", p.rating() == p.secondOpinion && p.secondOpinion != p.selfRating}};
-        s["canKeep"] = p.secondOpinion && !p.kept && !p.committed && p.rating() != p.selfRating;
     } else if (stage == Stage::Summary) {
         s["passed"] = active->passed;
         s["xp"] = active->xp;

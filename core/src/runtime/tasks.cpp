@@ -167,7 +167,6 @@ json Runtime::State::question(Day now)
     Rng r = rng("item:" + std::to_string(learner().history.size()));
     int topic = active->topic;
     int point = 0;
-    bool checkableFirst = false;
     if (active->kind == ActiveKind::Lesson) {
         point = lessonPoint(); // LES.10: from the KP being run
     } else if (active->kind == ActiveKind::Review) {
@@ -176,12 +175,17 @@ json Runtime::State::question(Day now)
     } else {
         topic = learner().quiz.open->topics[learner().quiz.open->answers.size()].topic; // QUIZ.19
         point = pickQuizKp(points(topic), r);                                              // QUIZ.15
-        checkableFirst = true;
     }
-    show(pickItem(topic, point, checkableFirst, r), topic, point, now);
-    emit({{"type", "asked"}, {"task", nameOf(active->kind)}, {"topic", idOf(topic)}, {"item", active->item}}, now);
+    ask(topic, point, r, now);
     active->stage = Stage::Question;
     return screen(now);
+}
+
+/** Shows a served item of `point` (CONT.38) and records it as asked (LES.26). */
+void Runtime::State::ask(int topic, int point, Rng &r, Day now)
+{
+    show(pickItem(topic, point, r), topic, point, now);
+    emit({{"type", "asked"}, {"task", nameOf(active->kind)}, {"topic", idOf(topic)}, {"item", active->item}}, now);
 }
 
 json Runtime::State::example(int point, Day now)
@@ -207,24 +211,6 @@ json Runtime::State::answer(const json &input, Day now)
         return placementAnswer(input, now);
     if (active->kind == ActiveKind::Quiz && !active->finished && now >= active->deadline)
         return quizTimeUp(now); // QUIZ.23
-    if (active->stage == Stage::Feedback) {
-        if (!input.value("keep", false) || !active->pending || active->pending->committed)
-            throw misuse("nothing to answer on this screen; proceed");
-        active->pending->kept = true;
-        active->pending->correct = active->pending->rating() >= 2;
-        return screen(now);
-    }
-    if (active->stage == Stage::Selfrate) {
-        const int rating = ratingOf(input.value("rating", json()));
-        if (!rating)
-            return withIssue(screen(now), "rate your answer: again, hard, good or easy");
-        active->pending->selfRating = rating;
-        active->pending->correct = rating >= 2;
-        if (active->kind == ActiveKind::Quiz)
-            return commit(now);
-        active->stage = Stage::Feedback;
-        return screen(now);
-    }
     if (active->stage != Stage::Question)
         throw misuse("nothing to answer on this screen; proceed");
     if (input.value("showExample", false)) {
@@ -238,15 +224,7 @@ json Runtime::State::answer(const json &input, Day now)
     Pending p;
     p.seconds = std::max(0.0, (now - active->shownAt) * SECONDS_PER_DAY); // XP.13
     if (!input.value("dontKnow", false)) {
-        if (item["kind"] == "selfrated") {
-            const json typed = input.value("answer", json());
-            if (!typed.is_string() || typed.get<std::string>().find_first_not_of(" \t\n") == std::string::npos)
-                return withIssue(screen(now), "write your answer first");
-            p.response = typed;
-            active->pending = p;
-            active->stage = Stage::Selfrate;
-            return screen(now);
-        }
+        // CONT.38: every item served is graded by the engine, so the answer counts as given.
         const Checked c = checkAnswer(item, input.value("answer", json()), active->order, comma);
         if (!c.readable)
             return withIssue(screen(now), c.issue);
@@ -372,7 +350,7 @@ json Runtime::State::proceed(Day now)
         return screen(now);
     }
     const Stage stage = active->stage;
-    if (stage == Stage::Question || stage == Stage::Selfrate || stage == Stage::PlacementQuestion) {
+    if (stage == Stage::Question || stage == Stage::PlacementQuestion) {
         if (active->kind == ActiveKind::Quiz && now >= active->deadline)
             return quizTimeUp(now);
         throw misuse("answer the question first");
@@ -398,18 +376,6 @@ json Runtime::State::proceed(Day now)
             return example(next, now); // LES.15: the next KP, from its example
     }
     return question(now);
-}
-
-json Runtime::State::secondOpinion(const json &opinion, Day now)
-{
-    const int rating = ratingOf(opinion.value("rating", json()));
-    if (active && active->stage == Stage::Feedback && active->pending && !active->pending->committed &&
-        active->pending->selfRating && opinion.value("item", "") == active->item && rating) {
-        active->pending->secondOpinion = rating;
-        active->pending->reason = opinion.value("reason", "");
-        active->pending->correct = active->pending->rating() >= 2;
-    }
-    return screen(now);
 }
 
 } // namespace omalearn

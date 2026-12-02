@@ -13,20 +13,18 @@ using namespace detail;
 /**
  * The next item of knowledge point `point` of `topic`, by the one question history (LES.24,
  * LES.26, REV.6, REV.7): one never shown, drawn with `r`, else the one shown longest ago.
- * Which items are served is format-1 serving's, unchanged: a stepped item (CONT.27) only when the
- * point has nothing else, and with `checkableFirst` a self-rated one only when it has nothing else.
+ * The bank is the point's served items only (CONT.38): never a self-rated one, nor a choice with
+ * other than one right option, in any task; loading makes sure every point has one. Until I5.17,
+ * a stepped item (CONT.27) is served only when the point has nothing else.
  */
-const json &Runtime::State::pickItem(int topic, int point, bool checkableFirst, Rng &r) const
+const json &Runtime::State::pickItem(int topic, int point, Rng &r) const
 {
     const json &items = pointJson(topic, point)["items"];
     std::vector<QuestionId> bank;
-    for (int tier = 0; tier < 3 && bank.empty(); ++tier)
-        for (const json &item : items) {
-            const bool stepped = item["kind"] == "stepped";
-            const bool selfrated = item["kind"] == "selfrated";
-            if (tier == 2 || (!stepped && (tier == 1 || !checkableFirst || !selfrated)))
+    for (int tier = 0; tier < 2 && bank.empty(); ++tier)
+        for (const json &item : items)
+            if (served(item) && (tier == 1 || item["kind"] != "stepped"))
                 bank.push_back(questionId(idOf(topic), item["id"]));
-        }
     const QuestionId picked = pickQuestion(bank, learner().history, r);
     return itemJson(topic, picked.substr(idOf(topic).size() + 1));
 }
@@ -63,7 +61,7 @@ json Runtime::State::placementNext(Day now)
         return placementDone(now);
     Rng r = rng("placement:" + std::to_string(learner().history.size()));
     const int point = diagnosticKp(points(*topic));
-    show(pickItem(*topic, point, true, r), *topic, point, now);
+    show(pickItem(*topic, point, r), *topic, point, now); // CONT.38: a served item
     emit({{"type", "asked"}, {"task", "diagnostic"}, {"topic", idOf(*topic)}, {"item", active->item}}, now);
     active->stage = Stage::PlacementQuestion;
     return screen(now);
@@ -91,17 +89,11 @@ json Runtime::State::placementAnswer(const json &input, Day now)
     const bool dontKnow = input.value("dontKnow", false); // PLACE.14
     bool correct = false;
     if (!dontKnow) {
-        if (item["kind"] == "selfrated") {
-            const int rating = ratingOf(input.value("rating", json()));
-            if (!rating)
-                return withIssue(screen(now), "rate your answer: again, hard, good or easy");
-            correct = rating >= 2;
-        } else {
-            const Checked c = checkAnswer(item, input.value("answer", json()), active->order, comma);
-            if (!c.readable)
-                return withIssue(screen(now), c.issue);
-            correct = c.correct;
-        }
+        // CONT.38: the item is served, so the engine grades it; there is no self-rating.
+        const Checked c = checkAnswer(item, input.value("answer", json()), active->order, comma);
+        if (!c.readable)
+            return withIssue(screen(now), c.issue);
+        correct = c.correct;
     }
     const double seconds = std::max(0.0, (now - active->shownAt) * SECONDS_PER_DAY); // PLACE.16
     emit({{"type", "placement-answered"}, {"topic", idOf(active->itemTopic)}, {"item", active->item},

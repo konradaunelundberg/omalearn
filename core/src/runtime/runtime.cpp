@@ -11,20 +11,6 @@ namespace omalearn {
 
 using json = nlohmann::json;
 
-namespace detail {
-
-int ratingOf(const json &v)
-{
-    for (int i = 0; i < 4; ++i)
-        if (v == RATINGS[i])
-            return i + 1;
-    if (v.is_number_integer() && v.get<int>() >= 1 && v.get<int>() <= 4)
-        return v.get<int>();
-    return 0;
-}
-
-} // namespace detail
-
 namespace {
 
 std::vector<int> indices(const Graph &graph, const std::vector<TopicId> &ids)
@@ -100,7 +86,8 @@ json Runtime::menu(Day now) const { return m->menu(now); }
 json Runtime::begin(const json &task, Day now) { return m->begin(task, now); }
 json Runtime::answer(const json &input, Day now) { return m->answer(input, now); }
 json Runtime::proceed(Day now) { return m->proceed(now); }
-json Runtime::secondOpinion(const json &opinion, Day now) { return m->secondOpinion(opinion, now); }
+// CONT.38: no self-rated answer is ever open, so there is nothing for an opinion to change.
+json Runtime::secondOpinion(const json &, Day now) { return m->screen(now); }
 json Runtime::screen(Day now) const { return m->screen(now); }
 
 json Runtime::active() const

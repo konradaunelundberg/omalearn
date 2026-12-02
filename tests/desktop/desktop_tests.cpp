@@ -10,10 +10,12 @@
 
 namespace {
 
-/** The fixture course's right answers, by item id. */
-const QHash<QString, QString> ANSWERS{{"p1", "Red"},   {"p2", "yellow"}, {"p3", "3"},     {"p4", "Purple"},
-                                      {"s1", "Green"}, {"s2", "purple"}, {"s3", "3"},     {"m3", "Orange"},
-                                      {"m1", "Mix red and yellow."},    {"m2", "Mix yellow and blue."}};
+/**
+ * The fixture course's right answers, by item id. Not the self-rated m1 and m2: they are never
+ * served (CONT.38), so a question without an answer here fails the session.
+ */
+const QHash<QString, QString> ANSWERS{{"p1", "Red"},   {"p2", "yellow"}, {"p3", "3"}, {"p4", "Purple"},
+                                      {"s1", "Green"}, {"s2", "purple"}, {"s3", "3"}, {"m3", "Orange"}};
 
 QString kind(App &app) { return app.study().screen()["kind"].toString(); }
 
@@ -74,16 +76,11 @@ private slots:
                     QVERIFY(i >= 0);
                     key(Qt::Key(Qt::Key_1 + i));
                     key(Qt::Key_Return);
-                } else if (item["kind"] == "selfrated") {
-                    type(answer);
-                    key(Qt::Key_Return, Qt::ControlModifier);
                 } else {
                     type(answer);
                     key(Qt::Key_Return);
                 }
                 key(Qt::Key_1); // sure
-            } else if (k == "selfrate") {
-                key(Qt::Key_3); // good
             } else if (k == "feedback") {
                 QVERIFY2(screen["correct"].toBool(), "a right answer was marked wrong");
                 QVERIFY(!screen["solution"].toString().isEmpty());

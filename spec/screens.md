@@ -6,7 +6,7 @@ render the fields below and send back one of the **inputs** listed for that kind
 Markdown, as in the course (`spec/course-format.md`). Times are days, as passed in.
 
 Any screen may carry `issue` (text): the input could not be read (a choice not on the list, a
-number in the wrong notation, a self-rating that is not one of the four, an "I don't know"
+number in the wrong notation, a self-rating sent instead of an answer, an "I don't know"
 outside the diagnostic). Nothing was marked; show the same screen
 again with the issue.
 
@@ -26,7 +26,7 @@ Screens inside a task carry `task`:
 | `begin(task)` | a task from the menu, as given | the task's first screen |
 | `answer(input)` | an input listed for the current screen | the next screen |
 | `proceed()` | nothing | the next screen (for screens that ask nothing) |
-| `secondOpinion(o)` | `{item, rating, reason?}` | the current screen |
+| `secondOpinion(o)` | `{item, rating, reason?}` | the current screen, unchanged: no self-rated item is served (CONT.38) |
 | `screen()` | nothing | the current screen |
 
 A call that does not fit the screen (answering a screen that asks nothing, beginning a task
@@ -39,10 +39,10 @@ Questions show an `item`:
 | field | type | |
 |---|---|---|
 | `id` | text | the item's id in the course |
-| `kind` | `choice` \| `text` \| `number` \| `selfrated` | |
+| `kind` | `choice` \| `text` \| `number` | never `selfrated`: such items are not served (CONT.38) |
 | `prompt` | text | |
 | `options` | list of text | choice: in the order shown (shuffled unless the course says not) |
-| `multiple` | boolean | choice: more than one option is correct |
+| `multiple` | boolean | choice: always false, as a choice with more than one right option is not served (CONT.38) |
 | `decimalMark` | `.` \| `,` | number: the course language's notation |
 | `unit` | text | number, if the item has one |
 
@@ -76,9 +76,7 @@ Input: `begin(task)`. An empty list means nothing is to be done now.
 
 ### `placement-question`
 
-`number` (from 1), `item`; for a selfrated item also `answer` (the model answer) and `rubric`
-(list of text), as on `selfrate`. Inputs: `{answer}`, `{rating}` for a selfrated item (after showing
-its model answer), `{dontKnow: true}` (PLACE.14), `{stop: true}` (pause: back to the menu, which
+`number` (from 1), `item`. Inputs: `{answer}`, `{dontKnow: true}` (PLACE.14), `{stop: true}` (pause: back to the menu, which
 offers the test again; PLACE.33). No feedback.
 
 ### `placed`
@@ -107,13 +105,12 @@ A lesson or review question: `item`; lessons also `canShowExample`. Inputs:
   offer the button keep loading and working; the learner then answers;
 - `{showExample: true}` (lessons, when `canShowExample`): the knowledge point's `example`.
 
-A selfrated item's answer is free text; the next screen is `selfrate`. Otherwise `feedback`.
+The next screen is `feedback`.
 
 ### `selfrate`
 
-`item`, `response` (the learner's text), `answer` (the model answer), `rubric` (list of text).
-Input: `{rating}`, one of `again`, `hard`, `good`, `easy` (or 1-4). `again` counts as wrong.
-In a quiz the next screen is the next question; otherwise `feedback`.
+No longer sent: no self-rated item is served in any task (CONT.38), so nothing asks for a
+rating, and no screen shows a model answer before a quiz ends.
 
 ### `quiz-question`
 
@@ -135,13 +132,9 @@ Shown after every lesson and review answer:
 | `expected` | text | the correct answer, in the course's notation |
 | `solution` | text | the full solution |
 | `misconception` | text | no longer sent: the solution is the feedback for every answer (CONT.40) |
-| `selfRating`, `rating` | rating | selfrated: the learner's rating, and the one that counts |
-| `secondOpinion` | `{rating, reason, used}` | selfrated, after `secondOpinion()` |
-| `canKeep` | boolean | the second opinion replaced the learner's rating |
+| `selfRating`, `rating`, `secondOpinion`, `canKeep` | | no longer sent: no self-rated item is served (CONT.38) |
 
-A second opinion two or more steps from the learner's rating replaces it. While `canKeep`,
-input `{keep: true}` restores the learner's rating. `proceed()` makes the answer count and
-moves on. Checked answers count when given; self-rated ones on `proceed()`.
+The answer counted when it was given; `proceed()` moves on. There is no `{keep}` input.
 
 ### `summary`
 
@@ -167,9 +160,12 @@ solution, correct}`. `proceed()` goes to the menu.
   it in `active.json` and hand it to `resume(active, now)` after `replay`. The record alone
   rebuilds an unfinished lesson, review or quiz (LES.22, REV.22, QUIZ.18) at its last question;
   the saved task only adds where on screen it was, and one that does not fit the record (other
-  course content, an older save, another task) is dropped. A paused diagnostic is not put back
-  on the question it showed: that question counts as asked, and resuming a save on it shows the
-  next question picked afresh (PLACE.33); without a save the menu offers the diagnostic again.
+  course content, an older save, another task, an item no longer served) is dropped. A paused
+  diagnostic is not put back on the question it showed: that question counts as asked, and
+  resuming a save on it shows the next question picked afresh (PLACE.33); without a save the menu
+  offers the diagnostic again. When the record's open question is one no longer served (CONT.38),
+  its knowledge point asks a served one instead, and an answer to one is followed by the next
+  question rather than its feedback.
 
 ## Topic states
 

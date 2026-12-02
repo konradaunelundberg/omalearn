@@ -444,9 +444,7 @@ int study(const std::string &dataDir, const std::string &course)
             else if (kind == "quiz-question")
                 std::cout << "\nQuiz question " << screen["task"]["question"] << " of " << screen["task"]["questions"];
             showItem(item);
-            const bool selfrated = item["kind"] == "selfrated";
-            if (!ask(selfrated ? "your answer> " : (screen.value("canShowExample", false) ? "> (ex for the example) " : "> "), line) ||
-                line == "q")
+            if (!ask(screen.value("canShowExample", false) ? "> (ex for the example) " : "> ", line) || line == "q")
                 return 0;
             json input;
             if (line == "?")
@@ -455,14 +453,8 @@ int study(const std::string &dataDir, const std::string &course)
                 input = {{"stop", true}};
             else if (line == "ex" && kind == "question")
                 input = {{"showExample", true}};
-            else if (kind == "placement-question" && selfrated) {
-                std::string rating;
-                std::cout << "Model answer: " << text(item, "answer") << "\n";
-                if (!ask("how did you do? again/hard/good/easy> ", rating))
-                    return 0;
-                input = {{"rating", rating}};
-            } else {
-                input = {{"answer", selfrated ? json(line) : answerOf(item, line)}};
+            else {
+                input = {{"answer", answerOf(item, line)}};
                 if (kind != "placement-question") {
                     std::string c;
                     if (!ask("how sure? (s)ure, (u)nsure, (g)uessing> ", c))
@@ -471,13 +463,6 @@ int study(const std::string &dataDir, const std::string &course)
                 }
             }
             screen = rt.answer(input, today());
-        } else if (kind == "selfrate") {
-            std::cout << "\nModel answer: " << text(screen, "answer") << "\n";
-            for (const json &r : screen["rubric"])
-                std::cout << "  - " << r.get<std::string>() << "\n";
-            if (!ask("how did you do? again/hard/good/easy> ", line) || line == "q")
-                return 0;
-            screen = rt.answer({{"rating", line}}, today());
         } else if (kind == "feedback") {
             std::cout << (screen["correct"].get<bool>() ? "Right." : "Not right.") << "\n";
             if (!screen["correct"].get<bool>() && !text(screen, "expected").empty())
