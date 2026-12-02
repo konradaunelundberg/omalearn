@@ -364,3 +364,18 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 I5.8 pure `taskrun` module (taskrun.h/.cpp, 32 tests named by LES.10-26, REV.6-19, QUIZ.15, PLACE.13, CONT.12, CONT.25): lesson attempt replay with reach, further progress and the pass event (q = right/asked), review pass/fail machine and event, one shared question history with never-asked-first then oldest-shown picking, review/quiz/diagnostic KP choice, per-question option order; no runtime change, goldens unchanged; Q14 filed (diagnostic question draw) (58dbead)
+
+## Archived 2026-12-02 03:40
+
+### Phase 5: Implementation (I; filled in by I4.1)
+
+- [x] **I5.13** Selection (SEL.1-26): candidates, predicted outcome, knock-outs, gain,
+  covering lessons, greedy reviews, ranking, the reviews-since-lesson counter, the sticky
+  menu, and added tasks. Pure, over the learner state. Implicit knock-outs need W = 1 (SEL.10,
+  SEL.11, SEL.16 tests changed in the A1 fire audit). Files: new
+  `core/include/omalearn/menu.h`, `core/src/model/menu.cpp`, tests. Depends on I5.3, I5.5,
+  I5.7 and I5.11.
+
+### Log
+
+- 2026-12-02 Q14 answered: a diagnostic picks from the last KP by LES.24's rule (never-asked first, then oldest shown, seeded among those allowed), not uniformly from the bank; PLACE.13, LES.26, CONT.12 updated, G-PLACE.7 extended (sources silent on repeat diagnostics; book p. 313, 464, 445-446, jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures); I5.45 filed (diagnostic question picker)
