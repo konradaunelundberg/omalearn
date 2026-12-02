@@ -1,0 +1,175 @@
+# Clean-room state: archive
+
+Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read only when you need the history.
+
+## Archived 2026-12-02 01:56
+
+### A1 Fidelity audit (owner priority, `cleanroom/factory.md`; before the queue)
+
+- [x] **A1.facts** (S, after the remaining areas) Timed rapid-fire math-facts practice (found by the
+  quizzes audit: podcast 7-1, jm post on math-facts practice) is sourced but specced nowhere: spec it
+  (area file, statements, gaps in decisions.md) and file its I task. Inputs from the remediation
+  audit: the FAQ's automaticity paragraph (after its layering answer) plans automaticity
+  interventions with flashcard-style practice for learners who recalculate facts instead of
+  retrieving them; CONT.34 still says "no timed fact drills" and must be reconciled.
+- [x] **A1.skip** (S) Found by A1.facts: CONT.34 still leaves out the "I already know this" choice as
+  planned, but the sources give it a rule (a couple of questions from the topic's last KP; credit
+  if both are right). Re-check it against the Fidelity rules and spec it if sourced (statements,
+  gaps in decisions.md), then file its I task. Also re-check CONT.34's coding questions the same way.
+
+### R1 Review (recurring job, 2026-12-02)
+
+- [x] **R1.1** (I) One W-reach helper in `graph.h` for `flow.cpp reached()` and `speed.cpp
+  receivers()` (FIRE.2-3, FIRE.16, SPEED.9-10), one `DUE_MEMORY` in `schedule.h` (REP.10), and
+  shared method test fixtures for `method_flow_tests.cpp` and `method_speed_tests.cpp`; `bin/golden`
+  writes atomically. No value changes. Before I5.10-I5.13 make further copies.
+- [x] **R1.2** (orchestrator) I5.10 and I5.39 both claimed supplemental replay and PLACE.31-38:
+  I5.10 now covers the first-diagnostic rules only.
+
+### Phase 1: Sources
+
+- [x] **S1.1** Index the book: chapter and section titles with page ranges into `cleanroom/sources.md`.
+- [x] **S1.2** Run `tools/cleanroom/justinmath.py list`; pick every post about the method,
+  learning science behind it, or Math Academy's system; list them in `cleanroom/sources.md`
+  with a one-line summary each; fetch them.
+- [x] **S1.3** Map sources to areas: for each area, which book sections and posts cover it.
+
+### Phase 2: Notes (one task per area, any order)
+
+- [x] **S2.graph** · [x] **S2.lessons** · [x] **S2.repetition** · [x] **S2.fire** ·
+  [x] **S2.selection** · [x] **S2.reviews** · [x] **S2.quizzes** · [x] **S2.placement** ·
+  [x] **S2.speed** · [x] **S2.remediation** · [x] **S2.xp** · [x] **S2.content**
+
+### Phase 3: Method spec (one per area, after its notes)
+
+- [x] **S3.graph** · [x] **S3.lessons** · [x] **S3.repetition** · [x] **S3.fire** ·
+  [x] **S3.selection** · [x] **S3.reviews** · [x] **S3.quizzes** · [x] **S3.placement** ·
+  [x] **S3.speed** · [x] **S3.remediation** · [x] **S3.xp** · [x] **S3.content**
+- [x] **S3.cross** Read all areas together: consistent terms (`spec/method/glossary.md`), no
+  contradictions, every gap in `spec/method/decisions.md`. Carry-overs: G-LES.5 vs content's
+  pool-picking gap; GRAPH.23 needs fire to define derived weights; GRAPH gap 8 (conditionally
+  placed = learned) vs placement; GRAPH gap 12 (core flag) only if selection uses it; REP.18's
+  speed default 1 has no gap row; implicit credit off below speed 1 must land in fire or speed;
+  REP.5 placement start state; LES.19 "further progress" for remediation; REP.22 failed review
+  stays due: answered (G-SEL.3, G-REV.5, 1 day), check remediation's retry delay matches;
+  sources.md says lessons interleave (book: blocked). From S3.fire/selection/reviews: tiny credit
+  on an exactly-due topic knocks it out (FIRE.25 + REP.10) vs book p. 413; implicit penalties
+  via REP.20 may be harsh; quiz events send flow (G-FIRE.5) and one remedial review per missed
+  topic (REV.27): quizzes should cite, not restate; REV.25 vs remediation; placement must say
+  how a failed review removes conditional credit (REV.26) and that floor topics have no schedule
+  (G-FIRE.6); G-REV.4 may reuse lesson questions (book: never) vs content pool gap and G-LES.5;
+  selection uses the core flag (SEL.17, keep G-GRAPH.12); SEL.19 review counter counts remedial
+  and post-quiz reviews; tier-vs-knockout order in SEL.17; menu state (previous menu, reviews
+  since last lesson) must enter the record format. From S3.quizzes/placement/speed: REV.27's
+  "several misses per topic" cannot happen with one quiz question per topic (QUIZ.13), reword its
+  test; quiz trigger (100 XP, G-QUIZ.1) and quiz-only menu after 30 XP (QUIZ.8) need xp amounts
+  and must fit SEL.4/SEL.22; one wrong quiz answer = raw credit -1 (REP.14 q=0) plus a remedial
+  review, may be harsh; do quiz retakes count as assessment answers for speed (QUIZ.34, SPEED.6);
+  speed 1 sits at 80% accuracy so FIRE.18's block flips often, and a failed task's own answers
+  lower the speed that scales its penalty (G-SPEED.10); placed topics end with reps near 1 so a
+  review backlog lands 1 day after the diagnostic; a failed lesson KP strips conditional credit
+  from its key prerequisites at the first failure (PLACE.28) vs remediation's second-failure
+  reviews; REV.24 vs PLACE.30 must read consistently; PLACE.19 uses FIRE.6 weights for evidence
+  (a different mechanism from flow, glossary); selection must rank the diagnostic task (PLACE.5);
+  record format must hold placed/conditional marks, all diagnostic answers and a paused
+  diagnostic; whether diagnostic questions count as already answered (REV.6, G-LES.5); glossary
+  terms: accuracy record, assessment answer, practice answer.
+  From S3.remediation/xp/content: SEL.5 must exclude a topic whose returned or remedial lesson
+  remediation already offers (REM.7, G-REM.2, outside SEL.4's places); REP.5 "first" lesson pass
+  vs REM.19 re-creating a schedule after lost credit; SEL.19 counter reset by returned/remedial
+  lessons; QUIZ.6/QUIZ.8 should cite XP.23 (positive awards only), say whether retakes and the
+  diagnostic's XP (XP.8) move the quiz counters; XP.27 progress set by the diagnostic vs book
+  "rises only on lessons"; G-XP.11 learner-editable daily goal vs the project's no-settings rule;
+  multistep tasks (CONT.30) have no owner area (serve, pass) or should be dropped; CONT.12 seeded
+  random pick on top of LES.10/24, REV.6-7; diagnostic questions now drawn from the last KP's
+  bank (G-CONT.10) and REV.6/LES.24 "already answered"; small banks (G-CONT.4) make G-REV.4 reuse
+  likelier; record format must hold XP award, band, answer times, penalty counters, daily goal;
+  glossary: waiting lesson, failed KP, plateau, returned lesson, remedial lesson, base XP, band.
+  spec/lesson-style.md contradicts the method (2.1 KP cap 4 vs 5, 2.6 >= 6 items vs 10, 3.5 no
+  intro images vs CONT.9, 5.2 first-two-items pair vs adaptive picking): fix it in I4.1/I6.
+
+### Phase 4: Gap analysis (I)
+
+- [x] **I4.1** Compare `core/` with `spec/method/` area by area. For each area: keep, change or
+  rewrite, with the statement ids involved. Add the resulting Phase 5 tasks below, smallest
+  safe order first. Also list what in `spec/` contracts (course format, record format, screens)
+  must change.
+
+### Phase 5: Implementation (I; filled in by I4.1)
+
+- [x] **I5.1** Fix `spec/lesson-style.md` to match the method: 2.1 (GRAPH.6), 2.6 (LES.4,
+  CONT.13), 3.5 (CONT.9), 5.2 (LES.11-13, CONT.12, REV.5, QUIZ.15), and add a last-KP note
+  (CONT.29). This is text only. Also align any `[checked]` rule in `core/src/course/validate.cpp`
+  that enforces the old numbers, which today means none beyond the items minimum of 3.
+- [x] **I5.2** Graph validation and course format 2 (GRAPH.16, GRAPH.29, GRAPH.31-35;
+  format-1 rules in gap-analysis "Contract changes"). Pack topics outside the course
+  (foundations, floor), modules, explicit weights without the 0.3 default in format 2, and
+  format-1 warnings. Files: `spec/course-format.md`, `core/src/course/validate.cpp`,
+  `core/src/course/pack.cpp`, `core/src/model/graph.cpp`, `core/include/omalearn/graph.h`,
+  `tests/core/course_tests.cpp`. Old packs build and load unchanged.
+- [x] **I5.3** Graph queries for the new engine (GRAPH.10-13, GRAPH.19, GRAPH.32 leaves,
+  GRAPH.34 foundations), and effective weights W by FIRE.6-8: explicit weights take
+  precedence and there is no cutoff. Add these as new functions, keeping the old closure until
+  I5.19. Files: `core/src/model/graph.cpp`, `graph.h`, new tests `tests/core/method_graph_tests.cpp`.
+- [x] **I5.4** Content formats (CONT.22, CONT.24-27, CONT.13, CONT.31 as format-2 errors):
+  single-answer choice, exact numeric value, an `expression` kind checked at sample points,
+  `stepped` items, and selfrated and multi-answer items marked unserved. Files:
+  `core/src/runtime/check.cpp`, `core/src/course/validate.cpp`, `spec/course-format.md`, tests.
+  Depends on Q2 for the format-1 behaviour.
+- [x] **I5.5** Repetition model (REP.4-26, PLACE.22 start state): a pure `schedule` module
+  (interval, memory, due, apply event with q, speed and decay). Files: new
+  `core/include/omalearn/schedule.h`, `core/src/model/schedule.cpp`, tests.
+  A1 audit: the early discount applies to fails too (REP.15-16); repetition events also come from
+  multistep answers (REP.13); a profile progress value per topic, `(reps-1)/4` clamped 0..1,
+  mastery floor = 1 (REP.27).
+- [x] **I5.6** Speed (SPEED.1-22, SPEED.27): accuracy records, propagation by W, the neighbourhood
+  prior, and speed. A1 audit: speed = odds ratio within 0.5..2 (SPEED.14, SPEED.16), the topic
+  difficulty slowdown (SPEED.15, 1 without a figure), the learner's overall accuracy as the prior
+  fallback (SPEED.13, SPEED.27); difficulty figure and efficiency display are I5.40. Pure. Files: new `core/include/omalearn/speed.h`,
+  `core/src/model/speed.cpp`, tests. Depends on I5.3.
+- [x] **I5.7** Flow (FIRE.1-28): one function that applies a source event and its implicit
+  credit or penalty through W, with the FIRE.18 block and knock-outs (FIRE.25: only W = 1 knocks
+  out a due topic; FIRE.28: partial credit on a due topic caps memory at 0.5, REP.20); every REP.13
+  event sends flow, including multistep and retake answers (FIRE.10, A1 audit). Files: new
+  `core/include/omalearn/flow.h`, `core/src/model/flow.cpp`, tests. Depends on I5.3, I5.5
+  and I5.6.
+- [x] **I5.8** Task run rules: the lesson KP and attempt machine (LES.11-19, reach, q), the
+  review machine (REV.13-19), and the question picker over one shared history (LES.10,
+  LES.24, LES.26, REV.6-8, QUIZ.15, PLACE.13, CONT.12, CONT.25). These are new functions
+  beside `mastery.h`. Files: `core/include/omalearn/mastery.h` (new section) or a new
+  `tasks.h`, `core/src/model/`, tests.
+- [x] **I5.9** XP (XP.3-33): nominal XP, bands, rushed and blown-off tasks, penalty runs and
+  the ramp, the positive-award clock, pace, completion and progress. A1 audit additions: the
+  daily goal as a setting (XP.24: whole number from 1, 40 until set, change holds at once,
+  invalid values refused), and the weekly leagues (XP.29-33: opt-out, tiers from 1, week XP
+  net of penalties over Monday-Sunday local days, settlement of a league from its members'
+  week XP with top/bottom quarter rounded up). Local days are given as an offset argument.
+  Pure. Files: new `core/include/omalearn/xp.h`, `core/src/model/xp.cpp`, tests.
+
+### Log
+
+- 2026-12-01 Set up the clean-room process. Prior work committed in be87988 and frozen.
+- 2026-12-01 S1.1 book indexed (chapters and sections with page ranges; page-marker note) in sources.md.
+- 2026-12-01 S1.2 188 justinmath.com posts fetched and listed with areas. Key: jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures, jm:the-math-academy-way-faq, jm:how-math-academy-creates-its-knowledge-graph. 17 posts are book-draft chapters: cite the book first. Thin on placement, selection, reviews. Factory set up (bin/factory, cleanroom/factory.md).
+- 2026-12-01 S1.3 sources mapped to the 12 areas in sources.md ("Sources by area", primaries marked). Thin: lessons pass rule, reviews content, selection algorithm, quiz numbers, placement stopping, speed estimate, XP thresholds. The FAQ post (2026-10) supersedes book pp. 397-468.
+- 2026-12-01 S2.graph S2.lessons S2.repetition notes written (git-ignored). Lessons: pass rule is 2 correct within at most 5 questions per knowledge point (jm:math-academy-podcast-4-part-2, FAQ post); retry after a delay; remediation after a second failure with no progress. Repetition: update formula only in the 2023 post (book p. 374 blank in the text copy); interval(repNum), due threshold, rawDelta size and initial state are gaps. Graph: weight combination from knowledge-point links and the explicit-weight distance are gaps. To fix in S3.cross: sources.md summary of book pp. 278-280 says lessons interleave, but the book says they are blocked; sources.md dates the book 2024 but the title page says updated 2026-08-13.
+- 2026-12-01 S2.fire S2.selection S2.reviews notes written (git-ignored); sources.md area mappings corrected (fire, selection, reviews). Fire: credit down on pass, penalty up on fail, many layers, scaled by weight; learning speed below 1 turns off incoming credit (book pp. 263-264); gaps: weight combination along/across paths, penalty size, early-credit discount shape, per-task vs per-answer flow. Selection: compression order (cover due reviews, fend off upcoming, climb evenly), a lesson at least ~25% of the time and forced every ~3 reviews; no scoring algorithm, horizon or thresholds given. Reviews: 3-5 questions (~4), adaptive, from the lesson bank, mixed knowledge points, answer order matters (book pp. 413-414); gaps: exact pass and early-stop rule, retry after failed review.
+- 2026-12-01 S2.quizzes S2.placement S2.speed notes written (git-ignored); sources.md mappings for the three areas corrected. Quizzes: all learned topics, one per question, timed, closed book, no hints, unanswered = wrong, aim ~80-85%, each miss triggers a review, low score earns a retake; gaps: trigger, length, time limit, topic choice, retake threshold, schedule effect. Placement: 20-60 questions, per-topic +/- balance (right raises topic and prerequisites, wrong lowers topic and post-requisites), positive balance becomes repetitions, ask where least sure (FAQ post); gaps: question choice formula, stopping rule, propagation amounts. Speed: per-topic ratio of learner ability (recency-weighted accuracy spread through the graph; quiz and non-quiz averaged) to topic difficulty, scales credit, below 1 no implicit credit, timing never used; gaps: accuracy-to-speed formula, recency weights, bounds; topic difficulty needs many learners, default neutral.
+- 2026-12-01 S2.remediation S2.xp S2.content notes written (git-ignored); sources.md area lists extended for all three. Remediation: failed lesson pauses that path, retry ~1 day later with new questions (targets 95% first try, 99% within two); second failure with no progress brings remedial reviews on the key prerequisites of the stuck knowledge point, a failed remedial review brings that prerequisite's lesson; credit removed slowly when evidence is strong, fast for barely-credited placement topics; never lower the bar (no hints, no re-explanation); gaps: retry delay, third+ failures, KP with no key prerequisites, repeated failed reviews, quiz retake threshold. XP: 1 XP ~ 1 focused minute, fixed per task, six award levels (bonus to negative), penalties only for a pattern of rushing/guessing with a newcomer ramp (later podcast), pace = XP per weekday (baseline 40), progress counts lessons not XP; gaps: XP per task type, award thresholds, rushing detection, default daily goal, pace window. Content: lesson = intro + usually 3-4 KPs of rising difficulty, each a worked example and 2-5 adaptive questions from a pool of 10+ with full solutions (reviews draw from the same pool), 1-2 minute problems, solution shown after every answer, formats multiple choice / free response / dynamic select; gaps: pool size and picking, dynamic-select scoring, format choice, free-response equivalence; several spec/lesson-style.md rules (>=6 items, 5 options) are not in the sources. Phase 2 complete.
+- 2026-12-01 S3.graph S3.lessons S3.repetition specs written (GRAPH.1-36, LES.1-25, REP.1-26; 31 gap rows in decisions.md). Lessons: KP passes at 2nd correct, fails at 4th wrong, any KP fail fails the lesson, no partial credit. Repetition: reps/memory/last per topic, interval ladder 1/7/14/30/60 days then doubling, due at memory <= 0.5. Departures worth the owner's skim: G-REP.7 (early-pass discount applies to passes only, the source discounts both), G-REP.2 (ladder from an informal reply), G-GRAPH.1 (key prerequisites must be ancestors), G-LES.7 (resume unfinished attempt). Cross-area doubts added to S3.cross.
+- 2026-12-01 S3.fire S3.selection S3.reviews specs written (FIRE.1-27, SEL.1-25, REV.1-27; 29 gap rows, 60 total). Fire: derived weight = explicit pair weight else strongest path product (G-FIRE.1), implicit raw credit = W x source raw credit, speed < 1 blocks incoming credit only, flow never creates a schedule. Selection: menu of up to 3 lessons and 3 reviews, greedy cover of due topics by knock-out, lesson forced after 3 reviews during a backlog, 24 h prerequisite throttle and 24 h wait after a failed review. Reviews: 3-5 questions, pass = 3 correct with the last two correct, stop when settled, q = fraction right. Owner skim: G-FIRE.1, G-SEL.1, G-SEL.6, G-REV.1. Doubts added to S3.cross.
+- 2026-12-01 S3.quizzes S3.placement S3.speed specs written (QUIZ.1-36, PLACE.1-34, SPEED.1-25; 43 gap rows, 103 total). Quizzes: due after 100 XP outside quizzes with >= 5 eligible topics, 10 questions one per topic, one clock at 90 s/question calibrated 60-120 s toward 80-85%, pass 0.8 else one retake; each answer is a repetition event. Placement: minimal-cover pool, ask the least-settled topic, stop when nothing can inform a topic at 0, balance >= 1 placed, (0,1) conditional, reps = balance; conditional credit lost on any failure at or above it, firm at first passed review or right quiz answer. Speed: per topic, max(0.5, accuracy/0.8), accuracy = mean of quiz and practice running averages spread by W, default 1, difficulty neutral. Owner skim: G-QUIZ.1, G-QUIZ.5, G-PLACE.4-6, G-PLACE.9, G-SPEED.1, G-SPEED.7. Doubts added to S3.cross.
+- 2026-12-01 S3.remediation S3.xp S3.content specs written (REM.1-28, XP.1-28, CONT.1-34; 34 gap rows, 137 total). Remediation: failed lesson waits 24 h, plateau = reach not above the previous attempt, then remedial reviews on scheduled key prerequisites; failed remedial review strips that topic's credit and brings its lesson back; no attempt cap. XP: lesson 4/KP, review 4, quiz 1.5/question, diagnostic 1/question; bands 1.5/1/0.75/0.25/0 from pass and wrong count; rushed = wrong under 15 s, 3 in a failed task = penalty -10 then -20 with newcomer ramp; goal 40/day. Content: banks >= 10 (warning below), seeded random pick, one solution per question, stepped questions = one answer, free response by value or sample points. Phase 3 area specs complete. Owner skim: G-REM.6, G-REM.7, G-XP.1, G-XP.4, G-XP.6, G-XP.11, G-CONT.8, G-CONT.9. Doubts added to S3.cross.
+- 2026-12-01 S3.cross spec made consistent: spec/method/glossary.md added (placement "reach" renamed "span"); all carry-over doubts resolved in place (new LES.26 shared question history, SEL.26 menu slots for diagnostic/quiz/remedial tasks, CONT.35 no multistep tasks; G-REV.8 retired; new gaps G-LES.9, G-SEL.12, G-CONT.12); all waits 24 h; "Contract needs" list for record/course format and spec/lesson-style.md fixes in spec/method/README.md (for I4.1). Owner skim items under Owner. Doubts for I: FIRE.18 flips often at speed ~1, post-diagnostic review backlog, LES.26 needs record support.
+- 2026-12-01 I4.1 gap analysis in cleanroom/gap-analysis.md (5999d1f): graph, lessons, content change; repetition, fire, selection, reviews, quizzes, placement, speed (new), remediation, xp rewrite; runtime shell keeps. Contract changes: course format 2, record version 2 (v1 replays), screens version 2, lesson-style fixes. 20 Phase 5 tasks (I5.1-I5.20: new pure modules beside the old, then one reducer, switch-over, removal, simulation). Q1 (one profile per course vs shared graph) and Q2 (format-1 packs: warnings vs errors, unserved items) filed for the spec agent.
+- 2026-12-01 Q1 Q2 answered. Q1: one profile per graph, separate graphs share no state and never credit each other; "earlier courses" = earlier courses of the same graph; an unstudied graph keeps its schedules and offers nothing (REP.7, GRAPH.2, FIRE.17, SEL.8, QUIZ.10, glossary; G-REP.11). Plan I5.2-I5.20 stands. Q2: format-1 packs load with warnings (CONT.36-40): missing example/solution tolerated, selfrated and multi-answer items never served, no key prerequisites = no remedial reviews (REM.15 waits on time and readiness), misconception notes dropped; a KP with nothing servable still fails (G-CONT.13-16). Doubts for I: check whether any real format-1 pack has a KP with only selfrated/multi-answer items (would stop loading); one-course packs leave GRAPH.33's mastery floor without lower-course topics.
+- 2026-12-01 I5.1 spec/lesson-style.md matches the method (2-5 KPs, >= 10 items, diagrams allowed, KP bank served at random to lessons/reviews/quizzes, new 5.8 last-KP items work as diagnostic questions); validate.cpp style warnings moved to 2-5 KPs and 10 items, with a limits test. The agent's edit to courses/math-6-en was reverted (no course production); the warning is noted for the owner. spec/method/README.md marks the lesson-style contradictions resolved.
+- 2026-12-01 I5.2 course format 2 and graph validation (f23e6aa): format 2 lists only course topics (others are floor or foundations), modules required, no weight = no explicit weight; new weight-reversed check (GRAPH.29) and validateCourse (GRAPH.16, 31, 33, 35), errors in format 2, warnings in format 1 (CONT.36, CONT.39). Goldens unchanged. Q3 filed (modules for topics outside the course).
+- 2026-12-01 Q3 answered: modules partition the whole graph; course topics must name one, outside topics (foundations) may, none = a module of its own with no mates (GRAPH.32, G-GRAPH.11 amended, PLACE.18, SPEED.13, glossary; course-format.md module row says so). I5.2 code already matches. Open doubt: a topic shared by two courses of one graph has one module, not one per course.
+- 2026-12-01 I5.3 graph queries and effective weights (a85e373): learnedTopics (GRAPH.12, 33), isReady, knowledgeFrontier, topicDistance, topicKeyPrerequisites, moduleOf/isLeaf (GRAPH.32, Q3), courseFoundations (GRAPH.34), effectiveWeights W with explicit weights pinned and no cutoff (FIRE.6-8); 10 tests in tests/core/method_graph_tests.cpp on real format-2 packs; old closure untouched, goldens unchanged. Doubts filed as Q4 (GRAPH.13 direction) and Q5 (module name scope); frontier restriction to course scope left to selection (I5.13).
+- 2026-12-01 Q4 Q5 answered: distance exists only between a topic and its ancestor, along directed prerequisite links, none for siblings (GRAPH.13, G-GRAPH.7, PLACE.9 "however far away"); module names are graph-wide, a shared topic has one module (GRAPH.32, G-GRAPH.11, course-format.md module row). I5.3 code already matches; no code change.
+- 2026-12-01 I5.4 content formats (991a3c3): single-answer choice, exact numbers (fractions), new `expression` (12 sample points, optional forms) and `stepped` kinds, `served()`; format-2 errors for CONT.31/24/21/26/27, format-1 warnings (CONT.37-40); misconception notes no longer shown or recorded (CONT.40, may be revisited by A1); goldens unchanged. Q6-Q10 filed; A1 tracker added from the owner's factory.md.
+- 2026-12-01 A1 audit xp (committed separately, recovered from an interrupted job): daily goal setting (XP.24), weekly leagues XP.29-33 restored, G-XP.7/9/10/13 kept with sourced reasons; I5.9 widened, I5.30 filed.
+- 2026-12-01 A1 audit content: multisteps restored (CONT.30/35/43-47, G-CONT.12/18-20), wrong-answer notes (CONT.41, G-CONT.5/16), select questions (CONT.42, G-CONT.17), fixed option order per question (CONT.25, G-CONT.7), typed short answers (CONT.26), format-1 tolerance (CONT.48); SPEED.7, PLACE.28/30 touched; other G-CONT rows kept with reasons. I5.31, I5.32 filed; Q11 filed. Doubts: multistep 80% pass and 1.5 XP/question borrowed from quizzes; next multistep can be due at once after a long-waiting one; I5.31 must reconcile `text` caseSensitive/normalize with CONT.26 (see Q7, Q8).
+- 2026-12-01 A1 audit graph: restored course sequences and promotion (GRAPH.37-38; FAQ, book pp. 409/451, podcast 4-1), holistic mode (GRAPH.39-40; book p. 457, FAQ) with PLACE.31 widened, core marks closed over all ancestors plus a balance warning (GRAPH.35, GRAPH.41, GRAPH.30); G-GRAPH.12 changed, G-GRAPH.14-16 added, G-GRAPH.1-11/13 kept with sourced reasons; glossary and README contract needs updated. I5.33, I5.34 filed. Test-prep mode (G-SEL.11) left for the selection audit; GRAPH.37 only refers to it.
+- 2026-12-01 Q6-Q11 answered: Q6 staging kept, I5.16 stops format-1 selfrated/multi-answer; Q7 `text` kind allowed in format 2, case/punctuation ignored only where the author asks (CONT.26, CONT.48); Q8 required form = spacing and sign spelling only, explicit or implied multiplication equal; Q9 format 1 keeps `shuffle: false`; Q10 interim only, I5.17 ends it; Q11 reversed under the fidelity rule: required multisteps restored (CONT.49-52, G-CONT.21-24, XP.26-27, GRAPH.37), I5.32 widened.
