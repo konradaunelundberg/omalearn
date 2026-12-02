@@ -25,6 +25,10 @@ area file, and every gap has one decisions row. Not yet named in `tests/` or `co
 ids, which is the queue still to build (SEL, REM, QUIZ, PLACE, FACT almost wholly). Q items and
 A1 still come first; these go before the next I5 task they name, otherwise in this order.
 
+- [ ] **R1.flaky** Desktop test `steppedQuestionAndReference` fails about one run in three or four
+  ("no stepped question was asked", 60 s; seen in jobs 104 and 108): find the nondeterminism
+  (clock skew or selection order) and make it deterministic, so `bin/ci` is a reliable gate.
+
 
 ## Areas
 
@@ -58,7 +62,7 @@ modules beside the old ones, with no runtime change, so goldens stay put. I5.14 
 switch the record, the runtime and the front ends over to them. I5.19 removes the old models,
 and I5.20 is the simulation.
 
-- [ ] **I5.39c** Clean slate (A1 audit, R1.6; PLACE.38, G-PLACE.20): learner input; wipes every
+- [x] **I5.39c** Clean slate (A1 audit, R1.6; PLACE.38, G-PLACE.20): learner input; wipes every
   topic state of the course's graph plus per-topic remediation state, unfinished tasks there and
   stored diagnostic answers; XP, question history and flags kept; then a first diagnostic. Record:
   clean-slate time per graph. Screen to ask for a clean slate, with a confirmation; both i18n
@@ -1100,6 +1104,15 @@ by changing the spec and ticking the question.
   sentence and test line rewritten (refresher: T at reps 1 answered wrong loses its credit; a
   supplemental one changes no learned topic). Code: test only (I5.55; supplemental half with
   I5.39d).
+- [ ] Q83 (from I5.39c) PLACE.38, SPEED.6: are per-topic speed records part of the "topic state" a
+  clean slate wipes? Built: kept, since SPEED.12 says they change only through SPEED.8.
+- [ ] Q84 (from I5.39c) PLACE.38: do "unfinished tasks" include quizzes, exams, practice tests and
+  retakes that are due but not begun? Built: only begun tasks are dropped; waiting ones are left to
+  their own rules (e.g. QUIZ.52).
+- [ ] Q85 (from I5.39c) PLACE.38, GRAPH.33: do mastery-floor topics stay learned after a clean slate,
+  given that every topic of the graph becomes unlearned? Built: the floor rule still applies.
+- [ ] Q86 (from I5.39c) PLACE.38: may a clean slate be asked while a review of another graph is
+  open? Built: refused with "Finish the open task first." (the course's own open task is dropped).
 
 ## Owner
 
@@ -1177,3 +1190,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-02 job 105: Q80 (spec): answered the I5.39a question as built: a re-assessment with no fresh question re-asks the one asked longest ago, even the same one, never skipped (PLACE.35 via PLACE.13; slip is the named risk and no answer was shown, PLACE.2; same reuse as G-PLACE.7, G-LES.5, G-REV.4). PLACE.35 sentence and test line, G-PLACE.18 text and row. Code: test only, added to I5.55 (c).
 - 2026-12-02 job 106: I5.39b (I, 6165cae): refresher diagnostic on learner input (`set {refresher: true}`, refused before enrolling, with a task open, or while a diagnostic is owed/open), waits on the menu as the first task, holds back no lesson; scope includes learned topics, floor excluded (PLACE.36); at the end v = (reps + balance)/2 places (v >= 1), places conditionally (0 < v < 1) or removes credit (v <= 0), replacing schedule and mark, no flow (PLACE.37, G-PLACE.19). CLI `refresher`, desktop and web button, both i18n, screens.md and record-format.md. Goldens unchanged; bin/ci, web tests, check green. Q81 (reps before vs at end) and Q82 (PLACE.26 test line vs refresher) filed.
 - 2026-12-02 job 107: Q81-Q82 (spec, 8685d13): both as built. Q81: PLACE.37's r is the topic's reps as the refresher ends, so pause work counts (G-PLACE.19). Q82: PLACE.26's test line was stale after the A1 reversal of G-PLACE.2; rewritten so a refresher can lower learned topics, a supplemental still cannot. Tests go to I5.55 (widened to Q77-Q82).
+- 2026-12-02 job 108: I5.39c (I, 834515b): clean slate (PLACE.38, G-PLACE.20): `set {cleanSlate:true}` wipes the course graph's topic states, schedules, remediation state, begun tasks, diagnostic answers; XP, question history, flags and other graphs kept; clean-slate time recorded per graph (`clean-slate` record event, old records load); first diagnostic owed again (PLACE.5). Confirm step in CLI, desktop and web, nb strings. Goldens unchanged; bin/ci green (pre-existing flaky desktop test failed once, R1.flaky filed), web tests, check green. Q83-Q86 filed.
