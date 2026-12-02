@@ -507,9 +507,9 @@ missed timed question; nothing in the sources forces, passes or retakes a practi
   switching the final exam off during a review period brings back lessons and promotion; switching it
   on for a complete course starts a review period.
 - QUIZ.47: a course with no practice-test mark never offers a practice test.
-- QUIZ.48: in a marked course, 499 XP of lessons, reviews and quizzes since enrolment give no practice
-  test, 500 give one; XP from that practice test does not count toward the next 500; the menu with a
-  practice test waiting still offers other tasks after 100 XP.
+- QUIZ.48: in a marked course, 499 XP from any tasks other than practice tests (lessons, reviews,
+  quizzes, multisteps, fact drills) since enrolment give no practice test, 500 give one; XP from
+  that practice test does not count toward the next 500; the menu with a practice test waiting still offers other tasks after 100 XP.
 - QUIZ.49: a mark of 44 questions in 70 minutes with 60 eligible topics in the course and its lower
   courses gives 44 questions over as many modules as possible; with 22 eligible topics it gives 22
   questions in 35 minutes; a topic of a course outside the sequence is never on it.

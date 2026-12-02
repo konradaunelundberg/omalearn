@@ -144,8 +144,8 @@ as `quizzes` defines (QUIZ.26–QUIZ.30, REV.27). Such reviews are not created b
 never brings a lesson (REV.24) unless the topic is conditionally placed (REM.21). [book p. 293;
 book p. 300; book p. 404; jm:the-math-academy-way-faq]
 
-**REM.24** Penalties to other topics follow `fire`: failed review and quiz events send penalties to
-the topics that encompass the failed one (FIRE.3); a failed lesson attempt sends none (FIRE.11,
+**REM.24** Penalties to other topics follow `fire`: failed events of graded tasks (reviews, assessment and
+multistep answers) send penalties to the topics that encompass the failed one (FIRE.3); a failed lesson attempt sends none (FIRE.11,
 LES.20). [book p. 364; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures]
 
 ### Preventative and foundational remediation
@@ -322,7 +322,7 @@ the lesson (CONT.33). (listed in decisions.md)
 - REM.23: given a quiz missing a question on A (learned by lesson), when A's remedial review fails,
   then A keeps its credit and its lesson is not offered.
 - REM.24: given w(A, B) = 1, when B's lesson attempt fails, then A is unchanged; when a review on B
-  fails, then A receives a penalty.
+  fails, or a course-exam or multistep answer on B is wrong, then A receives a penalty.
 - REM.25: given topic N whose only neighbourhood accuracy record is 0.6, when N's lesson is first
   passed, then N's speed is below 1 and N refuses implicit credit.
 - REM.26: given a course topic C needing no missing foundation and a foundation topic F on the

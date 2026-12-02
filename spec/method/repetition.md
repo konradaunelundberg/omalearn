@@ -4,10 +4,10 @@
 
 The per-topic spaced-repetition model: what a learner's schedule on one topic holds, how one
 repetition event changes it, how long the next wait is, and when the topic is due. Where credit
-comes from (lesson, review, quiz, or implicitly through the graph) is decided by other areas; this
+comes from (a graded task, or implicitly through the graph) is decided by other areas; this
 area only says what the schedule does with an event once it arrives. Implicit credit flowing
 through encompassings is the `fire` area; the learning speed is the `speed` area; the pass/fail
-decision and quality of a review, quiz or lesson are the `reviews`, `quizzes` and `lessons`
+decision and quality of each graded task are the `lessons`, `reviews`, `quizzes` and `content`
 areas; choosing which due topic to review is `selection`.
 
 Every term is defined once, in `glossary.md`.

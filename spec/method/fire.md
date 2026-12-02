@@ -61,7 +61,8 @@ early fail (REP.16). [book p. 365, 373; gap: G-FIRE.2]
 **FIRE.10** Every explicit repetition event of REP.13 sends flow: a passed lesson (its first event,
 REP.6), a review (remedial ones included), each quiz or retake answer and each answer in another assessment (QUIZ.31, QUIZ.51),
 and each multistep
-answer (CONT.45). Lessons send credit even though they are blocked practice of a new topic, and
+answer (CONT.45). So every graded task is a source of flow, a failed lesson attempt aside
+(FIRE.11). Lessons send credit even though they are blocked practice of a new topic, and
 learning a new topic can knock out due reviews of the topics it fully encompasses (FIRE.25).
 [book p. 77, 278, 328, 384, 405, 421; jm:why-not-just-learn-from-a-textbook; jm:can-you-automate-a-math-teacher; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures; gap: G-FIRE.5]
 
@@ -193,8 +194,9 @@ not about the blocked topic. (A1 audit: kept.) (listed in decisions.md)
 **G-FIRE.5** Which events send flow and at what grain. Sources: the book (2026) says a completed
 learning task updates states through FIRe; an earlier reply (2024) pictures every answer as a
 fractional repetition; lessons and reviews are named, quizzes and multisteps are not. Default
-chosen: every explicit repetition event of REP.13 sends flow once (lesson pass, review, each quiz,
-retake or multistep answer, those areas giving one event per answer); a failed lesson sends
+chosen: every explicit repetition event of REP.13 sends flow once (lesson pass, review, each answer
+in an assessment of QUIZ.51 or a multistep, those areas giving one event per answer), so every
+graded task is a source; a failed lesson sends
 nothing; flow follows each event in order (FIRE.10 to FIRE.12, FIRE.24). Why: the later source
 speaks of the completed task, and per-answer events where an area gives them keep every answer
 flowing as the earlier reply says; one rule for all events at the grain the repetition model
@@ -249,8 +251,8 @@ days; "a perfect pass" has `q` 1.
   ≈ 0.414, and A is due at day 7. The same fail at day 14 (A's memory 0.5) costs the full −0.5:
   `reps` 2.5 and `memory` 0.
 - FIRE.10: given w(A, B) = 1, B scheduled (2, 1, 0), when A's lesson is passed perfectly at day 7,
-  then B gets `reps` 3; the same holds when the source is a review, a quiz or retake answer, or a
-  multistep answer on A.
+  then B gets `reps` 3; the same holds when the source is a review, an answer in any assessment
+  (quiz, retake, course exam or its retake, practice test) or a multistep answer on A.
 - FIRE.11: given w(A, B) = 1, B scheduled, when A's lesson attempt fails, then B is unchanged.
 - FIRE.12: a review on A with answers R, W, R, R passed (`q` 0.75) sends one implicit event to each
   receiver, with raw credit W · 0.75, not one event per answer.

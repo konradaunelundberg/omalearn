@@ -115,7 +115,9 @@ and a statement seem to differ, the statement rules.
 - **early discount**: the share of its raw credit an event, pass or fail, loses for coming before
   due (REP.15, REP.16, FIRE.23).
 - **decay**: the overdue factor applied to fails (REP.17).
-- **source event**: an explicit event from a lesson, review, quiz or retake answer (FIRE.10).
+- **source event**: an explicit repetition event (REP.13) from a graded task, which sends flow
+  (FIRE.10); a failed lesson attempt gives none (FIRE.11), and diagnostic and skip-check credit and
+  fact-drill events are never source events (PLACE.22, FACT.10).
 - **implicit event**: an event FIRe sends to another topic (FIRE.14, FIRE.21).
 - **receiver**: a topic getting an implicit event; needs a schedule and, for credit, speed at least 1
   (FIRE.15, FIRE.18).

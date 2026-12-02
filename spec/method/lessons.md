@@ -135,7 +135,8 @@ second attempt after the pause. These are checks on content and simulations, not
 enforces. [book p. 305; jm:the-math-academy-way-faq; jm:math-academy-podcast-4-part-2]
 
 **LES.26** A question counts as asked of a learner once it has been shown to them in any task:
-a lesson attempt, a review, a quiz (original or retake), a diagnostic or a skip check (PLACE.47). LES.10, LES.24, REV.6,
+a lesson attempt, a review, any assessment of QUIZ.51 (quiz, retake, course exam or its retake,
+practice test), a diagnostic or a skip check (PLACE.47). LES.10, LES.24, REV.6,
 REV.7, QUIZ.15, PLACE.13 and PLACE.41 all read this one history, so a question seen on the diagnostic is not served
 again in the lesson while its bank has others. [book p. 313; jm:the-math-academy-way-faq; gap: G-LES.9]
 

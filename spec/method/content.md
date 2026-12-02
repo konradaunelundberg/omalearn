@@ -622,7 +622,7 @@ PLACE.47; listed in decisions.md)
   separate diagnostic item is read from the pack.
 - CONT.30: given a multistep task of 10 questions, then it loads with its context, each question
   names a different topic, has its own solution and is graded right or wrong, and none of them is
-  ever drawn into a lesson, review or quiz.
+  ever drawn into any other task.
 - CONT.31: a pack with a KP that has no worked example fails to load, as does one with a multistep
   linking two questions to the same topic; a pack with a 4-question bank, a 6-KP lesson or a
   multistep of 5 questions loads with warnings.

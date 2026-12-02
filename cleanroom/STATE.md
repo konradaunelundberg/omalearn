@@ -27,7 +27,7 @@ A1 still come first; these go before the next I5 task they name, otherwise in th
   with `eventSource(TaskKind)` for flow, and `taskrun`/`xp` take the same answer struct
   `{correct, seconds}` (drop the `rights()` conversion in `method_xp_tests.cpp`). After I5.10 and
   Q15; no behaviour change.
-- [ ] **R1.9** (S) Task-kind lists written before QUIZ.51 and CONT.45-52: XP.9, XP.10, XP.14,
+- [x] **R1.9** (S) Task-kind lists written before QUIZ.51 and CONT.45-52: XP.9, XP.10, XP.14,
   XP.15, glossary "source event" (cites FIRE.10), `fire.md` summary, test texts at CONT (multistep
   XP) and QUIZ.48 still say "lesson, review or quiz". Name the full set once (glossary term) and
   use it there; diagnostics and fact drills stay outside runs (XP.15). Do with Q15, which it
@@ -377,6 +377,10 @@ and I5.20 is the simulation.
   unanswered at the time limit is never rushed; skip checks, diagnostics and fact drills neither
   extend nor end a penalty run; the pace span starts at the first finished task of any kind. Check
   the xp module against each, fix what differs, add the new XP.14/XP.15/XP.25 test lines as tests.
+  Also (R1.9): flow (FIRE.10) and REM.24 failed-event penalties fire for answers in every
+  assessment of QUIZ.51 (course exam and its retake, practice test), not only quizzes and retakes,
+  and their shown questions go into the LES.26 history; add the widened FIRE.10, REM.24 and
+  LES.26 test lines.
 - [ ] **I5.47** One speed state per task (Q19; SPEED.12, FIRE.22, G-SPEED.5): every speed a task's
   direct event and its flow read comes from the accuracies once the task's answers are counted;
   records created by those reads never feed each other's start. Snapshot the needed speeds before
@@ -607,3 +611,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-02 R1.6 (orchestrator, STATE.md only): split I5.16 into a (menu, lesson/review flows, XP, resume, goldens), b (diagnostic and quiz flows), c (CONT.38 serving, selfrate tests); I5.37 into a (gravity, pulled lessons), b (test-prep mode, early reviews), c (non-interference); I5.38 into a (course exams, review period), b (practice tests); I5.39 into a (kinds, re-assessment), b (refresher), c (clean slate), d (supplemental replay); I5.44 and I5.45 paired into one job; dependents repointed.
 - 2026-12-02 R1.7 (orchestrator, STATE.md and gap-analysis.md): record format 2 stays open for additive optional fields until I5.18 (I5.15 and gap-analysis say so); I5.14 tests go to a new `method_profile_tests.cpp`; I5.19 moves engine_tests' rng and graph cases into the method files and deletes it; each gap-analysis area lists the later I5 tasks that track it.
 - 2026-12-02 R1.8 (docs, 58f53f0): `docs/ARCHITECTURE.md` has an interim "Models" section: `schedule` (REP), `flow` (FIRE), `speed` (SPEED), `xp` (XP), `taskrun` (LES/REV) with their ids; `belief`, `calibration`, `ladder`, `credit`, `planner` and old parts of `mastery`/`learner`/`engine` marked removed in I5.19; I6.1 still rewrites it.
+- 2026-12-02 R1.9 (spec): "source event" defined as an explicit event from a graded task (not diagnostics, skip checks or fact drills); FIRE.10, G-FIRE.5, REP intro, REM.24, LES.26 and G-LES.9, and the CONT.30 and QUIZ.48 tests use the full set (any assessment, multisteps); no rule changes. Code check added to I5.46.
