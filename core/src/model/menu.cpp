@@ -261,45 +261,19 @@ Menu buildMenu(const MenuState &state, const std::vector<MenuTask> &added, bool 
 
     const std::vector<int> candidates = lessonCandidates(state, now);
     const auto isCandidate = [&](int t) { return std::find(candidates.begin(), candidates.end(), t) != candidates.end(); };
+    const auto onMenu = [&](int t) { return contains(menu.lessons, MenuTask{Offer::Lesson, 0, t}); };
 
-    // Knocked out by lessons on the menu (SEL.15) and by reviews on it (SEL.16); added tasks count (SEL.26).
-    Flags byLessons = b.none(), byReviews = b.none();
+    // SEL.14, SEL.26: added lessons and added reviews count as already knocking out their topics;
+    // reviews of this area do not (SEL.14).
+    Flags byLessons = b.none(), byAdded = b.none();
     for (const MenuTask &t : menu.added)
-        b.mark(isLessonOffer(t.offer) ? byLessons : byReviews, t, true);
-
+        b.mark(isLessonOffer(t.offer) ? byLessons : byAdded, t, true);
+    // SEL.15, SEL.26: the backlog is the due set minus what lessons on the menu and added reviews knock out.
+    const auto backlogWith = [&](const Flags &lessons) { return b.minus(b.minus(b.due, lessons), byAdded); };
     // SEL.18: a review stretch is a backlog with fewer than 3 reviews since the last lesson.
     const auto stretch = [&](const Flags &backlog) {
         return Builder::any(backlog) && state.reviewsSinceLesson < REVIEW_STRETCH;
     };
-
-    // SEL.22: kept lessons. Whether a stretch holds is judged with every still-valid kept lesson,
-    // since a lesson that knocks out nothing does not change the backlog.
-    {
-        Flags covered = byLessons;
-        for (const MenuTask &t : previous.lessons)
-            if (t.offer == Offer::Lesson && isCandidate(t.topic))
-                b.mark(covered, t, true);
-        const bool stretchNow = stretch(b.minus(b.due, covered));
-        for (const MenuTask &t : previous.lessons) {
-            if (int(menu.lessons.size()) >= MENU_LESSONS || t.offer != Offer::Lesson || !isCandidate(t.topic) ||
-                contains(menu.lessons, t))
-                continue;
-            if (stretchNow && b.knockOuts(t).empty())
-                continue; // G-SEL.8: a non-covering lesson steps aside during a review stretch
-            menu.lessons.push_back(t);
-            b.mark(byLessons, t, true);
-        }
-    }
-    // SEL.22: kept reviews, while they knock out a backlog topic not already covered.
-    for (const MenuTask &t : previous.reviews) {
-        if (int(menu.reviews.size()) >= MENU_REVIEWS || t.offer != Offer::Review || contains(menu.reviews, t) ||
-            t.graph < 0 || std::size_t(t.graph) >= state.graphs.size() || !isReviewCandidate(state, t.graph, t.topic, now))
-            continue;
-        if (b.countIn(t, b.minus(b.minus(b.due, byLessons), byReviews)) == 0)
-            continue; // SEL.22: withdrawn once its due topics are knocked out
-        menu.reviews.push_back(t);
-        b.mark(byReviews, t, true);
-    }
 
     // SEL.17: the ranking of a lesson candidate.
     std::vector<bool> inCourse(std::size_t(graph.size()), false);
@@ -320,13 +294,103 @@ Menu buildMenu(const MenuState &state, const std::vector<MenuTask> &added, bool 
     std::map<int, LessonRank> ranks;
     for (int t : candidates)
         ranks.emplace(t, rank(t));
-    const auto onMenu = [&](int t) {
-        return contains(menu.lessons, MenuTask{Offer::Lesson, 0, t});
+
+    // SEL.24: close to a lesson on the menu (any kind) or one passed less than 3 days ago.
+    const auto close = [&](int t) {
+        const TopicDef &def = graph.topics[std::size_t(t)];
+        const std::vector<int> mates = moduleOf(graph, t);
+        const auto related = [&](int u) {
+            if (u == t)
+                return false;
+            const TopicDef &other = graph.topics[std::size_t(u)];
+            const bool marked =
+                std::find(def.interferesWith.begin(), def.interferesWith.end(), other.id) != def.interferesWith.end() ||
+                std::find(other.interferesWith.begin(), other.interferesWith.end(), def.id) != other.interferesWith.end();
+            return marked || std::find(mates.begin(), mates.end(), u) != mates.end();
+        };
+        for (const auto *list : {&menu.added, &menu.lessons})
+            for (const MenuTask &m : *list)
+                if (isLessonOffer(m.offer) && m.graph == 0 && related(m.topic))
+                    return true;
+        for (int u = 0; u < graph.size(); u++) {
+            const std::optional<Day> passed = valueAt(state.lessonPassedAt, u);
+            if (passed && now - *passed < CLOSE_LESSON_DAYS && related(u))
+                return true;
+        }
+        return false;
+    };
+    // SEL.18, SEL.28: takes lessons from `pool` one at a time by SEL.17, close ones last (SEL.24),
+    // while lesson places remain; each one taken counts for the next.
+    const auto takeRanked = [&](const std::vector<int> &pool) {
+        while (int(menu.lessons.size()) < MENU_LESSONS) {
+            std::optional<int> best;
+            bool bestClose = false;
+            for (int t : pool) {
+                if (onMenu(t))
+                    continue;
+                const bool c = close(t);
+                if (!best || (bestClose && !c) || (c == bestClose && ranks.at(t) < ranks.at(*best))) {
+                    best = t;
+                    bestClose = c;
+                }
+            }
+            if (!best)
+                break;
+            menu.lessons.push_back({Offer::Lesson, 0, *best});
+            b.mark(byLessons, menu.lessons.back(), true);
+        }
     };
 
-    // SEL.14: covering lessons, most new knock-outs first (kept reviews count, SEL.22), ties by SEL.17.
+    // SEL.22: kept lessons. Whether a stretch holds is judged with every still-valid kept lesson
+    // (SEL.18), since a lesson that knocks out nothing does not change the backlog.
+    std::vector<MenuTask> withdrawn;
+    bool stretchBefore = false;
+    {
+        Flags covered = byLessons;
+        for (const MenuTask &t : previous.lessons)
+            if (t.offer == Offer::Lesson && isCandidate(t.topic))
+                b.mark(covered, t, true);
+        stretchBefore = stretch(backlogWith(covered));
+        for (const MenuTask &t : previous.lessons) {
+            if (int(menu.lessons.size()) >= MENU_LESSONS || t.offer != Offer::Lesson || !isCandidate(t.topic) ||
+                contains(menu.lessons, t))
+                continue;
+            if (stretchBefore && b.knockOuts(t).empty()) {
+                withdrawn.push_back(t); // G-SEL.8: a non-covering lesson steps aside during a review stretch
+                continue;
+            }
+            menu.lessons.push_back(t);
+            b.mark(byLessons, t, true);
+        }
+    }
+
+    // SEL.28: pulled lessons, candidates that are an unlearned gravity topic or an unlearned
+    // ancestor of one, before covering lessons; during the stretch only those knocking out a due topic.
+    std::vector<int> unlearnedGravity;
+    {
+        const std::vector<bool> learned = learnedFlags(state);
+        for (int g : state.gravity)
+            if (g >= 0 && g < graph.size() && !learned[std::size_t(g)])
+                unlearnedGravity.push_back(g);
+    }
+    std::vector<int> pulled, skipped;
+    if (!unlearnedGravity.empty()) {
+        const std::vector<bool> pulls = withFoundations(graph, unlearnedGravity);
+        for (int t : candidates) {
+            if (!pulls[std::size_t(t)])
+                continue;
+            if (stretchBefore && b.knockOuts({Offer::Lesson, 0, t}).empty())
+                skipped.push_back(t);
+            else
+                pulled.push_back(t);
+        }
+    }
+    takeRanked(pulled);
+
+    // SEL.14: covering lessons, most new knock-outs first, ties by SEL.17. Lessons on the menu and
+    // added reviews count as already knocking out; kept reviews do not.
     while (int(menu.lessons.size()) < MENU_LESSONS) {
-        const Flags open = b.minus(b.minus(b.due, byLessons), byReviews);
+        const Flags open = backlogWith(byLessons);
         std::optional<int> best;
         int bestCount = 0;
         for (int t : candidates) {
@@ -344,9 +408,23 @@ Menu buildMenu(const MenuState &state, const std::vector<MenuTask> &added, bool 
         b.mark(byLessons, menu.lessons.back(), true);
     }
 
-    // SEL.15: the backlog; SEL.16, SEL.21: reviews on it, greedy.
-    const Flags backlog = b.minus(b.due, byLessons);
-    Flags targets = b.minus(backlog, byReviews);
+    // SEL.15: the backlog once every lesson of this working-out but the fill is chosen.
+    const Flags backlog = backlogWith(byLessons);
+
+    // SEL.22: kept reviews, judged on that backlog, while they knock out a backlog topic that no
+    // added review and no kept review before them already does.
+    Flags targets = backlog;
+    for (const MenuTask &t : previous.reviews) {
+        if (int(menu.reviews.size()) >= MENU_REVIEWS || t.offer != Offer::Review || contains(menu.reviews, t) ||
+            t.graph < 0 || std::size_t(t.graph) >= state.graphs.size() || !isReviewCandidate(state, t.graph, t.topic, now))
+            continue;
+        if (b.countIn(t, targets) == 0)
+            continue; // SEL.22: withdrawn once its due topics are knocked out
+        menu.reviews.push_back(t);
+        b.mark(targets, t, false);
+    }
+
+    // SEL.16, SEL.21: reviews on the rest of the backlog, greedy.
     while (int(menu.reviews.size()) < MENU_REVIEWS && Builder::any(targets)) {
         std::optional<MenuTask> best;
         int bestCount = 0;
@@ -385,47 +463,15 @@ Menu buildMenu(const MenuState &state, const std::vector<MenuTask> &added, bool 
         b.mark(targets, *best, false);
     }
 
-    // SEL.18: the free lesson places, unless in a review stretch; SEL.24: close lessons last.
+    // SEL.18: the free lesson places, unless in a review stretch. If the stretch is over, the
+    // lessons set aside for it come first: kept lessons in the previous menu's order (SEL.22), then
+    // skipped pulled lessons by SEL.28's order; then the other candidates by SEL.17, close last (SEL.24).
     if (!stretch(backlog)) {
-        const auto close = [&](int t) {
-            const TopicDef &def = graph.topics[std::size_t(t)];
-            const std::vector<int> mates = moduleOf(graph, t);
-            const auto related = [&](int u) {
-                if (u == t)
-                    return false;
-                const TopicDef &other = graph.topics[std::size_t(u)];
-                const bool marked =
-                    std::find(def.interferesWith.begin(), def.interferesWith.end(), other.id) != def.interferesWith.end() ||
-                    std::find(other.interferesWith.begin(), other.interferesWith.end(), def.id) != other.interferesWith.end();
-                return marked || std::find(mates.begin(), mates.end(), u) != mates.end();
-            };
-            for (const auto *list : {&menu.added, &menu.lessons})
-                for (const MenuTask &m : *list)
-                    if (isLessonOffer(m.offer) && m.graph == 0 && related(m.topic))
-                        return true;
-            for (int u = 0; u < graph.size(); u++) {
-                const std::optional<Day> passed = valueAt(state.lessonPassedAt, u);
-                if (passed && now - *passed < CLOSE_LESSON_DAYS && related(u))
-                    return true;
-            }
-            return false;
-        };
-        while (int(menu.lessons.size()) < MENU_LESSONS) {
-            std::optional<int> best;
-            bool bestClose = false;
-            for (int t : candidates) {
-                if (onMenu(t))
-                    continue;
-                const bool c = close(t);
-                if (!best || (bestClose && !c) || (c == bestClose && ranks.at(t) < ranks.at(*best))) {
-                    best = t;
-                    bestClose = c;
-                }
-            }
-            if (!best)
-                break;
-            menu.lessons.push_back({Offer::Lesson, 0, *best});
-        }
+        for (const MenuTask &t : withdrawn)
+            if (int(menu.lessons.size()) < MENU_LESSONS && !contains(menu.lessons, t))
+                menu.lessons.push_back(t);
+        takeRanked(skipped);
+        takeRanked(candidates);
     }
     return menu;
 }

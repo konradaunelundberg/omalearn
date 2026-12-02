@@ -1,7 +1,8 @@
 // Selection: which lessons and reviews the learner is offered at a moment, and the tasks other
 // areas add beside them. Candidates, predicted outcomes, knock-outs and gain, covering lessons,
 // greedy reviews, the lesson ranking, the review stretch and its counter, the sticky menu and
-// added tasks. Specification: spec/method/selection.md (SEL.1-26).
+// added tasks, and pulled (gravity) lessons. Specification: spec/method/selection.md (SEL.1-26,
+// SEL.28).
 //
 // Pure functions on values. Topics are indices into a graph's `topics`; times are days. The
 // learner's schedules, credit, remediation and quiz state come from their own modules.
@@ -102,6 +103,8 @@ struct MenuState
     bool diagnosticPending = false;
     /** Reviews finished since the last finished lesson attempt (SEL.19). */
     int reviewsSinceLesson = 0;
+    /** The enrolled course's gravity marks (SEL.27), topics of `graphs[0]`; empty when it has none. */
+    std::vector<int> gravity;
 };
 
 /** The predicted outcome of passing a task with every question right (SEL.10). */
@@ -146,11 +149,14 @@ std::vector<MenuTask> addedTasks(const MenuState &state, const QuizState &quiz, 
                                  Day now);
 
 /**
- * Works out the menu at `now` (SEL.3, SEL.14-24, SEL.26). `added` are the tasks of `addedTasks`
- * (or others' added tasks) valid now; those already on `previous` keep their order there and new
- * ones follow. `previous` is the menu last worked out, without the task finished since; its
- * still-valid lessons and reviews are kept first (SEL.22). `quizOnly` is `quizOnly` of the quiz
- * state; it holds the menu only while a quiz is among `added` (QUIZ.8, QUIZ.52).
+ * Works out the menu at `now` (SEL.3, SEL.14-24, SEL.26, SEL.28). `added` are the tasks of
+ * `addedTasks` (or others' added tasks) valid now; those already on `previous` keep their order
+ * there and new ones follow. `previous` is the menu last worked out, without the task finished
+ * since; its still-valid lessons are kept first (SEL.22), then pulled lessons (SEL.28), covering
+ * lessons (SEL.14), kept reviews judged on the backlog left by all those lessons (SEL.22), new
+ * reviews (SEL.16) and the fill (SEL.18), which, when the stretch is over, first restores the
+ * lessons withdrawn or skipped for it. `quizOnly` is `quizOnly` of the quiz state; it holds the
+ * menu only while a quiz is among `added` (QUIZ.8, QUIZ.52).
  */
 Menu buildMenu(const MenuState &state, const std::vector<MenuTask> &added, bool quizOnly, const Menu &previous, Day now);
 

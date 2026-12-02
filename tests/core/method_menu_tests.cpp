@@ -1,7 +1,7 @@
-// Conformance tests for selection, spec/method/selection.md (SEL.1-26): candidates, predicted
-// outcomes, knock-outs and gain, covering lessons, reviews, ranking, the review stretch and its
-// counter, the sticky menu and added tasks. Times are in days; speed 1 on every topic unless
-// stated. Each case names the statement it checks.
+// Conformance tests for selection, spec/method/selection.md (SEL.1-26, SEL.28): candidates,
+// predicted outcomes, knock-outs and gain, covering lessons, reviews, ranking, the review stretch
+// and its counter, the sticky menu, added tasks and pulled lessons. Times are in days; speed 1 on
+// every topic unless stated. Each case names the statement it checks.
 #include "doctest.h"
 #include "method_support.h"
 
@@ -346,6 +346,37 @@ TEST_CASE("SEL.14: covering lessons are chosen greedily by new knock-outs")
     CHECK(m.reviews == std::vector<MenuTask>{l.review("E")});
 }
 
+TEST_CASE("SEL.14: an added review counts as knocking out its topic; a kept review does not")
+{
+    const std::vector<TopicDef> defs{topic("P"),
+                                     topic("Q"),
+                                     topic("R"),
+                                     topic("E"),
+                                     topic("L1", {w("P", 1), w("Q", 1)}),
+                                     topic("L2", {w("Q", 1)}),
+                                     topic("L3", {w("R", 1)})};
+    SUBCASE("a remedial review on R: L3 would spare no review, so only L1 covers")
+    {
+        Learner l(defs);
+        for (const char *id : {"P", "Q", "R", "E"})
+            l.due(id, NOW);
+        addRemedialReview(l.s.remediation, l.at("R"), true);
+        const Menu m = l.menu(NOW, addedTasks(l.s, QuizState{}, {}, NOW));
+        CHECK(m.lessons == std::vector<MenuTask>{l.lesson("L1")});
+        CHECK(m.reviews == std::vector<MenuTask>{l.review("E")});
+    }
+    SUBCASE("a review on R kept from the previous menu: L3 is still chosen and the kept review withdrawn")
+    {
+        Learner l(defs);
+        for (const char *id : {"P", "Q", "R", "E"})
+            l.due(id, NOW);
+        l.previous.reviews = {l.review("R")};
+        const Menu m = l.menu(NOW);
+        CHECK(m.lessons == std::vector<MenuTask>{l.lesson("L1"), l.lesson("L3")});
+        CHECK(m.reviews == std::vector<MenuTask>{l.review("E")});
+    }
+}
+
 TEST_CASE("SEL.15: a due topic that a lesson on the menu knocks out gets no review")
 {
     Learner l({topic("P"), topic("O"), topic("L", {w("P", 1)})});
@@ -415,6 +446,19 @@ TEST_CASE("SEL.18: during a review stretch only covering lessons are offered")
     l.fresh("D", NOW);
     m = l.menu(NOW);
     CHECK(m.lessons == std::vector<MenuTask>{l.lesson("L1"), l.lesson("L2"), l.lesson("L3")});
+    CHECK(m.reviews.empty());
+}
+
+TEST_CASE("SEL.18: covering lessons that end the stretch free the places: kept, then pulled, then SEL.17")
+{
+    // A ranks above Gp and K by SEL.17 (ids); K is kept, Gp pulled; neither knocks out P.
+    Learner l({topic("P"), topic("L", {w("P", 1)}), topic("A"), topic("Gp"), topic("K")});
+    l.due("P", NOW);
+    l.s.reviewsSinceLesson = 0;
+    l.s.gravity = {l.at("Gp")};
+    l.previous.lessons = {l.lesson("K")};
+    const Menu m = l.menu(NOW);
+    CHECK(m.lessons == std::vector<MenuTask>{l.lesson("L"), l.lesson("K"), l.lesson("Gp")});
     CHECK(m.reviews.empty());
 }
 
@@ -496,6 +540,39 @@ TEST_CASE("SEL.22: tasks stay on the menu while valid")
         l.s.reviewsSinceLesson = 3;
         CHECK(l.menu(NOW).lessons == std::vector<MenuTask>{l.lesson("L")});
     }
+    SUBCASE("a kept lesson withdrawn for the stretch is kept after all when covering lessons end it")
+    {
+        // A ranks above K by SEL.17, so K comes back by SEL.22, not by the fill.
+        Learner l({topic("P"), topic("L", {w("P", 1)}), topic("A"), topic("K")});
+        l.due("P", NOW);
+        l.s.reviewsSinceLesson = 0;
+        l.previous.lessons = {l.lesson("K")};
+        const Menu m = l.menu(NOW);
+        CHECK(m.lessons == std::vector<MenuTask>{l.lesson("L"), l.lesson("K"), l.lesson("A")});
+        CHECK(m.reviews.empty());
+    }
+    SUBCASE("with a due topic no lesson knocks out, the stretch holds and the kept lesson stays withdrawn")
+    {
+        Learner l({topic("P"), topic("Q"), topic("L", {w("P", 1)}), topic("A"), topic("K")});
+        l.due("P", NOW);
+        l.due("Q", NOW);
+        l.s.reviewsSinceLesson = 0;
+        l.previous.lessons = {l.lesson("K")};
+        const Menu m = l.menu(NOW);
+        CHECK(m.lessons == std::vector<MenuTask>{l.lesson("L")});
+        CHECK(m.reviews == std::vector<MenuTask>{l.review("Q")});
+    }
+    SUBCASE("two kept reviews never stand for one due topic: the earlier is kept")
+    {
+        // N, not due, knocks out P by its credit (W = 1).
+        Learner l({topic("P"), topic("N", {w("P", 1)})});
+        l.due("P", NOW);
+        l.fresh("N", NOW);
+        l.s.reviewsSinceLesson = 3;
+        l.previous.reviews = {l.review("P"), l.review("N")};
+        const Menu m = l.menu(NOW);
+        CHECK(m.reviews == std::vector<MenuTask>{l.review("P")});
+    }
     SUBCASE("while QUIZ.8 holds the menu, kept tasks are hidden, not dropped")
     {
         Learner l({topic("L")});
@@ -558,6 +635,14 @@ TEST_CASE("SEL.24: related lessons are kept apart")
         CHECK(m.lessons == std::vector<MenuTask>{l.lesson("A1"), l.lesson("A2"), l.lesson("Z")});
         CHECK(m.reviews.empty());
     }
+    SUBCASE("a returned lesson added by remediation counts for closeness")
+    {
+        Learner l({modTopic("A0", "a"), modTopic("A1", "a"), modTopic("B1", "b")});
+        l.s.remediation.waiting.push_back(WaitingLesson{l.at("A0"), NOW - 2, 0, {}});
+        const std::vector<MenuTask> added = addedTasks(l.s, QuizState{}, {}, NOW);
+        REQUIRE(added == std::vector<MenuTask>{{Offer::ReturnedLesson, 0, l.at("A0")}});
+        CHECK(l.menu(NOW, added).lessons == std::vector<MenuTask>{l.lesson("B1"), l.lesson("A1")});
+    }
 }
 
 TEST_CASE("SEL.26: added tasks come first, keep their order and count as on the menu")
@@ -584,6 +669,95 @@ TEST_CASE("SEL.26: added tasks come first, keep their order and count as on the 
         const MenuTask p{Offer::RemedialReview, 0, l.at("P")}, q{Offer::RemedialReview, 0, l.at("Q")};
         l.previous.added = {q};
         CHECK(l.menu(NOW, {p, q}).added == std::vector<MenuTask>{q, p});
+    }
+    SUBCASE("a lesson whose only knock-out is P under an added review on P is no covering lesson, and P is no backlog")
+    {
+        // M, core, ranks above L by SEL.17: L comes by the fill (after M), not as a covering lesson.
+        Learner l({topic("P"), topic("L", {w("P", 1)}), modTopic("M", "", {}, true)});
+        l.due("P", NOW);
+        l.s.reviewsSinceLesson = 0;
+        addRemedialReview(l.s.remediation, l.at("P"), true);
+        const Menu m = l.menu(NOW, addedTasks(l.s, QuizState{}, {}, NOW));
+        CHECK(m.lessons == std::vector<MenuTask>{l.lesson("M"), l.lesson("L")}); // no review stretch
+        CHECK(m.reviews.empty());
+    }
+}
+
+TEST_CASE("SEL.28: pulled lessons take places before every other new choice")
+{
+    SUBCASE("with no backlog, the gravity topic's ancestors on the frontier come first")
+    {
+        // k1-k3 are core and rank above p1 and p2 by SEL.17; T needs p1 and p2.
+        Learner l({modTopic("k1", "", {}, true), modTopic("k2", "", {}, true), modTopic("k3", "", {}, true),
+                   topic("p1"), topic("p2"), topic("T", {bare("p1"), bare("p2")})});
+        CHECK(l.menu(NOW).lessons == std::vector<MenuTask>{l.lesson("k1"), l.lesson("k2"), l.lesson("k3")});
+        l.s.gravity = {l.at("T")};
+        CHECK(l.menu(NOW).lessons == std::vector<MenuTask>{l.lesson("p1"), l.lesson("p2"), l.lesson("k1")});
+    }
+    SUBCASE("one layer a day: the next ancestor waits 24 hours after its prerequisite's lesson (SEL.7)")
+    {
+        Learner l({topic("P1"), topic("Q", {bare("P1")}), topic("T", {bare("Q")}), modTopic("k", "", {}, true)});
+        l.s.gravity = {l.at("T")};
+        l.passed("P1", 10.0);
+        CHECK_FALSE(contains(l.menu(10.5).lessons, l.lesson("Q")));
+        CHECK(l.menu(11.0).lessons.front() == l.lesson("Q"));
+    }
+    SUBCASE("during a review stretch a pulled lesson is offered only if it knocks out a due topic")
+    {
+        Learner l({topic("D"), topic("P1"), topic("T", {bare("P1")})});
+        l.due("D", NOW);
+        l.s.reviewsSinceLesson = 0;
+        l.s.gravity = {l.at("T")};
+        CHECK(l.menu(NOW).lessons.empty());
+        Learner k({topic("D"), topic("P1", {w("D", 1)}), topic("T", {bare("P1")})});
+        k.due("D", NOW);
+        k.s.reviewsSinceLesson = 0;
+        k.s.gravity = {k.at("T")};
+        CHECK(k.menu(NOW).lessons == std::vector<MenuTask>{k.lesson("P1")});
+    }
+    SUBCASE("a gravity topic beyond the frontier is never offered; its ancestor on the frontier is")
+    {
+        Learner l({topic("X"), topic("T", {bare("X")})});
+        l.s.gravity = {l.at("T")};
+        const Menu m = l.menu(NOW);
+        CHECK(m.lessons == std::vector<MenuTask>{l.lesson("X")});
+    }
+    SUBCASE("a mark on a learned topic pulls nothing")
+    {
+        Learner l({modTopic("k", "", {}, true), topic("P1"), topic("T", {bare("P1")})});
+        l.passed("P1", NOW - 5);
+        l.passed("T", NOW - 4);
+        l.s.gravity = {l.at("T")};
+        CHECK(l.menu(NOW).lessons == std::vector<MenuTask>{l.lesson("k")});
+    }
+    SUBCASE("pulled lessons skipped for the stretch come back once covering lessons end it")
+    {
+        // C ranks above P1 by SEL.17 (id); P1 carries the gravity mark and knocks out nothing.
+        Learner l({topic("D"), topic("L", {w("D", 1)}), topic("C"), topic("P1")});
+        l.due("D", NOW);
+        l.s.reviewsSinceLesson = 0;
+        l.s.gravity = {l.at("P1")};
+        CHECK(l.menu(NOW).lessons == std::vector<MenuTask>{l.lesson("L"), l.lesson("P1"), l.lesson("C")});
+    }
+    SUBCASE("a kept lesson withdrawn for the stretch comes back before the skipped pulled lesson")
+    {
+        Learner l({topic("D"), topic("L", {w("D", 1)}), topic("C"), topic("K"), topic("P1")});
+        l.due("D", NOW);
+        l.s.reviewsSinceLesson = 0;
+        l.s.gravity = {l.at("P1")};
+        l.previous.lessons = {l.lesson("K")};
+        CHECK(l.menu(NOW).lessons == std::vector<MenuTask>{l.lesson("L"), l.lesson("K"), l.lesson("P1")});
+    }
+    SUBCASE("with a due topic no lesson knocks out, the pulled lesson stays skipped")
+    {
+        Learner l({topic("D"), topic("E"), topic("L", {w("D", 1)}), topic("C"), topic("P1")});
+        l.due("D", NOW);
+        l.due("E", NOW);
+        l.s.reviewsSinceLesson = 0;
+        l.s.gravity = {l.at("P1")};
+        const Menu m = l.menu(NOW);
+        CHECK(m.lessons == std::vector<MenuTask>{l.lesson("L")});
+        CHECK(m.reviews == std::vector<MenuTask>{l.review("E")});
     }
 }
 

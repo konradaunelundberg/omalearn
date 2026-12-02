@@ -163,8 +163,8 @@ struct QuizEvents
  * (QUIZ.31, QUIZ.32): a passed event of quality 1 for a right answer and a failed one of quality 0
  * for a wrong or unanswered one, each sent through the graph by `applySourceEvent`, then its
  * effect on conditional credit (PLACE.28-30). A wrong answer on a conditionally placed topic
- * gives no event and takes the credit (QUIZ.33); a question on a topic without a schedule by its
- * turn gives no event. `speedOf` is read after `countQuizAnswers` (SPEED.18). Then each missed
+ * gives its failed event and penalty first, then takes the credit (QUIZ.33, PLACE.29); a question
+ * on a topic without a schedule by its turn gives no event. `speedOf` is read after `countQuizAnswers` (SPEED.18). Then each missed
  * topic that still has a schedule is listed for a remedial review (REV.27); the caller puts it
  * on the menu (REM.13, `addRemedialReview` from a quiz).
  */
@@ -232,8 +232,9 @@ bool quizOnly(const QuizState &state);
 
 /**
  * Starts the waiting quiz at `start`, at the learner's request (QUIZ.9): its topics are drawn
- * now by QUIZ.14 and QUIZ.37 with `rng`. Refused, changing nothing, when no quiz waits, a quiz is
- * in progress or no topic is eligible. Returns whether it started.
+ * now by QUIZ.14 and QUIZ.37 with `rng`, however few are eligible. Refused, changing nothing, when
+ * no quiz waits or a quiz is in progress. With no topic eligible it does not start and the quiz
+ * leaves the menu unrun (QUIZ.52). Returns whether it started.
  */
 bool startQuiz(QuizState &state, const std::vector<QuizGraph> &graphs, Day start, Rng &rng);
 
@@ -249,12 +250,25 @@ bool retakeOffered(const QuizState &state, Day now);
  */
 void remedialReviewDone(QuizState &state, QuizTopic topic);
 
+/** The topics a retake started at `start` asks (QUIZ.27): the original's still eligible then (QUIZ.10), in its order. */
+std::vector<QuizTopic> retakeTopics(const PendingRetake &retake, const std::vector<QuizGraph> &graphs, Day start);
+
 /**
- * Starts the offered retake at `start` (QUIZ.27): the same topics in a new order drawn with
- * `rng`, at the original's time per question. Refused, changing nothing, when it is not offered
- * or a quiz is in progress. Returns whether it started.
+ * Removes, unrun, the waiting quiz and the offered retake when nothing they could ask would be
+ * eligible were they started at `now` (QUIZ.52): QUIZ.8's hold goes with the quiz, and the time
+ * per question and the QUIZ.6 count are left as they are. Call it whenever topics may have lost
+ * their schedule. Returns whether anything was removed.
  */
-bool startRetake(QuizState &state, Day start, Rng &rng);
+bool withdrawUnaskable(QuizState &state, const std::vector<QuizGraph> &graphs, Day now);
+
+/**
+ * Starts the offered retake at `start` (QUIZ.27): the original's topics still eligible now
+ * (`retakeTopics`), in a new order drawn with `rng`, at the original's time per question.
+ * Refused, changing nothing, when it is not offered or a quiz is in progress. With no topic
+ * eligible it does not start and the retake leaves the menu unrun (QUIZ.52). Returns whether it
+ * started.
+ */
+bool startRetake(QuizState &state, const std::vector<QuizGraph> &graphs, Day start, Rng &rng);
 
 /** What an ended quiz amounts to. */
 struct QuizResult

@@ -176,18 +176,12 @@ QuizEvents applyQuizEvents(const Graph &graph, const LinkRows &weights, Schedule
         // QUIZ.33: a topic that has lost its credit (so its schedule) gives no event.
         if (!schedules[std::size_t(t)])
             continue;
-        std::vector<int> lost;
-        if (!q.correct && conditional[std::size_t(t)]) {
-            // QUIZ.33: a wrong answer on a conditionally placed topic takes the credit, no event.
-            lost = conditionalOutcome(graph, schedules, conditional, t, false);
-        } else {
-            // QUIZ.31, QUIZ.32: one event of quality 1 or 0 at its time, sent through the graph
-            // before the next; then its effect on conditional credit (PLACE.28-30).
-            applySourceEvent(weights, schedules, {t, TaskKind::Quiz, {q.time, q.correct, q.correct ? 1.0 : 0.0}},
-                             speedOf);
-            out.applied.push_back(t);
-            lost = conditionalOutcome(graph, schedules, conditional, t, q.correct);
-        }
+        // QUIZ.31, QUIZ.32: one event of quality 1 or 0 at its time, sent through the graph before
+        // the next; then its effect on conditional credit (PLACE.28-30). QUIZ.33, PLACE.29: on a
+        // conditionally placed topic answered wrong, the credit goes right after its failed event.
+        applySourceEvent(weights, schedules, {t, TaskKind::Quiz, {q.time, q.correct, q.correct ? 1.0 : 0.0}}, speedOf);
+        out.applied.push_back(t);
+        const std::vector<int> lost = conditionalOutcome(graph, schedules, conditional, t, q.correct);
         out.lostCredit.insert(out.lostCredit.end(), lost.begin(), lost.end());
     }
     // REV.27: one remedial review per missed topic that still has a schedule at the end.
@@ -238,10 +232,12 @@ bool startQuiz(QuizState &state, const std::vector<QuizGraph> &graphs, Day start
 {
     if (!state.waitingXp || state.open)
         return false; // QUIZ.9: only a waiting quiz, started by the learner; QUIZ.51: one at a time
-    // QUIZ.14: drawn when started, with the session seed, by QUIZ.37.
+    // QUIZ.14: drawn when started, however few are eligible, with the session seed, by QUIZ.37.
     const std::vector<QuizTopic> eligible = eligibleTopics(graphs, start);
-    if (eligible.empty())
+    if (eligible.empty()) {
+        state.waitingXp.reset(); // QUIZ.52: nothing to ask, so it leaves the menu unrun
         return false;
+    }
     OpenQuiz quiz;
     quiz.start = start;
     quiz.secondsPerQuestion = state.secondsPerQuestion;
@@ -249,6 +245,33 @@ bool startQuiz(QuizState &state, const std::vector<QuizGraph> &graphs, Day start
     state.open = std::move(quiz);
     state.waitingXp.reset();
     return true;
+}
+
+std::vector<QuizTopic> retakeTopics(const PendingRetake &retake, const std::vector<QuizGraph> &graphs, Day start)
+{
+    // QUIZ.27: a topic no longer eligible (it lost its schedule since, PLACE.29, REM.16) is left out.
+    const std::vector<QuizTopic> eligible = eligibleTopics(graphs, start);
+    std::vector<QuizTopic> out;
+    for (const QuizTopic &t : retake.topics)
+        if (std::find(eligible.begin(), eligible.end(), t) != eligible.end())
+            out.push_back(t);
+    return out;
+}
+
+bool withdrawUnaskable(QuizState &state, const std::vector<QuizGraph> &graphs, Day now)
+{
+    // QUIZ.52: a waiting quiz or an offered retake with nothing it could ask leaves the menu unrun.
+    // QUIZ.8's hold goes with the quiz; nothing else changes, and the QUIZ.6 count runs on.
+    bool removed = false;
+    if (state.waitingXp && eligibleTopics(graphs, now).empty()) {
+        state.waitingXp.reset();
+        removed = true;
+    }
+    if (retakeOffered(state, now) && retakeTopics(*state.retake, graphs, now).empty()) {
+        state.retake.reset();
+        removed = true;
+    }
+    return removed;
 }
 
 bool retakeOffered(const QuizState &state, Day now)
@@ -263,18 +286,24 @@ void remedialReviewDone(QuizState &state, QuizTopic topic)
         std::erase(state.retake->pendingReviews, topic); // QUIZ.28, REM.31
 }
 
-bool startRetake(QuizState &state, Day start, Rng &rng)
+bool startRetake(QuizState &state, const std::vector<QuizGraph> &graphs, Day start, Rng &rng)
 {
     if (state.open || !retakeOffered(state, start))
         return false;
-    // QUIZ.27: the same topics in a new order, at the original's time per question.
+    // QUIZ.27: the original's topics still eligible now, in a new order, at the original's time
+    // per question; QUIZ.52: with none, the retake leaves the menu unrun.
+    const std::vector<QuizTopic> asked = retakeTopics(*state.retake, graphs, start);
+    if (asked.empty()) {
+        state.retake.reset();
+        return false;
+    }
     const PendingRetake &retake = *state.retake;
     std::vector<QuizTopic> order;
     do {
-        order = retake.topics;
+        order = asked;
         for (std::size_t i = order.size(); i > 1; i--)
             std::swap(order[i - 1], order[std::size_t(rng.intBelow(std::int64_t(i)))]);
-    } while (order.size() > 1 && order == retake.topics);
+    } while (order.size() > 1 && order == asked);
     OpenQuiz quiz;
     quiz.retake = true;
     quiz.start = start;

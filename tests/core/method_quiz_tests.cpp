@@ -318,6 +318,22 @@ TEST_CASE("QUIZ.14 the topics are drawn when the quiz is started, from what is e
     CHECK(later.open->topics.size() == 6);
 }
 
+TEST_CASE("QUIZ.14 a quiz due with 5 eligible topics, 2 of which lose their schedule, starts with 3")
+{
+    const Weighted g(modular(5, 1));
+    QuizGraph graph = allScheduled(g.graph, 0);
+    QuizState s;
+    s.clockXp = QUIZ_DUE_XP;
+    REQUIRE(isQuizDue(s, int(eligibleTopics({graph}, 10).size())));
+    addQuiz(s);
+    graph.scheduledAt[1].reset(); // PLACE.29: lost their schedule before the quiz is started
+    graph.scheduledAt[3].reset();
+    Rng rng(1);
+    REQUIRE(startQuiz(s, {graph}, 10, rng));
+    CHECK(s.open->topics.size() == 3);
+    CHECK((quizEndsAt(*s.open) - 10) * 86400 == Approx(3 * START_SECONDS_PER_QUESTION));
+}
+
 TEST_CASE("QUIZ.9 QUIZ.14 a quiz starts only when one waits and none runs")
 {
     const Weighted g(modular(6, 1));
@@ -326,8 +342,12 @@ TEST_CASE("QUIZ.9 QUIZ.14 a quiz starts only when one waits and none runs")
     Rng rng(1);
     CHECK_FALSE(startQuiz(s, graphs, 10, rng));
     addQuiz(s);
+    // QUIZ.52: with nothing eligible the waiting quiz is removed, unrun, instead of starting.
     CHECK_FALSE(startQuiz(s, {QuizGraph{&g.graph, std::vector<std::optional<Day>>(6), {}}}, 10, rng));
     CHECK_FALSE(s.open);
+    CHECK_FALSE(s.waitingXp);
+    CHECK_FALSE(startQuiz(s, graphs, 10, rng));
+    addQuiz(s);
     CHECK(startQuiz(s, graphs, 10, rng));
     CHECK_FALSE(s.waitingXp);
     CHECK_FALSE(startQuiz(s, graphs, 10, rng));
@@ -469,7 +489,7 @@ TEST_CASE("QUIZ.25 an original quiz recalibrates; a retake scoring 1.0 changes n
     CHECK(s.secondsPerQuestion == 100);
     remedialReviewDone(s, {0, 0}); // none were pending
     Rng rng(2);
-    REQUIRE(startRetake(s, 12, rng));
+    REQUIRE(startRetake(s, graphs, 12, rng));
     answer(s, "RRRRRRRRRR");
     finish(s);
     CHECK(s.secondsPerQuestion == 100);
@@ -502,14 +522,15 @@ TEST_CASE("REV.27 a missed topic that has lost its credit by the end gets no rem
 TEST_CASE("QUIZ.27 a failed quiz's retake asks the same topics in a new order at the original time per question")
 {
     const Weighted g(modular(10, 1));
-    QuizState s = started({allScheduled(g.graph, 0)}, 10);
+    const std::vector<QuizGraph> graphs{allScheduled(g.graph, 0)};
+    QuizState s = started(graphs, 10);
     const std::vector<QuizTopic> original = s.open->topics;
     answer(s, "RRRRRRWWWW");
     finish(s);
     REQUIRE(s.retake);
     s.secondsPerQuestion = 70; // whatever happened since
     Rng rng(9);
-    REQUIRE(startRetake(s, 12, rng));
+    REQUIRE(startRetake(s, graphs, 12, rng));
     CHECK(s.open->retake);
     CHECK(s.open->secondsPerQuestion == 90);
     CHECK(s.open->topics != original);
@@ -518,6 +539,31 @@ TEST_CASE("QUIZ.27 a failed quiz's retake asks the same topics in a new order at
     std::sort(a.begin(), a.end(), less);
     std::sort(b.begin(), b.end(), less);
     CHECK(a == b);
+}
+
+TEST_CASE("QUIZ.27 a retake asks only the original's topics still eligible when it is started")
+{
+    const Weighted g(modular(10, 1));
+    std::vector<QuizGraph> graphs{allScheduled(g.graph, 0)};
+    QuizState s = started(graphs, 10);
+    const std::vector<QuizTopic> original = s.open->topics;
+    answer(s, "RRRRRRWWWW"); // 0.6
+    finish(s);
+    REQUIRE(s.retake);
+    const QuizTopic t3 = original[2];
+    graphs[0].scheduledAt[std::size_t(t3.topic)].reset(); // PLACE.29: T3 lost its schedule
+    Rng rng(3);
+    REQUIRE(startRetake(s, graphs, 12, rng));
+    CHECK(s.open->topics.size() == 9);
+    CHECK(std::find(s.open->topics.begin(), s.open->topics.end(), t3) == s.open->topics.end());
+    for (const QuizTopic &t : original)
+        if (!(t == t3))
+            CHECK(std::find(s.open->topics.begin(), s.open->topics.end(), t) != s.open->topics.end());
+    CHECK((quizEndsAt(*s.open) - 12) * 86400 == Approx(9 * START_SECONDS_PER_QUESTION));
+    answer(s, "RRRRRRRRR");
+    const QuizResult r = finish(s);
+    CHECK(r.questions == 9);
+    CHECK(r.score == Approx(1.0));
 }
 
 TEST_CASE("QUIZ.27 QUIZ.15 a retake question is none asked in the original while the bank has another")
@@ -533,7 +579,8 @@ TEST_CASE("QUIZ.27 QUIZ.15 a retake question is none asked in the original while
 TEST_CASE("QUIZ.28 REM.31 the retake waits for every remedial review, finished or dropped, and 24 hours")
 {
     const Weighted g(modular(10, 1));
-    QuizState s = started({allScheduled(g.graph, 0)}, 10);
+    const std::vector<QuizGraph> graphs{allScheduled(g.graph, 0)};
+    QuizState s = started(graphs, 10);
     const QuizTopic a = s.open->topics[8], b = s.open->topics[9];
     answer(s, "RRRRRRRRWW");
     s.open->answers[0].correct = false; // 0.7
@@ -549,7 +596,7 @@ TEST_CASE("QUIZ.28 REM.31 the retake waits for every remedial review, finished o
     CHECK_FALSE(retakeOffered(s, ended + 23 * HOUR));
     CHECK(retakeOffered(s, ended + 24 * HOUR));
     Rng rng(1);
-    CHECK_FALSE(startRetake(s, ended + 23 * HOUR, rng));
+    CHECK_FALSE(startRetake(s, graphs, ended + 23 * HOUR, rng));
 }
 
 TEST_CASE("QUIZ.29 a retake is never the only task and is removed when the next quiz becomes due")
@@ -568,14 +615,32 @@ TEST_CASE("QUIZ.29 a retake is never the only task and is removed when the next 
     CHECK_FALSE(retakeOffered(s, 30));
 }
 
-TEST_CASE("QUIZ.30 a retake earns no retake, and its misses still get remedial reviews")
+TEST_CASE("QUIZ.29 an earned retake still waiting on its remedial reviews is removed when the next quiz becomes due")
 {
     const Weighted g(modular(10, 1));
     QuizState s = started({allScheduled(g.graph, 0)}, 10);
+    const QuizTopic missed = s.open->topics[9];
+    answer(s, "RRRRRRRWWW"); // 0.7
+    finish(s, {missed});
+    REQUIRE(s.retake);
+    CHECK_FALSE(retakeOffered(s, 12)); // its remedial review is unfinished
+    countQuizXp(s, TaskKind::Lesson, QUIZ_DUE_XP);
+    REQUIRE(isQuizDue(s, 10));
+    addQuiz(s);
+    CHECK_FALSE(s.retake);
+    remedialReviewDone(s, missed);
+    CHECK_FALSE(retakeOffered(s, 20)); // never appears
+}
+
+TEST_CASE("QUIZ.30 a retake earns no retake, and its misses still get remedial reviews")
+{
+    const Weighted g(modular(10, 1));
+    const std::vector<QuizGraph> graphs{allScheduled(g.graph, 0)};
+    QuizState s = started(graphs, 10);
     answer(s, "RRRRRWWWWW");
     finish(s);
     Rng rng(4);
-    REQUIRE(startRetake(s, 12, rng));
+    REQUIRE(startRetake(s, graphs, 12, rng));
     CHECK_FALSE(s.retake);
     answer(s, "RRRWWWWWWW");
     const QuizResult r = finish(s, {s.open->topics[3]});
@@ -586,6 +651,71 @@ TEST_CASE("QUIZ.30 a retake earns no retake, and its misses still get remedial r
     Learner l(modular(2, 1));
     l.schedules = {Schedule{2, 1, 5}, Schedule{2, 1, 5}};
     CHECK(l.apply({q(0, false, 12), q(1, true, 12.01)}).remedial == std::vector<int>{0}); // a retake's answers too
+}
+
+TEST_CASE("QUIZ.52 a waiting quiz whose every eligible topic loses its schedule leaves the menu unrun")
+{
+    const Weighted g(modular(6, 1));
+    QuizGraph graph = allScheduled(g.graph, 0);
+    QuizState s;
+    s.clockXp = QUIZ_DUE_XP;
+    s.secondsPerQuestion = 80;
+    addQuiz(s);
+    countQuizXp(s, TaskKind::Lesson, QUIZ_ONLY_XP);
+    REQUIRE(quizOnly(s)); // QUIZ.8 holds the menu
+    CHECK_FALSE(withdrawUnaskable(s, {graph}, 10)); // something is eligible: it stays
+    REQUIRE(s.waitingXp);
+    for (std::optional<Day> &at : graph.scheduledAt)
+        at.reset();
+    CHECK(withdrawUnaskable(s, {graph}, 10));
+    CHECK_FALSE(s.waitingXp);
+    CHECK_FALSE(quizOnly(s)); // lessons and reviews are offered again
+    CHECK_FALSE(s.open);      // no events, no remedial reviews
+    CHECK_FALSE(s.retake);
+    CHECK(s.secondsPerQuestion == 80);
+    // The QUIZ.6 count still runs from the last original quiz: due again once 5 topics are eligible.
+    CHECK(s.clockXp >= QUIZ_DUE_XP);
+    CHECK_FALSE(isQuizDue(s, 4));
+    CHECK(isQuizDue(s, 5));
+}
+
+TEST_CASE("QUIZ.52 a waiting quiz started with nothing eligible is removed instead")
+{
+    const Weighted g(modular(6, 1));
+    QuizState s;
+    addQuiz(s);
+    Rng rng(1);
+    CHECK_FALSE(startQuiz(s, {QuizGraph{&g.graph, std::vector<std::optional<Day>>(6), {}}}, 10, rng));
+    CHECK_FALSE(s.waitingXp);
+    CHECK_FALSE(s.open);
+}
+
+TEST_CASE("QUIZ.52 a retake whose topics have all lost their schedule leaves the menu")
+{
+    const Weighted g(modular(10, 1));
+    std::vector<QuizGraph> graphs{allScheduled(g.graph, 0)};
+    QuizState s = started(graphs, 10);
+    const std::vector<QuizTopic> original = s.open->topics;
+    answer(s, "RRRRRWWWWW");
+    finish(s);
+    REQUIRE(retakeOffered(s, 12));
+    CHECK_FALSE(withdrawUnaskable(s, graphs, 12));
+    for (const QuizTopic &t : original)
+        graphs[0].scheduledAt[std::size_t(t.topic)].reset();
+    const double spq = s.secondsPerQuestion;
+    CHECK(withdrawUnaskable(s, graphs, 12));
+    CHECK_FALSE(s.retake);
+    CHECK_FALSE(s.open);
+    CHECK(s.secondsPerQuestion == spq);
+
+    // Started with nothing eligible, it is removed the same way.
+    QuizState t = started({allScheduled(g.graph, 0)}, 10);
+    answer(t, "RRRRRWWWWW");
+    finish(t);
+    Rng rng(1);
+    CHECK_FALSE(startRetake(t, graphs, 12, rng));
+    CHECK_FALSE(t.retake);
+    CHECK_FALSE(t.open);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -653,9 +783,11 @@ TEST_CASE("QUIZ.32 each answer's event flows through the graph before the next o
     CHECK(same(l["b"], expected["b"]));
 }
 
-TEST_CASE("QUIZ.33 a wrong answer on a conditionally placed topic takes its credit and gives no event, and the quiz still passes")
+TEST_CASE("QUIZ.33 PLACE.29 a wrong answer on a conditionally placed topic sends its failed event and penalty, then loses the credit")
 {
-    std::vector<TopicDef> defs{topic("z"), topic("d", {w("z", 1)})};
+    // z conditionally placed; y learned by lesson with W(y, z) > 0, not asked; d a conditionally
+    // placed descendant of z.
+    std::vector<TopicDef> defs{topic("z"), topic("d", {w("z", 1)}), topic("y", {w("z", 0.5)})};
     for (int i = 0; i < 8; i++) {
         TopicDef t = topic("x");
         t.id = "x" + std::to_string(i);
@@ -666,6 +798,9 @@ TEST_CASE("QUIZ.33 a wrong answer on a conditionally placed topic takes its cred
         l.schedules[t] = Schedule{2, 1, 5};
     l.conditional[std::size_t(l.at("z"))] = true;
     l.conditional[std::size_t(l.at("d"))] = true;
+    Learner expected(defs);
+    expected.schedules = l.schedules;
+    const std::optional<Schedule> yBefore = l["y"];
 
     std::vector<int> others;
     for (int i = 0; i < 8; i++)
@@ -677,11 +812,22 @@ TEST_CASE("QUIZ.33 a wrong answer on a conditionally placed topic takes its cred
     for (int i = 0; i < 9; i++)
         REQUIRE(answerQuiz(quiz, true, 10.002 + i * 0.0001)); // d right, but d has lost its credit by then
     const QuizEvents e = l.apply(gradeQuiz(quiz));
+
+    // z's failed event comes first, and its penalty reaches y (FIRE.14) ...
+    applySourceEvent(expected.weights, expected.schedules, {expected.at("z"), TaskKind::Quiz, {10.001, false, 0}},
+                     [](int) { return 1.0; });
+    REQUIRE_FALSE(same(expected["y"], yBefore));
+    CHECK(same(l["y"], expected["y"]));
+    // ... then z and its conditional descendant d lose credit and schedule (PLACE.28); y keeps its schedule.
     CHECK(e.lostCredit == std::vector<int>{l.at("z"), l.at("d")});
     CHECK_FALSE(l["z"]);
     CHECK_FALSE(l["d"]);
     CHECK_FALSE(l.conditional[std::size_t(l.at("d"))]);
-    CHECK(e.applied == others);
+    CHECK(l["y"]);
+    // d's later right answer gives no event.
+    std::vector<int> applied{l.at("z")};
+    applied.insert(applied.end(), others.begin(), others.end());
+    CHECK(e.applied == applied);
     CHECK(e.remedial.empty()); // REV.27: z has no schedule left
     CHECK(quizScore(gradeQuiz(quiz)) == Approx(0.9));
     CHECK(quizPassed(9, 10));
