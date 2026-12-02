@@ -1000,3 +1000,9 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 I5.33 (I, ce77d31): core marks checked over the whole graph, floor and foundations included (GRAPH.35, GRAPH.30; format 2 error, format 1 warning); new `coreBalanceWarning` gives a format-2 check and load warning naming a course of two or more topics all of one kind (GRAPH.41); `spec/course-format.md` core row, validation list and warnings; five clean-course tests now mark a leaf supplemental; fixture `steps` (all core) now loads with the GRAPH.41 warning, left as specified. Rebased over I5.32b (course-format warnings line merged). No golden change; bin/ci, web tests and check green.
+
+## Archived 2026-12-02 17:15
+
+### Log
+
+- 2026-12-02 I5.34 (I, 5ec517b, b481eb4): course sequences: format-2 `courses:` (next, promotionOnly, holistic; one-course packs unchanged), next-link validation (no cycle, known course), promotion as a replayed reducer rule (held seam for test-prep, I5.37b), `set {course}` refusing promotion-only and mid-task changes, pausing a placement (PLACE.33), owed first diagnostic per course (PLACE.5); `lowerCourses`/`holisticTopics`, holistic mode per course widening foundations, PLACE.31 supplemental computed only; GRAPH.41 per course; multisteps tied to the first course; CLI/desktop/web course chooser, holistic switch, promotion line, nb; fixture `tests/fixtures/sequence`. Rebased once onto main (worktree started from an old base). Q49-Q53 filed. bin/ci green (one transient desktop failure, green on 3 reruns), web tests and check green.
