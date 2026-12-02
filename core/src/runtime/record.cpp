@@ -116,6 +116,11 @@ void Runtime::State::read(const std::string &line)
                 attemptAnswers.push_back(e); // LES.9: what the attempt's look-back shows
         }
         // LES.7: a version-1 `confidence` or `predicted` counts for nothing and is not read.
+    } else if (type == "clean-slate") {
+        // PLACE.38, G-PLACE.20: the unfinished task goes, and with the topics' states their failed lessons.
+        openEvents.clear();
+        attemptAnswers.clear();
+        tally.failedLesson.assign(size_t(graph().size()), false);
     } else if (type == "finished") {
         openEvents.clear();
         const json &outcome = e.at("outcome");

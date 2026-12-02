@@ -354,6 +354,7 @@ struct Runtime::State
     json setGravity(const json &mark, Day now, Day utcOffset);
     json setTestPrep(const json &mode, Day now, Day utcOffset);
     json askRefresher(const json &ask, Day now, Day utcOffset);
+    json askCleanSlate(const json &ask, Day now, Day utcOffset);
     json setExams(const json &input, Day now, Day utcOffset);
     json coursesJson() const;
     json settle(const json &others, Day now, Day utcOffset);

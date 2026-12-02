@@ -40,6 +40,9 @@ const char *const USAGE = R"(usage:
   omalearn sooner TOPIC on|off       want a topic of the course sooner (at most 5 marked), or not
   omalearn refresher                 ask for a refresher test in the course being studied, to
                                      bring what counts as learned up to date (after a break)
+  omalearn cleanslate                start the course again from nothing: forget what counts as
+                                     learned in it (and the courses of its graph), keep XP, and
+                                     take a placement test (asks to confirm)
   omalearn testprep on|off [COURSE]  test-prep mode: stay in a course and review it all early
                                      (default: the course being studied)
   omalearn final on|off [COURSE]     end a course in a final exam after a review period, or not
@@ -47,8 +50,8 @@ const char *const USAGE = R"(usage:
                                      course learned (0.5 = half way); 0 for none
   omalearn examwindow FROM UNTIL [COURSE]  due exams can be started only from FROM until UNTIL
                                      (dates, YYYY-MM-DD, both included); `none` for any time
-options for status, study, goal, leagues, enrol, holistic, sooner, refresher, testprep, final,
-midterms and examwindow:
+options for status, study, goal, leagues, enrol, holistic, sooner, refresher, cleanslate,
+testprep, final, midterms and examwindow:
   --data DIR     the data folder (default ~/.local/share/omalearn); spec/record-format.md
   --course PACK  the course: a built pack or a package directory (kept in DIR/courses);
                  without it, the course studied last
@@ -928,6 +931,10 @@ int courseSetting(const std::string &dataDir, const std::string &course, const j
             }
         return 0;
     }
+    if (input.contains("cleanSlate")) { // PLACE.38, PLACE.5: a first diagnostic waits on the menu
+        std::cout << "Clean slate: nothing counts as learned now. A placement test is on the menu: omalearn study\n";
+        return 0;
+    }
     if (input.contains("refresher")) { // PLACE.36: it waits on the menu
         std::cout << "A refresher test is on the menu: omalearn study\n";
         return 0;
@@ -1005,6 +1012,19 @@ int run(std::vector<std::string> args)
     };
     if (n == 1 && rest[0] == "refresher")
         return courseSetting(dataDir, course, {{"refresher", true}});
+    if (n == 1 && rest[0] == "cleanslate") {
+        // PLACE.38: the learner confirms first; nothing is wiped without it.
+        std::cout << "A clean slate forgets everything that counts as learned in this course and the\n"
+                     "courses that share its topics, with their reviews and unfinished tasks. Your XP\n"
+                     "is kept. Then a placement test finds where to start. Type yes to go ahead: "
+                  << std::flush;
+        std::string answer;
+        if (!std::getline(std::cin, answer) || answer != "yes") {
+            std::cout << "Nothing changed.\n";
+            return 0;
+        }
+        return courseSetting(dataDir, course, {{"cleanSlate", true}});
+    }
     if ((n == 2 || n == 3) && rest[0] == "testprep" && (rest[1] == "on" || rest[1] == "off"))
         return courseSetting(dataDir, course, {{"testPrep", {{"course", courseId(2)}, {"on", rest[1] == "on"}}}});
     // QUIZ.39, QUIZ.43: course exam settings (spec/screens.md, `set` `{exams}`).

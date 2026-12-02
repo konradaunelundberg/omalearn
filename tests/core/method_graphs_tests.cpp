@@ -163,6 +163,33 @@ TEST_CASE("REP.7: no lesson or review in the enrolled graph changes another grap
     CHECK(topicIn(rectanglesStatus(b, {}, a.now), "area")["dueAt"] == dueAt);
 }
 
+TEST_CASE("PLACE.38, G-PLACE.20, PLACE.5: a clean slate wipes the course's graph only; the other graph's reviews stay")
+{
+    const Rectangles b;
+    Colours a(b);
+    a.place();
+    a.learn("primaries");
+    const json h = rectanglesStatus(b, {}, a.now);
+    const int xp = a.rt.status(a.now)["xp"]["total"];
+    REQUIRE(a.topicStatus("primaries")["state"] == "learned");
+
+    const json wiped = a.rt.set({{"cleanSlate", true}}, a.now);
+    a.keep(a.rt.screen(a.now));
+    CHECK(!wiped.contains("issue"));
+    CHECK(a.topicStatus("primaries")["state"] == "not-started"); // G: unlearned, no schedule
+    for (const json &t : wiped["topics"])
+        CHECK(!t.contains("dueAt"));
+    CHECK(wiped["xp"]["total"] == xp);                               // XP unchanged
+    CHECK(a.otherRecords[RECTANGLES].empty());                       // nothing written to H
+    CHECK(rectanglesStatus(b, {}, a.now)["topics"] == h["topics"]);  // H unchanged
+    CHECK(a.rt.menu(a.now)[0]["kind"] == "placement");               // PLACE.5: a first diagnostic next
+    CHECK(!a.rt.menu(a.now)[0].contains("refresher"));
+
+    // H's due review is still offered beside the owed diagnostic (REP.7, SEL.8).
+    a.now = topicIn(h, "area")["dueAt"].get<double>() + 0.5;
+    CHECK(!otherReview(a, "area").is_null());
+}
+
 TEST_CASE("SEL.8: a topic of another graph with no schedule is never a review candidate")
 {
     const Rectangles b;

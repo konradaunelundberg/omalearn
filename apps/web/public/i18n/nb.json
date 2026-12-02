@@ -191,5 +191,9 @@
  "Bring my place up to date": "Oppdater plasseringen min",
  "Refresher done": "Oppfriskingen er ferdig",
  "Take a refresher test": "Ta en oppfriskingstest",
- "Finish the placement test on the menu first.": "Fullfør plasseringstesten på menyen først."
+ "Finish the placement test on the menu first.": "Fullfør plasseringstesten på menyen først.",
+ "Start over with a clean slate…": "Begynn på nytt med blanke ark …",
+ "This forgets everything that counts as learned in this course and the courses that share its topics, with their reviews and unfinished tasks. Your XP is kept. Then a placement test finds where to start.": "Dette glemmer alt som regnes som lært i dette kurset og kursene som deler emnene, med repetisjonene og de uferdige oppgavene. XP-en din beholdes. Deretter finner en plasseringstest ut hvor du skal begynne.",
+ "Wipe and start again": "Slett og begynn på nytt",
+ "Cancel": "Avbryt"
 }

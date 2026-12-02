@@ -294,6 +294,102 @@ TEST_CASE("PLACE.37, PLACE.24, PLACE.22, G-PLACE.19, REP.5, GRAPH.11, XP.8: a re
     CHECK(has(l.menu(t).lessons, Offer::Lesson, l.at("B")));
 }
 
+TEST_CASE("PLACE.38, G-PLACE.20, PLACE.5, REM.31, REP.5, SEL.5, XP.22, LES.26: a clean slate wipes the graph's profile, then a first diagnostic")
+{
+    // As in REM.31: a plateau on T leaves T waiting on Q's remedial review, P unlearned again.
+    Session l({topic("P"), topic("Q"), kpTopic("T", {w("P", 0.5), w("Q", 0.5)}, {{"Q"}, {"P", "Q"}, {"Q"}})});
+    const int P = l.at("P"), Q = l.at("Q"), T = l.at("T");
+    l(DiagnosticStarted{0});
+    while (const std::optional<int> next = nextDiagnosticQuestion(l.s))
+        l(DiagnosticAnswered{{*next, *next == P, 360, *next != P}, 0});
+    l.lesson("Q", answers(2), 0.1);
+    l.lesson("T", [] { auto a = answers(4); auto w = answers(0, 4); a.insert(a.end(), w.begin(), w.end()); return a; }(), 1.2);
+    l.lesson("T", [] { auto a = answers(2); auto w = answers(0, 4); a.insert(a.end(), w.begin(), w.end()); return a; }(), 2.3);
+    REQUIRE(l.learned("Q"));
+    REQUIRE(has(l.menu(2.31).added, Offer::RemedialReview, Q));
+    REQUIRE(l.s.remediation.waiting.size() == 1);
+    REQUIRE_FALSE(l.s.diagnosticAnswers.empty());
+
+    // Another graph H, with a learned topic not yet due, beside it (REP.7).
+    Session h({topic("H")});
+    h.diagnoseNothing(0);
+    h.lesson("H", answers(2), 2.4);
+    REQUIRE_FALSE(h.due("H", 3.1));
+    l(OtherGraphsSeen{{otherGraph(h.s)}});
+    l(QuestionAsked{"q-1"});
+    l(TaskStarted{TaskKind::Lesson, P, 2.4}); // an unfinished task on the graph
+    REQUIRE(l.s.task);
+
+    const std::size_t awards = l.s.xp.size();
+    const int xp = totalXp(l.s);
+    const QuestionHistory history = l.s.history;
+    l(CleanSlate{2.5});
+    // PLACE.38: every topic of the graph is unlearned, with no schedule and no mark (REP.5).
+    for (int t = 0; t < l.s.course->graph.size(); t++) {
+        CHECK_FALSE(l.s.schedules[std::size_t(t)]);
+        CHECK_FALSE(l.s.scheduledAt[std::size_t(t)]);
+        CHECK_FALSE(l.s.conditional[std::size_t(t)]);
+        CHECK_FALSE(l.s.lessonPassedAt[std::size_t(t)]);
+    }
+    // G-PLACE.20: what remediation keeps for them goes too (REM.31), and the unfinished task.
+    CHECK(l.s.remediation.waiting.empty());
+    CHECK(l.s.remediation.reviews.empty());
+    CHECK_FALSE(l.s.task);
+    // G-PLACE.20: the stored diagnostic answers go; the clean slate's time is kept (PLACE.31).
+    CHECK(l.s.diagnosticAnswers.empty());
+    CHECK_FALSE(l.s.diagnosedFrom[0]);
+    CHECK(l.s.cleanSlateAt == 2.5);
+    // XP.22, LES.26: XP and the question history stay; H is another graph's profile (GRAPH.3).
+    CHECK(l.s.xp.size() == awards);
+    CHECK(totalXp(l.s) == xp);
+    CHECK(xp > 0);
+    CHECK(l.s.history == history);
+    REQUIRE(l.s.others.size() == 1);
+    REQUIRE(l.s.others[0].schedules[0]);
+    CHECK(l.s.others[0].schedules[0]->reps == h.s.schedules[0]->reps);
+    // PLACE.5: a first diagnostic is owed; no lesson and no remedial task is offered until it ends.
+    CHECK(l.s.diagnosticDue);
+    CHECK_FALSE(l.s.diagnostic);
+    const Menu m = l.menu(2.6);
+    CHECK(m.lessons.empty());
+    CHECK(reviewsOn(m, Q) == 0);
+    CHECK_FALSE(has(m.added, Offer::RemedialLesson, P));
+    CHECK_FALSE(has(m.added, Offer::ReturnedLesson, T));
+
+    // The first diagnostic places them afresh: only its own answers are stored (PLACE.31).
+    l(DiagnosticStarted{3});
+    REQUIRE(l.s.diagnostic);
+    CHECK(l.s.diagnostic->kind == DiagnosticKind::First);
+    CHECK(l.s.diagnostic->scope == std::vector<bool>{true, true, true}); // nothing learned
+    std::size_t given = 0;
+    while (const std::optional<int> next = nextDiagnosticQuestion(l.s)) {
+        l(DiagnosticAnswered{{*next, false, 30, true}, 3});
+        given++;
+    }
+    CHECK_FALSE(l.s.diagnosticDue);
+    CHECK(l.s.diagnosticAnswers.size() == given);
+    CHECK(l.s.diagnosedFrom[0] == std::size_t(0));
+    const Menu after = l.menu(3.1);
+    CHECK(has(after.lessons, Offer::Lesson, P));
+    CHECK(has(after.lessons, Offer::Lesson, Q));
+    CHECK_FALSE(has(after.added, Offer::ReturnedLesson, T)); // its wait went with the slate
+}
+
+TEST_CASE("PLACE.38, G-PLACE.20, PLACE.5: a clean slate drops a diagnostic under way and an owed one stays owed")
+{
+    Session l({topic("A"), topic("B", {w("A", 1)})});
+    l(DiagnosticStarted{0});
+    l(DiagnosticAnswered{{*nextDiagnosticQuestion(l.s), true, 30}, 0.1}); // paused part way (PLACE.33)
+    REQUIRE(l.s.diagnostic);
+    l(CleanSlate{1});
+    CHECK_FALSE(l.s.diagnostic); // an unfinished task on the graph
+    CHECK(l.s.diagnosticDue);
+    CHECK(l.s.xp.empty()); // XP.8: the dropped diagnostic earned nothing
+    l(DiagnosticStarted{2});
+    REQUIRE(l.s.diagnostic);
+    CHECK(l.s.diagnostic->answers.empty());
+}
+
 TEST_CASE("PLACE.6, PLACE.8, PLACE.11: the pool follows the diagnostic order, course as listed then foundations by id")
 {
     // Foundations zeta and alpha; the course lists C2 before C1. No topic covers another, so the

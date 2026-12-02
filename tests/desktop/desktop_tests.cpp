@@ -556,6 +556,40 @@ private slots:
         app.study().set({{"refresher", true}});
         QCOMPARE(app.study().error(), QString("Finish the placement test on the menu first."));
         app.study().clearError();
+
+        // PLACE.38: a clean slate is asked for from the course row and confirmed before anything
+        // is wiped; cancelling changes nothing.
+        QTest::qWait(50);
+        QQuickItem *root = app.window()->contentItem();
+        // Learned topics of the graph, the course's foundations included (the promoted course's own
+        // are not started yet).
+        const auto learnedInGraph = [&app] {
+            int n = 0;
+            for (const QVariant &row : app.study().status()["topics"].toList()) {
+                const QString state = row.toMap()["state"].toString();
+                n += state == "learned" || state == "mastered" ? 1 : 0;
+            }
+            return n;
+        };
+        const int learned = learnedInGraph();
+        QVERIFY(learned > 0);
+        QVERIFY(!showing(root, "cleanSlateYes", "Wipe"));
+        QVERIFY2(click(root, "Start over with a clean slate…", "cleanSlateButton"), "no way to ask for a clean slate");
+        QTest::qWait(50);
+        QVERIFY(showing(root, "cleanSlateYes", "Wipe and start again"));
+        QVERIFY(click(root, "Cancel", "cleanSlateNo"));
+        QTest::qWait(50);
+        QVERIFY(!showing(root, "cleanSlateYes", "Wipe"));
+        QCOMPARE(learnedInGraph(), learned);
+        QVERIFY(click(root, "Start over with a clean slate…", "cleanSlateButton"));
+        QTest::qWait(50);
+        QVERIFY(click(root, "Wipe and start again", "cleanSlateYes"));
+        QVERIFY2(app.study().error().isEmpty(), qPrintable(app.study().error()));
+        QCOMPARE(learnedInGraph(), 0);
+        QVERIFY(app.study().status()["placing"].toBool());
+        const QVariantMap again = app.study().screen()["tasks"].toList().value(0).toMap();
+        QCOMPARE(again["kind"].toString(), QString("placement")); // PLACE.5: a first diagnostic
+        QVERIFY(!again["refresher"].toBool());
         window = nullptr;
     }
 

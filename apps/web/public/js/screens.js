@@ -233,6 +233,20 @@ function league(lg, app) {
 }
 
 /**
+ * PLACE.38: a way to ask for a clean slate on the course the learner is in, confirmed before the
+ * core is asked; cancelling changes nothing.
+ */
+function cleanSlate(app) {
+  const confirm = h('span', { class: 'clean-slate-confirm', hidden: true },
+    t('This forgets everything that counts as learned in this course and the courses that share its topics, with their reviews and unfinished tasks. Your XP is kept. Then a placement test finds where to start.'),
+    ' ', h('button', { type: 'button', class: 'clean-slate-yes', onclick: () => app.set({ cleanSlate: true }) }, t('Wipe and start again')),
+    ' ', h('button', { type: 'button', class: 'clean-slate-no', onclick: () => { confirm.setAttribute('hidden', ''); ask.removeAttribute('hidden'); } }, t('Cancel')));
+  const ask = h('button', { type: 'button', class: 'clean-slate', onclick: () => { ask.setAttribute('hidden', ''); confirm.removeAttribute('hidden'); } },
+    t('Start over with a clean slate…'));
+  return [' ', ask, ' ', confirm];
+}
+
+/**
  * GRAPH.37, GRAPH.38: the package's courses, when it has more than one, with a way into each the
  * learner may choose; GRAPH.40: holistic mode of the one they are in; SEL.29: test-prep mode of
  * each course they could choose (once enrolled, so also of a package's only course). The core
@@ -264,7 +278,8 @@ function courses(st, app) {
       // PLACE.36: the learner asks for a refresher on the course; it goes on the menu.
       st.enrolled && c.enrolled && !st.placing
         ? [' ', h('button', { type: 'button', class: 'refresher', onclick: () => app.set({ refresher: true }) }, t('Take a refresher test'))]
-        : null))),
+        : null,
+      st.enrolled && c.enrolled ? cleanSlate(app) : null))),
     st.enrolled && current?.holisticAllowed
       ? h('label', { class: 'holistic' },
           h('input', { type: 'checkbox', checked: !!current.holistic, onchange: (e) => app.set({ holistic: e.target.checked }) }),

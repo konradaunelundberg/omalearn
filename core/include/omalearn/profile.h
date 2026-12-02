@@ -194,6 +194,8 @@ struct Profile
      * supplemental diagnostic is needed. Running it (PLACE.32) is not built yet.
      */
     std::vector<bool> supplementalDue;
+    /** When the learner last asked for a clean slate on the graph, if ever (PLACE.31, PLACE.38). */
+    std::optional<Day> cleanSlateAt;
     /**
      * The learner's other graphs as they stand, kept from outside the record (REP.7, SEL.8): a menu
      * task with `graph` g above 0 is on `others[g - 1]`.
@@ -282,6 +284,19 @@ struct DiagnosticStarted
     bool reassess = true;
 };
 
+/**
+ * The learner asks for a clean slate on the enrolled course at `at` (PLACE.38, G-PLACE.20): every
+ * topic of the graph loses its schedule and marks and is unlearned, with what remediation and
+ * selection keep per topic (waiting and remedial lessons, outstanding remedial reviews, when a
+ * lesson last passed or a review failed); the unfinished tasks on the graph (a lesson or review,
+ * quiz, exam, practice test or multistep under way, an open diagnostic of any course) and the
+ * stored diagnostic answers go. XP, the question history, speed records, settings and other graphs
+ * stay. A first diagnostic is then owed on the course (PLACE.5).
+ */
+struct CleanSlate
+{
+    Day at = 0;
+};
 /**
  * The open diagnostic's question on `answer.topic` was answered at `at` (PLACE.15). An answer on
  * the topic of a pending re-assessment replaces its earlier one (PLACE.35); `answer.replaces` is
@@ -505,7 +520,7 @@ struct ReviewElsewhere
 using ProfileEvent =
     std::variant<QuestionAsked, LessonFinished, ReviewFinished, TaskStarted, TaskAnswered, DiagnosticStarted,
                  DiagnosticAnswered, DiagnosticEnded, QuizStarted, QuizAnswered, QuizEnded, RecordedQuiz, ExamStarted, PracticeStarted,
-                 MultistepStarted, MultistepAnswered, MenuAsked, GoalSet, LeaguesChosen, LeagueSettled, CourseChosen,
+                 MultistepStarted, MultistepAnswered, MenuAsked, CleanSlate, GoalSet, LeaguesChosen, LeagueSettled, CourseChosen,
                  HolisticSet, GravitySet, TestPrepSet, ExamsSet, OtherGraphsSeen, ReviewElsewhere>;
 
 /**

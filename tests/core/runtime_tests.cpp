@@ -323,6 +323,57 @@ TEST_CASE("runtime: the learner asks for a refresher (PLACE.5, PLACE.36, PLACE.3
     CHECK(l.task("placement").is_null());
 }
 
+TEST_CASE("runtime: the learner asks for a clean slate (PLACE.38, G-PLACE.20, PLACE.5, XP.22, LES.26)")
+{
+    Learner l;
+    CHECK_THROWS_AS(l.rt.set({{"cleanSlate", true}}, l.now), std::invalid_argument); // enrol first
+    l.place();
+    const json first = l.task("lesson");
+    REQUIRE(!first.is_null());
+    const std::string learned = first["topic"];
+    l.learn(learned);
+    REQUIRE(l.topicStatus(learned)["state"] == "learned");
+    CHECK_THROWS_AS(l.rt.set({{"cleanSlate", false}}, l.now), std::invalid_argument); // only true asks
+
+    // G-PLACE.20: an unfinished lesson goes with the slate.
+    const json open = l.await("lesson");
+    REQUIRE(!open.is_null());
+    const std::string started = open["topic"];
+    l.begin(open);
+    REQUIRE(l.topicStatus(started)["state"] == "in-progress");
+    const json before = l.rt.status(l.now);
+    const std::size_t asked = events(l, "asked").size();
+    const json wiped = l.rt.set({{"cleanSlate", true}}, l.now);
+    l.keep(l.rt.screen(l.now));
+    CHECK(!wiped.contains("issue"));
+    REQUIRE(events(l, "clean-slate").size() == 1);
+    // PLACE.38: nothing of the graph is learned; XP and the question history stay (XP.22, LES.26).
+    CHECK(wiped["learned"] == 0);
+    CHECK(wiped["placing"] == true);
+    CHECK(wiped["xp"]["total"] == before["xp"]["total"]);
+    CHECK(events(l, "asked").size() == asked);
+    CHECK(l.topicStatus(learned)["state"] == "not-started");
+    CHECK(l.topicStatus(started)["state"] == "not-started");
+    // PLACE.5: the first diagnostic is the only task of the course on the menu.
+    CHECK(l.screen["kind"] == "menu");
+    const json menu = l.rt.menu(l.now);
+    REQUIRE(menu.size() == 1);
+    CHECK(menu[0]["kind"] == "placement");
+    CHECK(!menu[0].contains("refresher"));
+    {
+        Runtime again(l.pack);
+        CHECK(again.replay(l.record, l.now) == wiped);
+        CHECK(again.screen(l.now)["kind"] == "menu"); // the dropped lesson is not resumed
+    }
+
+    // PLACE.5: it runs as a first diagnostic, and lessons come back after it.
+    l.place();
+    CHECK(events(l, "diagnostic-started").back()["kind"] == "first");
+    CHECK(!l.task("lesson").is_null());
+    Runtime again(l.pack);
+    CHECK(again.replay(l.record, l.now) == l.rt.status(l.now));
+}
+
 TEST_CASE("runtime: a lesson with a miss (LES.2, LES.7, LES.12, XP.5, XP.10, XP.11)")
 {
     Learner l;

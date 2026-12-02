@@ -28,7 +28,7 @@ is refused outside the diagnostic; the summary has the XP band and a quiz's scor
 `status` takes the learner's UTC offset and gives the daily goal, pace, completion, progress
 and the league, and no longer reports confidence or predictions; `set` and `settle` are added
 (the goal and leagues; added within version 2), and so are the courses of a package (`courses` in
-`status`, `set` `{course}` and `{holistic}`, `promoted`), gravity marks (`set` `{gravity}`, `topics` and `gravity` in `courses`), test-prep mode and early reviews (`set` `{testPrep}`, `testPrep` in `courses`, `early` on reviews), course exams (`exam` tasks, `exam` on a quiz's `task`, `set` `{exams}`, `exams` in `courses`), practice tests (`practice` tasks, `practice` on a quiz's `task` and summary, `estimate` on the summary and in `status`), refreshers (`set` `{refresher}`, `refresher` on the placement task and its screens), reviews of other graphs (`course` on reviews and their `task`, `otherGraphs`,
+`status`, `set` `{course}` and `{holistic}`, `promoted`), gravity marks (`set` `{gravity}`, `topics` and `gravity` in `courses`), test-prep mode and early reviews (`set` `{testPrep}`, `testPrep` in `courses`, `early` on reviews), course exams (`exam` tasks, `exam` on a quiz's `task`, `set` `{exams}`, `exams` in `courses`), practice tests (`practice` tasks, `practice` on a quiz's `task` and summary, `estimate` on the summary and in `status`), refreshers (`set` `{refresher}`, `refresher` on the placement task and its screens), the clean slate (`set` `{cleanSlate}`), reviews of other graphs (`course` on reviews and their `task`, `otherGraphs`,
 `takeOtherEvents`, `graphs` in `status`) and the topics' `progress`; reference mode, a lesson's prerequisites, look-back and flags
 (below; added within version 2); there is no `secondOpinion` call and no `start`
 task; menu lessons and reviews carry no `minutes`. The front ends speak version 2 since I5.18. A
@@ -362,16 +362,25 @@ course and the learner was promoted into the next one (GRAPH.37): the course the
   the course the learner is in (PLACE.36), for instance after a long break: a diagnostic over the
   course and its foundations, learned topics included, whose end averages each topic's
   repetitions with its new evidence and can lower or remove credit as well as add it (PLACE.37).
-  It is put on the menu at once (paused, `placing` true) and begun from there. Returns `status`.
+  It is put on the menu at once (paused, `placing` true) and begun from there. `{cleanSlate:
+  true}` wipes the graph of the course the learner is in (PLACE.38, G-PLACE.20): every topic
+  becomes unlearned with no schedule (the mastery floor stays, GRAPH.33), and its remediation,
+  any task under way (the open lesson, review, quiz or multistep is dropped, as is the open task
+  in `active.json`), any diagnostic under way and the stored diagnostic answers go with them;
+  XP, the question history, flags and the settings stay, and so do the learner's other graphs.
+  A first diagnostic is then owed (PLACE.5): `placing` is true and it is on the menu. The
+  confirmation is the front end's to ask before it calls. Returns `status`.
   Refused with `issue` and nothing recorded: a goal
   that is not a whole number of XP, 1 or more; a promotion-only course; a course while a lesson,
   review or quiz is open; holistic mode on in a course marked not to have it; a gravity mark on a
   topic that is not one of the course's own, or a sixth on the course (SEL.27); test-prep mode for
   a promotion-only course the learner is not in (GRAPH.38); a midterm marker not above 0 and below
   1, or a window that ends before it begins; a refresher while a lesson, review or quiz is open,
-  or while a diagnostic is owed or open on the course. Setting what
+  or while a diagnostic is owed or open on the course; a clean slate while a review of another
+  graph is open. Setting what
   already holds records nothing. Throws before enrolling (except `{course}`), for a course id
-  the package does not have, a topic id the course does not have, and for any other input.
+  the package does not have, a topic id the course does not have, and for any other input
+  (`{cleanSlate}` other than `true` included).
 - `settle(others, now, utcOffset)`: settles the league of the learner's last local week (the one
   before the week of `now`; XP.32) with `others`, the other members it held as their weeks ended
   (`[{name, weekXp}]`). Returns `status`, with `issue` when the learner is opted out (XP.30) or

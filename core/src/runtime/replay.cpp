@@ -176,6 +176,8 @@ void RecordReader::eventV2(const std::string &type, const json &e, Day at)
         apply(DiagnosticAnswered{{topic(e.at("topic")), e.value("response", "") == "correct", e.value("seconds", 0.0),
                                   dontKnow},
                                  at}); // PLACE.14-16
+    } else if (type == "clean-slate") {
+        apply(CleanSlate{at}); // PLACE.38, G-PLACE.20
     } else if (type == "menu") {
         apply(MenuAsked{at}); // SEL.22, SEL.26: the menu as offered then
     } else if (type == "goal") {

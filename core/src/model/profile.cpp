@@ -503,6 +503,39 @@ OpenDiagnostic newDiagnostic(const Profile &s, DiagnosticKind kind)
     return d;
 }
 
+/** The clean slate the learner asked for at `at` (PLACE.38, G-PLACE.20). */
+void cleanSlate(Profile &s, Day at)
+{
+    const Index n = Index(s.course->graph.size());
+    // PLACE.38: every topic of the graph loses its schedule and marks and is unlearned (REP.5);
+    // its outstanding remedial reviews drop with the schedules (REM.31, QUIZ.28).
+    s.schedules.assign(n, std::nullopt);
+    s.conditional.assign(n, false);
+    syncSchedules(s, at);
+    // G-PLACE.20: what other areas keep for those topics goes with them: waiting and remedial
+    // lessons (REM.4, REM.17), and when a lesson last passed or a review failed (SEL.7, SEL.9, SEL.24).
+    s.remediation = Remediation{};
+    s.lessonPassedAt.assign(n, std::nullopt);
+    s.reviewFailedAt.assign(n, std::nullopt);
+    // G-PLACE.20: the unfinished tasks on the graph go, earning nothing; the kept menu was the
+    // wiped profile's (SEL.22).
+    s.task.reset();
+    s.quiz.open.reset();
+    s.quizSeconds.clear();
+    if (s.multisteps.current && s.multisteps.current->started)
+        s.multisteps.current.reset();
+    s.menu = Menu{};
+    // G-PLACE.20: the stored diagnostic answers go, with every course's open or owed diagnostic;
+    // the slate's time is kept, from which a supplemental replay counts (PLACE.31).
+    s.diagnostic.reset();
+    std::fill(s.away.begin(), s.away.end(), std::nullopt);
+    s.diagnosticAnswers.clear();
+    std::fill(s.diagnosedFrom.begin(), s.diagnosedFrom.end(), std::nullopt);
+    std::fill(s.supplementalDue.begin(), s.supplementalDue.end(), false);
+    s.cleanSlateAt = at;
+    s.diagnosticDue = true; // PLACE.5, PLACE.38: a first diagnostic places them afresh
+}
+
 void answerDiagnostic(Profile &s, const DiagnosticAnswered &e)
 {
     if (!s.diagnostic)
@@ -976,6 +1009,8 @@ Profile apply(Profile state, const ProfileEvent &event)
                     startMultistepEvent(state);
                 else if constexpr (std::is_same_v<E, MultistepAnswered>)
                     answerMultistepEvent(state, e);
+                else if constexpr (std::is_same_v<E, CleanSlate>)
+                    cleanSlate(state, e.at);
                 settle(state, e.at);
                 promote(state); // GRAPH.37
                 if constexpr (std::is_same_v<E, MenuAsked>)

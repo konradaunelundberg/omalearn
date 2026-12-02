@@ -606,6 +606,39 @@ test('the courses have a test-prep switch, and an early review says so (SEL.29, 
   assert.deepEqual(taskLabel({ kind: 'review', topicTitle: 'Twos' }), ['Review', 'Twos']);
 });
 
+test('the course row asks for a clean slate and confirms it first (PLACE.38, PLACE.5)', async () => {
+  const { s, app, view } = await session(3);
+  const sent = [];
+  app.set = (input) => { sent.push(input); return s.set(input); };
+  // Enrol: the first diagnostic, "I don't know" throughout.
+  await s.begin(task(s, 'placement'));
+  while (s.screen.kind === 'placement-question') await s.answer({ dontKnow: true });
+  await s.proceed();
+  assert.equal(s.status.placing, false);
+  const hidden = (e) => 'hidden' in e.attrs;
+  const v = view();
+  const ask = withClass(v, 'clean-slate')[0];
+  const confirm = withClass(v, 'clean-slate-confirm')[0];
+  assert.ok(ask && !hidden(ask));
+  assert.ok(confirm && hidden(confirm));
+  // Asking shows the confirmation; cancelling hides it and sends nothing.
+  ask.click();
+  assert.ok(!hidden(confirm) && hidden(ask));
+  withClass(v, 'clean-slate-no')[0].click();
+  assert.ok(hidden(confirm) && !hidden(ask));
+  assert.deepEqual(sent, []);
+  // PLACE.38, PLACE.5: confirming asks the core, and the first diagnostic is owed again.
+  ask.click();
+  withClass(v, 'clean-slate-yes')[0].click();
+  assert.deepEqual(sent, [{ cleanSlate: true }]);
+  await new Promise((r) => setImmediate(r));
+  assert.equal(s.status.placing, true);
+  assert.equal(s.status.learned, 0);
+  const placement = task(s, 'placement');
+  assert.ok(placement && !placement.refresher);
+  s.close();
+});
+
 test('the course row has a final-exam switch, and exams show on the menu (QUIZ.39, QUIZ.40, QUIZ.43, QUIZ.45, SEL.31)', async () => {
   const sequence = core.buildPack(readPackage(sequenceFixture));
   const { s, app, view } = await session(3, sequence);

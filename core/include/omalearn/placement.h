@@ -7,8 +7,8 @@
 // Pure functions on values. A running diagnostic is its scope and its answers, both kept by the
 // caller, so pausing and resuming is keeping them (PLACE.33). Sets over the graph are flags by
 // topic index; lists of topics are indices. The question within a topic is `diagnosticKp` and
-// the shared question picker (`taskrun.h`, PLACE.13). How supplemental diagnostics end, and clean
-// slates (PLACE.32, PLACE.38), build on these and are not here yet.
+// the shared question picker (`taskrun.h`, PLACE.13). How supplemental diagnostics end (PLACE.32)
+// builds on these and is not here yet; a clean slate (PLACE.38) is the reducer's (`profile.h`).
 #pragma once
 
 #include "omalearn/flow.h"

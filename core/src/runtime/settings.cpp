@@ -62,8 +62,9 @@ json Runtime::State::set(const json &input, Day now, Day utcOffset)
 {
     if (!input.is_object() || input.size() != 1 ||
         !(input.contains("goal") || input.contains("leagues") || input.contains("course") || input.contains("holistic") ||
-          input.contains("gravity") || input.contains("testPrep") || input.contains("exams") || input.contains("refresher")))
-        throw misuse("set takes {goal}, {leagues}, {course}, {holistic}, {gravity}, {testPrep}, {exams} or {refresher}");
+          input.contains("gravity") || input.contains("testPrep") || input.contains("exams") || input.contains("refresher") ||
+          input.contains("cleanSlate")))
+        throw misuse("set takes {goal}, {leagues}, {course}, {holistic}, {gravity}, {testPrep}, {exams}, {refresher} or {cleanSlate}");
     if (input.contains("course"))
         return chooseCourse(input["course"], now, utcOffset);
     if (!enrolled)
@@ -78,6 +79,8 @@ json Runtime::State::set(const json &input, Day now, Day utcOffset)
         return setExams(input["exams"], now, utcOffset);
     if (input.contains("refresher"))
         return askRefresher(input["refresher"], now, utcOffset);
+    if (input.contains("cleanSlate"))
+        return askCleanSlate(input["cleanSlate"], now, utcOffset);
     const Profile &p = learner();
     if (input.contains("goal")) {
         // XP.24: a whole number of XP, 1 or more, holding at once; whoever sets it.
@@ -201,6 +204,21 @@ json Runtime::State::askRefresher(const json &ask, Day now, Day utcOffset)
     // PLACE.36: asked for at any time on the current course; it waits on the menu as an added
     // task (PLACE.5, SEL.26) and runs, as the first diagnostic does, with re-assessment (PLACE.35).
     emit({{"type", "diagnostic-started"}, {"kind", "refresher"}, {"reassess", true}}, now);
+    offerMenu(now);
+    return status(now, utcOffset, nullptr);
+}
+
+json Runtime::State::askCleanSlate(const json &ask, Day now, Day utcOffset)
+{
+    if (!ask.is_boolean() || !ask.get<bool>())
+        throw misuse("cleanSlate is true: ask for a clean slate on the course");
+    if (elsewhere) // a review of another graph is that graph's task, not one this slate wipes
+        return withIssue(status(now, utcOffset, nullptr), "Finish the open task first.");
+    // PLACE.38, G-PLACE.20: the graph's profile is wiped, and with it the unfinished task on it,
+    // if any; the front end has asked the learner to confirm. A first diagnostic is then owed
+    // (PLACE.5) and waits on the menu.
+    active.reset();
+    emit({{"type", "clean-slate"}}, now);
     offerMenu(now);
     return status(now, utcOffset, nullptr);
 }

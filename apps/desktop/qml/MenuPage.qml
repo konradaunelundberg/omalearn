@@ -246,6 +246,41 @@ Column {
                     text: qsTr("Take a refresher test")
                     onClicked: study.set({ refresher: true })
                 }
+                Button {
+                    id: cleanSlateButton
+                    objectName: "cleanSlateButton"
+                    // PLACE.38: the learner asks for a clean slate on the course, and confirms it below.
+                    visible: !!page.status.enrolled && modelData.enrolled && !cleanSlateConfirm.visible
+                    text: qsTr("Start over with a clean slate…")
+                    onClicked: cleanSlateConfirm.visible = true
+                }
+                Row {
+                    id: cleanSlateConfirm
+                    objectName: "cleanSlateConfirm"
+                    visible: false
+                    spacing: 10
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 360
+                        wrapMode: Text.WordWrap
+                        text: qsTr("This forgets everything that counts as learned in this course and the courses that share its topics, with their reviews and unfinished tasks. Your XP is kept. Then a placement test finds where to start.")
+                        color: theme.text
+                        font.pixelSize: 14
+                    }
+                    Button {
+                        objectName: "cleanSlateYes"
+                        text: qsTr("Wipe and start again")
+                        onClicked: {
+                            cleanSlateConfirm.visible = false
+                            study.set({ cleanSlate: true })
+                        }
+                    }
+                    Button {
+                        objectName: "cleanSlateNo"
+                        text: qsTr("Cancel")
+                        onClicked: cleanSlateConfirm.visible = false
+                    }
+                }
             }
         }
         CheckBox {

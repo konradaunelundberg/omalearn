@@ -162,6 +162,16 @@ topics hold at its end. A supplemental start is not run yet and changes nothing.
 in records written before re-assessment, it runs without, as it did then. A paused diagnostic
 (PLACE.33) is rebuilt from it and the answers after it.
 
+### `clean-slate`
+
+The learner wiped the graph (PLACE.38, G-PLACE.20); its `at` is the graph's clean-slate time,
+kept by this record since a record is a graph's. On replay every topic of the graph becomes
+unlearned with no schedule (the mastery floor stays, GRAPH.33), and its remediation, the task
+under way, any diagnostic under way and the stored diagnostic answers are dropped; XP, the
+question history, flags and the settings stay. A first diagnostic is owed again (PLACE.5) and
+starts with its own `diagnostic-started`. Answers after it belong to the next task only.
+Records written before it have none and load as before.
+
 ### `placement-answered`
 
 A diagnostic question is answered. `topic`, `item`, `response` (`correct` or `incorrect`),

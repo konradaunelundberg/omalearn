@@ -287,6 +287,30 @@ TEST_CASE("cli: the learner asks for a refresher (PLACE.36, PLACE.37, PLACE.5)")
     CHECK(record.find(R"("kind":"refresher")") != std::string::npos);
 }
 
+TEST_CASE("cli: the learner asks for a clean slate, and confirms it (PLACE.38, PLACE.5)")
+{
+    const fs::path data = WORK / "cleanslate";
+    fs::remove_all(data);
+    const std::string opts = " --data " + q(data);
+    REQUIRE(run("study" + opts + " --course " + COURSE, "1\n?\nq\n").status == 0);
+    const fs::path recordFile = data / "study" / "test.colours" / "record.jsonl";
+    const std::string before = read(recordFile);
+    // Not confirmed: nothing is recorded.
+    const Run declined = run("cleanslate" + opts, "no\n");
+    CHECK(declined.status == 0);
+    CHECK(declined.out.find("Type yes") != std::string::npos);
+    CHECK(declined.out.find("Nothing changed.") != std::string::npos);
+    CHECK(read(recordFile) == before);
+    const Run wiped = run("cleanslate" + opts, "yes\n");
+    CHECK(wiped.status == 0);
+    CHECK(wiped.out.find("A placement test is on the menu") != std::string::npos);
+    CHECK(read(recordFile).find(R"("type":"clean-slate")") != std::string::npos);
+    // PLACE.5: a first diagnostic follows.
+    const Run study = run("study" + opts, "1\n?\nq\n");
+    CHECK(study.status == 0);
+    CHECK(study.out.find("Placement question 1") != std::string::npos);
+}
+
 TEST_CASE("cli: test-prep mode for a course the learner could choose (SEL.29, GRAPH.38)")
 {
     const fs::path data = WORK / "testprep";
