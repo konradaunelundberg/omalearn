@@ -172,8 +172,12 @@ answers are kept small: a polynomial answer has at most 3 terms, and numbers are
 **CONT.27** A stepped question shows its parts one at a time; each part is a multiple-choice,
 free-response or select answer graded right or wrong, and the next part appears only after a right one. The
 whole counts as a single question: right when every part is right, wrong as soon as one part is
-wrong, at which point it ends and its full solution is shown. [jm:math-academy-podcast-7-part-1;
-gap: G-CONT.9]
+wrong, at which point it ends and its full solution is shown. A quiz, a course exam and the
+diagnostic ask stepped questions too and unfold them the same way; there a part that unfolds
+is not marked right, an early end is not marked wrong, and no solution is shown before the quiz
+ends (QUIZ.20) or at all in the diagnostic (PLACE.2), where "I don't know" on any part
+(PLACE.14) ends the question as wrong. [jm:math-academy-podcast-7-part-1;
+gap: G-CONT.9; gap: G-CONT.27]
 
 **CONT.28** Stepped questions are for skills whose final answer is easy to recall or guess, or where
 the learner must be held to the intended method; each part is short enough to be a question of its
@@ -416,6 +420,17 @@ right, ending at the first wrong part. Why: keeps one right-or-wrong result per 
 every pass rule assumes; the sources show a part only after the one before was right, so a wrong
 part leaves nothing more to show. A part may also be a select answer. (listed in decisions.md)
 
+**G-CONT.27** Stepped questions in a quiz, a course exam and the diagnostic (Q43). Sources: the
+format unfolds each part only after a right answer to the one before, and is how a topic whose
+final answer is obvious gets tested at all; they never discuss it inside a test with no feedback.
+Default chosen: asked there like any question, unfolding the same way; no part marked, no
+solution until the quiz ends (none in the diagnostic). Why: the unfolding is the only behaviour
+the sources give the format; showing later parts after a wrong one would be a new behaviour and
+can put the earlier part's result on screen; leaving stepped questions out would leave such
+topics untested by quizzes and the diagnostic (QUIZ.21, PLACE.13). The learner can tell a part
+was right from the next one appearing; that tells them nothing the end of the quiz would not, and
+no solution or explanation is given mid-test. (listed in decisions.md)
+
 **G-CONT.10** Whether the diagnostic question is authored separately. Sources give criteria, not a
 place. Default chosen: none is authored; the diagnostic uses the last KP's bank, written to meet the
 criteria. Why: the book asks for the most advanced question type of each topic (book p. 379) and,
@@ -612,6 +627,9 @@ task with no answers at all. Nothing new is added. (listed in decisions.md)
 - CONT.27: a stepped question of 3 parts answered R,R,R is one right answer; answered R,W it ends
   after part 2, shows its solution and counts as one wrong answer; a part that is a select answer
   is graded as CONT.42.
+  In a quiz the same question answered R,W ends after part 2 and the next question follows with no
+  part marked and no solution until the quiz's summary; it counts as one wrong answer there. In
+  the diagnostic, R then "I don't know" ends it as one wrong answer, nothing marked or solved.
 - CONT.28: authoring review: each part of a stepped question asks for one result of the method.
 - CONT.29: given a topic with 3 KPs, then the diagnostic question on it comes from KP 3's bank and no
   separate diagnostic item is read from the pack.

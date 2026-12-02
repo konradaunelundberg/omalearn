@@ -55,7 +55,7 @@ modules beside the old ones, with no runtime change, so goldens stay put. I5.14 
 switch the record, the runtime and the front ends over to them. I5.19 removes the old models,
 and I5.20 is the simulation.
 
-- [ ] **I5.18** (I5.17 leftovers: desktop and web still offer "Don't know" on lesson, review and quiz questions (now an `issue`); no `openLesson` button (REV.10), no stepped part-by-part rendering, no summary band/blownOff, no status goal, pace, completion, progress, and no UTC offset passed to `status`/`replay`; the web quiz timer still sends `{dontKnow}` at the deadline (send a deadline input instead). I5.16a leftovers: web `taskLabel` and i18n
+- [ ] **I5.18** (Q43: stepped parts on `quiz-question` and `placement-question` render with no right/wrong marks, CONT.27, G-CONT.27.) (I5.17 leftovers: desktop and web still offer "Don't know" on lesson, review and quiz questions (now an `issue`); no `openLesson` button (REV.10), no stepped part-by-part rendering, no summary band/blownOff, no status goal, pace, completion, progress, and no UTC offset passed to `status`/`replay`; the web quiz timer still sends `{dontKnow}` at the deadline (send a deadline input instead). I5.16a leftovers: web `taskLabel` and i18n
   still handle `start` and `mixWith`; I5.16b: desktop `MenuPage.qml` still labels `practice` and `mixWith`, which the runtime no longer sends. Q35: once no front end sends it, `begin({kind: "start"})`
   throws. Q38: `status()` drops `calibration` and `prediction`, with their displays. Q41: no "I don't know" button outside the diagnostic. I5.16c: dead selfrate/second-opinion UI: `SelfrateCard.qml`, `QuestionCard.qml` selfrated branch, `FeedbackCard.qml`, `claude/opinion.*`, `Study::secondOpinion`; web ratings UI in `apps/web/public/js/screens.js` and the rating i18n strings.) Front ends on screens 2: desktop QML (drop confidence, selfrate and the
   Claude second opinion; add the reference, stepped and expression items, and the XP goal
@@ -782,7 +782,7 @@ by changing the spec and ticking the question.
   `spec/record-format.md` (version-1 `answered`, one sentence) changed. No record change.
   Code: no (the reducer already counts them, never looking at item kind; the v1 fixture's
   `m1`/`m2` already replay this way).
-- [ ] Q43 (from I5.17) CONT.27, QUIZ.20, PLACE.13: CONT.27 shows a stepped question's next part
+- [x] Q43 (from I5.17) CONT.27, QUIZ.20, PLACE.13: CONT.27 shows a stepped question's next part
   only after a right answer to the one before. In a quiz (QUIZ.20: not told during the quiz
   whether an answer was right) and in the diagnostic (no feedback), that tells the learner each
   part was right, and a wrong part shows itself by the question ending early. I5.17 does CONT.27
@@ -790,6 +790,19 @@ by changing the spec and ticking the question.
   with no `correct` shown in a quiz or the diagnostic until the end. Is that right, or should a
   quiz or diagnostic show every part whatever the answers (scoring the whole at the end), or not
   ask stepped questions at all?
+  Answer: right as I5.17 does it. The sources give the format one behaviour, the next part only
+  after a right one (podcast 7-1, 32:10), and use it to test topics whose final answer is obvious;
+  they never discuss it inside a quiz or the diagnostic. Showing every part whatever the answers
+  would be new behaviour and a later part can show the earlier part's result; leaving the format
+  out would leave such topics untested by quizzes and the diagnostic. So stepped questions are
+  asked there and unfold as anywhere; no part is marked, no solution is shown until the quiz ends
+  (none in the diagnostic), "I don't know" on any diagnostic part ends it wrong. The learner can
+  infer a part was right from the next appearing; no solution or explanation is given mid-test.
+  Gap G-CONT.27. CONT.27, QUIZ.20, PLACE.13 (one sentence each) and their test lines,
+  `spec/method/decisions.md`, `spec/screens.md` (stepped item: no part carries `correct` on
+  `quiz-question` or `placement-question`) changed. No record change.
+  Code: core no (I5.17 already does it); I5.18 (front ends render stepped parts in a quiz and the
+  diagnostic with no right/wrong marks) (note added).
 
 ## Owner
 
@@ -828,3 +841,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-02 I5.16c (I, e7ba1f6): runtime serves no format-1 selfrated or multi-answer item anywhere (one `pickItem` over `served()`, CONT.38); diagnostic rating input, `selfrate` stage/screen (and the quiz model-answer leak), `{keep}` and rating/opinion fields removed; `secondOpinion()` a no-op until I5.19; old records/saves on unserved items re-ask from the same KP or are dropped; core, desktop, web tests check no selfrated/multiple item is ever served; goldens unchanged. Q42 filed (v1 replay of answers on unserved items); leftovers noted on I5.17, I5.18, I5.19.
 - 2026-12-02 Q42 answered (content): answers a record already holds on items no longer served (self-graded, several-right) stand on replay: question history, task answers, speed, recorded outcome and XP (G-CONT.26); CONT.38 and its test line, decisions.md, record-format.md changed; no record change; code: no.
 - 2026-12-02 I5.17 (I, ac96317): screens 2 in core and CLI: stepped items in the uniform pick, shown part by part everywhere (CONT.12, CONT.27; Q10 interim rule and note gone); `multiple` and several-right guess chance gone (CONT.24, CONT.38); `dontKnow` refused on `question`/`quiz-question` (Q41; LES.9, REV.9, QUIZ.19); review `reference` screen via `openLesson` (REV.10, LES.27); menu `xp`, `remedial`; summary `band`, `blownOff`, quiz `right`/share `score`/QUIZ.24 `passed`; `status(now, utcOffset)` with goal 40, today, pace, completion, progress (XP.22, XP.24-27); CLI to match; goldens unchanged. Front-end leftovers moved to I5.18. Q43 filed (stepped parts reveal right/wrong in quizzes and the diagnostic).
+- 2026-12-02 Q43 answered (content): stepped questions stay in quizzes, course exams and the diagnostic and unfold as CONT.27 (next part after a right one, end at the first wrong); no part marked and no solution until the quiz ends (none in the diagnostic); "I don't know" on a diagnostic part ends it wrong (G-CONT.27); CONT.27, QUIZ.20, PLACE.13, decisions.md, screens.md changed; no record change; code: core none (I5.17 already does this), front-end marks to I5.18.

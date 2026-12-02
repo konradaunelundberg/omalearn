@@ -99,7 +99,8 @@ prerequisites. The question is picked from that knowledge point's bank by CONT.1
 questions LES.24's rule allows: one never asked of the learner (LES.26) while the bank still has
 some, else the one asked longest ago. So a later diagnostic, or one after skip checks, does not
 repeat a question the learner has already seen while unseen ones remain. The bank holds plain
-questions, not tricky ones (CONT.29), which limits slips. One question is asked per topic. [book p. 379; book p. 380–381; book p. 313; book p. 464; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures; gap: G-PLACE.7]
+questions, not tricky ones (CONT.29), which limits slips. One question is asked per topic; a
+stepped one counts as one, unfolding as CONT.27 says with no part marked. [book p. 379; book p. 380–381; book p. 313; book p. 464; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures; gap: G-PLACE.7]
 
 **PLACE.14** The learner may answer "I don't know" to any diagnostic question, and is asked to do
 so rather than guess or labour over it. This answer exists only on the diagnostic and counts as a
@@ -553,6 +554,8 @@ the diagnostic (G-PLACE.1) and fact drills (G-FACT.11). (listed in decisions.md)
 - PLACE.12: given a chain A→B→C with pool {A, B, C}, when B is answered right and then C wrong, then the
   diagnostic ends after these two questions.
 - PLACE.13: given a topic with 3 knowledge points, then its diagnostic question comes from the third.
+  Given KP3's picked question is stepped with 2 parts, when part 1 is right, then part 2 shows with
+  the same `number` and nothing marked; a wrong part 1 ends it and the next topic's question follows.
   Given KP3's bank q1..q10 with q1..q9 shown before (q1 longest ago), when a diagnostic asks the
   topic, then it shows q10; given all ten shown before, then it shows q1; given none shown, then
   over many seeds every question is shown at some point.

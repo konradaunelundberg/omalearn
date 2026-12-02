@@ -60,7 +60,9 @@ question as a whole) it has `part` (the index, from 0, of the part to answer now
 the parts shown so far, in order, each with `kind`, `prompt` and the fields above for its kind.
 The parts before `part` also have `response` (the answer given, as text). The next part is shown
 only after a right answer to the one before; a wrong answer to any part, or a right answer to the
-last, ends the question, and only then does each answered part also carry `correct`. Until it
+last, ends the question, and only then does each answered part also carry `correct`, on
+`feedback`; on `quiz-question` and `placement-question` no part ever carries `correct` (QUIZ.20,
+PLACE.2, CONT.27), and a quiz's `summary` gives the whole question's. Until it
 ends the question is open: the screen is the same kind again, with the next part, nothing is
 recorded, and the whole question counts once, as right only if every part was (CONT.27).
 

@@ -105,7 +105,9 @@ question left unanswered stays open until the time limit ends the quiz (QUIZ.22)
 [book p. 427, 464–465; jm:the-math-academy-way-faq; gap: G-QUIZ.8]
 
 **QUIZ.20** The learner is not told during the quiz whether an answer was right. When the quiz
-ends, they see every question's result and its worked solution. [book p. 291, 324; gap: G-QUIZ.8]
+ends, they see every question's result and its worked solution. A stepped question still unfolds
+part by part (CONT.27), with no part marked, and its result is the whole question's.
+[book p. 291, 324; gap: G-QUIZ.8]
 
 ### Scoring
 
@@ -475,7 +477,8 @@ missed timed question; nothing in the sources forces, passes or retakes a practi
   answer cannot be changed; an attempt to answer "I don't know" marks nothing and leaves the same
   question open.
 - QUIZ.20: no right/wrong is shown until the quiz ends; then each question shows its result and
-  solution.
+  solution. A stepped question answered R,W shows part 2 after part 1, then the next
+  question, with no part marked; the summary lists it once, wrong.
 - QUIZ.21: 7 right of 10 gives score 0.7, whatever the time taken per answer.
 - QUIZ.22: 6 answered (5 right) of 10 when the clock runs out gives score 0.5; an answer sent 1
   second after the limit is rejected.
