@@ -231,7 +231,7 @@ counts in SEL.19 like any review. [book p. 272; book p. 409; book p. 451; jm:the
 phase, while lessons and reviews run as above, and then a review period, from the moment its
 instruction phase is done (GRAPH.37) until its final exam is passed. During the review period this
 area offers no lessons, keeps the learner enrolled in the course, and offers reviews by SEL.16 and
-SEL.30. A course ends in a final exam for a learner while its final exam setting is on (QUIZ.39);
+SEL.30. The period's reviews carry course progress from 97% toward 99% (XP.27). A course ends in a final exam for a learner while its final exam setting is on (QUIZ.39);
 the final is offered by QUIZ.41, a fail is followed by QUIZ.45, and a pass ends the period
 (QUIZ.46). The period lasts only while the instruction phase stays done: when a course topic loses
 its credit (PLACE.29, PLACE.37, PLACE.38, REM.16) the period ends at once, lessons are offered
@@ -474,6 +474,8 @@ out at time `t`. "Knocks out" is computed with the stated `fire.md` credit.
   or a foundation topic is not offered early. With one backlog topic, it takes the first review
   place and two early reviews follow. Mode off: no early review.
 - SEL.31: with the final exam off (QUIZ.39), completing a course never starts a review period.
+  With it on, a passed early review of a topic not yet reviewed in the period raises progress
+  (XP.27); a lesson never does, as none is offered.
   Given a course with the final exam on whose instruction phase the learner has just finished: the menu holds no
   lesson, due reviews first, then early reviews of the course, and the learner stays enrolled until
   the final is passed. In that period, with 5 of the course's 6 topics passed since it began and the

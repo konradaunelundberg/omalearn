@@ -5,7 +5,7 @@ first open task whose inputs exist. Mark `[x]` when done and add a line to the l
 Roles: **S** = spec agent (sees the sources), **I** = implementation agent (never sees them).
 
 ## Review findings
-- [ ] **R20261202-13.1** (S) GRAPH.37 / XP.27 / SEL.31 tie the end of the instruction phase to progress reaching the whole course, and XP.27 says progress rises only on lessons (and required multisteps), so it stays at 100% through the review period. The same passage cited for the instruction-phase split (jm:math-academy-podcast-6-part-3, 04:23-04:39) says otherwise. With final exams, finishing every lesson leaves progress short of the whole course ("100 % of the done lessons, maybe you're 97 % through the course"), and the review period's reviews carry it up ("progressing through the reviews closer to 99 % to take a final exam"). That is sourced behavior dropped. Change: with the final exam on, give progress a review-period share that the period's reviews advance (G-SEL.14 / G-QUIZ.16 can set the split and the rule as a gap), and keep instruction-phase-done defined by topics learned and multisteps passed rather than by progress reaching 100%. Fix the XP.27 "rises only on lessons" wording to match.
+- [x] **R20261202-13.1** (S) GRAPH.37 / XP.27 / SEL.31 tie the end of the instruction phase to progress reaching the whole course, and XP.27 says progress rises only on lessons (and required multisteps), so it stays at 100% through the review period. The same passage cited for the instruction-phase split (jm:math-academy-podcast-6-part-3, 04:23-04:39) says otherwise. With final exams, finishing every lesson leaves progress short of the whole course (about 97%), and the review period's reviews carry it up (toward about 99% before the final). That is sourced behavior dropped. Change: with the final exam on, give progress a review-period share that the period's reviews advance (G-SEL.14 / G-QUIZ.16 can set the split and the rule as a gap), and keep instruction-phase-done defined by topics learned and multisteps passed rather than by progress reaching 100%. Fix the XP.27 "rises only on lessons" wording to match.
 
 
 ## A1 Fidelity audit (owner priority, `cleanroom/factory.md`; before the queue)
@@ -234,6 +234,17 @@ and I5.20 is the simulation.
   for the next exam, other course's exam off the menu), QUIZ.45 (final retake topics), QUIZ.46.
   `spec/screens.md` (`complete`), CLI/desktop/web if they show completion. Engine unchanged except
   (a) and, if not built so, (b).
+- [ ] **I5.54** Progress with a review-period share (R20261202-13.1; XP.27, G-XP.18, GRAPH.37,
+  SEL.31, QUIZ.46; re-check QUIZ.40, QUIZ.50). Progress units: one per course topic plus one per
+  required multistep; instruction share = done units / all units. Final off or a final passed:
+  progress = instruction share. Final on, none passed: 0.97 x instruction share + 0.02 x review
+  share, where review share is 0 outside a review period and, inside one, the fraction of course
+  topics with a passed explicit or implicit repetition event since the period began (the QUIZ.41
+  count): 97% at the end of the instruction phase, 99% exactly when the final is due, 100% on a
+  pass. Instruction phase done and completion read learned topics, passed multisteps and passed
+  finals, never progress = 1. Midterm markers keep reading progress. Tests name XP.27 (final-on
+  figures), GRAPH.37 (all learned, progress 97%, phase done), SEL.31 (reviews raise progress in
+  the period), QUIZ.46 (pass gives 100%). `bin/golden` only if goldens use a final-on course.
 
 ## Phase 6: Sweep (I)
 
@@ -1119,3 +1130,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
   i18n, contracts, 12 tests. Goldens unchanged. Questions Q70-Q76 filed.
 - 2026-12-02 Q70-Q76 (spec): answered the I5.38a exam questions. As built: Q70 (period ends with a lost topic, restarts fresh; new: a running final still counts), Q71 (window per course until changed), Q72 (exam with no eligible topic stays due, hidden), Q73 (enrolled course only), Q74 (markers), Q75 (no rebuild). Q76 changed: `complete` waits for a passed final (instruction phase vs complete, GRAPH.37, SEL.31, QUIZ.46); passed final kept for good (G-GRAPH.14, G-QUIZ.16). I5.53 added to build it.
 - 2026-12-02 job 101: I5.38b (I, a2dea42): practice tests: pack mark `practiceTest {questions, minutes, scores}` (QUIZ.47, format 2), due after 500 XP of other tasks, reset on test end or course change, never forced (QUIZ.48, XP.23); one question per topic from the course and lower courses with the module draw, time scaled when fewer topics (QUIZ.49); no pass or retake, misses to remedial reviews, estimate scaled and rounded half up shown in place of progress, "no estimate yet" before (QUIZ.50); shared assessment slot, 1.5 XP per question (QUIZ.51, XP.10); `practice.h`, `PracticeStarted`, menu task `practice`; contracts, CLI, desktop, web, nb i18n; 10 core tests plus desktop and web. Estimate recomputed on replay, not stored (Q79). Goldens unchanged; bin/ci, web tests and check green. Q77-Q79 filed.
+- 2026-12-02 job 102: R20261202-13.1 (S): progress with the final exam on is 0.97 x instruction share + 0.02 x review-period share (QUIZ.41 coverage), 100% on a passed final (XP.27, new gap G-XP.18); instruction phase done no longer reads progress (GRAPH.37, SEL.31, QUIZ.46). I5.54 added to build it. Open: XP.26 completion estimate ignores the review period (possible follow-up finding).

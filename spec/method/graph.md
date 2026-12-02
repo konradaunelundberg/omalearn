@@ -186,8 +186,8 @@ refreshed by a small supplemental diagnostic (`placement.md`). [book p. 479; jm:
 **GRAPH.37** Courses of one graph may form a sequence: a course may name one next course, another
 course of the same graph that a learner goes on to after this one. A course's instruction phase
 is done for a learner when every one of its topics is learned (GRAPH.12) and every required
-multistep it holds is passed (CONT.49), which is when its progress (XP.27) reaches the whole
-course. The course is complete when its instruction phase is done and, if it ends in a final exam
+multistep it holds is passed (CONT.49); this is judged on those alone, never on progress (XP.27),
+which with the final exam on stays short of the whole course until a final is passed. The course is complete when its instruction phase is done and, if it ends in a final exam
 for the learner (SEL.31), a final of it has been passed (QUIZ.46); a passed final stays passed, so
 an instruction phase done again later (after a topic lost its credit) completes the course with no
 new final. With the final exam off, complete and instruction phase done are the same. When the enrolled course becomes complete and names a next course, the
@@ -462,7 +462,8 @@ standard.
   X's instruction phase is done but X is not complete and stays enrolled; when its final is passed,
   X is complete and the enrolled course is Y. Given X naming no next course whose final was passed,
   when a topic of X loses its credit and is relearned, then X is complete again with no review
-  period or final.
+  period or final. Given X with the final exam on, every topic learned and progress at 97%, then
+  X's instruction phase is done.
 - GRAPH.37: given X naming Y and Y naming X, then the graph is rejected; X naming a course of another
   graph is rejected.
 - GRAPH.38: given Y marked promotion-only and X naming Y, then a learner cannot enrol in Y directly,

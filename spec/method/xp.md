@@ -179,16 +179,27 @@ span, or times 2 when that span holds no positive lesson award. With D at or bel
 estimate. The date moves with performance and pace, and moves later when conditional credit is
 lost (PLACE.29). [book p. 440; book p. 313–314; jm:the-math-academy-way-faq; gap: G-XP.13]
 
-**XP.27** Course progress is the share of the enrolled course's topics that are learned
-(GRAPH.12); a course with required multisteps counts each as one more unit, done once passed
-(CONT.49). It is never worked out from XP. It rises when a topic becomes learned, by a lesson
-pass or by a diagnostic, and falls when a topic loses its credit (PLACE.29, REM.16) or a refresher or clean slate removes it (PLACE.37, PLACE.38). In ordinary
-learning, with no diagnostic running, this means it rises only on lessons, as the sources say,
-and on passing a required multistep. Since reviews
-grow as more is learned, progress per XP is fast early in a course and slower later. A course with
-practice tests shows the learner its estimated score in place of this share (QUIZ.50); the share
-still decides completion and midterm markers (GRAPH.37, QUIZ.40).
-[book p. 313–315; jm:math-academy-podcast-7-part-1; gap: G-XP.13]
+**XP.27** Course progress counts units of the enrolled course: each course topic is one unit,
+done once learned (GRAPH.12), and each required multistep one more, done once passed (CONT.49).
+The instruction share is the done units over all units. Progress is never worked out from XP.
+With the course's final exam off (QUIZ.39), or once a final of the course has been passed
+(QUIZ.46), progress is the instruction share. With the final exam on and no final passed, progress
+is 0.97 times the instruction share plus 0.02 times the review share. The review share is 0
+outside a review period (SEL.31); during one it is the fraction of course topics that have had a
+passed repetition event, explicit or implicit (REP.13), since the period began, the same count
+QUIZ.41 uses. So with the final exam on, finishing the instruction phase brings progress to 97%,
+the review period's reviews carry it toward 99%, where the final becomes due (QUIZ.41), and a
+passed final makes it 100%. The instruction share rises when a topic becomes learned, by a lesson
+pass or by a diagnostic, or a required multistep is passed, and falls when a topic loses its credit
+(PLACE.29, REM.16) or a refresher or clean slate removes it (PLACE.37, PLACE.38); a period ending
+early (SEL.31) takes the review share back to 0. In ordinary learning, with no diagnostic running,
+progress therefore rises only on lessons and passed required multisteps outside a review period,
+as the sources say, and only on reviews inside one. Since reviews grow as more is learned,
+progress per XP is fast early in a course and slower later. Progress decides midterm markers
+(QUIZ.40), but never the end of the instruction phase or completion, which GRAPH.37 judges on
+topics learned, multisteps passed and finals passed. A course with practice tests shows the
+learner its estimated score in place of progress (QUIZ.50); progress still decides its midterm
+markers. [book p. 313–315; jm:math-academy-podcast-7-part-1; jm:math-academy-podcast-6-part-3; gap: G-XP.13; gap: G-XP.18]
 
 **XP.28** There are no streaks: the sources describe them only as planned, with no rules for
 what counts or how one is kept. [book p. 499; jm:we-are-working-on-streaks;
@@ -331,7 +342,7 @@ no work would be invented (Q17).
 (lower accuracy means more reviews), then divided by recent XP per day; progress counts topics, not
 XP. Default chosen: remaining lesson XP times the learner's recent ratio of all XP to lesson XP, 2
 by default (XP.26); progress is the learned share of the course, which a diagnostic sets and lost
-conditional credit lowers (XP.27). Why: it follows the sources' two steps (XP remaining from recent
+conditional credit lowers (XP.27; with a final exam, G-XP.18). Why: it follows the sources' two steps (XP remaining from recent
 performance, then divided by recent XP per day) and grows when reviews take more of the learner's
 work, as the sources say lower accuracy does; 2 assumes about half the work is lessons, inside the
 sources' lessons-at- least-a-quarter rule, until the learner has history.
@@ -376,6 +387,20 @@ graph (XP.35); only the quiz clocks stay with each graph. Why: every sourced use
 the learner's work, and a review of another graph is work the sources would credit like a review
 of an earlier course; keeping the clocks per graph means one piece of work brings at most one
 quiz due, on the menu of the graph it credited (REP.7). (listed in decisions.md)
+
+**G-XP.18** Progress with a final exam (R20261202-13.1). Sources: with final exams, a learner who
+has done every lesson is short of the whole course, about 97%, and the pure review period's reviews
+carry progress up to about 99% before the final is taken; what reaching the whole course used to
+mean is now the end of the instruction phase, one of several grades of completing a course
+(podcast 6-3). No formula is given. Default chosen: with the final exam on and no final passed,
+progress is 0.97 of the instruction share plus 0.02 of the share of course topics reviewed (a
+passed explicit or implicit event) since the review period began; a passed final, or the final exam
+off, gives the instruction share alone, so a complete course reads 100% (XP.27). The end of the
+instruction phase and completion are judged on topics, multisteps and finals, never on progress
+(GRAPH.37). Why: 97 and 99 are the figures the source gives; the review share reuses the coverage
+count that already makes the final due (QUIZ.41), so progress reaches 99% exactly when the final
+is due, as the source describes, and adds no new mechanism; the last step to 100% is the passed
+final that completes the course. (listed in decisions.md)
 
 ## Tests
 
@@ -460,10 +485,15 @@ quiz due, on the menu of the graph it credited (REP.7). (listed in decisions.md)
 - XP.26: given 840 XP over 28 days (D = 30) of which 420 from lessons, and 10 unlearned 3-KP
   topics, then R = 240 and the estimate is today plus 8 days; given no lesson XP in the span, then
   R = 240 uses the factor 2; given D = 0, then no estimate.
-- XP.27: given a course of 100 topics with 30 learned, then progress is 30%; finishing reviews
-  leaves it at 30%; passing one lesson makes it 31%; losing conditional credit on 2 topics lowers
-  it to 29%; a diagnostic crediting 5 more raises it to 34%. In a course with practice tests the
-  learner sees the latest estimated score instead, while completion still follows the share.
+- XP.27: given a course of 100 topics with 30 learned and the final exam off, then progress is
+  30%; finishing reviews leaves it at 30%; passing one lesson makes it 31%; losing conditional
+  credit on 2 topics lowers it to 29%; a diagnostic crediting 5 more raises it to 34%. Given the
+  same course with the final exam on: 50 learned gives 48.5%; all 100 learned (review period just
+  begun) gives 97%; 50 topics with a passed review since then gives 98%; all 100 gives 99% and the
+  final is due; passing the final gives 100%. In that period, a topic losing its credit gives
+  96.03% (99 learned, review share 0). Given all learned and a passed final, then progress is 100%,
+  and switching the final exam on again changes nothing. In a course with practice tests the
+  learner sees the latest estimated score instead, while midterm markers still follow progress.
 - XP.28: given any learner state, then no output holds a streak.
 - XP.29: given a new learner, then they take part; after opting out in tier 3, they are on no
   leaderboard; after opting back in, they are in tier 3.

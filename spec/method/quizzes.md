@@ -251,7 +251,7 @@ every topic of a final is a course topic, one losing its schedule ends the perio
 retake is ever waiting with none of its topics eligible. [jm:math-academy-podcast-6-part-3; jm:math-academy-podcast-1; gap: G-QUIZ.17]
 
 **QUIZ.46** Passing the final exam, original or retake, ends the course's review period, so the
-course is complete and promotion follows (GRAPH.37); until then the course is not complete, though
+course is complete, its progress is 100% (XP.27), and promotion follows (GRAPH.37); until then the course is not complete, though
 its instruction phase is done. A final in progress when its period ends (a topic lost its credit
 during it) still counts as passed if it passes, and earns no retake if it fails. Switching the final
 exam off ends a review period at once; switching it on for a course whose instruction phase is done
@@ -589,6 +589,7 @@ missed timed question; nothing in the sources forces, passes or retakes a practi
   0.95 earns none and ends the review period. A final retake asks only topics of the original final;
   a course topic losing its credit while it waits ends the period and takes the retake off the menu.
 - QUIZ.46: passing the final of a course naming a next course promotes the learner at once;
+  passing the final of a course naming none takes its progress from 99% to 100%;
   switching the final exam off during a review period brings back lessons and promotion; switching it
   on for a course whose every topic is learned and with no passed final starts a review period, and
   for one whose final was passed starts none. During the review period the course is not complete.

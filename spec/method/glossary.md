@@ -239,7 +239,8 @@ and a statement seem to differ, the statement rules.
   week's XP (XP.29 to XP.32).
 - **pace**: XP per weekday over 28 local days (XP.25).
 - **completion date**: the estimate for finishing the enrolled course (XP.26).
-- **progress**: share of the enrolled course's topics learned (XP.27).
+- **progress**: share of the enrolled course's topics learned; with the final exam on, 97% of it
+  plus up to 2% for the review period's reviews until a final is passed (XP.27).
 - **session seed**: the argument that makes every random draw reproducible (CONT.12, CONT.25,
   QUIZ.10); time and seed are arguments, never read by the engine.
 
