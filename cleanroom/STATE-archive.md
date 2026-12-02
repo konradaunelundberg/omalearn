@@ -515,3 +515,9 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 R1.9 (spec): "source event" defined as an explicit event from a graded task (not diagnostics, skip checks or fact drills); FIRE.10, G-FIRE.5, REP intro, REM.24, LES.26 and G-LES.9, and the CONT.30 and QUIZ.48 tests use the full set (any assessment, multisteps); no rule changes. Code check added to I5.46.
+
+## Archived 2026-12-02 05:51
+
+### Log
+
+- 2026-12-02 R1.11 (spec): gap texts state only the current choice and its sourced reason; G-CONT.19 no longer calls required projects unreleased (points to CONT.49-52); about 90 "(A1 audit: ...)"-style asides removed across 11 area files, history kept or added in the decisions "Why" column (G-CONT.25, G-GRAPH.5/14/15, G-QUIZ.6, G-SEL.14, G-XP.1); G-PLACE.2 Why restated as its current reason; no rule, number or id changed.
