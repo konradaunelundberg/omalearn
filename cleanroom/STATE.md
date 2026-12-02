@@ -58,20 +58,6 @@ modules beside the old ones, with no runtime change, so goldens stay put. I5.14 
 switch the record, the runtime and the front ends over to them. I5.19 removes the old models,
 and I5.20 is the simulation.
 
-- [x] **I5.34** Course sequences, promotion and holistic mode (A1 audit; GRAPH.37-40, PLACE.31,
-  G-GRAPH.14, G-GRAPH.15): a package that defines several courses over its one graph, each with an
-  optional next course, a promotion-only mark and a not-holistic mark (decide the shape in
-  `spec/course-format.md`; one-course packages load unchanged); validation of next-course links (no
-  cycle, a course of the graph); graph queries for lower courses and holistic topics; foundations
-  widened by the holistic topics while the mode is on, so the diagnostic scope, lesson candidates
-  and the foundation tier follow; completion and promotion in the reducer (on along the sequence,
-  none while test-prep mode is on once selection defines it, G-SEL.11); direct enrolment refused for
-  a promotion-only course; switching holistic mode on runs the PLACE.31 check. Record: one profile
-  per graph across its courses, the enrolled course, holistic mode per course. Screens: choosing a
-  course, switching holistic mode, the promotion shown. Files: `spec/course-format.md`,
-  `spec/record-format.md`, `spec/screens.md`, `core/src/course/`, `core/src/model/graph.cpp`,
-  `graph.h`, `core/src/runtime/`, `apps/`, i18n, tests and a fixture package with two courses.
-  Depends on I5.3, I5.10, I5.13, I5.14, I5.15, I5.17, I5.18.
 - [ ] **I5.35** Lesson reference mode, look-back and content flags (A1 audit; LES.8, LES.9,
   LES.27, LES.28, G-LES.10, G-LES.11, REV.10, CONT.20, CONT.44). Core and CLI: a reference screen
   for a learned topic (introduction and every KP's worked example, no questions), refused during
@@ -834,7 +820,6 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 
 ## Log
 
-- 2026-12-02 Q35-Q38 answered (I5.16a follow-ups): Q35 `start` is an old spelling of `placement`, never skips the diagnostic, refused in I5.18 (PLACE.5; screens.md); Q36 no `menu` event for a change an ending task makes, replay derives it (record-format clarified; code no); Q37 a shown diagnostic question counts as asked (`asked` with `task: "diagnostic"`) and a resumed diagnostic picks afresh (PLACE.33, PLACE.46 wording, G-PLACE.1, book p. 443, p. 378; code in I5.16b); Q38 calibration/prediction status kept until screens 2, dropped in I5.18 (LES.7; old records unaffected).
 - 2026-12-02 Q39 answered (placement): a paused skip check counts a shown, unanswered question as asked and picks a new one on resume, as the diagnostic does (Q37; book p. 447, p. 443; G-PLACE.1, G-FACT.11); PLACE.41, PLACE.46, G-PLACE.25 and its decisions row updated; code in I5.43. Q40 filed (XP for a question shown but unanswered at a pause).
 - 2026-12-02 Q40 answered (xp): diagnostic and skip-check XP count questions answered ("I don't know" included); a question shown and left unanswered at a pause counts as asked (LES.26) but earns no XP (book p. 309, p. 312-313, p. 435; G-XP.2, G-XP.16); XP.8, XP.34, PLACE.33, PLACE.46, record-format `asked` note, decisions rows updated; code in I5.16b and I5.43.
 - 2026-12-02 I5.16b (I, e4b7f80): diagnostic on the reducer fully checked against I5.10/I5.12; a shown diagnostic question writes `asked` (task diagnostic) and joins the history on replay without double counting `placement-answered` (Q37, LES.26); a resumed diagnostic, with or without a save, picks afresh (PLACE.33); XP counts answers only, paused question earns none (Q40, XP.8; code already right, tests added); quiz flow QUIZ.9-23 audited, no change; no old practice/mixed/contrast path left in the core runtime; goldens unchanged (they do not drive the runtime); screens.md one sentence on resume; Q41 filed (dontKnow in a quiz); leftovers: selfrated fallback (I5.16c), desktop `practice`/`mixWith` labels (I5.18).

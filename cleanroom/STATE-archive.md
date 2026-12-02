@@ -737,3 +737,26 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 I5.16a (I, b251018 + 9d31198): runtime on the reducer: every record replayed through `RecordReader`, runtime writes v2 (continued v1 gets a second header), menu from selection (placement only before enrolling, PLACE.5), lessons LES.2-26 (confidence accepted and ignored, LES.7), reviews REV.8-17, XP.3-14 on `finished`, resume from the record (LES.22, REV.22, QUIZ.18), `mastered` by REP.8, `belief` gone; diagnostic/quiz minimally ported (rest in I5.16b); Q32 built; quiz time-up summary bug fixed; mixed/contrast reviews and old practice quiz removed (REV.1; practice tests in I5.38b); runtime_tests rewritten (18 whole sessions), CLI/web tests updated, seed-dependent CLI check fixed on review; 414 core cases, goldens unchanged (golden does not drive Runtime); Q33/Q34 ticked; Q35-Q38 filed. The agent once ran desktop_tests outside ctest, which may have called a real `claude` binary once.
+
+## Archived 2026-12-02 09:44
+
+### Phase 5: Implementation (I; filled in by I4.1)
+
+- [x] **I5.34** Course sequences, promotion and holistic mode (A1 audit; GRAPH.37-40, PLACE.31,
+  G-GRAPH.14, G-GRAPH.15): a package that defines several courses over its one graph, each with an
+  optional next course, a promotion-only mark and a not-holistic mark (decide the shape in
+  `spec/course-format.md`; one-course packages load unchanged); validation of next-course links (no
+  cycle, a course of the graph); graph queries for lower courses and holistic topics; foundations
+  widened by the holistic topics while the mode is on, so the diagnostic scope, lesson candidates
+  and the foundation tier follow; completion and promotion in the reducer (on along the sequence,
+  none while test-prep mode is on once selection defines it, G-SEL.11); direct enrolment refused for
+  a promotion-only course; switching holistic mode on runs the PLACE.31 check. Record: one profile
+  per graph across its courses, the enrolled course, holistic mode per course. Screens: choosing a
+  course, switching holistic mode, the promotion shown. Files: `spec/course-format.md`,
+  `spec/record-format.md`, `spec/screens.md`, `core/src/course/`, `core/src/model/graph.cpp`,
+  `graph.h`, `core/src/runtime/`, `apps/`, i18n, tests and a fixture package with two courses.
+  Depends on I5.3, I5.10, I5.13, I5.14, I5.15, I5.17, I5.18.
+
+### Log
+
+- 2026-12-02 Q35-Q38 answered (I5.16a follow-ups): Q35 `start` is an old spelling of `placement`, never skips the diagnostic, refused in I5.18 (PLACE.5; screens.md); Q36 no `menu` event for a change an ending task makes, replay derives it (record-format clarified; code no); Q37 a shown diagnostic question counts as asked (`asked` with `task: "diagnostic"`) and a resumed diagnostic picks afresh (PLACE.33, PLACE.46 wording, G-PLACE.1, book p. 443, p. 378; code in I5.16b); Q38 calibration/prediction status kept until screens 2, dropped in I5.18 (LES.7; old records unaffected).
