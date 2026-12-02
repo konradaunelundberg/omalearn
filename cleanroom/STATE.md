@@ -55,10 +55,6 @@ modules beside the old ones, with no runtime change, so goldens stay put. I5.14 
 switch the record, the runtime and the front ends over to them. I5.19 removes the old models,
 and I5.20 is the simulation.
 
-- [x] **I5.16c** Serving (R1.6; CONT.38, Q6): from here the runtime serves no format-1 selfrated or
-  multi-answer item (via `served()`; note from I5.16b: the diagnostic and quiz still fall back to
-  selfrated items, and a quiz `selfrate` screen shows the model answer before the quiz ends); the core, desktop and web tests that drive selfrating are
-  changed with it. Depends on I5.16a.
 - [ ] **I5.17** Screens version 2 (`spec/screens.md`) in the core and CLI: inputs, the menu
   kinds, `summary` XP band, `status()` goal, pace, completion and progress, the review
   reference (REV.10), and the local UTC offset. Stepped items are shown part by part and join
@@ -804,7 +800,6 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 
 ## Log
 
-- 2026-12-02 I5.10 pure `placement` module (placement.h/.cpp, 32 tests; 6b7bfd8): first-diagnostic scope, minimal-cover pool (new `linkDistances` in graph.h), span, next topic, stopping, time-weighted balances, crediting via `placedSchedule`, conditional loss and firming; PLACE.4-34 tested except parts owned by I5.39 (refresher/supplemental, PLACE.5, 31-32, PLACE.35 interplay), I5.45 (PLACE.13), runtime (PLACE.27, 33 course switch) and PLACE.26 (nothing to code). Q20 filed (topic order over foundations). No runtime change, goldens unchanged.
 - 2026-12-02 Q20 answered (placement): diagnostic order = course topics as listed, then foundations by ascending id (PLACE.6, used by PLACE.8 pass and PLACE.11 last tie-break; G-PLACE.4 extended, decisions row; sources silent); I5.14 builds the candidates in that order
 - 2026-12-02 R1.5 (I, 6506d4e): one `TaskKind` (9 kinds, new `task.h`) for flow, speed, xp and taskrun, `givesSourceEvents` (FIRE.10: false for diagnostics, skip checks, fact drills; flow refuses them), one `TaskAnswer {correct, seconds}` for taskrun and xp (`rights()` dropped); xp throws for SkipCheck until I5.43 builds XP.34; new tests FIRE.10, XP.10 exam banding, LES.7/REV.12 timing; goldens unchanged. First run branched from a stale base and was rebased.
 - 2026-12-02 I5.11 pure `remediation` module (remediation.h/.cpp, method_remediation_tests.cpp; 3dfacff): waiting lessons and 24 h pause, plateau detection, remedial reviews (on the menu at once, one per topic, quiz entry point), remedial lessons, return, credit loss from a failed plateau review; REM.1-23, G-REM.6-8, REV.23 tested; menu placement left to I5.13, event application and fresh schedule to I5.14; goldens unchanged; Q21-Q24 filed
