@@ -22,6 +22,7 @@ add_library(omalearn_core STATIC
   src/runtime/replay.cpp
   src/runtime/runtime.cpp
   src/runtime/screens.cpp
+  src/runtime/settings.cpp
   src/runtime/tasks.cpp
 )
 add_library(omalearn::core ALIAS omalearn_core)

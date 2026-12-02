@@ -122,6 +122,41 @@ A diagnostic question is answered. `topic`, `item`, `response` (`correct` or `in
 
 The diagnostic ended (PLACE.12). For reading: replay ends it by the same rule.
 
+### `goal`
+
+The learner (or a parent or teacher at their screen) set the daily goal: `goal`, a whole number
+of XP, 1 or more (XP.24). It holds from then on; one that is not is ignored. A record without
+any has the goal 40.
+
+### `leagues`
+
+The learner opted out of leagues or back in: `takingPart` (boolean; XP.29). A record without
+any takes part. The tier is kept either way.
+
+### `league-settled`
+
+The league of a finished week settled (XP.32): `week` (the local day number, from 1970-01-01,
+of its Monday), `weekXp` (the learner's, as settled: it fixes the local week as the learner's
+time zone had it then), `others` (list of the other members' week XP) and `tier` (the
+learner's new tier, for reading). Replay moves the tier by XP.32 from the tier before it, `weekXp`
+and `others`, once per week and in order; an event for a week not after the last one settled,
+or while the learner is opted out (XP.30), changes nothing. A record without any is in tier 1.
+
+These three events change no award and no teaching decision (XP.24, XP.33).
+
+## The other members of a league
+
+One record holds one learner, so it cannot say who else is in their league. The core does not
+look for them: the front end hands the other members of the learner's league, each as
+`{name, weekXp}`, to `status` (for the leaderboard of the week running) and to `settle` (to
+settle the week just ended), as `spec/screens.md` says. Who they are and where their week XP
+comes from is the front end's (or a service's behind it) to know, as is that their week has
+ended too. A league is settled only when such a list is given, and `league-settled` keeps the
+week XP it was given so that replay does not need it again. Until a front end has a source of
+other members (none has yet), the learner is alone in their league: the leaderboard lists them
+alone and every week settles with no move (XP.32), so the tier stays 1. The daily goal and
+the league standing live in each course's record, like the XP they are about.
+
 ## Version 1
 
 Version 1 was written by the old engine. Its events, as read now:

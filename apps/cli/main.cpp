@@ -31,7 +31,9 @@ const char *const USAGE = R"(usage:
   omalearn course preview DIR TOPIC  print one topic's lesson and questions
   omalearn status [--json]           progress in the course being studied
   omalearn study                     study in the terminal
-options for status and study:
+  omalearn goal XP                   set the daily goal (whole XP, 1 or more)
+  omalearn leagues in|out            take part in the weekly leagues, or not
+options for status, study, goal and leagues:
   --data DIR     the data folder (default ~/.local/share/omalearn); spec/record-format.md
   --course PACK  the course: a built pack or a package directory (kept in DIR/courses);
                  without it, the course studied last
@@ -576,8 +578,36 @@ int status(const std::string &dataDir, const std::string &course, bool asJson)
     if (st["completion"].is_number())
         std::cout << ", done around " << dateOf(st["completion"].get<long long>());
     std::cout << ".\n";
+    // XP.29-31: the league's tier and this week's leaderboard.
+    const json &league = st["league"];
+    if (!league["takingPart"].get<bool>()) {
+        std::cout << "Not in a league (tier " << league["tier"] << " kept).\n";
+    } else {
+        std::cout << "League, tier " << league["tier"] << ":";
+        for (const json &r : league["leaderboard"])
+            std::cout << "  " << r["rank"] << ". " << (r.value("you", false) ? "you" : text(r, "name")) << " " << r["weekXp"] << " XP";
+        std::cout << "\n";
+    }
     for (const json &t : st["topics"])
         std::cout << "  " << text(t, "state") << "\t" << text(t, "title") << "\n";
+    return 0;
+}
+
+/** A setting (spec/screens.md, `set`): the daily goal (XP.24) or taking part in leagues (XP.29). */
+int setting(const std::string &dataDir, const std::string &course, const json &input)
+{
+    Study s(dataDir, course);
+    json st;
+    try {
+        st = s.runtime->set(input, today(), utcOffset());
+    } catch (const std::invalid_argument &) {
+        throw Failure{"start the course first: omalearn study"};
+    }
+    s.save();
+    if (st.contains("issue"))
+        throw Failure{text(st, "issue")};
+    std::cout << "Daily goal " << st["xp"]["goal"] << " XP; "
+              << (st["league"]["takingPart"].get<bool>() ? "in the leagues" : "not in the leagues") << ".\n";
     return 0;
 }
 
@@ -614,6 +644,16 @@ int run(std::vector<std::string> args)
         return status(dataDir, course, asJson);
     if (n == 1 && rest[0] == "study")
         return study(dataDir, course);
+    if (n == 2 && rest[0] == "goal") {
+        // The core decides what goal is accepted; text that is not a number is sent as text.
+        const std::string &v = rest[1];
+        json goal = v;
+        if (!v.empty() && v.find_first_not_of("0123456789") == std::string::npos && v.size() < 10)
+            goal = std::stoi(v);
+        return setting(dataDir, course, {{"goal", goal}});
+    }
+    if (n == 2 && rest[0] == "leagues" && (rest[1] == "in" || rest[1] == "out"))
+        return setting(dataDir, course, {{"leagues", rest[1] == "in"}});
     std::cerr << USAGE;
     return 1;
 }

@@ -294,3 +294,32 @@ test('a blown-off task says it cost XP', () => {
   assert.match(v.node.textContent, /XP penalty/);
   assert.match(v.node.textContent, /rushed/);
 });
+
+test('the menu sets the daily goal and shows the league, or the way back in (XP.24, XP.29, XP.31)', async () => {
+  const { s, app, view } = await session(3);
+  await s.begin(task(s, 'placement'));
+  while (s.screen.kind === 'placement-question') await s.answer({ dontKnow: true });
+  await s.proceed();
+  const sent = [];
+  app.set = (input) => { sent.push(input); return s.set(input); };
+  let v = view();
+  // XP.24: the goal field sends what is typed; the core decides.
+  const form = withClass(v, 'goal')[0];
+  const field = all(form).find((e) => e.tagName === 'INPUT');
+  field.value = '25';
+  for (const fn of form.listeners.submit) fn({ preventDefault() {} });
+  assert.deepEqual(sent[0], { goal: 25 });
+  await new Promise((r) => setImmediate(r));
+  assert.equal(s.status.xp.goal, 25);
+  // XP.31: the learner's line on this week's leaderboard; XP.29: leaving and coming back.
+  v = view();
+  assert.match(withClass(v, 'leaderboard')[0].textContent, /You/);
+  button(v, 'Leave leagues').click();
+  await new Promise((r) => setImmediate(r));
+  v = view();
+  assert.equal(withClass(v, 'leaderboard').length, 0);
+  assert.match(v.node.textContent, /tier 1 kept/);
+  button(v, 'Join leagues').click();
+  assert.deepEqual(sent.at(-1), { leagues: true });
+  s.close();
+});

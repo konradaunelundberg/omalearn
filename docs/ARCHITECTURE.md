@@ -96,7 +96,9 @@ public:
   // pack: a built course pack; learner: the few things only the learner knows (seed, placement level)
   Runtime(const json &pack, const json &learner = {});
   json replay(std::span<const std::string> recordLines, Day now, Day utcOffset = 0);  // rebuild state; returns status
-  json status(Day now, Day utcOffset = 0) const;  // progress, due reviews, XP, goal, pace, topic states
+  json status(Day now, Day utcOffset = 0, const json &others = nullptr) const;  // progress, due reviews, XP, goal, pace, league, topic states
+  json set(const json &input, Day now, Day utcOffset = 0);     // the daily goal, or leagues in or out
+  json settle(const json &others, Day now, Day utcOffset = 0);  // last week's league, with its other members
   json menu(Day now) const;                  // ranked next tasks
   json begin(const json &task, Day now);     // start a lesson/review/quiz/placement; returns a screen
   json answer(const json &inputs, Day now);  // check, update, return the next screen

@@ -21,8 +21,9 @@ Screens inside a task carry `task`:
 Version 2 differs from version 1 in: menu tasks carry `xp`; remedial lessons are marked; the
 item has no `multiple` and may be `stepped`; reviews open their lesson for reference; `{dontKnow}`
 is refused outside the diagnostic; the summary has the XP band and a quiz's score as a share;
-`status` takes the learner's UTC offset and gives the daily goal, pace, completion and progress,
-and no longer reports confidence or predictions; there is no `secondOpinion` call and no `start`
+`status` takes the learner's UTC offset and gives the daily goal, pace, completion, progress
+and the league, and no longer reports confidence or predictions; `set` and `settle` are added
+(the goal and leagues; added within version 2); there is no `secondOpinion` call and no `start`
 task; menu lessons and reviews carry no `minutes`. The front ends speak version 2 since I5.18. A
 few old inputs are still read, as noted below.
 
@@ -178,11 +179,15 @@ goes to the menu.
 
 ## Other calls
 
-- `status(now, utcOffset)`: `utcOffset` is the learner's local time minus UTC, in days (0 if not
-  given); it says where their local days begin (XP.22). `replay(lines, now, utcOffset)` returns
-  the same. Fields: `course {id, title, version, contentVersion}`, `enrolled`, `placing`,
-  `xp {total, today, goal}` (`total` sums every award; `today` is the local day's; `goal` the
-  daily goal, 40 until the learner sets one: XP.22, XP.24), `pace` (XP per weekday, XP.25),
+- `status(now, utcOffset, others)`: `utcOffset` is the learner's local time minus UTC, in days
+  (0 if not given); it says where their local days begin (XP.22). `others` (optional) lists the
+  other members of the learner's league as `{name, weekXp}` (see `spec/record-format.md`, "The
+  other members of a league"); without it the learner is alone in their league.
+  `replay(lines, now, utcOffset)` returns the same, without others. Fields: `course {id, title,
+  version, contentVersion}`, `enrolled`, `placing`, `xp {total, today, goal, goalMet}` (`total`
+  sums every award; `today` is the local day's; `goal` the daily goal, 40 until the learner sets
+  one; `goalMet` whether `today` reaches it: XP.22, XP.24), `league` (below), `pace` (XP per
+  weekday, XP.25),
   `completion` (the local day number, counted from 1970-01-01, the course should be done on at
   that pace, or null without an estimate: XP.26), `progress` (the share of the course's topics
   learned, 0 to 1: XP.27), `tasks` (done), `learned`, `taught`, `due` (reviews due), `topics`:
@@ -191,6 +196,21 @@ goes to the menu.
   confidences and predictions of version-1 records; the method neither asks for nor reports
   either (LES.7), so version 2 drops them. A version-1 record still loads: its `confidence` and
   `predicted` are never read.
+
+  `league` is `{takingPart, tier}` (XP.29, XP.30), and while the learner takes part also
+  `weekXp` (theirs this local week, XP.31) and `leaderboard`: every member of their league,
+  highest week XP first, each `{weekXp, rank}` with `you: true` on the learner's line and `name`
+  on another member's when given (rank: 1 plus the members with more week XP). An opted-out
+  learner has no leaderboard and keeps their tier (XP.29).
+- `set(input, now, utcOffset)`: a setting. `{goal: n}` sets the daily goal (XP.24); `{leagues:
+  false}` opts out of leagues and `{leagues: true}` back in (XP.29). Returns `status`; a goal that
+  is not a whole number of XP, 1 or more, is refused with `issue` and nothing recorded. Setting
+  what already holds records nothing. Throws before enrolling and for any other input.
+- `settle(others, now, utcOffset)`: settles the league of the learner's last local week (the one
+  before the week of `now`; XP.32) with `others`, the other members it held as their weeks ended
+  (`[{name, weekXp}]`). Returns `status`, with `issue` when the learner is opted out (XP.30) or
+  that week is settled already. With no others the league of one settles with no move and
+  nothing is recorded. Front ends call it only when they have the members (none does yet).
 - `graph()`: `topics` [{id, title, strand, module, level, state}], `links` [{from, to, weight}].
   `state` as in [Topic states](#topic-states).
 - `active()`: the open task as an opaque object with `contentVersion`, or null. Front ends keep

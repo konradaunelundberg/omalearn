@@ -1082,3 +1082,141 @@ TEST_CASE("runtime: status shows the daily goal, pace, completion and progress (
     REQUIRE(s["completion"].is_number_integer());
     CHECK(s["completion"].get<long long>() > 100);
 }
+
+TEST_CASE("runtime: the learner sets the daily goal (XP.24)")
+{
+    Learner l;
+    CHECK_THROWS_AS(l.rt.set({{"goal", 25}}, l.now), std::invalid_argument); // enrol first
+    l.place();
+    const json s = l.rt.status(l.now);
+    const int today = s["xp"]["today"];
+    REQUIRE(today > 0);
+    REQUIRE(today < 15);
+    CHECK(s["xp"]["goal"] == 40); // XP.24: 40 until set
+    CHECK(s["xp"]["goalMet"] == false);
+    const json menuBefore = l.rt.menu(l.now);
+
+    // XP.24: a goal at or under today's XP shows as met, at once.
+    json after = l.rt.set({{"goal", today}}, l.now);
+    l.keep(l.rt.screen(l.now));
+    CHECK(after["xp"]["goal"] == today);
+    CHECK(after["xp"]["goalMet"] == true);
+    CHECK(!after.contains("issue"));
+    // XP.24: meeting the goal changes no teaching decision.
+    CHECK(l.rt.menu(l.now) == menuBefore);
+
+    // XP.24: a goal of 0 (or not a whole number) is refused; nothing is recorded.
+    const size_t lines = l.record.size();
+    for (const json &bad : {json(0), json(-5), json(2.5), json("ten")}) {
+        after = l.rt.set({{"goal", bad}}, l.now);
+        CHECK(after.contains("issue"));
+        CHECK(after["xp"]["goal"] == today);
+    }
+    l.keep(l.rt.screen(l.now));
+    CHECK(l.record.size() == lines);
+    // XP.24: 15 and 200 are accepted, and the record keeps the last.
+    CHECK(l.rt.set({{"goal", 15}}, l.now)["xp"]["goal"] == 15);
+    CHECK(l.rt.set({{"goal", 200}}, l.now)["xp"]["goal"] == 200);
+    l.keep(l.rt.screen(l.now));
+    CHECK(events(l, "goal").size() == 3);
+    Runtime again(l.pack);
+    const json replayed = again.replay(l.record, l.now);
+    CHECK(replayed["xp"]["goal"] == 200);
+    CHECK(replayed["xp"]["goalMet"] == false);
+    CHECK_THROWS_AS(l.rt.set({{"colour", "red"}}, l.now), std::invalid_argument);
+}
+
+TEST_CASE("runtime: opting out of leagues and back in keeps the tier (XP.29, XP.30, XP.31)")
+{
+    Learner l;
+    l.place();
+    // XP.29, XP.30: a new learner takes part, in tier 1, and leads a league of one.
+    json s = l.rt.status(l.now);
+    const int week = s["league"]["weekXp"];
+    CHECK(week == s["xp"]["total"]); // XP.31: all of it earned this week
+    CHECK(s["league"]["takingPart"] == true);
+    CHECK(s["league"]["tier"] == 1);
+    REQUIRE(s["league"]["leaderboard"].size() == 1);
+    CHECK(s["league"]["leaderboard"][0] == json{{"you", true}, {"weekXp", week}, {"rank", 1}});
+
+    // XP.31: other members, as the front end gives them, listed highest first with their rank.
+    const json others = {{{"name", "Ada"}, {"weekXp", week + 10}}, {{"name", "Bo"}, {"weekXp", week}}};
+    s = l.rt.status(l.now, 0, others);
+    const json board = s["league"]["leaderboard"];
+    REQUIRE(board.size() == 3);
+    CHECK(board[0] == json{{"name", "Ada"}, {"weekXp", week + 10}, {"rank", 1}});
+    CHECK(board[1]["you"] == true);
+    CHECK(board[1]["rank"] == 2);
+    CHECK(board[2] == json{{"name", "Bo"}, {"weekXp", week}, {"rank", 2}});
+
+    // XP.29: opted out, the learner is on no leaderboard and keeps the tier.
+    s = l.rt.set({{"leagues", false}}, l.now);
+    CHECK(s["league"] == json{{"takingPart", false}, {"tier", 1}});
+    CHECK(l.rt.status(l.now, 0, others)["league"] == json{{"takingPart", false}, {"tier", 1}});
+    l.keep(l.rt.screen(l.now));
+    Runtime again(l.pack);
+    CHECK(again.replay(l.record, l.now)["league"]["takingPart"] == false);
+
+    // XP.30: opting back in mid-week joins with the whole week XP.
+    s = l.rt.set({{"leagues", true}}, l.now);
+    CHECK(s["league"]["takingPart"] == true);
+    CHECK(s["league"]["weekXp"] == week);
+    l.keep(l.rt.screen(l.now));
+    CHECK(events(l, "leagues").size() == 2);
+    // Asking for what already holds records nothing.
+    l.rt.set({{"leagues", true}}, l.now);
+    l.keep(l.rt.screen(l.now));
+    CHECK(events(l, "leagues").size() == 2);
+}
+
+TEST_CASE("runtime: last week's league settles from the members given (XP.30, XP.32, XP.33)")
+{
+    Learner l;
+    l.place(); // day 100, a Saturday, in the week starting on Monday, day 95
+    const int week = l.rt.status(l.now)["league"]["weekXp"];
+    REQUIRE(week > 0);
+    const json menuBefore = l.rt.menu(103);
+
+    // XP.32: a league of one settles with no move, and nothing is recorded.
+    l.now = 103;
+    json s = l.rt.settle(json::array(), l.now);
+    l.keep(l.rt.screen(l.now));
+    CHECK(s["league"]["tier"] == 1);
+    CHECK(events(l, "league-settled").empty());
+
+    // XP.32: n = 4, k = 1: the learner alone near the top, with XP, moves up one tier.
+    const json others = {{{"name", "A"}, {"weekXp", 0}}, {{"name", "B"}, {"weekXp", 0}}, {{"name", "C"}, {"weekXp", 0}}};
+    s = l.rt.settle(others, l.now);
+    l.keep(l.rt.screen(l.now));
+    CHECK(s["league"]["tier"] == 2);
+    const auto settled = events(l, "league-settled");
+    REQUIRE(settled.size() == 1);
+    CHECK(settled[0]["week"] == 95);
+    CHECK(settled[0]["weekXp"] == week);
+    CHECK(settled[0]["others"] == json{0, 0, 0});
+    CHECK(settled[0]["tier"] == 2);
+    // A week settles once.
+    s = l.rt.settle(others, l.now);
+    CHECK(s.contains("issue"));
+    CHECK(s["league"]["tier"] == 2);
+    // XP.33: leagues change no teaching decision.
+    CHECK(l.rt.menu(l.now) == menuBefore);
+
+    // The replayed learner is in the same tier.
+    Runtime again(l.pack);
+    CHECK(again.replay(l.record, l.now)["league"]["tier"] == 2);
+
+    // XP.32: the next week, with no XP against three who earned some, the learner moves down.
+    l.now = 110;
+    const json busy = {{{"weekXp", 50}}, {{"weekXp", 40}}, {{"weekXp", 30}}};
+    CHECK(l.rt.settle(busy, l.now)["league"]["tier"] == 1);
+    l.keep(l.rt.screen(l.now));
+
+    // XP.30: an opted-out learner is not settled and keeps the tier.
+    l.rt.set({{"leagues", false}}, l.now);
+    l.now = 117;
+    s = l.rt.settle(others, l.now);
+    CHECK(s.contains("issue"));
+    CHECK(s["league"] == json{{"takingPart", false}, {"tier", 1}});
+    CHECK_THROWS_AS(l.rt.settle(json{{"weekXp", 3}}, l.now), std::invalid_argument);
+}

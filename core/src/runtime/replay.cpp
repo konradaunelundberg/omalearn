@@ -147,6 +147,14 @@ void RecordReader::eventV2(const std::string &type, const json &e, Day at)
                                  at}); // PLACE.14-16
     } else if (type == "menu") {
         apply(MenuAsked{at}); // SEL.22, SEL.26: the menu as offered then
+    } else if (type == "goal") {
+        if (e.at("goal").is_number_integer())
+            apply(GoalSet{e.at("goal").get<int>()}); // XP.24
+    } else if (type == "leagues") {
+        apply(LeaguesChosen{e.at("takingPart").get<bool>()}); // XP.29
+    } else if (type == "league-settled") {
+        apply(LeagueSettled{e.at("week").get<long long>(), e.at("weekXp").get<int>(),
+                            e.at("others").get<std::vector<int>>()}); // XP.32; `tier` is for reading
     }
     // `placed` and other types are for reading: what they say is derived on replay.
 }

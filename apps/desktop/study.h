@@ -58,6 +58,8 @@ public:
     Q_INVOKABLE void begin(int index);
     Q_INVOKABLE void answer(const QVariantMap &input);
     Q_INVOKABLE void proceed();
+    /** A setting (spec/screens.md, `set`): `{goal}` (XP.24) or `{leagues}` (XP.29). */
+    Q_INVOKABLE void set(const QVariantMap &input);
     Q_INVOKABLE QString markdown(const QString &text) const;
     /** Now, in days since the Unix epoch, as the command line counts them. The quiz timer reads it too. */
     Q_INVOKABLE double now() const;

@@ -429,6 +429,22 @@ Profile apply(Profile state, const ProfileEvent &event)
             if constexpr (std::is_same_v<E, QuestionAsked>) {
                 state.history.push_back(e.question); // LES.26
                 return;
+            } else if constexpr (std::is_same_v<E, GoalSet>) {
+                if (const auto goal = acceptDailyGoal(e.goal)) // XP.24: from 1 up, holding at once
+                    state.dailyGoal = *goal;
+                return; // XP.24: no teaching decision follows
+            } else if constexpr (std::is_same_v<E, LeaguesChosen>) {
+                state.league.optedOut = !e.takingPart; // XP.29: the tier is kept
+                return;
+            } else if constexpr (std::is_same_v<E, LeagueSettled>) {
+                // XP.30: an opted-out learner is not settled; XP.32: each week once, in order.
+                if (state.league.optedOut || (state.settledWeek && e.week <= *state.settledWeek))
+                    return;
+                std::vector<int> weekXp = {e.weekXp};
+                weekXp.insert(weekXp.end(), e.others.begin(), e.others.end());
+                state.league.tier = settleLeague(state.league.tier, weekXp).front();
+                state.settledWeek = e.week;
+                return; // XP.33: no award or teaching decision follows
             } else {
                 settle(state, e.at);
                 if constexpr (std::is_same_v<E, LessonFinished>)

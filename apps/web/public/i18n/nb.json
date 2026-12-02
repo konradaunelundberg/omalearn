@@ -108,5 +108,14 @@
  "You said": "Du sa",
  "You start at the beginning.": "Du begynner fra starten.",
  "Your answer": "Svaret ditt",
- "Your record": "Historikken din"
+ "Your record": "Historikken din",
+ "Daily goal": "Dagsmål",
+ "Set goal": "Sett mål",
+ "Goal met today": "Målet er nådd i dag",
+ "Not in a league (tier %1 kept)": "Ikke med i en liga (nivå %1 beholdes)",
+ "Join leagues": "Bli med i ligaer",
+ "You": "Du",
+ "League, tier %1": "Liga, nivå %1",
+ "Leave leagues": "Gå ut av ligaer",
+ "The daily goal is a whole number of XP, 1 or more.": "Dagsmålet er et helt antall XP, 1 eller mer."
 }

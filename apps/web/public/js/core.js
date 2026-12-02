@@ -41,6 +41,7 @@ export function loadCore() {
         return unwrap(this.rt.replay(Array.isArray(record) ? record.join('\n') : record, now, utcOffset));
       }
       status(now = today(), utcOffset = localOffset()) { return unwrap(this.rt.status(now, utcOffset)); }
+      set(input, now = today(), utcOffset = localOffset()) { return unwrap(this.rt.set(str(input), now, utcOffset)); }
       menu(now = today()) { return unwrap(this.rt.menu(now)); }
       begin(task, now = today()) { return unwrap(this.rt.begin(str(task), now)); }
       answer(input, now = today()) { return unwrap(this.rt.answer(str(input), now)); }

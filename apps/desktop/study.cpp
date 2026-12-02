@@ -255,6 +255,21 @@ void Study::proceed()
     call([this](omalearn::Runtime &rt) { return rt.proceed(now()); });
 }
 
+void Study::set(const QVariantMap &input)
+{
+    if (!m_runtime)
+        return;
+    try {
+        const json status = m_runtime->set(fromVariant(input), now(), utcOffset());
+        show(m_runtime->screen(now()));
+        // XP.24: the core refuses a goal that is not a whole number of XP, 1 or more.
+        if (status.contains("issue"))
+            fail(tr("The daily goal is a whole number of XP, 1 or more."));
+    } catch (const std::exception &e) {
+        fail(QString::fromUtf8(e.what()));
+    }
+}
+
 /**
  * Lessons and reviews stack their screens as cards on one page: a question's feedback, or its
  * stepped item's next part (CONT.27), takes the question's place, and so does a look back at the

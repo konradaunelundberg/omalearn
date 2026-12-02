@@ -175,7 +175,7 @@ std::string Runtime::State::topicState(int t) const
     return begun || tally.failedLesson[size_t(t)] ? "in-progress" : "not-started";
 }
 
-json Runtime::State::status(Day now, Day utcOffset) const
+json Runtime::State::status(Day now, Day utcOffset, const json &others) const
 {
     const Profile &p = learner();
     json s;
@@ -186,9 +186,10 @@ json Runtime::State::status(Day now, Day utcOffset) const
     s["enrolled"] = enrolled;
     s["placing"] = enrolled && (p.diagnostic.has_value() || p.diagnosticDue); // PLACE.5
     // XP.22: the total and the local day's XP; XP.24: against the daily goal, 40 until one is set.
-    s["xp"] = {{"total", totalXp(p)},
-               {"today", dayXp(p.xp, localDay(now, utcOffset), utcOffset)},
-               {"goal", dailyGoal(std::nullopt)}};
+    const int today = dayXp(p.xp, localDay(now, utcOffset), utcOffset);
+    const int goal = dailyGoal(p.dailyGoal);
+    s["xp"] = {{"total", totalXp(p)}, {"today", today}, {"goal", goal}, {"goalMet", goalMet(today, goal)}};
+    s["league"] = leagueJson(now, utcOffset, others); // XP.29-31
     s["pace"] = pace(p.xp, now, utcOffset).perWeekday; // XP.25
     s["tasks"] = p.xp.size();
     int learnedCount = 0, taughtCount = 0, due = 0;

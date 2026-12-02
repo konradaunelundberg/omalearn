@@ -123,6 +123,30 @@ function taskSize(task) {
   return parts.join(' · ');
 }
 
+/** XP.24: the daily goal, a setting the core checks; a refused one comes back as a notice. */
+function goalForm(st, app) {
+  const field = h('input', { type: 'number', min: '1', step: '1', value: String(st.xp?.goal ?? ''), 'aria-label': t('Daily goal') });
+  return h('form', { class: 'stats goal', onsubmit: (e) => { e.preventDefault(); app.set({ goal: Number(field.value) }); } },
+    h('label', {}, t('Daily goal'), ' ', field, ' XP'), ' ', h('button', { type: 'submit' }, t('Set goal')),
+    st.xp?.goalMet ? h('span', { class: 'met' }, t('Goal met today')) : null);
+}
+
+/** XP.29-31: the league's tier and this week's leaderboard, or the way back in for one opted out. */
+function league(lg, app) {
+  if (!lg) return null;
+  if (!lg.takingPart) {
+    return h('div', { class: 'league' },
+      h('p', { class: 'stats' }, t('Not in a league (tier %1 kept)', lg.tier), ' ',
+        h('button', { type: 'button', onclick: () => app.set({ leagues: true }) }, t('Join leagues'))));
+  }
+  const rows = (lg.leaderboard || []).map((r) =>
+    h('li', { class: r.you ? 'you' : null }, h('b', {}, String(r.rank)), ' ', r.you ? t('You') : (r.name || '–'), ' · ', t('%1 XP', r.weekXp)));
+  return h('div', { class: 'league' },
+    h('h3', {}, t('League, tier %1', lg.tier)),
+    h('ol', { class: 'plain leaderboard' }, rows),
+    h('button', { type: 'button', onclick: () => app.set({ leagues: false }) }, t('Leave leagues')));
+}
+
 export const screens = {
   'menu': (s, app) => {
     const st = app.status || {};
@@ -137,7 +161,8 @@ export const screens = {
           h('p', { class: 'stats course' },
             stat(`${Math.round((st.progress ?? 0) * 100)}%`, t('of the course')),
             stat(Math.round(st.pace ?? 0), t('XP a weekday')),
-            st.completion != null ? h('span', {}, t('Done around %1', dateOf(st.completion))) : null))
+            st.completion != null ? h('span', {}, t('Done around %1', dateOf(st.completion))) : null),
+          goalForm(st, app), league(st.league, app))
       : md(app.description || t('Take a short placement test so you start where you are.'), 'div', 'md lead');
     const tasks = s.tasks || [];
     const list = h('ol', { class: 'tasks' }, tasks.map((task, i) => {

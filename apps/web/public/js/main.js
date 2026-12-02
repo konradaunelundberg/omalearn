@@ -25,6 +25,7 @@ const app = {
   answer: (input) => act('answer', input),
   proceed: () => act('proceed'),
   begin: (task) => act('begin', task),
+  set: (input) => setting(input),
   topicTitle,
   now: today,
   get status() { return session?.status; },
@@ -45,6 +46,21 @@ async function act(name, arg) {
   try {
     await session.call(name, arg);
     notice('');
+    showStudy();
+  } catch (e) {
+    notice(e.message);
+  } finally {
+    busy = false;
+  }
+}
+
+/** A setting (the daily goal, leagues); the only refusal is a goal that is not a whole number from 1. */
+async function setting(input) {
+  if (busy || !session) return;
+  busy = true;
+  try {
+    const st = await session.set(input);
+    notice(st.issue ? t('The daily goal is a whole number of XP, 1 or more.') : '');
     showStudy();
   } catch (e) {
     notice(e.message);

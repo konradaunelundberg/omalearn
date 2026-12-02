@@ -107,6 +107,10 @@ public:
         });
     }
     std::string status(double now, double utcOffset) { return guard([&] { return get().status(now, utcOffset); }); }
+    std::string set(const std::string &input, double now, double utcOffset)
+    {
+        return guard([&] { return get().set(json::parse(input), now, utcOffset); });
+    }
     std::string menu(double now) { return guard([&] { return get().menu(now); }); }
     std::string begin(const std::string &task, double now) { return guard([&] { return get().begin(json::parse(task), now); }); }
     std::string answer(const std::string &input, double now) { return guard([&] { return get().answer(json::parse(input), now); }); }
@@ -142,6 +146,7 @@ EMSCRIPTEN_BINDINGS(omalearn)
         .function("open", &Runtime::open)
         .function("replay", &Runtime::replay)
         .function("status", &Runtime::status)
+        .function("set", &Runtime::set)
         .function("menu", &Runtime::menu)
         .function("begin", &Runtime::begin)
         .function("answer", &Runtime::answer)

@@ -203,6 +203,24 @@ test('status counts XP in the learner\'s local days, and shows goal, pace, compl
   s.close();
 });
 
+test('the daily goal and leagues are settings kept in the record (XP.24, XP.29)', async () => {
+  const store = memoryStore(5);
+  const s = await open(store, 100);
+  await place(s);
+  // XP.24: a refused goal records nothing and comes back with an issue.
+  const before = store.record().length;
+  assert.ok((await s.set({ goal: 0 })).issue);
+  assert.equal(store.record().length, before);
+  assert.equal((await s.set({ goal: 25 })).xp.goal, 25);
+  // XP.29: opted out, there is no leaderboard and the tier is kept.
+  assert.deepEqual((await s.set({ leagues: false })).league, { takingPart: false, tier: 1 });
+  const again = await Session.open(core, pack, { ...memoryStore(5), record: () => store.record() }, () => 100);
+  assert.equal(again.status.xp.goal, 25);
+  assert.equal(again.status.league.takingPart, false);
+  again.close();
+  s.close();
+});
+
 test('a course that does not load says why', () => {
   assert.throws(() => new core.Runtime({ format: 1 }), (e) => e.type === 'course');
   assert.throws(() => core.buildPack({ 'course.yaml': 'id: x\n' }), (e) => e.issues.some((i) => /version/.test(i.text)));

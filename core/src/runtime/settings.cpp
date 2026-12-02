@@ -1,0 +1,115 @@
+// The daily goal and the weekly leagues: setting them, the leaderboard in status, and settling
+// last week's league. The other members of the learner's league are not in the record (one
+// record holds one learner): the front end hands them in (spec/screens.md, "Other calls").
+#include "state.h"
+
+namespace omalearn {
+
+using json = nlohmann::json;
+using detail::misuse;
+
+namespace {
+
+/** One other member of the learner's league, as the front end gives them (XP.30, XP.31). */
+struct Member
+{
+    std::string name;
+    int weekXp = 0;
+};
+
+std::vector<Member> membersOf(const json &others)
+{
+    std::vector<Member> out;
+    if (others.is_null())
+        return out; // no one else given: the learner is alone in their league
+    if (!others.is_array())
+        throw misuse("the other league members are a list of {name, weekXp}");
+    for (const json &o : others) {
+        if (!o.is_object() || !o.contains("weekXp") || !o["weekXp"].is_number_integer())
+            throw misuse("each other league member has a whole-number weekXp");
+        out.push_back({o.value("name", ""), o["weekXp"].get<int>()});
+    }
+    return out;
+}
+
+} // namespace
+
+json Runtime::State::leagueJson(Day now, Day utcOffset, const json &others) const
+{
+    const Profile &p = learner();
+    if (p.league.optedOut)
+        return {{"takingPart", false}, {"tier", p.league.tier}}; // XP.29: on no leaderboard, tier kept
+    const std::vector<Member> members = membersOf(others);
+    // XP.31: the week XP of the current local week; XP.30: the league is the learner and the
+    // others taking part in their tier now, as given.
+    const int mine = weekXp(p.xp, weekStart(localDay(now, utcOffset)), utcOffset);
+    std::vector<int> week = {mine};
+    for (const Member &m : members)
+        week.push_back(m.weekXp);
+    json board = json::array();
+    for (const LeaderboardRow &row : leaderboard(week)) {
+        json line = {{"weekXp", row.weekXp}, {"rank", row.rank}};
+        if (row.member == 0)
+            line["you"] = true;
+        else if (const std::string &name = members[size_t(row.member - 1)].name; !name.empty())
+            line["name"] = name;
+        board.push_back(line);
+    }
+    return {{"takingPart", true}, {"tier", p.league.tier}, {"weekXp", mine}, {"leaderboard", board}};
+}
+
+json Runtime::State::set(const json &input, Day now, Day utcOffset)
+{
+    if (!enrolled)
+        throw misuse("enrol first: begin the placement test");
+    if (!input.is_object() || input.size() != 1 || !(input.contains("goal") || input.contains("leagues")))
+        throw misuse("set takes {goal} or {leagues}");
+    const Profile &p = learner();
+    if (input.contains("goal")) {
+        // XP.24: a whole number of XP, 1 or more, holding at once; whoever sets it.
+        const json &requested = input["goal"];
+        const std::optional<int> goal = requested.is_number() ? acceptDailyGoal(requested.get<double>()) : std::nullopt;
+        if (!goal)
+            return withIssue(status(now, utcOffset, nullptr), "The daily goal is a whole number of XP, 1 or more.");
+        if (*goal != dailyGoal(p.dailyGoal))
+            emit({{"type", "goal"}, {"goal", *goal}}, now);
+    } else {
+        // XP.29: opting out or back in at any time; the tier is kept either way.
+        if (!input["leagues"].is_boolean())
+            throw misuse("leagues is true (take part) or false (opt out)");
+        const bool takingPart = input["leagues"];
+        if (takingPart == p.league.optedOut)
+            emit({{"type", "leagues"}, {"takingPart", takingPart}}, now);
+    }
+    return status(now, utcOffset, nullptr);
+}
+
+json Runtime::State::settle(const json &others, Day now, Day utcOffset)
+{
+    if (!enrolled)
+        throw misuse("enrol first: begin the placement test");
+    if (!others.is_array())
+        throw misuse("settle takes the other league members, a list of {name, weekXp}");
+    const std::vector<Member> members = membersOf(others);
+    const Profile &p = learner();
+    // XP.32: the week settled is the one before the learner's current local week, which has
+    // ended for them; that it has ended for the others is the caller's to know.
+    const long long week = weekStart(localDay(now, utcOffset)) - 7;
+    if (p.league.optedOut)
+        return withIssue(status(now, utcOffset, nullptr), "Not taking part in leagues."); // XP.30
+    if (p.settledWeek && week <= *p.settledWeek)
+        return withIssue(status(now, utcOffset, nullptr), "Last week's league is settled already.");
+    if (members.empty())
+        return status(now, utcOffset, nullptr); // XP.32: a league of one settles with no move
+    const int mine = weekXp(p.xp, week, utcOffset); // XP.31
+    std::vector<int> all = {mine}, rest;
+    for (const Member &m : members) {
+        all.push_back(m.weekXp);
+        rest.push_back(m.weekXp);
+    }
+    const int tier = settleLeague(p.league.tier, all).front();
+    emit({{"type", "league-settled"}, {"week", week}, {"weekXp", mine}, {"others", rest}, {"tier", tier}}, now);
+    return status(now, utcOffset, nullptr);
+}
+
+} // namespace omalearn

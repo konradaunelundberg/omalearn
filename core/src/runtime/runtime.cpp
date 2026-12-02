@@ -78,10 +78,12 @@ json Runtime::replay(std::span<const std::string> recordLines, Day now, Day utcO
     for (const std::string &line : recordLines)
         m->read(line);
     m->rebuildActive(now);
-    return m->status(now, utcOffset);
+    return m->status(now, utcOffset, nullptr);
 }
 
-json Runtime::status(Day now, Day utcOffset) const { return m->status(now, utcOffset); }
+json Runtime::status(Day now, Day utcOffset, const json &others) const { return m->status(now, utcOffset, others); }
+json Runtime::set(const json &input, Day now, Day utcOffset) { return m->set(input, now, utcOffset); }
+json Runtime::settle(const json &others, Day now, Day utcOffset) { return m->settle(others, now, utcOffset); }
 json Runtime::menu(Day now) const { return m->menu(now); }
 json Runtime::begin(const json &task, Day now) { return m->begin(task, now); }
 json Runtime::answer(const json &input, Day now) { return m->answer(input, now); }

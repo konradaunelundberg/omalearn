@@ -364,6 +364,20 @@ private slots:
         QCOMPARE(kind(app), QString("menu"));
         QCOMPARE(app.study().status()["learned"].toInt(), 1);
 
+        // XP.24: the goal is a setting the core checks; XP.29: leagues can be left and kept.
+        QCOMPARE(app.study().status()["xp"].toMap()["goal"].toInt(), 40);
+        app.study().set({{"goal", 0}});
+        QVERIFY(!app.study().error().isEmpty());
+        app.study().clearError();
+        app.study().set({{"goal", 25}});
+        QCOMPARE(app.study().status()["xp"].toMap()["goal"].toInt(), 25);
+        QVERIFY(app.study().error().isEmpty());
+        QVERIFY(app.study().status()["league"].toMap()["takingPart"].toBool());
+        app.study().set({{"leagues", false}});
+        QCOMPARE(app.study().status()["league"].toMap(), (QVariantMap{{"takingPart", false}, {"tier", 1}}));
+        app.study().set({{"leagues", true}});
+        QCOMPARE(kind(app), QString("menu"));
+
         // The record is the learner's: a header and an event per line, kept across a restart.
         QFile record(data.path() + "/study/test.colours/record.jsonl");
         QVERIFY(record.open(QIODevice::ReadOnly));

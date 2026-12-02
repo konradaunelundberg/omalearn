@@ -45,8 +45,14 @@ before is right. In lessons and reviews you see which parts were right afterward
 
 Each task earns XP, more for a careful pass and less for a struggle; the summary says how much.
 A task failed with too many rushed answers costs XP. The task list shows today's XP against a
-daily goal of 40, how much of the course you have learned, your pace (XP a weekday) and when you
-would finish the course at that pace.
+daily goal (40 until you change it), how much of the course you have learned, your pace (XP a
+weekday) and when you would finish the course at that pace. Set the goal to any whole number of
+XP from 1 up (on the command line: `omalearn goal 25`); meeting it or not changes nothing else.
+
+Below it is your weekly league: its tier and this week's XP, ranked. Each week the top quarter
+of a league moves up a tier and the bottom quarter down. OmaLearn has no way yet to meet other
+learners, so for now you are alone in tier 1. You can leave the leagues and come back at any
+time (`omalearn leagues out`, `omalearn leagues in`); your tier is kept.
 
 ## The map
 

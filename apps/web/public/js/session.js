@@ -41,6 +41,15 @@ export class Session {
   answer(input) { return this.call('answer', input); }
   proceed() { return this.call('proceed'); }
 
+  /** A setting (spec/screens.md, `set`): {goal} or {leagues}; returns the status, with `issue` if refused. */
+  async set(input) {
+    const status = this.rt.set(input, this.clock(), this.offset());
+    const lines = this.rt.takeEvents();
+    if (lines.length) await this.store.append(lines);
+    this.status = status;
+    return status;
+  }
+
   graph() { return this.rt.graph(); }
   refresh() {
     this.status = this.rt.status(this.clock(), this.offset());

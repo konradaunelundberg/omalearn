@@ -153,6 +153,15 @@ TEST_CASE("cli: study and status")
     const Run human = run("status" + opts);
     CHECK(human.out.find(" of 40 today.") != std::string::npos);
     CHECK(human.out.find("0% of the course") != std::string::npos);
+    CHECK(human.out.find("League, tier 1:  1. you") != std::string::npos); // XP.30, XP.31
+
+    // XP.24: the goal is set from 1 up, and 0 refused; XP.29: leagues left, the tier kept.
+    CHECK(run("goal 0" + opts).status != 0);
+    CHECK(run("goal 25" + opts).status == 0);
+    CHECK(json::parse(run("status --json" + opts).out)["xp"]["goal"] == 25);
+    CHECK(run("leagues out" + opts).status == 0);
+    CHECK(run("status" + opts).out.find("Not in a league (tier 1 kept).") != std::string::npos);
+    CHECK(run("leagues in" + opts).status == 0);
 
     // LES.7 (Q38): version-1 confidences and predictions load and are never reported; there is
     // no calibration command.

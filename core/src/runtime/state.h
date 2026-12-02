@@ -1,7 +1,7 @@
 // The runtime's state, shared by its parts: runtime.cpp (the public calls and course lookups),
 // record.cpp (the record and the saved open task), placement.cpp (showing items, and the
-// diagnostic), tasks.cpp (the menu, lessons, reviews and quizzes) and screens.cpp (screens and
-// status).
+// diagnostic), tasks.cpp (the menu, lessons, reviews and quizzes), screens.cpp (screens and
+// status) and settings.cpp (the daily goal and leagues).
 //
 // The learner is the learner reducer's state (profile.h), read from the record by the record
 // reader (record.h). Every change to it goes through a record event: the live path emits the
@@ -239,7 +239,12 @@ struct Runtime::State
     json taskScreen() const;
     json screen(Day now) const;
     std::string topicState(int t) const;
-    json status(Day now, Day utcOffset) const;
+    json status(Day now, Day utcOffset, const json &others) const;
+
+    // The daily goal and leagues (settings.cpp)
+    json leagueJson(Day now, Day utcOffset, const json &others) const;
+    json set(const json &input, Day now, Day utcOffset);
+    json settle(const json &others, Day now, Day utcOffset);
 };
 
 } // namespace omalearn

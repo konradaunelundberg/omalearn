@@ -38,10 +38,25 @@ public:
     nlohmann::json replay(std::span<const std::string> recordLines, Day now, Day utcOffset = 0);
     /**
      * Progress, XP against the daily goal, pace and completion, each topic's state and schedule,
-     * due reviews. `utcOffset`: the learner's local time minus UTC, in
-     * days, which says where their local days begin (XP.22, XP.24-26).
+     * due reviews, and the league with its leaderboard. `utcOffset`: the learner's local time
+     * minus UTC, in days, which says where their local days begin (XP.22, XP.24-26, XP.31).
+     * `others`: the other members of the learner's league now, `[{name, weekXp}]`; without
+     * them the learner is alone in it (XP.29-31). Throws std::invalid_argument on a bad list.
      */
-    nlohmann::json status(Day now, Day utcOffset = 0) const;
+    nlohmann::json status(Day now, Day utcOffset = 0, const nlohmann::json &others = nullptr) const;
+    /**
+     * Sets `{goal: n}`, the daily goal (XP.24), or `{leagues: bool}`, taking part in leagues or
+     * not (XP.29); returns `status(now, utcOffset)`, with `issue` when a goal is refused. Throws
+     * std::invalid_argument before enrolling or for any other input.
+     */
+    nlohmann::json set(const nlohmann::json &input, Day now, Day utcOffset = 0);
+    /**
+     * Settles the league of the learner's last local week (XP.32) with the other members it
+     * held, `[{name, weekXp}]`, as their weeks ended; returns `status(now, utcOffset)`, with
+     * `issue` when the learner is opted out or the week is settled already. With no others the
+     * league of one settles with no move and nothing is recorded.
+     */
+    nlohmann::json settle(const nlohmann::json &others, Day now, Day utcOffset = 0);
     /** The tasks on offer now, best first. */
     nlohmann::json menu(Day now) const;
     /** Starts a task from the menu; returns its first screen. */

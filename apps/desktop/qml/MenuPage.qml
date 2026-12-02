@@ -8,7 +8,9 @@ Column {
     readonly property var tasks: study.screen.tasks || []
     readonly property var status: study.status
 
-    function primary() { if (tasks.length > 0) study.begin(0) }
+    // Enter in the goal field sets the goal rather than starting a task.
+    function primary() { if (goalField.activeFocus) setGoal(); else if (tasks.length > 0) study.begin(0) }
+    function setGoal() { study.set({ goal: Number(goalField.text) }); goalField.focus = false }
     function digit(i) { if (i < tasks.length) study.begin(i) }
     function letter(c) {}
     function back() {}
@@ -78,6 +80,65 @@ Column {
         color: theme.muted
         font.pixelSize: 16
         wrapMode: Text.Wrap
+    }
+    Row {
+        // XP.24: the daily goal is a setting; the core checks it.
+        visible: !!page.status.enrolled
+        spacing: 10
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            text: qsTr("Daily goal")
+            color: theme.muted
+            font.pixelSize: 16
+        }
+        TextField {
+            id: goalField
+            objectName: "goalField"
+            width: 80
+            text: String((page.status.xp || {}).goal || "")
+            inputMethodHints: Qt.ImhDigitsOnly
+            onAccepted: page.setGoal()
+        }
+        Button {
+            text: qsTr("Set goal")
+            onClicked: page.setGoal()
+        }
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            visible: !!(page.status.xp || {}).goalMet
+            text: qsTr("Goal met today")
+            color: theme.accent
+            font.pixelSize: 16
+        }
+    }
+    Column {
+        // XP.29-31: the league's tier and this week's leaderboard, or the way back in.
+        readonly property var league: page.status.league || {}
+        id: leagueBox
+        visible: !!page.status.enrolled && page.status.league !== undefined
+        width: parent.width
+        spacing: 6
+        Text {
+            text: leagueBox.league.takingPart ? qsTr("League, tier %1").arg(leagueBox.league.tier)
+                                              : qsTr("Not in a league (tier %1 kept)").arg(leagueBox.league.tier)
+            color: theme.text
+            font.pixelSize: 16
+            font.weight: Font.Medium
+        }
+        Repeater {
+            model: leagueBox.league.leaderboard || []
+            Text {
+                required property var modelData
+                text: modelData.rank + ". " + (modelData.you ? qsTr("You") : (modelData.name || "–"))
+                      + " · " + qsTr("%1 XP").arg(modelData.weekXp)
+                color: modelData.you ? theme.accent : theme.muted
+                font.pixelSize: 15
+            }
+        }
+        Button {
+            text: leagueBox.league.takingPart ? qsTr("Leave leagues") : qsTr("Join leagues")
+            onClicked: study.set({ leagues: !leagueBox.league.takingPart })
+        }
     }
     Text {
         width: parent.width

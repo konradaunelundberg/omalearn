@@ -96,6 +96,12 @@ struct Profile
     Menu menu;
     /** The lesson attempt or review in progress, if any (LES.22, REV.22). */
     std::optional<OpenTask> task;
+    /** The daily goal the learner set, if any (XP.24): nothing until first set. */
+    std::optional<int> dailyGoal;
+    /** Taking part in leagues, and the tier (XP.29, XP.30). */
+    LeagueStanding league;
+    /** The local Monday of the last week whose league settled with the learner in it (XP.32). */
+    std::optional<long long> settledWeek;
 };
 
 /** A new learner on `course`: nothing learned, so a first diagnostic is owed (PLACE.5, SPEED.27). */
@@ -234,9 +240,36 @@ struct MenuAsked
     Day at = 0;
 };
 
+// Settings and leagues: untimed, and they change no teaching decision (XP.24, XP.33).
+
+/** The daily goal is set (XP.24); one that `acceptDailyGoal` refuses changes nothing. */
+struct GoalSet
+{
+    int goal = 0;
+};
+
+/** The learner opts in to leagues or out of them (XP.29). */
+struct LeaguesChosen
+{
+    bool takingPart = true;
+};
+
+/**
+ * The league of the week starting on local Monday `week` settled (XP.32): the learner's week XP
+ * and the other members'. It moves a learner taking part from their tier, once per week; for a
+ * learner opted out (XP.30) or a week not after the last one settled it changes nothing.
+ */
+struct LeagueSettled
+{
+    long long week = 0;
+    int weekXp = 0;
+    std::vector<int> others;
+};
+
 using ProfileEvent =
     std::variant<QuestionAsked, LessonFinished, ReviewFinished, TaskStarted, TaskAnswered, DiagnosticStarted,
-                 DiagnosticAnswered, DiagnosticEnded, QuizStarted, QuizAnswered, QuizEnded, RecordedQuiz, MenuAsked>;
+                 DiagnosticAnswered, DiagnosticEnded, QuizStarted, QuizAnswered, QuizEnded, RecordedQuiz, MenuAsked, GoalSet,
+                 LeaguesChosen, LeagueSettled>;
 
 /**
  * The learner's state after `event`. Before and after every timed event, an open quiz past its
