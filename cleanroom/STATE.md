@@ -55,18 +55,27 @@ modules beside the old ones, with no runtime change, so goldens stay put. I5.14 
 switch the record, the runtime and the front ends over to them. I5.19 removes the old models,
 and I5.20 is the simulation.
 
-- [ ] **I5.18** (Q43: stepped parts on `quiz-question` and `placement-question` render with no right/wrong marks, CONT.27, G-CONT.27.) (I5.17 leftovers: desktop and web still offer "Don't know" on lesson, review and quiz questions (now an `issue`); no `openLesson` button (REV.10), no stepped part-by-part rendering, no summary band/blownOff, no status goal, pace, completion, progress, and no UTC offset passed to `status`/`replay`; the web quiz timer still sends `{dontKnow}` at the deadline (send a deadline input instead). I5.16a leftovers: web `taskLabel` and i18n
+- [x] **I5.18** (Q43: stepped parts on `quiz-question` and `placement-question` render with no right/wrong marks, CONT.27, G-CONT.27.) (I5.17 leftovers: desktop and web still offer "Don't know" on lesson, review and quiz questions (now an `issue`); no `openLesson` button (REV.10), no stepped part-by-part rendering, no summary band/blownOff, no status goal, pace, completion, progress, and no UTC offset passed to `status`/`replay`; the web quiz timer still sends `{dontKnow}` at the deadline (send a deadline input instead). I5.16a leftovers: web `taskLabel` and i18n
   still handle `start` and `mixWith`; I5.16b: desktop `MenuPage.qml` still labels `practice` and `mixWith`, which the runtime no longer sends. Q35: once no front end sends it, `begin({kind: "start"})`
   throws. Q38: `status()` drops `calibration` and `prediction`, with their displays. Q41: no "I don't know" button outside the diagnostic. I5.16c: dead selfrate/second-opinion UI: `SelfrateCard.qml`, `QuestionCard.qml` selfrated branch, `FeedbackCard.qml`, `claude/opinion.*`, `Study::secondOpinion`; web ratings UI in `apps/web/public/js/screens.js` and the rating i18n strings.) Front ends on screens 2: desktop QML (drop confidence, selfrate and the
   Claude second opinion; add the reference, stepped and expression items, and the XP goal
   and pace), web JS, and i18n strings. Files: `apps/desktop/`, `apps/web/`,
   `apps/desktop/i18n/`, `apps/web/public/i18n/`, `tests/desktop/`.
-- [ ] **I5.19** (I5.16c: also remove `Runtime::secondOpinion`, now a no-op, and the web binding's `secondOpinion`.) (Q42: add a test naming CONT.38/G-CONT.26: replaying `tests/fixtures/records/v1-colours.jsonl` keeps the `m1`/`m2` answers in the task's answers, question history and speed, and its recorded pass and XP.) Remove the old models (`belief`, `calibration`, `ladder`, `credit`,
+- [ ] **I5.19** (I5.18: `Runtime::secondOpinion` already gone; also remove the unused `calibration.h`/`calibration.cpp` and `docs/models/calibration.md`, and `Profile::mixWith` in `learner.h`/`learner.cpp`.) (Q42: add a test naming CONT.38/G-CONT.26: replaying `tests/fixtures/records/v1-colours.jsonl` keeps the `m1`/`m2` answers in the task's answers, question history and speed, and its recorded pass and XP.) Remove the old models (`belief`, `calibration`, `ladder`, `credit`,
   `planner`, and the old parts of `mastery`, `learner` and `engine`) and their tests, and
   make the remaining comments cite statement ids. Move the rng cases and the still-valid graph
   cases of `tests/core/engine_tests.cpp` into the method test files, then delete it (R1.7).
   Rerun `bin/golden` only if a snapshot still pointed at removed code. `tools/cleanroom/check`
   green.
+- [ ] **I5.18a** (I5.18 leftovers) Desktop front end gaps: (1) 26 `tr()` strings in
+  `apps/desktop/claude/ingest.cpp`, `claude/claude.cpp`, `claude/drafter.cpp`, `study.cpp`,
+  `app.cpp` lack `apps/desktop/i18n/nb.json` entries, and no desktop test checks translations are
+  complete (the web has one): add both (AGENTS.md rule). (2) `apps/desktop/claude/draft.md` line 13
+  asks the drafter for `selfrated` items, which format 2 refuses (CONT.21) and the runtime never
+  serves (CONT.38): drafts fail validation; fix the prompt. (3) Desktop tests never reach a
+  review, the reference screen, a stepped item or a quiz timeout (fixture has no stepped items,
+  real clock): add a small stepped item to a desktop fixture and drive those screens (REV.10,
+  CONT.27, QUIZ.23). Files: `apps/desktop/`, `tests/desktop/`, `tests/fixtures/`.
 - [ ] **I5.30** Daily goal and leagues in the contracts and front ends (A1 audit, XP.24,
   XP.29-33): record fields for the goal, the league opt-out and the tier; an input to set the
   goal and to opt out or back in; `status()` showing the goal and the leaderboard. Decide in
@@ -841,3 +850,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-02 Q42 answered (content): answers a record already holds on items no longer served (self-graded, several-right) stand on replay: question history, task answers, speed, recorded outcome and XP (G-CONT.26); CONT.38 and its test line, decisions.md, record-format.md changed; no record change; code: no.
 - 2026-12-02 I5.17 (I, ac96317): screens 2 in core and CLI: stepped items in the uniform pick, shown part by part everywhere (CONT.12, CONT.27; Q10 interim rule and note gone); `multiple` and several-right guess chance gone (CONT.24, CONT.38); `dontKnow` refused on `question`/`quiz-question` (Q41; LES.9, REV.9, QUIZ.19); review `reference` screen via `openLesson` (REV.10, LES.27); menu `xp`, `remedial`; summary `band`, `blownOff`, quiz `right`/share `score`/QUIZ.24 `passed`; `status(now, utcOffset)` with goal 40, today, pace, completion, progress (XP.22, XP.24-27); CLI to match; goldens unchanged. Front-end leftovers moved to I5.18. Q43 filed (stepped parts reveal right/wrong in quizzes and the diagnostic).
 - 2026-12-02 Q43 answered (content): stepped questions stay in quizzes, course exams and the diagnostic and unfold as CONT.27 (next part after a right one, end at the first wrong); no part marked and no solution until the quiz ends (none in the diagnostic); "I don't know" on a diagnostic part ends it wrong (G-CONT.27); CONT.27, QUIZ.20, PLACE.13, decisions.md, screens.md changed; no record change; code: core none (I5.17 already does this), front-end marks to I5.18.
+- 2026-12-02 I5.18 (I, 674f8f2): desktop and web on screens 2: selfrate, confidence, ratings and second opinion removed (Runtime::secondOpinion, claude/opinion.*, SelfrateCard.qml); "Don't know" only in the diagnostic (Q41); stepped parts unmarked on quiz/placement questions (Q43, CONT.27); openLesson and reference back (REV.10); quiz deadline sends `{answer:""}` (QUIZ.23, screens.md); summary band/blownOff, menu goal/pace/progress/completion with UTC offset (XP.10, XP.17, XP.22, XP.24-27); `begin({kind:"start"})` throws (Q35); calibration/prediction gone from status and CLI (Q38); new web screens tests; leftovers queued as I5.18a and in I5.19.
