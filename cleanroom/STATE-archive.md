@@ -924,3 +924,21 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 I5.31 (I, 0dc52cd, 19ecd44): select questions with inline drop-down blanks `[[n]]` (also as stepped parts), wrong-answer notes in both formats (by option or by value; feedback, quiz summary, `answered.misconception`), fixed option order per item/blank from its identity, form matching ignoring spacing and operator-sign typing, format-2 `text` case-sensitive, format-1 tolerances kept and refused in format 2; new fixture `tests/fixtures/select`, desktop `selectWithNotes`, web test; no golden change. Q44-Q46 filed. Left: no select item in `tests/fixtures/course` (would move goldens), no CLI end-to-end select test; desktop `placementLessonSummary` flaked once (`triedD`), passed on rerun.
+
+## Archived 2026-12-02 13:03
+
+### Phase 5: Implementation (I; filled in by I4.1)
+
+- [x] **I5.38b** Practice tests (A1 audit, R1.6; QUIZ.47-51, XP.10, XP.23, G-QUIZ.18):
+  course-pack mark with full question count, time limit and score table
+  (`spec/course-format.md`, QUIZ.47); the record holds practice-test XP since the last one and the
+  latest estimated score; due every 500 XP of other tasks while the course is enrolled, never
+  forced; topics from the course and lower courses, time scaled when fewer topics; no pass or
+  retake; misses become remedial reviews; estimated score (scaled, round half up) shown in place
+  of the progress share, "no estimate yet" before the first; 1.5 XP per question, one assessment
+  open at a time (as I5.38a). Screens, `spec/record-format.md`, both i18n folders, tests. Depends
+  on I5.38a.
+
+### Log
+
+- 2026-12-02 R20261202-08.1 (I, 66e4e01): on an expression question with `forms`, a wrong-answer note matches only an answer of its value written as the note (`written` rule; CONT.26, CONT.41); new content test, two old CONT.41 test answers rewritten to the note's writing; bin/ci passes (agent saw the desktop Qt test fail 2 of 5 runs, not reproduced, case unknown).
