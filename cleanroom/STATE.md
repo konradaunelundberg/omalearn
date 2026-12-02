@@ -4,6 +4,10 @@ The queue for the clean-room rewrite (process: `cleanroom/README.md`). Each sess
 first open task whose inputs exist. Mark `[x]` when done and add a line to the log.
 Roles: **S** = spec agent (sees the sources), **I** = implementation agent (never sees them).
 
+## Review findings
+
+- [ ] **R20261202-08.1** (I) An expression question's wrong-answer notes ignore its required form: `checkAnswer` (core/src/runtime/check.cpp, kind "expression") matches a note by `sameValue` only, so when the question lists `forms`, every answer of the expected value in an unlisted form gets the note written for one particular form (e.g. a note for the expanded `x^2+2x+1` on a question whose form is `(x+1)^2` is also shown for `(x+1)*(x+1)` or `1+2x+x^2`). CONT.41 matches a typed answer "equal to a given value by the rule of CONT.26", and CONT.26 includes the form rule when the question states one. Change: on a question with `forms`, a note matches only an answer that has the note's value and reads the same as the note by the `written` rule; add a core test.
+
 ## A1 Fidelity audit (owner priority, `cleanroom/factory.md`; before the queue)
 
 Re-check every row of `spec/method/decisions.md` and every `gap:` in `spec/method/` against the
