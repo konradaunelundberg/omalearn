@@ -113,10 +113,32 @@ TEST_CASE("cli: study and status")
     CHECK(record.find("\"type\":\"enrolled\"") != std::string::npos);
     CHECK(fs::exists(folder / "active.json"));
 
-    // The open lesson comes back on the next run.
+    // LES.22: the open lesson comes back on the next run, at the same question. Which question
+    // that is depends on the enrollment seed, so it is read from the record's last "asked" event
+    // and its prompt looked up in the course.
+    json asked;
+    {
+        std::istringstream lines(record);
+        for (std::string line; std::getline(lines, line);) {
+            const json e = json::parse(line);
+            if (e.value("type", "") == "asked")
+                asked = e;
+        }
+    }
+    REQUIRE(asked.is_object());
+    const std::string tag = "[" + asked["item"].get<std::string>() + ", ";
+    const Run preview = run("course preview " + COURSE + " " + asked["topic"].get<std::string>());
+    REQUIRE(preview.status == 0);
+    const auto at = preview.out.find(tag);
+    REQUIRE(at != std::string::npos);
+    const auto from = preview.out.find("] ", at) + 2;
+    const std::string prompt = preview.out.substr(from, preview.out.find('\n', from) - from);
+    REQUIRE_FALSE(prompt.empty());
+    CHECK(study.out.find("\n" + prompt + "\n") != std::string::npos);
+
     const Run again = run("study" + opts, "q\n");
     CHECK(again.status == 0);
-    CHECK(again.out.find("Which") != std::string::npos);
+    CHECK(again.out.find("\n" + prompt + "\n") != std::string::npos);
 
     const Run status = run("status --json" + opts);
     REQUIRE(status.status == 0);
