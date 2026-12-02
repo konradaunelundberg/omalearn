@@ -27,7 +27,7 @@ laid out the same way every time, and the app finds what it needs where it expec
 |---|---|---|
 | `core/` | `libomalearn`: models, course format, runtime. C++20, standard library only | vendored `nlohmann/json` (MIT) in `core/third_party/` |
 | `core/include/omalearn/` | Public headers. Anything outside this folder is private to the core | |
-| `core/src/model/` | Pure models: `graph`, `ladder` (the memory model), `belief`, `mastery`, `credit`, `planner`, `learner`, `engine`, `calibration`, `rng` | |
+| `core/src/model/` | Pure models; the list and the clean-room status of each are under "Models" below | |
 | `core/src/course/` | Course format: YAML subset reader, validation, package → pack build (with media), pack loading | |
 | `core/src/runtime/` | `Runtime`: the session state machine (`state.h`; `runtime.cpp`, `placement.cpp`, `tasks.cpp`, `screens.cpp`), the record and its replay (`record.cpp`), answer checking (`check.cpp`) | |
 | `apps/cli/` | `omalearn` command-line tool: `course check/build/graph/preview`, `status`, `study` (text mode) | core |
@@ -42,6 +42,26 @@ laid out the same way every time, and the app finds what it needs where it expec
 | `manual/` | The learner's and author's manual: welcome, studying, writing a course, drafting with Claude | |
 | `AGENTS.md` | Short brief for coding agents working on the repository | |
 | `DOCTRINE.md`, `CONTRIBUTING.md` | What OmaLearn believes about learning; how to work on it | |
+
+## Models
+
+Interim list during the clean-room rewrite (`cleanroom/STATE.md`); I6.1 rewrites this section.
+The new modules are written only from `spec/method/` and cite its statement ids.
+
+- `schedule`: the per-topic repetition schedule, memory, when a topic is due and how one
+  repetition event changes it (REP.4-27, PLACE.22).
+- `flow`: fractional implicit repetition, one explicit event sent through the effective weights
+  to related topics (FIRE.1-28).
+- `speed`: learning speed per topic, its accuracy records and how answers move them through the
+  graph (SPEED.1-22, SPEED.27).
+- `xp`: XP per task, penalties, daily totals, goal, pace, completion estimate, progress and
+  leagues (XP.3-33, FACT.22).
+- `taskrun`: how a lesson attempt and a review run answer by answer, what they hand on, and
+  which question comes next (LES, REV, QUIZ.15, PLACE.13, CONT.12, CONT.25).
+- Kept: `graph`, `rng`, and the parts of `mastery`, `learner` and `engine` the new modules use.
+- Removed in I5.19: `belief`, `calibration`, `ladder`, `credit`, `planner`, and the old parts of
+  `mastery`, `learner` and `engine`. `docs/models/` `belief.md`, `calibration.md`, `memory.md` and `selection.md` describe these
+  old models.
 
 ## Rules the code keeps
 
