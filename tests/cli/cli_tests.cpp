@@ -199,3 +199,29 @@ TEST_CASE("cli: usage errors")
     CHECK(r.err.find("usage:") == 0);
     CHECK(run("--help").status == 0);
 }
+
+TEST_CASE("cli: the courses of a package, enrol and holistic (GRAPH.37, GRAPH.38, GRAPH.40)")
+{
+    const fs::path data = WORK / "sequence";
+    fs::remove_all(data);
+    const std::string opts = " --data " + q(data);
+    const std::string package = q(fs::path(FIXTURE_DIR).parent_path() / "sequence");
+    // GRAPH.38: a promotion-only course is refused; another course enrols the learner in it.
+    const Run refused = run("enrol test.sequence.three" + opts + " --course " + package);
+    CHECK(refused.status != 0);
+    CHECK(refused.err.find("finishing the one before") != std::string::npos);
+    CHECK(run("enrol nowhere" + opts).status != 0);
+    const Run enrol = run("enrol test.sequence.two" + opts);
+    CHECK(enrol.status == 0);
+    CHECK(enrol.out == "In Typing twos and threes (test course).\n");
+    const Run holistic = run("holistic on" + opts);
+    CHECK(holistic.status == 0);
+    CHECK(holistic.out.find("holistic mode on") != std::string::npos);
+    const Run status = run("status" + opts);
+    CHECK(status.out.find("  * test.sequence.two\tTyping twos and threes (test course) (holistic)\n") != std::string::npos);
+    CHECK(status.out.find("    test.sequence.three\tTyping fours (test course) (reached by finishing the one before)\n") !=
+          std::string::npos);
+    const std::string record = read(data / "study" / "test.sequence" / "record.jsonl");
+    CHECK(record.find(R"("type":"course")") != std::string::npos);
+    CHECK(record.find(R"("type":"holistic")") != std::string::npos);
+}

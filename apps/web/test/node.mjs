@@ -9,6 +9,7 @@ export const fixture = join(root, 'tests', 'fixtures', 'course');
 export const contrastFixture = join(root, 'tests', 'fixtures', 'contrast');
 export const selectFixture = join(root, 'tests', 'fixtures', 'select');
 export const multistepFixture = join(root, 'tests', 'fixtures', 'multistep');
+export const sequenceFixture = join(root, 'tests', 'fixtures', 'sequence');
 
 export const loadCore = async () => (await import('../public/js/core.js')).loadCore();
 

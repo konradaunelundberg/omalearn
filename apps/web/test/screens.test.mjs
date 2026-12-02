@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { loadCore, readPackage, selectFixture, multistepFixture, web } from './node.mjs';
+import { loadCore, readPackage, selectFixture, multistepFixture, sequenceFixture, web } from './node.mjs';
 import { Session } from '../public/js/session.js';
 import { setTable } from '../public/js/i18n.js';
 import { html } from '../public/js/text.js';
@@ -476,4 +476,34 @@ test('multistep runs, optional and required; a required one not passed comes bac
   assert.equal(s.status.complete, true); // CONT.49, GRAPH.37
   assert.ok(!s.rt.menu(s.clock()).some((t) => t.kind === 'multistep'));
   s.close();
+});
+
+test('the menu lists the courses of a package, chooses one and switches holistic mode (GRAPH.37, GRAPH.38, GRAPH.40)', async () => {
+  const sequence = core.buildPack(readPackage(sequenceFixture));
+  const { s, app, view } = await session(3, sequence);
+  const sent = [];
+  app.set = (input) => { sent.push(input); return s.set(input); };
+  let v = view();
+  const row = (id) => all(withClass(v, 'courses')[0]).find((e) => e.attrs['data-course'] === id);
+  // GRAPH.38: every course is listed before enrolling; a promotion-only one has no way in.
+  assert.match(row('test.sequence.three').textContent, /reached by finishing the one before/);
+  assert.equal(all(row('test.sequence.three')).filter((e) => e.tagName === 'BUTTON').length, 0);
+  all(row('test.sequence.two')).find((e) => e.tagName === 'BUTTON').click();
+  assert.deepEqual(sent.at(-1), { course: 'test.sequence.two' });
+  await new Promise((r) => setImmediate(r));
+  assert.equal(s.status.courses.find((c) => c.enrolled).id, 'test.sequence.two');
+  // A promotion-only course is refused by the core.
+  assert.ok((await s.set({ course: 'test.sequence.three' })).issue);
+  // GRAPH.40: the holistic switch of the course the learner is in.
+  v = view();
+  const box = all(withClass(v, 'holistic')[0]).find((e) => e.tagName === 'INPUT');
+  for (const fn of box.listeners.change) fn({ target: { checked: true } });
+  assert.deepEqual(sent.at(-1), { holistic: true });
+  await new Promise((r) => setImmediate(r));
+  assert.equal(s.status.courses.find((c) => c.enrolled).holistic, true);
+  assert.ok('checked' in all(withClass(view(), 'holistic')[0]).find((e) => e.tagName === 'INPUT').attrs);
+  s.close();
+  // GRAPH.37: a summary after a promotion names the course the learner is in now.
+  const summary = render({ kind: 'summary', passed: true, xp: 5, task: { kind: 'lesson', title: 'Twos' }, promoted: { id: 'test.sequence.three', title: 'Typing fours' } }, { now: () => 100, proceed() {} });
+  assert.match(summary.node.textContent, /Course finished\. You are now in Typing fours\./);
 });

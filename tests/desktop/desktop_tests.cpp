@@ -402,6 +402,58 @@ private slots:
         window = nullptr;
     }
 
+    /** GRAPH.37, GRAPH.38, GRAPH.40: the package's courses on the menu, holistic mode and a promotion. */
+    void courseSequence()
+    {
+        QTemporaryDir data;
+        App app({data.path(), SEQUENCE_FIXTURE_DIR});
+        window = app.window();
+        QVERIFY(QTest::qWaitForWindowExposed(window));
+        QCOMPARE(app.study().courseId(), QString("test.sequence"));
+        QTest::qWait(50);
+        QVERIFY2(showing(app.window()->contentItem(), "courseRow", "Typing twos and threes"), "the courses are not shown");
+
+        // GRAPH.38: a promotion-only course is refused; another course can be chosen.
+        app.study().set({{"course", "test.sequence.three"}});
+        QVERIFY(!app.study().error().isEmpty());
+        app.study().clearError();
+        app.study().set({{"course", "test.sequence.two"}});
+        QVERIFY2(app.study().error().isEmpty(), qPrintable(app.study().error()));
+        const auto enrolledIn = [&] {
+            for (const QVariant &c : app.study().status()["courses"].toList())
+                if (c.toMap()["enrolled"].toBool())
+                    return c.toMap();
+            return QVariantMap{};
+        };
+        QCOMPARE(enrolledIn()["id"].toString(), QString("test.sequence.two"));
+
+        // GRAPH.40: holistic mode of the course the learner is in.
+        app.study().set({{"holistic", true}});
+        QVERIFY2(app.study().error().isEmpty(), qPrintable(app.study().error()));
+        QVERIFY(enrolledIn()["holistic"].toBool());
+        QTest::qWait(50);
+        QVERIFY(showing(app.window()->contentItem(), "holisticSwitch", "Holistic"));
+        app.study().set({{"holistic", false}});
+        QVERIFY(!enrolledIn()["holistic"].toBool());
+
+        // GRAPH.37: finishing the course moves the learner into the next one, and the summary says so.
+        bool promoted = false;
+        for (int i = 0; i < 400 && !promoted; ++i) {
+            const QVariantMap screen = app.study().screen();
+            if (screen.contains("promoted")) {
+                QCOMPARE(screen["promoted"].toMap()["id"].toString(), QString("test.sequence.three"));
+                QTest::qWait(50);
+                QVERIFY2(showing(app.window()->contentItem(), "promoted", "Typing fours"), "the promotion is not shown");
+                promoted = true;
+            } else {
+                step(app);
+            }
+        }
+        QVERIFY(promoted);
+        QCOMPARE(enrolledIn()["id"].toString(), QString("test.sequence.three"));
+        window = nullptr;
+    }
+
     /** CONT.42: select blanks filled by digits in turn; CONT.41: a wrong answer's note beside the solution. */
     void selectWithNotes()
     {

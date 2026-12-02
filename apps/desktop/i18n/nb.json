@@ -157,5 +157,14 @@
  "%n question(s)": {
   "one": "%n spørsmål",
   "other": "%n spørsmål"
- }
+ },
+ "This course has no holistic mode.": "Dette kurset har ingen helhetsmodus.",
+ "Finish the open task first.": "Gjør ferdig oppgaven du har åpen først.",
+ "This course is reached only by finishing the one before it.": "Dette kurset nås bare ved å fullføre kurset før.",
+ "Course finished. You are now in %1.": "Kurset er fullført. Nå er du i %1.",
+ "studying now": "studerer nå",
+ "finished": "fullført",
+ "reached by finishing the one before": "nås ved å fullføre kurset før",
+ "Study this course": "Studer dette kurset",
+ "Holistic mode: also learn what the courses before this one teach": "Helhetsmodus: lær også det kursene før dette lærer bort"
 }

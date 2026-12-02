@@ -47,6 +47,17 @@ Card {
         font.pixelSize: 16
         wrapMode: Text.Wrap
     }
+    Text {
+        // GRAPH.37: the task finished the course, and the learner is in the next one.
+        objectName: "promoted"
+        width: parent.width
+        visible: !!card.screen.promoted
+        text: card.screen.promoted ? qsTr("Course finished. You are now in %1.").arg(card.screen.promoted.title) : ""
+        color: theme.accent
+        font.pixelSize: 16
+        font.weight: Font.Medium
+        wrapMode: Text.Wrap
+    }
     Repeater {
         model: card.placed ? card.screen.ready || [] : []
         Text {

@@ -51,6 +51,7 @@ if(OMALEARN_BUILD_DESKTOP)
     DESKTOP_DIR="${PROJECT_SOURCE_DIR}/apps/desktop"
     SELECT_FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/select"
     MULTISTEP_FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/multistep"
+    SEQUENCE_FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/sequence"
     SCREENSHOT="${CMAKE_CURRENT_BINARY_DIR}/screenshot.png")
   add_test(NAME desktop COMMAND desktop_tests)
   set_tests_properties(desktop PROPERTIES ENVIRONMENT

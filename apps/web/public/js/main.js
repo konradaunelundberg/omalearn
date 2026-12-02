@@ -54,13 +54,22 @@ async function act(name, arg) {
   }
 }
 
-/** A setting (the daily goal, leagues); the only refusal is a goal that is not a whole number from 1. */
+/** What the core refused in a setting, in the interface language (XP.24, GRAPH.38, GRAPH.40). */
+function settingIssue(input, issue) {
+  if (!issue) return '';
+  if ('goal' in input) return t('The daily goal is a whole number of XP, 1 or more.');
+  if ('holistic' in input) return t('This course has no holistic mode.');
+  if (issue === 'Finish the open task first.') return t('Finish the open task first.');
+  return t('This course is reached only by finishing the one before it.');
+}
+
+/** A setting: the daily goal, leagues, the course of the package, holistic mode. */
 async function setting(input) {
   if (busy || !session) return;
   busy = true;
   try {
     const st = await session.set(input);
-    notice(st.issue ? t('The daily goal is a whole number of XP, 1 or more.') : '');
+    notice(settingIssue(input, st.issue));
     showStudy();
   } catch (e) {
     notice(e.message);

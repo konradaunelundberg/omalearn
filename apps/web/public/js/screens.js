@@ -150,6 +150,31 @@ function league(lg, app) {
     h('button', { type: 'button', onclick: () => app.set({ leagues: false }) }, t('Leave leagues')));
 }
 
+/**
+ * GRAPH.37, GRAPH.38: the package's courses, when it has more than one, with a way into each the
+ * learner may choose; GRAPH.40: holistic mode of the one they are in. The core refuses the rest.
+ */
+function courses(st, app) {
+  const list = st.courses || [];
+  if (list.length < 2) return null;
+  const current = list.find((c) => c.enrolled);
+  const state = (c) => [c.enrolled ? t('studying now') : null, c.complete ? t('finished') : null,
+    c.promotionOnly && !c.enrolled ? t('reached by finishing the one before') : null].filter(Boolean).join(' · ');
+  return h('div', { class: 'courses' },
+    h('h3', {}, t('Courses')),
+    h('ul', { class: 'plain' }, list.map((c) => h('li', { class: c.enrolled ? 'you' : null, 'data-course': c.id },
+      c.title, state(c) ? h('span', { class: 'hint' }, ' · ', state(c)) : null,
+      !c.enrolled && !c.promotionOnly ? [' ', h('button', { type: 'button', onclick: () => app.set({ course: c.id }) }, t('Study this course'))] : null))),
+    st.enrolled && current?.holisticAllowed
+      ? h('label', { class: 'holistic' },
+          h('input', { type: 'checkbox', checked: !!current.holistic, onchange: (e) => app.set({ holistic: e.target.checked }) }),
+          ' ', t('Holistic mode: also learn what the courses before this one teach'))
+      : null);
+}
+
+/** GRAPH.37: the task finished the course, and the learner is in the next one. */
+const promoted = (s) => (s.promoted ? h('p', { class: 'lead promoted' }, t('Course finished. You are now in %1.', s.promoted.title)) : null);
+
 export const screens = {
   'menu': (s, app) => {
     const st = app.status || {};
@@ -165,8 +190,8 @@ export const screens = {
             stat(`${Math.round((st.progress ?? 0) * 100)}%`, t('of the course')),
             stat(Math.round(st.pace ?? 0), t('XP a weekday')),
             st.completion != null ? h('span', {}, t('Done around %1', dateOf(st.completion))) : null),
-          goalForm(st, app), league(st.league, app))
-      : md(app.description || t('Take a short placement test so you start where you are.'), 'div', 'md lead');
+          goalForm(st, app), league(st.league, app), courses(st, app))
+      : h('div', {}, md(app.description || t('Take a short placement test so you start where you are.'), 'div', 'md lead'), courses(st, app));
     const tasks = s.tasks || [];
     const list = h('ol', { class: 'tasks' }, tasks.map((task, i) => {
       const [tag, title] = taskLabel(task);
@@ -196,7 +221,7 @@ export const screens = {
 
   'placed': (s, app) =>
     onward('placed', 'Continue', app,
-      h('h1', {}, t('Placement done')),
+      h('h1', {}, t('Placement done')), promoted(s),
       h('p', { class: 'lead' }, s.learned ? t('You know %1 of %2 topics already. They count as learned.', s.learned, s.topics) : t('You start at the beginning.')),
       s.ready?.length ? h('div', {}, h('h3', {}, t('Ready to learn')), h('ul', { class: 'plain' }, s.ready.map((r) => h('li', {}, r.title)))) : null),
 
@@ -254,7 +279,7 @@ export const screens = {
   'summary': (s, app) => {
     const quiz = Array.isArray(s.questions);
     const head = s.passed ? t('Well done') : t('Not passed yet');
-    return onward('summary', 'Continue', app, taskBar(s, app), h('h1', {}, head),
+    return onward('summary', 'Continue', app, taskBar(s, app), h('h1', {}, head), promoted(s),
       h('p', { class: 'stats' },
         quiz ? h('span', {}, h('b', {}, t('%1 of %2', s.right, s.questions.length)), ' ', t('right')) : null,
         quiz && typeof s.score === 'number' ? h('span', {}, h('b', {}, `${Math.round(s.score * 100)}%`)) : null,

@@ -41,12 +41,20 @@ export class Session {
   answer(input) { return this.call('answer', input); }
   proceed() { return this.call('proceed'); }
 
-  /** A setting (spec/screens.md, `set`): {goal} or {leagues}; returns the status, with `issue` if refused. */
+  /**
+   * A setting (spec/screens.md, `set`): {goal}, {leagues}, {course} or {holistic}; returns the
+   * status, with `issue` if refused. Choosing a course can change the menu, so the screen is read again.
+   */
   async set(input) {
     const status = this.rt.set(input, this.clock(), this.offset());
     const lines = this.rt.takeEvents();
-    if (lines.length) await this.store.append(lines);
+    const active = this.rt.active(); // a placement left is paused (PLACE.33)
     this.status = status;
+    this.screen = this.rt.screen(this.clock());
+    if (lines.length) {
+      await this.store.append(lines);
+      await this.store.setActive(active);
+    }
     return status;
   }
 

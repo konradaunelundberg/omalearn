@@ -144,6 +144,51 @@ Column {
             onClicked: study.set({ leagues: !leagueBox.league.takingPart })
         }
     }
+    Column {
+        // GRAPH.37, GRAPH.38: the package's courses, one of them the learner's; GRAPH.40: its
+        // holistic mode. The core says which can be chosen and refuses the rest.
+        readonly property var courses: page.status.courses || []
+        readonly property var current: courses.find((c) => c.enrolled) || null
+        id: courseBox
+        visible: courses.length > 1
+        width: parent.width
+        spacing: 6
+        Text {
+            text: qsTr("Courses")
+            color: theme.text
+            font.pixelSize: 16
+            font.weight: Font.Medium
+        }
+        Repeater {
+            model: courseBox.courses
+            Row {
+                required property var modelData
+                spacing: 10
+                Text {
+                    objectName: "courseRow"
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: modelData.title
+                          + (modelData.enrolled ? " · " + qsTr("studying now") : "")
+                          + (modelData.complete ? " · " + qsTr("finished") : "")
+                          + (modelData.promotionOnly && !modelData.enrolled ? " · " + qsTr("reached by finishing the one before") : "")
+                    color: modelData.enrolled ? theme.accent : theme.muted
+                    font.pixelSize: 15
+                }
+                Button {
+                    visible: !modelData.enrolled && !modelData.promotionOnly
+                    text: qsTr("Study this course")
+                    onClicked: study.set({ course: modelData.id })
+                }
+            }
+        }
+        CheckBox {
+            objectName: "holisticSwitch"
+            visible: !!courseBox.current && courseBox.current.holisticAllowed && !!page.status.enrolled
+            text: qsTr("Holistic mode: also learn what the courses before this one teach")
+            checked: !!courseBox.current && courseBox.current.holistic
+            onToggled: study.set({ holistic: checked })
+        }
+    }
     Text {
         width: parent.width
         visible: page.tasks.length === 0

@@ -262,9 +262,20 @@ void Study::set(const QVariantMap &input)
     try {
         const json status = m_runtime->set(fromVariant(input), now(), utcOffset());
         show(m_runtime->screen(now()));
-        // XP.24: the core refuses a goal that is not a whole number of XP, 1 or more.
-        if (status.contains("issue"))
-            fail(tr("The daily goal is a whole number of XP, 1 or more."));
+        // What the core refused, in the interface language: XP.24, a goal that is not a whole
+        // number of XP, 1 or more; GRAPH.38, a promotion-only course, or a course while a task is
+        // open; GRAPH.40, holistic mode in a course without it.
+        if (status.contains("issue")) {
+            const std::string issue = status["issue"];
+            if (input.contains("goal"))
+                fail(tr("The daily goal is a whole number of XP, 1 or more."));
+            else if (input.contains("holistic"))
+                fail(tr("This course has no holistic mode."));
+            else if (issue == "Finish the open task first.")
+                fail(tr("Finish the open task first."));
+            else
+                fail(tr("This course is reached only by finishing the one before it."));
+        }
     } catch (const std::exception &e) {
         fail(QString::fromUtf8(e.what()));
     }

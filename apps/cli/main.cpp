@@ -33,7 +33,9 @@ const char *const USAGE = R"(usage:
   omalearn study                     study in the terminal
   omalearn goal XP                   set the daily goal (whole XP, 1 or more)
   omalearn leagues in|out            take part in the weekly leagues, or not
-options for status, study, goal and leagues:
+  omalearn enrol COURSE              study another course of the package (its id)
+  omalearn holistic on|off           holistic mode in the course being studied
+options for status, study, goal, leagues, enrol and holistic:
   --data DIR     the data folder (default ~/.local/share/omalearn); spec/record-format.md
   --course PACK  the course: a built pack or a package directory (kept in DIR/courses);
                  without it, the course studied last
@@ -575,6 +577,8 @@ int study(const std::string &dataDir, const std::string &course)
                 return 0;
         } else if (kind == "placed") {
             std::cout << "\nPlaced: " << screen["learned"] << " of " << screen["topics"] << " topics known already.\n";
+            if (screen.contains("promoted")) // GRAPH.37
+                std::cout << "Course finished. On to " << text(screen["promoted"], "title") << ".\n";
             if (!proceed())
                 return 0;
         } else if (kind == "summary") {
@@ -595,11 +599,31 @@ int study(const std::string &dataDir, const std::string &course)
                     if (!text(q, "misconception").empty())
                         std::cout << "    Note: " << text(q, "misconception") << "\n";
                 }
+            if (screen.contains("promoted")) // GRAPH.37
+                std::cout << "Course finished. On to " << text(screen["promoted"], "title") << ".\n";
             if (!proceed())
                 return 0;
         } else {
             throw Failure{"unknown screen " + kind};
         }
+    }
+}
+
+/** The package's courses, when it has more than one (GRAPH.37, GRAPH.38, GRAPH.40). */
+void printCourses(const json &st)
+{
+    if (st["courses"].size() < 2)
+        return;
+    std::cout << "Courses:\n";
+    for (const json &c : st["courses"]) {
+        std::cout << (c["enrolled"].get<bool>() ? "  * " : "    ") << text(c, "id") << "\t" << text(c, "title");
+        if (c["complete"].get<bool>())
+            std::cout << " (finished)";
+        else if (c["promotionOnly"].get<bool>())
+            std::cout << " (reached by finishing the one before)";
+        if (c["holistic"].get<bool>())
+            std::cout << " (holistic)";
+        std::cout << "\n";
     }
 }
 
@@ -635,6 +659,7 @@ int status(const std::string &dataDir, const std::string &course, bool asJson)
             std::cout << "  " << r["rank"] << ". " << (r.value("you", false) ? "you" : text(r, "name")) << " " << r["weekXp"] << " XP";
         std::cout << "\n";
     }
+    printCourses(st);
     for (const json &t : st["topics"])
         std::cout << "  " << text(t, "state") << "\t" << text(t, "title") << "\n";
     for (const json &m : st.value("multisteps", json::array()))
@@ -658,6 +683,25 @@ int setting(const std::string &dataDir, const std::string &course, const json &i
         throw Failure{text(st, "issue")};
     std::cout << "Daily goal " << st["xp"]["goal"] << " XP; "
               << (st["league"]["takingPart"].get<bool>() ? "in the leagues" : "not in the leagues") << ".\n";
+    return 0;
+}
+
+/** Another course of the package (GRAPH.38), or holistic mode in this one (GRAPH.40); spec/screens.md, `set`. */
+int courseSetting(const std::string &dataDir, const std::string &course, const json &input)
+{
+    Study s(dataDir, course);
+    json st;
+    try {
+        st = s.runtime->set(input, today(), utcOffset());
+    } catch (const std::invalid_argument &e) {
+        throw Failure{input.contains("course") ? e.what() : "start the course first: omalearn study"};
+    }
+    s.save();
+    if (st.contains("issue"))
+        throw Failure{text(st, "issue")};
+    for (const json &c : st["courses"])
+        if (c["enrolled"].get<bool>())
+            std::cout << "In " << text(c, "title") << (c["holistic"].get<bool>() ? ", holistic mode on" : "") << ".\n";
     return 0;
 }
 
@@ -704,6 +748,10 @@ int run(std::vector<std::string> args)
     }
     if (n == 2 && rest[0] == "leagues" && (rest[1] == "in" || rest[1] == "out"))
         return setting(dataDir, course, {{"leagues", rest[1] == "in"}});
+    if (n == 2 && rest[0] == "enrol")
+        return courseSetting(dataDir, course, {{"course", rest[1]}});
+    if (n == 2 && rest[0] == "holistic" && (rest[1] == "on" || rest[1] == "off"))
+        return courseSetting(dataDir, course, {{"holistic", rest[1] == "on"}});
     std::cerr << USAGE;
     return 1;
 }
