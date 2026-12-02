@@ -49,7 +49,10 @@ book p. 293; gap: G-LES.4]
 
 **LES.8** After every answer, right or wrong, the learner is told whether it was correct and is
 shown the question's full solution before the next question. The solution stays until the learner
-chooses to go on; the next question never arrives on a timer. [book p. 165;
+chooses to go on; the next question never arrives on a timer, and giving the answer never moves
+past the solution by itself. The sources fix only this: going on is the learner's own deliberate
+act, made when they have understood the solution; they say nothing of the control used for it, so
+any input that asks for the next screen while the solution is shown will do. [book p. 165;
 jm:the-math-academy-way-faq; jm:the-core-of-a-super-efficient-learning-process]
 
 **LES.9** The lesson never lowers the bar for a struggling learner: it offers no hints, no
@@ -145,14 +148,19 @@ again in the lesson while its bank has others. [book p. 313; jm:the-math-academy
 **LES.27** Reference mode shows a topic's lesson for reading only: its introduction and the worked
 example of every KP, with no practice questions. It is open for any learned topic (GRAPH.12), at
 any time except during a quiz or a diagnostic: from the menu, from a review or multistep (REV.10,
-CONT.44), and from inside a lesson, which lists the topic's direct prerequisites and the current
+CONT.44), and from inside a lesson. A quiz counts as under way from its start until it ends, also
+while the learner has left it with its clock still running (QUIZ.16, QUIZ.18). A diagnostic counts
+only while the learner is answering it: one paused (PLACE.33) blocks nothing, since no question of
+it is held open. Inside a lesson, the lesson lists the topic's direct prerequisites and the current
 KP's key prerequisites (GRAPH.15); each listed topic can be opened, learned or not. Opening a
-lesson in reference mode starts no attempt, is not recorded and changes no state. [book p. 223; book p. 423; book p. 447; book p. 464;
+lesson in reference mode starts no attempt, is not recorded and changes no state. [book p. 223; book p. 423; book p. 443; book p. 447; book p. 464;
 jm:the-math-academy-way-faq; gap: G-LES.10]
 
-**LES.28** While working in a lesson, the learner can send a flag on any of its content (the
-introduction, a worked example, a question or its solution) saying what could be explained better.
-A flag holds the item it is about and the learner's own words, is kept for the course's authors,
+**LES.28** Whenever a piece of content is on screen, the learner can send a flag on it saying what
+could be explained better. Any item counts (an introduction, a worked example, a multistep's
+context, a question or its solution) wherever it is shown: in a lesson, a review, a multistep, a
+quiz or its end-of-quiz solutions, a diagnostic, a fact drill, or reference mode opened from
+anywhere. A flag holds the item it is about and the learner's own words, is kept for the course's authors,
 and is never evidence about the learner: it changes no outcome, credit, schedule or XP.
 [book p. 428; jm:the-math-academy-way-faq; gap: G-LES.11]
 
@@ -216,10 +224,17 @@ opened. Default chosen: the introduction and worked examples only, for learned t
 but quizzes and diagnostics, plus every prerequisite a lesson lists (its direct prerequisites and
 the current KP's key prerequisites, even one whose credit was lost). Why: the sources describe
 only looking back at taught material; showing the bank's questions would spend the practice questions (LES.26), and opening untaught lessons ahead
-would bypass the frontier (LES.6). (listed in decisions.md)
+would bypass the frontier (LES.6). A diagnostic blocks reference mode only while it is being
+answered, not while paused (Q55): the sources ask the learner to take it without outside help yet
+allow breaks, nothing is held open across a pause (PLACE.33), and a paused diagnostic in one course
+must not take reference mode away from reviews and lessons the learner does meanwhile (REV.10, book
+p. 464). A quiz blocks it until it ends, as its clock runs on when left (QUIZ.18). (listed in
+decisions.md)
 
 **G-LES.11** Where a flag goes. Sources: learners are encouraged to flag content that could be
-explained better, and the authors refine content from that feedback. Default chosen: the flag is
+explained better, whenever they find such content, and the authors refine content from that
+feedback; no task or screen is named. Default chosen: a flag is open on every content item shown,
+in any task or in reference mode (Q56: not only in lessons, which would narrow the source); the flag is
 kept with the learner's records, naming the content item, for the authors to collect; the engine
 does nothing else with it. Why: the sources give the flag only one use, content repair (CONT.32).
 (listed in decisions.md)
@@ -238,7 +253,8 @@ does nothing else with it. Why: the sources give the flag only one use, content 
 - LES.7: given two learners with the same right/wrong answers but very different answer times,
   then both get the same lesson outcome.
 - LES.8: after any answer, the next screen shows the result and the full solution before a new
-  question, and it stays until the learner asks to go on, however long that takes.
+  question, and it stays until the learner asks to go on, however long that takes; the input that
+  gives an answer always returns the result and solution screen, never the next question.
 - LES.9: a lesson screen never offers a hint, a skip, or an "I don't know" answer; in KP3 after
   two answers, the learner can view the introduction, the worked examples of KP1 to KP3 and the
   solutions of every question answered so far, and an attempt where they do so ends the same as
@@ -281,7 +297,14 @@ does nothing else with it. Why: the sources give the flag only one use, content 
 - LES.27: given a learner in a lesson on T whose KP2 has key prerequisite K, then the lesson lists
   T's prerequisites and K, and opening K shows K's introduction and worked examples with no
   question, starts no attempt and leaves the record unchanged; during a quiz or diagnostic,
-  reference mode cannot be opened; from the menu, a topic not learned cannot be opened.
+  reference mode cannot be opened; from the menu, a topic not learned cannot be opened. Given a quiz
+  started and left with its clock running, then reference mode cannot be opened from the menu until
+  the quiz ends; given a diagnostic paused on the menu, then a learned topic opens in reference mode
+  (from the menu or a review) and the diagnostic resumes unchanged.
 - LES.28: given a learner who flags KP2's worked example with a comment, then the flag is kept
   naming that worked example with the comment, and the attempt's outcome, the topic's credit,
-  schedule and XP are the same as without the flag.
+  schedule and XP are the same as without the flag. Given a flag on a review question's solution,
+  on a multistep's question, on a quiz question while its clock runs, and on a worked example in
+  reference mode opened from the menu, then each is kept naming its item, and the review's outcome,
+  the multistep's events, the quiz's score and the record's other state are the same as without it;
+  the quiz's clock neither stops nor gains time for the flag.

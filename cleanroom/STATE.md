@@ -250,6 +250,18 @@ and I5.20 is the simulation.
   the top only, beside the first course" rule), `spec/screens.md` if the switch's presence changes,
   fixture `tests/fixtures/sequence`, CLI, desktop and web, tests (CONT.35, GRAPH.40 test lines).
 
+- [ ] **I5.50** Flags everywhere and reference mode around quizzes (Q55, Q56; LES.27, LES.28,
+  G-LES.10, G-LES.11): (a) a flag can be sent on any content item on screen in every task, not only
+  lessons: a review's question and solution, a multistep's context, question and solution, a quiz
+  question while its clock runs and the end-of-quiz solutions, a diagnostic question, a fact drill
+  question, and the introduction and worked examples in reference mode opened from the menu or from
+  a review or multistep; a flag changes no outcome, event, score, schedule or XP and neither stops
+  nor adds to a quiz clock. (b) Reference mode is refused from the menu while a started quiz's clock
+  still runs after the learner left it, until the quiz ends; a paused diagnostic keeps allowing it
+  (as I5.35 built; add the test). `spec/screens.md` (flag input on these screens),
+  `spec/record-format.md` if a flag's item naming needs the new item kinds, CLI, desktop and web,
+  both i18n folders if text changes, tests (LES.27 and LES.28 test lines).
+
 ## Phase 6: Sweep (I)
 
 - [ ] **I6.1** Rewrite `docs/ARCHITECTURE.md` and `docs/models/` from the new code; remove what no
@@ -852,14 +864,33 @@ by changing the spec and ticking the question.
   new test line, G-PLACE.1 and G-GRAPH.14 texts and rows changed. Code: no (no behaviour changed: the
   widened sentences follow from GRAPH.2 and the existing PLACE.5 rule; the two new test lines are
   added to open I5.39a).
-- [ ] Q55 (from I5.35) LES.27, G-LES.10, PLACE.33: does "refused during diagnostics" also cover a
+- [x] Q55 (from I5.35) LES.27, G-LES.10, PLACE.33: does "refused during diagnostics" also cover a
   diagnostic paused on the menu? I5.35 read "during" as "while answering it", so reference mode
   opens from the menu while a diagnostic is paused.
-- [ ] Q56 (from I5.35) LES.28, G-LES.11: are flags allowed outside lessons (a review's or
+  Answer: I5.35's reading is right. The sources ask for a diagnostic taken without outside help but
+  say breaks are fine (book p. 443, pp. 447-448); nothing speaks of reference mode during a pause.
+  A pause holds no question open (PLACE.33), and refusing it while paused would take reference mode
+  from the reviews and other-course lessons the learner may do meanwhile, which the sources always
+  allow (REV.10, book p. 464). So a diagnostic blocks it only while being answered. Same check for
+  quizzes: a quiz blocks it from start to end, also when left with its clock running (QUIZ.16,
+  QUIZ.18). LES.27 (two sentences, book p. 443 cited) and its test line, G-LES.10 text and row
+  changed. Code: yes, test only for the paused diagnostic; the quiz-left case may need a fix (new
+  I5.50 (b)).
+- [x] Q56 (from I5.35) LES.28, G-LES.11: are flags allowed outside lessons (a review's or
   multistep's question or solution, reference mode opened from the menu)? I5.35 offers flags only on
   lesson screens and asides over a lesson; reviews, multisteps and the menu refuse them.
-- [ ] Q57 (from I5.35) LES.8: must "continue" be its own input, or is `proceed()` after the
+  Answer: yes, everywhere. The one source (book p. 428, jm:the-math-academy-way-faq) invites a flag
+  whenever the learner finds content that could be explained better and names no task; "while
+  working in a lesson" was a narrowing. LES.28 now covers any content item on screen, in any task
+  (lesson, review, multistep, quiz and its end solutions, diagnostic, fact drill) or in reference
+  mode opened from anywhere; still never evidence. LES.28 and its test line, G-LES.11 text and row
+  changed. Code: yes, new I5.50 (a).
+- [x] Q57 (from I5.35) LES.8: must "continue" be its own input, or is `proceed()` after the
   feedback screen enough? I5.35 used `proceed()` and says so in `spec/screens.md`.
+  Answer: `proceed()` is enough. The sources (book p. 428, FAQ) require only that the learner moves
+  on by their own act once they have understood the solution, never on a timer; they are silent on
+  the control. What matters is that giving an answer always returns the result and solution screen,
+  never the next question. LES.8 (two sentences) and its test line changed; no gap. Code: no.
 
 ## Owner
 
@@ -904,3 +935,7 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
   example as unrecorded asides (LES.9); feedback stays until proceed (LES.8); `flag` input and record
   event replaying to no change (LES.28, G-LES.11, CONT.20); CLI, desktop, web, i18n; map node
   placement bug fixed (helpers clashed with QQuickItem members). Goldens unchanged. Q55-Q57 filed.
+- 2026-12-02 job 91: Q55-Q57 answered (lessons). Q55: a paused diagnostic allows reference mode
+  (book p. 443; LES.27, G-LES.10), and a quiz left with its clock running refuses it (QUIZ.16,
+  QUIZ.18). Q56: flags on any content item in any task and in reference mode (book p. 428; LES.28,
+  G-LES.11 widened). Q57: `proceed()` is enough (LES.8 test line widened). New I5.50 builds Q55/Q56.
