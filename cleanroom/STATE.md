@@ -55,7 +55,7 @@ modules beside the old ones, with no runtime change, so goldens stay put. I5.14 
 switch the record, the runtime and the front ends over to them. I5.19 removes the old models,
 and I5.20 is the simulation.
 
-- [ ] **I5.31** Content formats restored by the A1 audit (CONT.18, CONT.22, CONT.24-27,
+- [x] **I5.31** Content formats restored by the A1 audit (CONT.18, CONT.22, CONT.24-27,
   CONT.36-37, CONT.40-42, CONT.48): a `select` item kind with drop-down blanks inside the
   prompt, graded as one (CONT.42), also allowed as a `stepped` part (CONT.27); wrong-answer
   notes on any item or part, matched by option or by value (CONT.41), in format 2 too, with
@@ -786,6 +786,14 @@ by changing the spec and ticking the question.
   Code: core no (I5.17 already does it); I5.18 (front ends render stepped parts in a quiz and the
   diagnostic with no right/wrong marks) (note added).
 
+- [ ] Q44 (from I5.31) CONT.42: the spec does not say how a blank is marked in a select prompt;
+  the code uses `[[n]]`, counted from 1 (`spec/course-format.md`). Confirm or give the marking.
+- [ ] Q45 (from I5.31) CONT.41: when several blanks of a select question are wrong and have notes,
+  the code shows all their notes, joined by a blank line. All, or only the first?
+- [ ] Q46 (from I5.31) CONT.41, CONT.48: in format 1 a note whose match is a right answer is
+  allowed (never shown, no error; format 2 refuses it), and select questions are accepted in
+  format 1 too. Intended?
+
 ## Owner
 
 Nothing here needs the owner. The A1 fidelity audit of all twelve areas is complete (the sources
@@ -823,3 +831,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-02 I5.19 (I, 8c3005b): old models removed (belief, calibration, credit, engine, ladder, learner incl. mixWith, mastery, memory, planner; 22 files, -24404 lines incl. golden); graph's old credit reach and 0.05 cutoff gone too (FIRE.7: no cutoff); `CourseDef` moved to course.h; rng and valid graph cases moved from engine_tests.cpp (deleted) to method_rng/graph/golden tests; Q42 replay test (CONT.38, G-CONT.26) added; goldens: only snapshots of removed code dropped, every kept value identical
 - 2026-12-02 I5.18a (I, 63b754e): desktop: 26 missing nb.json strings added and `everyStringIsTranslated` test (tr/qsTr vs nb.json, plurals); `draft.md` asks for format 2 items only (no selfrated, CONT.21/CONT.38), fake-claude's first draft is refused and retried; `Study::now()` with a test-only clock skew (QML quiz timer uses it), new `tests/fixtures/steps` (5 topics, one stepped item); tests `steppedQuestionAndReference` (CONT.27, REV.10) and `quizTimesOut` (QUIZ.6, QUIZ.22, QUIZ.23); flaky `placementLessonSummary` fixed. Not done: open menu does not refresh by itself as time passes.
 - 2026-12-02 I5.30 (I, d44d0d9): daily goal and leagues: record events `goal`, `leagues`, `league-settled` (optional; old records load as goal 40, taking part, tier 1); `set({goal}|{leagues})` and `settle(others)` inputs; `status` gives `xp.goalMet` and `league {takingPart, tier, weekXp, leaderboard}`; other league members are passed in by the front end as `[{name, weekXp}]` (contract choice in record-format.md; none yet, so a league of one never moves, XP.32); CLI `goal`/`leagues`, desktop and web goal field and league block, nb strings; tests name XP.24, XP.29-33. Rebased over I5.18a (nb.json conflict merged); bin/ci, web tests, check green.
+- 2026-12-02 I5.31 (I, 0dc52cd, 19ecd44): select questions with inline drop-down blanks `[[n]]` (also as stepped parts), wrong-answer notes in both formats (by option or by value; feedback, quiz summary, `answered.misconception`), fixed option order per item/blank from its identity, form matching ignoring spacing and operator-sign typing, format-2 `text` case-sensitive, format-1 tolerances kept and refused in format 2; new fixture `tests/fixtures/select`, desktop `selectWithNotes`, web test; no golden change. Q44-Q46 filed. Left: no select item in `tests/fixtures/course` (would move goldens), no CLI end-to-end select test; desktop `placementLessonSummary` flaked once (`triedD`), passed on rerun.
