@@ -54,6 +54,12 @@ an added task (SEL.26); hiding the rest of the menu is the one place it override
 **QUIZ.9** A quiz runs only once started by the learner; it is never started for them. The method
 advises starting a quiz only when there is time to finish it. [book p. 467; jm:the-math-academy-way-faq]
 
+**QUIZ.52** A quiz or retake waiting on the menu is removed from it, unrun, as soon as none of the
+topics it could ask would be eligible (QUIZ.10, QUIZ.27) were it started then; QUIZ.8's hold on the
+menu goes with it. It produces no events, no remedial reviews and no retake, and leaves the time per
+question as it was. For an original quiz the count of QUIZ.6 still runs from the last original
+quiz that ended, so a new one is due as soon as QUIZ.6 holds again. [gap: G-QUIZ.3]
+
 ### Which topics and questions
 
 **QUIZ.10** A topic is eligible for a quiz when it has a schedule (REP.5), from any course the
@@ -70,7 +76,8 @@ limited to topics learned since the previous quiz. [book p. 288, 403; jm:the-mat
 **QUIZ.13** Each question of a quiz is on a different topic, so a quiz with N questions covers N
 distinct topics. [book p. 448; jm:the-math-academy-way-faq]
 
-**QUIZ.14** A quiz has 10 questions, or one per eligible topic when fewer than 10 are eligible.
+**QUIZ.14** A quiz has 10 questions, or one per eligible topic when fewer than 10 are eligible,
+however few that is when the quiz is started (the 5 of QUIZ.6 is only needed for it to become due).
 Its topics are drawn from the eligible topics by QUIZ.37, using the session seed, when the quiz is
 started. [book p. 223, 288; jm:math-academy-podcast-6-part-3; gap: G-QUIZ.3; gap: G-QUIZ.6]
 
@@ -130,13 +137,17 @@ REV.27; they do not depend on the topic being due. [book p. 293, 300, 400, 404â€
 
 **QUIZ.27** An original quiz that did not pass earns one retake: a quiz on the same topics, in a
 new order, with new questions chosen by QUIZ.15 (so none from the original quiz while the bank
-allows), and the same time per question as the original. [book p. 293, 313, 322, 404; jm:8-failure-modes-to-watch-out-for-in-math-learning-resources; jm:why-not-just-learn-from-a-textbook; jm:math-academy-podcast-9; jm:math-academy-podcast-1; gap: G-QUIZ.10]
+allows), and the same time per question as the original. Only those of the original's topics that
+are eligible (QUIZ.10) when the retake is started are asked: one that has lost its schedule since
+(PLACE.29, REM.16) is left out, as a quiz asks only learned topics (QUIZ.2), and the time limit
+counts only the questions asked (QUIZ.17). [book p. 293, 313, 322, 404; jm:8-failure-modes-to-watch-out-for-in-math-learning-resources; jm:why-not-just-learn-from-a-textbook; jm:math-academy-podcast-9; jm:math-academy-podcast-1; gap: G-QUIZ.10]
 
 **QUIZ.28** The retake is added to the menu once every remedial review that quiz produced has been
 finished (passed or failed) or dropped because its topic lost its schedule (REM.31), and at least 24 hours have passed since the quiz ended. [book p. 313, 324, 404; jm:the-math-academy-way-faq; gap: G-QUIZ.10]
 
 **QUIZ.29** The retake is an offer, not a requirement: the menu never offers only the retake. It
-stays on the menu until taken, and is removed when the next original quiz becomes due. [book p. 293; gap: G-QUIZ.10]
+stays on the menu until taken. An earned retake is removed when the next original quiz becomes
+due, whether it is on the menu or still waiting for QUIZ.28. [book p. 293; gap: G-QUIZ.10]
 
 **QUIZ.30** A retake never earns another retake, whatever its score; its missed questions still
 get remedial reviews (QUIZ.26). [book p. 293, 324; gap: G-QUIZ.10]
@@ -152,8 +163,10 @@ own time; the speed used for them is read once all the quiz's answers are counte
 the events occur; the flow follows FIRE.10 and FIRE.24, not a separate quiz rule. [book p. 288; gap: G-QUIZ.11]
 
 **QUIZ.33** A wrong answer on a topic credited only conditionally by placement removes that credit
-(PLACE.28) while the rest of the quiz still counts. Its event is not applied, and a later question
-in the same quiz on a topic that has lost its credit gives no event. [book p. 448; jm:the-math-academy-way-faq]
+(PLACE.28) while the rest of the quiz still counts. As for every such failure (PLACE.29), the
+answer's failed event is applied first, with its implicit penalty (QUIZ.32), and the credit is
+removed right after it, before the next answer's event; a later question in the same quiz on a
+topic that has lost its credit gives no event. [book p. 448; jm:the-math-academy-way-faq]
 
 **QUIZ.34** Quiz and retake answers are kept apart from other answers as assessment results, which the
 `speed` area weighs separately; weak quiz results with strong lesson results slow the pace.
@@ -280,7 +293,11 @@ nothing is lost. The window is the only number and no source says what ends it.
 
 **G-QUIZ.3** Number of questions. Only an illustration of 7 to 12 questions in 15 minutes.
 Default chosen: 10, or fewer when fewer topics are eligible (QUIZ.14). Why: the middle of the
-illustration; with QUIZ.17 it gives the illustrated 15 minutes; no other count is given.
+illustration; with QUIZ.17 it gives the illustrated 15 minutes; no other count is given. Q27:
+topics can lose their schedule while a quiz waits; it is then started with whatever is eligible,
+however few, and a waiting quiz or retake with nothing left to ask leaves the menu unrun
+(QUIZ.52). Why: QUIZ.14 already scales the quiz down; a quiz with no question measures nothing
+(QUIZ.2), and keeping it would leave a menu reduced by QUIZ.8 to a task that cannot start.
 
 **G-QUIZ.4** The time limit and its shape. Sources: one clock for the whole quiz (an interrupted
 quiz is ended); illustration of 15 minutes; per-question limits are described only for a
@@ -334,7 +351,11 @@ quiz is due; never a second retake; no effect on calibration (QUIZ.25, QUIZ.27 t
 "retake the quiz" means the same quiz; the 1-day delay matches failed lessons and reviews
 (G-REV.5); one retake is what the sources describe; a retake right after reviews would bias
 calibration. "Different problems of the same types" (2026) means the same
-quiz with new questions.
+quiz with new questions. Q26: a topic that lost its schedule since the original is left out of
+the retake (QUIZ.27): a quiz asks learned topics (QUIZ.2), and the lost topic is relearned by its
+lesson instead. Q28: a retake still waiting for its reviews or its 24 hours is dropped at the next
+quiz too (QUIZ.29): the sources never let one quiz's retake outlive the next quiz, and one rule
+for both states is the simplest.
 
 **G-QUIZ.11** How a quiz answer moves a schedule. Sources: broad assessments advance spaced
 repetition; quiz answers are explicit events. Default chosen: one event per question, pass = right,
@@ -437,7 +458,9 @@ missed timed question; nothing in the sources forces, passes or retakes a practi
   previous quiz, those 15 are drawn with the same probability as the other 5.
 - QUIZ.13: no quiz has two questions on the same topic.
 - QUIZ.14: with 30 eligible topics a quiz has 10 questions; with 7 it has 7, one per topic; the
-  same seed and state give the same topics.
+  same seed and state give the same topics; a quiz due with 5 eligible topics, 2 of which lose
+  their schedule before it is started, starts with 3 questions and a limit of 3 times the time per
+  question.
 - QUIZ.15: a quiz question on topic T comes from one of T's KP banks and is not a question the
   learner answered in T's lesson while the bank has another.
 - QUIZ.16: quiz screens offer no hint, worked example or lesson link.
@@ -458,21 +481,30 @@ missed timed question; nothing in the sources forces, passes or retakes a practi
 - QUIZ.26: a quiz missing topics A and B adds one remedial review on A and one on B straight
   away, even if neither is due.
 - QUIZ.27: an original quiz on topics T1..T10 scoring 0.6 earns a retake on T1..T10 with no
-  question repeated from the original while each bank has others.
+  question repeated from the original while each bank has others; if T3 lost its schedule
+  (PLACE.29) before the retake is started, the retake asks T1, T2 and T4..T10, 9 questions in 9
+  times the time per question, and its score is out of 9.
 - QUIZ.28: the retake does not appear while one of the quiz's remedial reviews is unfinished, nor
   before 24 hours after the quiz ended; it appears once both hold.
 - QUIZ.29: with a retake on the menu, other tasks are still offered; when the next quiz becomes
-  due, the retake is gone.
+  due, the retake is gone; an earned retake whose remedial reviews are still unfinished when the
+  next quiz becomes due is gone too and never appears.
 - QUIZ.30: a retake scoring 0.3 earns no further retake but adds remedial reviews for its misses.
 - QUIZ.31: a right answer on topic A at time t gives A a passed event with quality 1 at t; an
   unanswered question on B gives B a failed event with quality 0 at the time limit.
 - QUIZ.32: a right answer on A, which encompasses B, credits B by FIRE.14 before the next answer's
   event is applied.
-- QUIZ.33: a wrong answer on a conditionally placed topic removes its credit (PLACE.28) and gives
-  no repetition event, while the quiz still passes on a score of 0.9.
+- QUIZ.33: given X conditionally placed and Y learned by lesson with W(Y, X) > 0, a wrong answer on
+  X gives X a failed event whose penalty reaches Y (FIRE.14), then X loses its credit and schedule
+  (PLACE.28) while Y keeps its schedule; a later right answer in the same quiz on a conditionally
+  placed descendant of X gives no event; the quiz still passes on a score of 0.9.
 - QUIZ.34: the speed area receives quiz and retake answers marked as assessment answers.
 - QUIZ.31 (timing): a quiz answered right on A at t1 and B at t2 applies A's event at t1 then B's at
   t2, both at quiz end, with the speed counted after both answers.
+- QUIZ.52: a quiz waiting on the menu, held there alone by QUIZ.8, whose every eligible topic
+  loses its schedule, leaves the menu unrun: lessons and reviews are offered again, no event, remedial
+  review or retake follows, the time per question is unchanged, and a new quiz is due once 5 topics
+  are eligible again; a retake whose topics have all lost their schedule likewise leaves the menu.
 - QUIZ.35: two learners with identical histories get identical quizzes and schedules whatever
   other learners did.
 - QUIZ.36: review, quiz, review gives a reviews-since-lesson count of 2.

@@ -73,6 +73,10 @@ and I5.20 is the simulation.
   Q24: when a topic loses its schedule (PLACE.29, PLACE.37, PLACE.38), drop its open remedial
   reviews; they no longer hold back the returned lesson (REM.15) or the retake (QUIZ.28); REM.31
   tests, and the REM.13/REM.16 test with a scheduled review serving a plateau (Q21).
+  Q25-Q28 (fix in the I5.12 quiz module, test here and there): a wrong answer on a conditional
+  topic applies its failed event and flow, then removes the credit (QUIZ.33); a retake asks only
+  the original topics still eligible at its start (QUIZ.27); a waiting quiz or retake with no
+  eligible topic leaves the menu unrun, lifting QUIZ.8's hold (QUIZ.52); QUIZ.14, QUIZ.29 tests.
 - [ ] **I5.15** Record format 2 (`spec/record-format.md`): the new events (`asked`,
   `started`, `menu`, `diagnostic-started`), the changed fields, and v1 replay mapped onto the
   reducer as in gap-analysis "Contract changes". Files: `spec/record-format.md`,
@@ -596,23 +600,44 @@ by changing the spec and ticking the question.
   yes, in I5.14 (drop open remedial reviews of a topic when it loses its schedule; REM.15 and the
   retake check ignore them), with the REM.31 tests.
 
-- [ ] Q25 (from I5.12) QUIZ.33, PLACE.29: QUIZ.33 says a wrong quiz answer on a conditionally
+- [x] Q25 (from I5.12) QUIZ.33, PLACE.29: QUIZ.33 says a wrong quiz answer on a conditionally
   placed topic is not applied; PLACE.29 says the failed event is first handled as usual
   (repetition and FIRe), then the credit removed, and the CONT.45 test also gives B a failed
   event. Does that wrong answer send its failed event and implicit penalty to prerequisites
   before the credit goes, or nothing? Built: QUIZ.33 literally (no event, no flow; the topic and
   its conditional descendants lose credit); the other answer is a two-line change in
   `applyQuizEvents`.
-- [ ] Q26 (from I5.12) QUIZ.27, QUIZ.2: a retake asks the same topics. If one lost its schedule
+  Answer: the failed event and its flow first, then the credit goes (built reading corrected).
+  Book p. 448 treats quiz and multistep questions as the same mechanism as any failed task, per
+  question, so PLACE.29's order holds for all. QUIZ.33 rewritten to say so (removal right after
+  the event, before the next answer's); PLACE.29 and CONT.45 already agreed; new QUIZ.33 test
+  (penalty reaches an encompassing lesson-learned topic, then X loses credit), PLACE.29 and CONT.45
+  test lines extended. G-PLACE.15 and its row extended. Code: yes, the two-line change in
+  `applyQuizEvents`, carried by I5.14 (note added there).
+- [x] Q26 (from I5.12) QUIZ.27, QUIZ.2: a retake asks the same topics. If one lost its schedule
   since the original (PLACE.29, REM.16) and is unlearned, is it still asked or left out? Built:
   still asked, but its answer gives no event (no schedule).
-- [ ] Q27 (from I5.12) QUIZ.14, QUIZ.6: when a waiting quiz is started with fewer than 5 eligible
+  Answer: left out (built reading corrected). A quiz asks only learned topics (QUIZ.2 and its
+  test); the lost topic comes back through its lesson. QUIZ.27 now asks those of the original's
+  topics eligible by QUIZ.10 when the retake starts, with the limit and score over the questions
+  asked; new QUIZ.27 test line (T3 lost: 9 questions). G-QUIZ.10 and its row extended. Code: yes,
+  in the quiz module's retake draw, carried by I5.14.
+- [x] Q27 (from I5.12) QUIZ.14, QUIZ.6: when a waiting quiz is started with fewer than 5 eligible
   topics, or none (topics can lose their schedule meanwhile), what happens? Built: draws from
   whatever is eligible; with none the start is refused and the quiz keeps waiting, so after
   30 XP the menu could offer only a quiz that cannot start.
-- [ ] Q28 (from I5.12) QUIZ.29: is an earned retake not yet on the menu (remedial reviews
+  Answer: fewer than 5 is fine, built reading confirmed (QUIZ.14 now says "however few" at the
+  start; the 5 is only for becoming due). With none, sources silent: new QUIZ.52, a waiting quiz or
+  retake with nothing eligible leaves the menu unrun (QUIZ.8's hold goes with it; no events,
+  reviews, retake or calibration change; the QUIZ.6 count runs on, so a new quiz is due when it
+  holds again). G-QUIZ.3 and its row extended; new QUIZ.14 test line and QUIZ.52 test. Code: yes,
+  the removal instead of a refused start, carried by I5.14 (I5.13's menu must not offer it).
+- [x] Q28 (from I5.12) QUIZ.29: is an earned retake not yet on the menu (remedial reviews
   unfinished or 24 hours not passed) also removed when the next original quiz becomes due?
   Built: yes, `addQuiz` drops any pending retake.
+  Answer: yes, built reading confirmed. Sources silent (book p. 293 gives one retake, nothing on
+  its life span); one rule for an offered and a pending retake is the simplest. QUIZ.29 now says
+  so; QUIZ.29 test extended; G-QUIZ.10 and its row extended. Code: none.
 
 ## Owner
 
@@ -651,3 +676,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-02 I5.11 pure `remediation` module (remediation.h/.cpp, method_remediation_tests.cpp; 3dfacff): waiting lessons and 24 h pause, plateau detection, remedial reviews (on the menu at once, one per topic, quiz entry point), remedial lessons, return, credit loss from a failed plateau review; REM.1-23, G-REM.6-8, REV.23 tested; menu placement left to I5.13, event application and fresh schedule to I5.14; goldens unchanged; Q21-Q24 filed
 - 2026-12-02 Q21-Q24 answered (remediation): Q21 any review serving a plateau (REM.11, scheduled, or REV.27 quiz remedial) counts as the plateau's for REM.15/REM.16 (REM.13, REV.25, G-REM.8); Q22 a returned lesson leaves the menu while a REM.15 condition fails and comes back when they hold (REM.7, G-REM.2); Q23 REM.17 "not paused" = not a waiting lesson at all (G-REM.6); Q24 corrects the built reading: new REM.31, a remedial review whose topic loses its schedule is dropped unrun and no longer blocks REM.15 or the QUIZ.28 retake (G-REM.5); code change carried by I5.14
 - 2026-12-02 I5.12 pure quiz module (quiz.h/.cpp, 54 tests naming QUIZ.4, 6-15, 17-19, 21-35, 37, 38, REV.27): due rule and 30 XP window, eligible topics across graphs (missing pack skipped), module-spread draw, clock and expiry, scoring, time-per-question, remedial reviews and retakes (REM.31 included), conditional loss; QUIZ.16/20 go to screens (I5.16), QUIZ.36 to I5.13; record needs schedule-start times (noted in I5.15); Q25-Q28 filed; 3fe5a90
+- 2026-12-02 Q25-Q28 answered (quizzes): Q25 a wrong quiz answer on a conditionally placed topic sends its failed event and penalty first, then the credit goes (QUIZ.33 rewritten to match PLACE.29, CONT.45 tests explicit, G-PLACE.15); Q26 a retake asks only the original topics still eligible (QUIZ.27, G-QUIZ.10); Q27 a quiz starts with however few eligible topics, and one with none leaves the menu unrun (QUIZ.14, new QUIZ.52, G-QUIZ.3); Q28 built reading confirmed, pending retake dropped when the next quiz is due (QUIZ.29). Code: Q25-Q27 fixes noted under I5.14.

@@ -648,7 +648,8 @@ method forbids. (listed in decisions.md)
   shows question 5; no screen of it has a clock or an "I don't know".
 - CONT.45: a multistep answered right on topic A and wrong on topic B, when finished, gives A a
   passed event and B a failed one at their answer times; B, credited conditionally by placement,
-  loses that credit; a multistep left unfinished has changed no schedule; its answers count in
+  has its failed event and its penalty (FIRE.14) applied first and then loses that credit and its
+  schedule (PLACE.29); a multistep left unfinished has changed no schedule; its answers count in
   the speed accuracies as practice.
 - CONT.46: a multistep of 10 questions with 8 right passes and one with 7 right fails; either way
   it is never offered again, no retake or remedial review is created, SEL.19's count is unchanged

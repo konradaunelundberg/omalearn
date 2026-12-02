@@ -415,7 +415,11 @@ removed from the topic and the more advanced topics on it. Default chosen: a fai
 wrong quiz answer on a topic, or a failed lesson knowledge point (counted against each of its key
 prerequisites), removes the credit of every conditionally placed topic that is that topic or a
 descendant of it; removal deletes the schedule. Why: these are the tasks the sources name; fully
-placed and lesson-learned topics follow the slow rules. (listed in decisions.md)
+placed and lesson-learned topics follow the slow rules. Q25: the order inside one failure is the
+same for every task kind: the failed event and its flow first, then the removal (PLACE.29). The book
+(p. 448) names quizzes and multisteps as the same mechanism working per question, with no other
+handling, so a wrong quiz or multistep answer is a failure like a failed review (QUIZ.33, CONT.45).
+(listed in decisions.md)
 
 **G-PLACE.16** When conditional credit becomes firm. Sources: credit is kept as long as tasks that
 assume the topic are passed; no end point. Default chosen: at the topic's first passed explicit
@@ -564,7 +568,9 @@ credit; diagnostic answers are treated the same way (SPEED.7, SEL.19). (listed i
   its credit; when instead a review on X is passed, then nothing is removed.
 - PLACE.29: given X→Y→Z with X and Z conditionally placed and Y placed, when a review on X fails,
   then X's failed event is applied, then X and Z have no schedule and are unlearned, and Y keeps its
-  schedule; given X learned by lesson with no conditional mark, then a failure never removes it.
+  schedule; given X learned by lesson with no conditional mark, then a failure never removes it;
+  given X conditionally placed and a quiz or multistep answered wrong on X, then X's failed event
+  and its penalty are applied before X loses its credit, exactly as for the failed review.
 - PLACE.30: given X conditionally placed, when a review on X is passed and a later review on X is
   failed, then X keeps a schedule (only `reps` falls).
 - PLACE.31: given a learner with a finished diagnostic and a new graph adding topic N between two
