@@ -95,7 +95,12 @@ void RecordReader::event(const json &e)
 void RecordReader::eventV2(const std::string &type, const json &e, Day at)
 {
     if (type == "asked") {
-        apply(QuestionAsked{questionId(e.at("topic"), e.at("item"))}); // LES.26
+        // LES.26, PLACE.33: every question shown is in the history, a diagnostic one too, even
+        // when it was left unanswered at a pause; that earns nothing (XP.8).
+        const QuestionId question = questionId(e.at("topic"), e.at("item"));
+        apply(QuestionAsked{question});
+        if (e.value("task", "") == "diagnostic")
+            diagnosticShown = question;
     } else if (type == "started") {
         const std::string task = e.at("task");
         if (task == "quiz")
@@ -128,8 +133,14 @@ void RecordReader::eventV2(const std::string &type, const json &e, Day at)
     } else if (type == "diagnostic-started") {
         apply(DiagnosticStarted{at}); // PLACE.5; a supplemental one (PLACE.31) is not read yet
     } else if (type == "placement-answered") {
-        if (e.contains("item"))
-            apply(QuestionAsked{questionId(e.at("topic"), e.at("item"))}); // LES.26
+        // LES.26: in the history once. Records written before diagnostic questions had `asked`
+        // events put it there through its answer.
+        if (e.contains("item")) {
+            const QuestionId question = questionId(e.at("topic"), e.at("item"));
+            if (diagnosticShown != question)
+                apply(QuestionAsked{question});
+        }
+        diagnosticShown.reset();
         const bool dontKnow = e.value("dontKnow", false) || e.value("response", "") == "declined";
         apply(DiagnosticAnswered{{topic(e.at("topic")), e.value("response", "") == "correct", e.value("seconds", 0.0),
                                   dontKnow},

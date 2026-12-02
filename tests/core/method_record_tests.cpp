@@ -300,6 +300,51 @@ TEST_CASE("PLACE.5, PLACE.14, PLACE.16, PLACE.33: a paused diagnostic is rebuilt
     }
 }
 
+TEST_CASE("PLACE.33, LES.26, XP.8: a shown diagnostic question is in the history; only answers earn XP")
+{
+    const auto course = courseOf({topic("A"), topic("B", {w("A", 0.5)}), topic("C", {w("B", 0.5)})});
+    const auto name = [&](int t) { return course->graph.topics[std::size_t(t)].id; };
+    std::vector<std::string> record{V2, enrolled(), line({{"type", "diagnostic-started"}}, 0)};
+    Profile p = replayRecord(course, "c", record);
+    REQUIRE(p.diagnostic);
+
+    // LES.26: shown and answered, it is in the history once, not once for `asked` and again
+    // for `placement-answered`.
+    const int first = *nextDiagnosticQuestion(p);
+    record.push_back(line({{"type", "asked"}, {"task", "diagnostic"}, {"topic", name(first)}, {"item", "i1"}}, 0));
+    record.push_back(line({{"type", "placement-answered"}, {"topic", name(first)}, {"item", "i1"},
+                           {"response", "correct"}, {"seconds", 20}},
+                          0.001));
+    p = replayRecord(course, "c", record);
+    CHECK(p.history == QuestionHistory{questionId(name(first), "i1")});
+
+    // PLACE.33, Q37: shown and left at a pause, it counts as asked but is no answer.
+    REQUIRE(p.diagnostic); // a right answer on the root leaves its descendants at balance 0
+    const int second = *nextDiagnosticQuestion(p);
+    record.push_back(line({{"type", "asked"}, {"task", "diagnostic"}, {"topic", name(second)}, {"item", "i2"}}, 0.002));
+    p = replayRecord(course, "c", record);
+    REQUIRE(p.diagnostic);
+    CHECK(p.diagnostic->answers.size() == 1);
+    CHECK(p.history == QuestionHistory{questionId(name(first), "i1"), questionId(name(second), "i2")});
+    CHECK(*nextDiagnosticQuestion(p) == second); // PLACE.11: the pick is afresh, from the answers
+
+    // XP.8, Q40: the award counts the answers ("I don't know" included), never the questions only shown.
+    int answers = 1;
+    for (int i = 3; p.diagnostic && i < 20; ++i) {
+        const int t = *nextDiagnosticQuestion(p);
+        const std::string item = "i" + std::to_string(i);
+        record.push_back(line({{"type", "asked"}, {"task", "diagnostic"}, {"topic", name(t)}, {"item", item}}, 0.01 * i));
+        record.push_back(line({{"type", "placement-answered"}, {"topic", name(t)}, {"item", item},
+                               {"response", "incorrect"}, {"seconds", 20}, {"dontKnow", true}},
+                              0.01 * i + 0.001));
+        ++answers;
+        p = replayRecord(course, "c", record);
+    }
+    REQUIRE_FALSE(p.diagnostic);
+    CHECK(totalXp(p) == answers);
+    CHECK(p.history.size() == std::size_t(answers + 1)); // the paused one stays in the history
+}
+
 TEST_CASE("QUIZ.9, QUIZ.14, QUIZ.19, QUIZ.22, QUIZ.23, QUIZ.27: quizzes replay from `started` (with its seed) and `answered`")
 {
     std::vector<TopicDef> defs;

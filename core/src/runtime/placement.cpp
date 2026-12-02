@@ -51,7 +51,11 @@ void Runtime::State::show(const json &item, int topic, int point, Day now)
     }
 }
 
-/** The diagnostic's next question (PLACE.11), from its topic's last KP (PLACE.13); or its end. */
+/**
+ * The diagnostic's next question (PLACE.11), from its topic's last KP (PLACE.13); or its end.
+ * The question is recorded as asked when shown (LES.26), so one left on screen at a pause stays
+ * in the history and is never put back: a resumed diagnostic comes here again (PLACE.33).
+ */
 json Runtime::State::placementNext(Day now)
 {
     const std::optional<int> topic = nextDiagnosticQuestion(learner());
@@ -60,6 +64,7 @@ json Runtime::State::placementNext(Day now)
     Rng r = rng("placement:" + std::to_string(learner().history.size()));
     const int point = diagnosticKp(points(*topic));
     show(pickItem(*topic, point, true, r), *topic, point, now);
+    emit({{"type", "asked"}, {"task", "diagnostic"}, {"topic", idOf(*topic)}, {"item", active->item}}, now);
     active->stage = Stage::PlacementQuestion;
     return screen(now);
 }
@@ -76,7 +81,8 @@ json Runtime::State::placementDone(Day now)
 json Runtime::State::placementAnswer(const json &input, Day now)
 {
     if (input.value("stop", false)) {
-        // PLACE.33: a stopped diagnostic is paused; the menu offers it again.
+        // PLACE.33: a stopped diagnostic is paused; the menu offers it again. The question on
+        // screen was recorded as asked when shown; it gives no answer and no XP (XP.8).
         active.reset();
         offerMenu(now);
         return screen(now);

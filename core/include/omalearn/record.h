@@ -9,6 +9,7 @@
 #include <nlohmann/json.hpp>
 
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -59,6 +60,8 @@ private:
     bool enrolled = false;
     std::vector<V1Answer> v1Answers;
     bool v1Finished = false;
+    /** The diagnostic question last shown (`asked`), which its `placement-answered` does not add to the history again. */
+    std::optional<QuestionId> diagnosticShown;
 
     void event(const nlohmann::json &e);
     void eventV1(const std::string &type, const nlohmann::json &e, Day at);

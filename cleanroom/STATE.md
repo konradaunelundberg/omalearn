@@ -770,6 +770,11 @@ by changing the spec and ticking the question.
   PLACE.33 and PLACE.46 wording ("no XP"), and `spec/record-format.md` `asked` (earns no XP; the
   award counts `placement-answered`) changed; no format change, old records load as before.
   Code: yes, in I5.16b (diagnostic) and I5.43 (skip check) (notes added).
+- [ ] Q41 (from I5.16b) QUIZ.19: `spec/screens.md` gives `quiz-question` the inputs "as for
+  `question`", which include `{dontKnow: true}`, and the runtime takes it in a quiz as a wrong
+  answer; QUIZ.19 says a quiz has no "I don't know" answer. Should screens version 1 refuse
+  `dontKnow` in a quiz now (an issue on the screen, as for an unreadable answer), or keep
+  accepting it as wrong until screens version 2 (I5.17) drops it from the quiz inputs?
 
 ## Owner
 

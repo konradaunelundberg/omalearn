@@ -122,6 +122,12 @@ json Runtime::resume(const json &saved, Day now)
             const auto a = saved.get<detail::Active>();
             if (m->fitsRecord(a))
                 m->active = a;
+            if (m->active && a.kind == detail::ActiveKind::Placement && a.stage == detail::Stage::PlacementQuestion) {
+                // PLACE.33: a diagnostic question is not held open across a pause; the next is
+                // picked afresh, steered by the history away from the one left on screen.
+                m->active->item.clear();
+                return m->placementNext(now);
+            }
         } catch (const std::exception &) {
             // A damaged save loses only the screen it was on.
         }

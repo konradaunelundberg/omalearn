@@ -177,20 +177,26 @@ TEST_CASE("runtime: before enrolling only the placement test is offered (PLACE.5
     // The version-1 way in, `start`, leads to the first diagnostic too (PLACE.5).
     l.begin({{"kind", "start"}});
     CHECK(l.screen["kind"] == "placement-question");
-    REQUIRE(l.record.size() == 3);
+    REQUIRE(l.record.size() == 4);
     CHECK(l.record[0] == R"({"record":"omalearn","version":2})");
     CHECK(json::parse(l.record[1])["type"] == "enrolled");
     CHECK(json::parse(l.record[2])["type"] == "diagnostic-started");
+    CHECK(json::parse(l.record[3])["type"] == "asked"); // LES.26: its first question
     CHECK(l.rt.status(l.now)["placing"] == true);
 }
 
-TEST_CASE("runtime: the first diagnostic, paused and finished (PLACE.14, PLACE.33, XP.8)")
+TEST_CASE("runtime: the first diagnostic, paused and finished (PLACE.14, PLACE.33, LES.26, XP.8)")
 {
     Learner l;
     l.begin({{"kind", "placement"}});
     REQUIRE(l.screen["kind"] == "placement-question");
     CHECK(l.screen["number"] == 1);
     const json first = l.screen["item"];
+    // LES.26, Q37: a diagnostic question on screen is asked, and recorded so.
+    REQUIRE(events(l, "asked").size() == 1);
+    CHECK(events(l, "asked")[0]["task"] == "diagnostic");
+    CHECK(events(l, "asked")[0]["item"] == first["id"]);
+    const std::string firstTopic = events(l, "asked")[0]["topic"];
 
     // PLACE.33: stopping pauses it; the menu offers it again and nothing else.
     l.answer({{"stop", true}});
@@ -199,10 +205,18 @@ TEST_CASE("runtime: the first diagnostic, paused and finished (PLACE.14, PLACE.3
     CHECK(l.screen["tasks"][0]["kind"] == "placement");
     CHECK(l.rt.status(l.now)["placing"] == true);
     CHECK(events(l, "placement-answered").empty());
+    CHECK(l.rt.status(l.now)["xp"]["total"] == 0); // XP.8: nothing until it ends
 
+    // PLACE.33: the question left at the pause is not held open. The next is picked afresh
+    // (PLACE.11: the same topic, no answer having changed a balance), and the history steers
+    // PLACE.13 to another question of its knowledge point (the fixture's has four).
     l.begin(l.screen["tasks"][0]);
     REQUIRE(l.screen["kind"] == "placement-question");
-    CHECK(l.screen["item"] == first);
+    CHECK(l.screen["number"] == 1);
+    CHECK(l.screen["item"] != first);
+    REQUIRE(events(l, "asked").size() == 2);
+    CHECK(events(l, "asked")[1]["topic"] == firstTopic);
+    CHECK(events(l, "asked")[1]["item"] == l.screen["item"]["id"]);
     CHECK(events(l, "diagnostic-started").size() == 1);
 
     // PLACE.14: "I don't know" is a wrong answer.
@@ -223,11 +237,56 @@ TEST_CASE("runtime: the first diagnostic, paused and finished (PLACE.14, PLACE.3
 
     const json status = l.rt.status(l.now);
     CHECK(status["placing"] == false);
-    CHECK(status["xp"]["total"] == int(answered.size())); // XP.8: 1 per question asked
+    // XP.8, Q40: 1 per question answered ("I don't know" included); the one shown at the pause earns nothing.
+    CHECK(status["xp"]["total"] == int(answered.size()));
+    CHECK(events(l, "asked").size() == answered.size() + 1);
+    Runtime again(l.pack);
+    CHECK(again.replay(l.record, l.now) == status);
     CHECK_THROWS(l.begin({{"kind", "placement"}}));        // the first diagnostic is done
     l.proceed();
     CHECK(l.screen["kind"] == "menu");
     CHECK(l.task("lesson", "primaries") != nullptr);
+}
+
+TEST_CASE("runtime: a diagnostic resumed after a restart picks its question afresh (PLACE.33, LES.26, XP.8)")
+{
+    Learner l;
+    l.begin({{"kind", "placement"}});
+    REQUIRE(l.screen["kind"] == "placement-question");
+    REQUIRE(l.screen["number"] == 1);
+    const json shown = l.screen["item"];
+    const json saved = l.rt.active();
+    REQUIRE(saved["kind"] == "placement");
+
+    // The app closes with the question on screen. The record holds it as asked; the save would
+    // put it back, but a diagnostic question is not held open across a pause (PLACE.33).
+    for (const json &restart : {saved, json(nullptr)}) {
+        Learner back(json{{"seed", 7}}, l.pack);
+        back.now = l.now + 1;
+        back.record = l.record;
+        back.rt.replay(back.record, back.now);
+        back.keep(back.rt.resume(restart, back.now));
+        if (restart.is_null()) {
+            REQUIRE(back.screen["kind"] == "menu"); // a paused diagnostic waits on the menu
+            CHECK(back.screen["tasks"][0]["kind"] == "placement");
+            back.begin(back.screen["tasks"][0]);
+        }
+        REQUIRE(back.screen["kind"] == "placement-question");
+        CHECK(back.screen["number"] == 1);
+        CHECK(back.screen["item"] != shown); // LES.26: the history, from the record, steers PLACE.13
+        CHECK(events(back, "asked").back()["task"] == "diagnostic");
+        CHECK(events(back, "asked").back()["item"] == back.screen["item"]["id"]);
+
+        // XP.8, Q40: only answers earn, so the pause added nothing.
+        int answered = int(events(back, "placement-answered").size());
+        for (int guard = 0; guard < 50 && back.screen["kind"] == "placement-question"; ++guard) {
+            back.answer({{"dontKnow", true}});
+            ++answered;
+        }
+        REQUIRE(back.screen["kind"] == "placed");
+        CHECK(back.rt.status(back.now)["xp"]["total"] == answered);
+        CHECK(int(events(back, "asked").size()) == answered + 1);
+    }
 }
 
 TEST_CASE("runtime: a diagnostic answered right credits topics (PLACE.21)")
@@ -294,7 +353,10 @@ TEST_CASE("runtime: a lesson with a miss (LES.2, LES.7, LES.12, XP.5, XP.10, XP.
     CHECK(finished[0]["band"] == "full");
     CHECK(finished[0]["outcome"]["passed"] == true);
     CHECK(events(l, "started").size() == 1);
-    CHECK(events(l, "asked").size() == 3);
+    int lessonAsked = 0; // LES.26: the diagnostic's questions were asked too
+    for (const json &e : events(l, "asked"))
+        lessonAsked += e["task"] == "lesson" ? 1 : 0;
+    CHECK(lessonAsked == 3);
     CHECK(events(l, "answered").size() == 3);
     for (const json &e : events(l, "answered"))
         CHECK(!e.contains("confidence"));

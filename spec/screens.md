@@ -162,7 +162,9 @@ solution, correct}`. `proceed()` goes to the menu.
   it in `active.json` and hand it to `resume(active, now)` after `replay`. The record alone
   rebuilds an unfinished lesson, review or quiz (LES.22, REV.22, QUIZ.18) at its last question;
   the saved task only adds where on screen it was, and one that does not fit the record (other
-  course content, an older save, another task) is dropped.
+  course content, an older save, another task) is dropped. A paused diagnostic is not put back
+  on the question it showed: that question counts as asked, and resuming a save on it shows the
+  next question picked afresh (PLACE.33); without a save the menu offers the diagnostic again.
 
 ## Topic states
 

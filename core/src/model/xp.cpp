@@ -132,7 +132,7 @@ TaskXp settleTaskXp(PenaltyState &state, const FinishedTask &task)
     if (task.kind == TaskKind::SkipCheck)
         throw std::invalid_argument("skip check XP (XP.34) is not settled here");
     if (task.kind == TaskKind::Diagnostic) {
-        // XP.8: 1 per question asked; no band, no penalty, the run untouched (XP.15).
+        // XP.8: 1 per question answered ("I don't know" included); no band, no penalty, the run untouched (XP.15).
         out.nominal = out.award = int(task.answers.size());
         return out;
     }
