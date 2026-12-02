@@ -1,0 +1,37 @@
+title: Typing threes
+prerequisites: [{topic: twos, weight: 0.5}]
+encompasses: [{topic: ones, weight: 0.4}]
+module: typing
+lessonMinutes: 2
+knowledgePoints:
+  - id: k0
+    title: Point 1
+    keyPrerequisites: [twos]
+    example: {problem: Type 3., steps: [{text: Press the 3 key.}], answer: '3'}
+    items:
+      - {id: threes00, kind: number, prompt: Type 3000., value: 3000, solution: The answer is 3000.}
+      - {id: threes01, kind: number, prompt: Type 3001., value: 3001, solution: The answer is 3001.}
+      - {id: threes02, kind: number, prompt: Type 3002., value: 3002, solution: The answer is 3002.}
+      - {id: threes03, kind: number, prompt: Type 3003., value: 3003, solution: The answer is 3003.}
+      - {id: threes04, kind: number, prompt: Type 3004., value: 3004, solution: The answer is 3004.}
+      - {id: threes05, kind: number, prompt: Type 3005., value: 3005, solution: The answer is 3005.}
+      - {id: threes06, kind: number, prompt: Type 3006., value: 3006, solution: The answer is 3006.}
+      - {id: threes07, kind: number, prompt: Type 3007., value: 3007, solution: The answer is 3007.}
+      - {id: threes08, kind: number, prompt: Type 3008., value: 3008, solution: The answer is 3008.}
+      - {id: threes09, kind: number, prompt: Type 3009., value: 3009, solution: The answer is 3009.}
+  - id: k1
+    title: Point 2
+    keyPrerequisites: [twos]
+    example: {problem: Type 3., steps: [{text: Press the 3 key.}], answer: '3'}
+    items:
+      - {id: threes10, kind: number, prompt: Type 3100., value: 3100, solution: The answer is 3100.}
+      - {id: threes11, kind: number, prompt: Type 3101., value: 3101, solution: The answer is 3101.}
+      - {id: threes12, kind: number, prompt: Type 3102., value: 3102, solution: The answer is 3102.}
+      - {id: threes13, kind: number, prompt: Type 3103., value: 3103, solution: The answer is 3103.}
+      - {id: threes14, kind: number, prompt: Type 3104., value: 3104, solution: The answer is 3104.}
+      - {id: threes15, kind: number, prompt: Type 3105., value: 3105, solution: The answer is 3105.}
+      - {id: threes16, kind: number, prompt: Type 3106., value: 3106, solution: The answer is 3106.}
+      - {id: threes17, kind: number, prompt: Type 3107., value: 3107, solution: The answer is 3107.}
+      - {id: threes18, kind: number, prompt: Type 3108., value: 3108, solution: The answer is 3108.}
+      - {id: threes19, kind: number, prompt: Type 3109., value: 3109, solution: The answer is 3109.}
+provenance: {draftedBy: human, sources: [], reviewedBy: [tests]}

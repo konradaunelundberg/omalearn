@@ -23,14 +23,21 @@ add_executable(core_tests
   core/method_multistep_tests.cpp
   core/method_reference_tests.cpp
   core/method_graphs_tests.cpp
+  core/simulation_tests.cpp
   core/record_tests.cpp)
 target_link_libraries(core_tests PRIVATE omalearn::core)
 target_include_directories(core_tests PRIVATE third_party ${CMAKE_SOURCE_DIR}/core/src)
 target_compile_definitions(core_tests PRIVATE
   GOLDEN_DIR="${CMAKE_CURRENT_SOURCE_DIR}/golden"
   FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/course"
-  MULTISTEP_FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/multistep")
+  MULTISTEP_FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/multistep"
+  SIM_FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/sim")
 add_test(NAME core COMMAND core_tests)
+
+# The I5.20 simulation report (tests/sim): seeded learners through the runtime, printed as tables.
+add_executable(omalearn_sim sim/main.cpp)
+target_link_libraries(omalearn_sim PRIVATE omalearn::core)
+target_compile_definitions(omalearn_sim PRIVATE SIM_FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/sim")
 
 add_executable(cli_tests cli/cli_tests.cpp)
 target_link_libraries(cli_tests PRIVATE omalearn::core)

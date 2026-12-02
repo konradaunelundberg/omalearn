@@ -1,0 +1,36 @@
+title: Typing twos
+prerequisites: [{topic: ones, weight: 0.5}]
+module: typing
+lessonMinutes: 2
+knowledgePoints:
+  - id: k0
+    title: Point 1
+    keyPrerequisites: [ones]
+    example: {problem: Type 2., steps: [{text: Press the 2 key.}], answer: '2'}
+    items:
+      - {id: twos00, kind: number, prompt: Type 2000., value: 2000, solution: The answer is 2000.}
+      - {id: twos01, kind: number, prompt: Type 2001., value: 2001, solution: The answer is 2001.}
+      - {id: twos02, kind: number, prompt: Type 2002., value: 2002, solution: The answer is 2002.}
+      - {id: twos03, kind: number, prompt: Type 2003., value: 2003, solution: The answer is 2003.}
+      - {id: twos04, kind: number, prompt: Type 2004., value: 2004, solution: The answer is 2004.}
+      - {id: twos05, kind: number, prompt: Type 2005., value: 2005, solution: The answer is 2005.}
+      - {id: twos06, kind: number, prompt: Type 2006., value: 2006, solution: The answer is 2006.}
+      - {id: twos07, kind: number, prompt: Type 2007., value: 2007, solution: The answer is 2007.}
+      - {id: twos08, kind: number, prompt: Type 2008., value: 2008, solution: The answer is 2008.}
+      - {id: twos09, kind: number, prompt: Type 2009., value: 2009, solution: The answer is 2009.}
+  - id: k1
+    title: Point 2
+    keyPrerequisites: [ones]
+    example: {problem: Type 2., steps: [{text: Press the 2 key.}], answer: '2'}
+    items:
+      - {id: twos10, kind: number, prompt: Type 2100., value: 2100, solution: The answer is 2100.}
+      - {id: twos11, kind: number, prompt: Type 2101., value: 2101, solution: The answer is 2101.}
+      - {id: twos12, kind: number, prompt: Type 2102., value: 2102, solution: The answer is 2102.}
+      - {id: twos13, kind: number, prompt: Type 2103., value: 2103, solution: The answer is 2103.}
+      - {id: twos14, kind: number, prompt: Type 2104., value: 2104, solution: The answer is 2104.}
+      - {id: twos15, kind: number, prompt: Type 2105., value: 2105, solution: The answer is 2105.}
+      - {id: twos16, kind: number, prompt: Type 2106., value: 2106, solution: The answer is 2106.}
+      - {id: twos17, kind: number, prompt: Type 2107., value: 2107, solution: The answer is 2107.}
+      - {id: twos18, kind: number, prompt: Type 2108., value: 2108, solution: The answer is 2108.}
+      - {id: twos19, kind: number, prompt: Type 2109., value: 2109, solution: The answer is 2109.}
+provenance: {draftedBy: human, sources: [], reviewedBy: [tests]}

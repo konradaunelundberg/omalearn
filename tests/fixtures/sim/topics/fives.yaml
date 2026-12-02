@@ -1,0 +1,37 @@
+title: Typing fives
+prerequisites: [{topic: fours, weight: 0.6}]
+encompasses: [{topic: threes, weight: 0.3}]
+module: typing
+lessonMinutes: 2
+knowledgePoints:
+  - id: k0
+    title: Point 1
+    keyPrerequisites: [fours]
+    example: {problem: Type 5., steps: [{text: Press the 5 key.}], answer: '5'}
+    items:
+      - {id: fives00, kind: number, prompt: Type 5000., value: 5000, solution: The answer is 5000.}
+      - {id: fives01, kind: number, prompt: Type 5001., value: 5001, solution: The answer is 5001.}
+      - {id: fives02, kind: number, prompt: Type 5002., value: 5002, solution: The answer is 5002.}
+      - {id: fives03, kind: number, prompt: Type 5003., value: 5003, solution: The answer is 5003.}
+      - {id: fives04, kind: number, prompt: Type 5004., value: 5004, solution: The answer is 5004.}
+      - {id: fives05, kind: number, prompt: Type 5005., value: 5005, solution: The answer is 5005.}
+      - {id: fives06, kind: number, prompt: Type 5006., value: 5006, solution: The answer is 5006.}
+      - {id: fives07, kind: number, prompt: Type 5007., value: 5007, solution: The answer is 5007.}
+      - {id: fives08, kind: number, prompt: Type 5008., value: 5008, solution: The answer is 5008.}
+      - {id: fives09, kind: number, prompt: Type 5009., value: 5009, solution: The answer is 5009.}
+  - id: k1
+    title: Point 2
+    keyPrerequisites: [fours]
+    example: {problem: Type 5., steps: [{text: Press the 5 key.}], answer: '5'}
+    items:
+      - {id: fives10, kind: number, prompt: Type 5100., value: 5100, solution: The answer is 5100.}
+      - {id: fives11, kind: number, prompt: Type 5101., value: 5101, solution: The answer is 5101.}
+      - {id: fives12, kind: number, prompt: Type 5102., value: 5102, solution: The answer is 5102.}
+      - {id: fives13, kind: number, prompt: Type 5103., value: 5103, solution: The answer is 5103.}
+      - {id: fives14, kind: number, prompt: Type 5104., value: 5104, solution: The answer is 5104.}
+      - {id: fives15, kind: number, prompt: Type 5105., value: 5105, solution: The answer is 5105.}
+      - {id: fives16, kind: number, prompt: Type 5106., value: 5106, solution: The answer is 5106.}
+      - {id: fives17, kind: number, prompt: Type 5107., value: 5107, solution: The answer is 5107.}
+      - {id: fives18, kind: number, prompt: Type 5108., value: 5108, solution: The answer is 5108.}
+      - {id: fives19, kind: number, prompt: Type 5109., value: 5109, solution: The answer is 5109.}
+provenance: {draftedBy: human, sources: [], reviewedBy: [tests]}

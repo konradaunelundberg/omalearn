@@ -1,0 +1,11 @@
+# A tiny made-up course for the seeded simulation (I5.20, tests/sim): five topics in a chain with
+# encompassing weights, enough for flow (FIRE), a quiz (QUIZ.6) and a diagnostic (PLACE).
+# Every question says its own answer. Not teaching material.
+format: 2
+id: test.sim
+version: 1.0.0
+title: Typing numbers for the simulation (test course)
+language: en
+authors: [OmaLearn tests]
+licence: CC0-1.0
+topics: [ones, twos, threes, fours, fives]

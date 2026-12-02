@@ -1,0 +1,34 @@
+title: Typing ones
+prerequisites: []
+module: typing
+lessonMinutes: 2
+knowledgePoints:
+  - id: k0
+    title: Point 1
+    example: {problem: Type 1., steps: [{text: Press the 1 key.}], answer: '1'}
+    items:
+      - {id: ones00, kind: number, prompt: Type 1000., value: 1000, solution: The answer is 1000.}
+      - {id: ones01, kind: number, prompt: Type 1001., value: 1001, solution: The answer is 1001.}
+      - {id: ones02, kind: number, prompt: Type 1002., value: 1002, solution: The answer is 1002.}
+      - {id: ones03, kind: number, prompt: Type 1003., value: 1003, solution: The answer is 1003.}
+      - {id: ones04, kind: number, prompt: Type 1004., value: 1004, solution: The answer is 1004.}
+      - {id: ones05, kind: number, prompt: Type 1005., value: 1005, solution: The answer is 1005.}
+      - {id: ones06, kind: number, prompt: Type 1006., value: 1006, solution: The answer is 1006.}
+      - {id: ones07, kind: number, prompt: Type 1007., value: 1007, solution: The answer is 1007.}
+      - {id: ones08, kind: number, prompt: Type 1008., value: 1008, solution: The answer is 1008.}
+      - {id: ones09, kind: number, prompt: Type 1009., value: 1009, solution: The answer is 1009.}
+  - id: k1
+    title: Point 2
+    example: {problem: Type 1., steps: [{text: Press the 1 key.}], answer: '1'}
+    items:
+      - {id: ones10, kind: number, prompt: Type 1100., value: 1100, solution: The answer is 1100.}
+      - {id: ones11, kind: number, prompt: Type 1101., value: 1101, solution: The answer is 1101.}
+      - {id: ones12, kind: number, prompt: Type 1102., value: 1102, solution: The answer is 1102.}
+      - {id: ones13, kind: number, prompt: Type 1103., value: 1103, solution: The answer is 1103.}
+      - {id: ones14, kind: number, prompt: Type 1104., value: 1104, solution: The answer is 1104.}
+      - {id: ones15, kind: number, prompt: Type 1105., value: 1105, solution: The answer is 1105.}
+      - {id: ones16, kind: number, prompt: Type 1106., value: 1106, solution: The answer is 1106.}
+      - {id: ones17, kind: number, prompt: Type 1107., value: 1107, solution: The answer is 1107.}
+      - {id: ones18, kind: number, prompt: Type 1108., value: 1108, solution: The answer is 1108.}
+      - {id: ones19, kind: number, prompt: Type 1109., value: 1109, solution: The answer is 1109.}
+provenance: {draftedBy: human, sources: [], reviewedBy: [tests]}

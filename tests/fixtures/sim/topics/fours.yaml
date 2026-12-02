@@ -1,0 +1,36 @@
+title: Typing fours
+prerequisites: [{topic: twos, weight: 0.4}, {topic: threes, weight: 0.6}]
+module: typing
+lessonMinutes: 2
+knowledgePoints:
+  - id: k0
+    title: Point 1
+    keyPrerequisites: [threes]
+    example: {problem: Type 4., steps: [{text: Press the 4 key.}], answer: '4'}
+    items:
+      - {id: fours00, kind: number, prompt: Type 4000., value: 4000, solution: The answer is 4000.}
+      - {id: fours01, kind: number, prompt: Type 4001., value: 4001, solution: The answer is 4001.}
+      - {id: fours02, kind: number, prompt: Type 4002., value: 4002, solution: The answer is 4002.}
+      - {id: fours03, kind: number, prompt: Type 4003., value: 4003, solution: The answer is 4003.}
+      - {id: fours04, kind: number, prompt: Type 4004., value: 4004, solution: The answer is 4004.}
+      - {id: fours05, kind: number, prompt: Type 4005., value: 4005, solution: The answer is 4005.}
+      - {id: fours06, kind: number, prompt: Type 4006., value: 4006, solution: The answer is 4006.}
+      - {id: fours07, kind: number, prompt: Type 4007., value: 4007, solution: The answer is 4007.}
+      - {id: fours08, kind: number, prompt: Type 4008., value: 4008, solution: The answer is 4008.}
+      - {id: fours09, kind: number, prompt: Type 4009., value: 4009, solution: The answer is 4009.}
+  - id: k1
+    title: Point 2
+    keyPrerequisites: [threes]
+    example: {problem: Type 4., steps: [{text: Press the 4 key.}], answer: '4'}
+    items:
+      - {id: fours10, kind: number, prompt: Type 4100., value: 4100, solution: The answer is 4100.}
+      - {id: fours11, kind: number, prompt: Type 4101., value: 4101, solution: The answer is 4101.}
+      - {id: fours12, kind: number, prompt: Type 4102., value: 4102, solution: The answer is 4102.}
+      - {id: fours13, kind: number, prompt: Type 4103., value: 4103, solution: The answer is 4103.}
+      - {id: fours14, kind: number, prompt: Type 4104., value: 4104, solution: The answer is 4104.}
+      - {id: fours15, kind: number, prompt: Type 4105., value: 4105, solution: The answer is 4105.}
+      - {id: fours16, kind: number, prompt: Type 4106., value: 4106, solution: The answer is 4106.}
+      - {id: fours17, kind: number, prompt: Type 4107., value: 4107, solution: The answer is 4107.}
+      - {id: fours18, kind: number, prompt: Type 4108., value: 4108, solution: The answer is 4108.}
+      - {id: fours19, kind: number, prompt: Type 4109., value: 4109, solution: The answer is 4109.}
+provenance: {draftedBy: human, sources: [], reviewedBy: [tests]}
