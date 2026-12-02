@@ -455,3 +455,9 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 R1.10, R1.12 (spec, 3e24ffb): G-XP.5 cited by XP.5 and XP.7 (re-checked: sources still silent on re-attempt XP); glossary is now the one place terms are defined (13 area term lists replaced by a pointer; graded task, finished, answer time, tier, alpha, odds, week moved in; post-requisite cites GRAPH.11/13, waiting lesson REM.7/15/17, local day/week covers XP.22-31); README says statements are ordered by subject. No rule changes. Note for R1.9: "week" is defined only in the glossary, and its "task" entry lists skip check.
+
+## Archived 2026-12-02 04:49
+
+### Log
+
+- 2026-12-02 R1.3 (tools, ad7821e): `tools/cleanroom/check` now also fails on undefined cited ids (range ends included) in spec/, STATE.md, core/, tests/, apps/; uncited or unretired gaps; gaps without exactly one decisions row; statements without a test line; method TEST_CASEs naming no id; source citations in code. All pass; info lines list ids not yet named in tests per area (e.g. SEL 31/31, REM 30/30, FACT 24/24 unbuilt).
