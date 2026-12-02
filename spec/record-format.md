@@ -107,8 +107,12 @@ there, and its `started` and `finished` take it off that course's menu (SEL.22, 
 record's own replay ignores it; for a quiz `retake` (boolean) and `seed` (number: it
 draws the quiz's topics, QUIZ.14, QUIZ.27). A course exam is a `quiz` with `exam` (`midterm` or
 `final`) of the course the learner is in: `retake` is its retake (QUIZ.45) and `seed` draws its
-topics (QUIZ.42); its `asked` and `answered` events are a quiz's (QUIZ.51). One refused (none
-due, outside its start window, another assessment open) changes nothing. With the `asked` and `answered` events after it, a
+topics (QUIZ.42); its `asked` and `answered` events are a quiz's (QUIZ.51). A practice test is a
+`quiz` with `practice: true` of the course the learner is in: `seed` draws its topics (QUIZ.49),
+and its time limit and estimated score come from the course's `practiceTest` in the pack
+(QUIZ.47, QUIZ.50), which is why no estimate is recorded; readers from before it read one as a
+quiz. One refused (none
+due, outside its start window, another assessment open, a course without a practice test) changes nothing. With the `asked` and `answered` events after it, a
 task that has no `finished` yet is rebuilt on replay, ready to resume (LES.22, REV.22, QUIZ.18,
 QUIZ.23); a later `started` replaces an unfinished lesson or review.
 
@@ -139,8 +143,8 @@ A task ended. `xp` (the award), `nominal` (XP.4), `band` (`bonus`, `full`, `most
 
 - lesson: `{kind: "lesson", topic, passed, reach}` (reach: LES.19, 0 when passed);
 - review: `{kind: "review", topic, passed, remedial?, early?}` (`early`: an early review, REV.3);
-- quiz: `{kind: "quiz", answers: [{topic, correct}], retake?, exam?, timeUp}` (`exam`: a course
-  exam, `midterm` or `final`);
+- quiz: `{kind: "quiz", answers: [{topic, correct}], retake?, exam?, practice?, timeUp}` (`exam`: a course
+  exam, `midterm` or `final`; `practice: true`: a practice test);
 - multistep: `{kind: "multistep", multistep, passed, right, questions, required, answers: [{topic, item, correct}]}`.
 
 All of these are for reading: replay decides the lesson or review from its `answered` events

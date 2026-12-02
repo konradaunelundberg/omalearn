@@ -33,6 +33,8 @@ Column {
         // QUIZ.40, QUIZ.41, QUIZ.45: a course exam, or its retake.
         case "exam": return task.exam === "final" ? (task.retake ? qsTr("Final exam retake") : qsTr("Final exam"))
                                                   : (task.retake ? qsTr("Midterm exam retake") : qsTr("Midterm exam"))
+        // QUIZ.48: a practice test of the course.
+        case "practice": return qsTr("Practice test")
         case "lesson":
         case "review": return task.topicTitle
         }
@@ -56,6 +58,9 @@ Column {
                      + (task.startable === false && task.window
                         ? " · " + qsTr("can be started from %1 to %2").arg(momentDate(task.window.from)).arg(momentDate(task.window.until))
                         : "")
+        // QUIZ.49: timed by the course's mark; QUIZ.50: it estimates a score, with no pass or retake.
+        case "practice": return qsTr("Timed · %n question(s) · about %1 min", "", task.questions).arg(Math.round(task.minutes || 0))
+                         + " · " + qsTr("%1 XP").arg(task.xp || 0)
         // CONT.43, CONT.49: one longer task in steps; a required one counts toward finishing the course.
         case "multistep": return (task.required ? qsTr("Required multistep task") : qsTr("Multistep task"))
                                  + " · " + qsTr("%n question(s)", "", task.questions) + " · " + qsTr("%1 XP").arg(task.xp || 0)
@@ -103,10 +108,15 @@ Column {
     }
     Text {
         // XP.24: today's XP against the daily goal; XP.27: progress; XP.25: pace; XP.26: completion.
+        // QUIZ.50: a course with practice tests shows the estimated score in place of progress.
+        objectName: "standing"
         width: parent.width
         visible: !!page.status.enrolled
         text: qsTr("%1 of %2 XP today").arg((page.status.xp || {}).today || 0).arg((page.status.xp || {}).goal || 0)
-              + " · " + qsTr("%1% of the course").arg(Math.round((page.status.progress || 0) * 100))
+              + " · " + (page.status.estimate === undefined
+                         ? qsTr("%1% of the course").arg(Math.round((page.status.progress || 0) * 100))
+                         : page.status.estimate === null ? qsTr("No estimate yet")
+                         : qsTr("Estimated score %1").arg(page.status.estimate))
               + " · " + qsTr("%1 XP a weekday").arg(Math.round(page.status.pace || 0))
               + (page.status.completion !== null && page.status.completion !== undefined
                  ? " · " + qsTr("done around %1").arg(page.dateOf(page.status.completion))

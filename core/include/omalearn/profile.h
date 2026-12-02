@@ -14,6 +14,7 @@
 #include "omalearn/flow.h"
 #include "omalearn/graph.h"
 #include "omalearn/menu.h"
+#include "omalearn/practice.h"
 #include "omalearn/multistep.h"
 #include "omalearn/placement.h"
 #include "omalearn/quiz.h"
@@ -165,6 +166,11 @@ struct Profile
      * markers spent, the exams due and retakes pending, and the review period (SEL.31, QUIZ.40-46).
      */
     std::vector<CourseExams> exams;
+    /**
+     * Practice tests (QUIZ.47-50): the clock and the waiting test of the enrolled course, and by
+     * course the latest estimated score.
+     */
+    PracticeTests practice;
     /**
      * By course: its first diagnostic as left when the learner moved to another course, for each
      * course they were enrolled in before and are not now; `diagnosticDue` and `diagnostic` above
@@ -335,6 +341,17 @@ struct ExamStarted
     std::uint32_t seed = 0;
 };
 
+/**
+ * The learner starts the enrolled course's waiting practice test (QUIZ.48); `seed` draws its
+ * topics (QUIZ.49). Refused, changing nothing, when none waits or an assessment is in progress
+ * (QUIZ.51).
+ */
+struct PracticeStarted
+{
+    Day at = 0;
+    std::uint32_t seed = 0;
+};
+
 /** The multistep on the menu is begun (CONT.44); nothing when none is on the menu. */
 struct MultistepStarted
 {
@@ -470,7 +487,7 @@ struct ReviewElsewhere
 
 using ProfileEvent =
     std::variant<QuestionAsked, LessonFinished, ReviewFinished, TaskStarted, TaskAnswered, DiagnosticStarted,
-                 DiagnosticAnswered, DiagnosticEnded, QuizStarted, QuizAnswered, QuizEnded, RecordedQuiz, ExamStarted,
+                 DiagnosticAnswered, DiagnosticEnded, QuizStarted, QuizAnswered, QuizEnded, RecordedQuiz, ExamStarted, PracticeStarted,
                  MultistepStarted, MultistepAnswered, MenuAsked, GoalSet, LeaguesChosen, LeagueSettled, CourseChosen,
                  HolisticSet, GravitySet, TestPrepSet, ExamsSet, OtherGraphsSeen, ReviewElsewhere>;
 

@@ -126,6 +126,7 @@ void earnXp(Profile &s, const FinishedTask &task, Day at)
     s.xp.push_back({at, xp.award, task.kind == TaskKind::Lesson});
     countQuizXp(s.quiz, task.kind, xp.award);
     countMultistepXp(s.multisteps, xp.award); // CONT.35, XP.23
+    countPracticeXp(s.practice, task.kind, xp.award); // QUIZ.48, XP.23
 }
 
 /** Keeps a version-1 task's recorded XP award (XP.22) and counts it on the quiz clocks (QUIZ.6, QUIZ.8). */
@@ -134,6 +135,7 @@ void keepXp(Profile &s, TaskKind kind, int award, Day at)
     s.xp.push_back({at, award, kind == TaskKind::Lesson});
     countQuizXp(s.quiz, kind, award);
     countMultistepXp(s.multisteps, award); // CONT.35, XP.23
+    countPracticeXp(s.practice, kind, award); // QUIZ.48, XP.23
 }
 
 /** Right answers and questions over a recorded task's answers, which must not be empty (REP.12). */
@@ -219,11 +221,44 @@ void endExam(Profile &s, Day end)
     syncSchedules(s, end);
 }
 
+/**
+ * Ends the practice test in progress at `end` (QUIZ.22, QUIZ.23, QUIZ.49): its answers feed the
+ * learner as a quiz's do (QUIZ.51), its misses get remedial reviews (QUIZ.50, REV.27), its
+ * estimated score becomes the course's latest (QUIZ.50), and it is priced as a quiz (XP.7) and
+ * banded as passed at the quiz line (XP.10). It is no review for SEL.19 (QUIZ.51).
+ */
+void endPractice(Profile &s, Day end)
+{
+    const ProfileCourse &c = *s.course;
+    const OpenQuiz &open = *s.quiz.open;
+    const std::vector<GradedQuestion> graded = gradeQuiz(open);
+    std::vector<TaskAnswer> answers;
+    for (Index i = 0; i < open.answers.size(); i++)
+        answers.push_back({open.answers[i].correct, i < s.quizSeconds.size() ? s.quizSeconds[i] : 0});
+    const int unanswered = int(open.topics.size() - open.answers.size());
+    const int nominal = quizNominalXp(int(open.topics.size()));
+    const Index course = Index(open.course);
+
+    countQuizAnswers(c.graph, c.weights, s.speed, graded, 0); // QUIZ.51, SPEED.7
+    const QuizEvents events = applyQuizEvents(c.graph, c.weights, s.schedules, s.conditional, graded, 0, speedOf(s));
+    notePassedEvents(s, events.passed); // QUIZ.41
+    const QuizResult result = finishPracticeTest(s.quiz, s.practice, c.courses[course].practice);
+    for (int t : events.remedial)
+        addRemedialReview(s.remediation, t, false); // QUIZ.50, REV.27, REM.13
+    s.quizSeconds.clear();
+    earnXp(s, {TaskKind::PracticeTest, nominal, result.passed, answers, unanswered}, end);
+    syncSchedules(s, end);
+}
+
 /** Ends the open quiz at `end` (QUIZ.22, QUIZ.23) and applies what its answers feed (QUIZ.26-34). */
 void endQuiz(Profile &s, Day end, std::optional<int> recordedXp = std::nullopt)
 {
     if (s.quiz.open->exam) {
         endExam(s, end);
+        return;
+    }
+    if (s.quiz.open->practice) {
+        endPractice(s, end);
         return;
     }
     const ProfileCourse &c = *s.course;
@@ -274,6 +309,8 @@ void settle(Profile &s, Day now)
     withdrawUnaskable(s.quiz, graphs, now);
     addDueMultistep(s.course->multisteps, s.multisteps, learnedNow(s)); // CONT.35, CONT.43
     syncExams(s, now); // QUIZ.40, QUIZ.41, SEL.31
+    // QUIZ.47, QUIZ.48: the enrolled course's practice test, one at a time.
+    addDuePracticeTest(s.practice, enrolledCourse(s).practice.has_value(), s.quiz.open && s.quiz.open->practice);
 }
 
 void finishLessonEvent(Profile &s, const LessonFinished &e)
@@ -480,6 +517,21 @@ void startExamEvent(Profile &s, const ExamStarted &e)
     takeOffMenu(s.menu, {offer}, std::nullopt); // SEL.22
 }
 
+void startPracticeEvent(Profile &s, const PracticeStarted &e)
+{
+    const std::optional<PracticeMark> &mark = enrolledCourse(s).practice;
+    if (!mark)
+        return; // QUIZ.47: only a marked course has practice tests
+    Rng rng(e.seed);
+    const std::vector<QuizGraph> graphs = quizGraphs(s);
+    // QUIZ.48: started by the learner; QUIZ.51: one assessment at a time.
+    if (!startPracticeTest(s.quiz, s.practice, s.enrolled, *mark, graphs,
+                           practiceTopics(graphs, s.course->courses, s.enrolled, e.at), e.at, rng))
+        return;
+    s.quizSeconds.clear();
+    takeOffMenu(s.menu, {Offer::PracticeTest}, std::nullopt); // SEL.22
+}
+
 void answerQuizEvent(Profile &s, const QuizAnswered &e)
 {
     if (!s.quiz.open || !answerQuiz(*s.quiz.open, e.correct, e.at))
@@ -596,9 +648,10 @@ MenuState menuState(const Profile &s)
 }
 
 /**
- * The enrolled course's exams on the menu at `at` (QUIZ.40, QUIZ.41, QUIZ.45, SEL.26), shown
- * whether or not their start window is open (QUIZ.43); none while an assessment is in progress
- * (QUIZ.51), and none with nothing it could ask (QUIZ.42, QUIZ.27).
+ * The enrolled course's exams and practice test on the menu at `at` (QUIZ.40, QUIZ.41, QUIZ.45,
+ * QUIZ.48, SEL.26), exams shown whether or not their start window is open (QUIZ.43); none while
+ * an assessment is in progress (QUIZ.51), and none with nothing it could ask (QUIZ.42, QUIZ.27,
+ * QUIZ.49).
  */
 std::vector<MenuTask> examTasks(const Profile &s, Day at)
 {
@@ -619,6 +672,10 @@ std::vector<MenuTask> examTasks(const Profile &s, Day at)
         out.push_back({Offer::MidtermRetake, 0, s.enrolled});
     if (offered(x.finalRetake))
         out.push_back({Offer::FinalRetake, 0, s.enrolled});
+    // QUIZ.48: the waiting practice test, never alone on the menu; shown once it has something to ask (QUIZ.49).
+    if (s.practice.waiting && enrolledCourse(s).practice &&
+        !practiceTopics(graphs, s.course->courses, s.enrolled, at).empty())
+        out.push_back({Offer::PracticeTest, 0, s.enrolled});
     return out;
 }
 
@@ -655,6 +712,7 @@ void moveTo(Profile &s, int course, bool promoted)
     s.away[Index(s.enrolled)] = CourseDiagnostic{s.diagnosticDue, std::move(s.diagnostic)};
     s.diagnostic.reset();
     s.enrolled = course;
+    restartPracticeClock(s.practice); // QUIZ.48: counted from when the course became the enrolled one
     const std::vector<int> &topics = s.course->courses[Index(course)].topics;
     const bool learnedOne = std::any_of(topics.begin(), topics.end(), [&](int t) { return s.schedules[Index(t)].has_value(); });
     if (std::optional<CourseDiagnostic> &back = s.away[Index(course)]) {
@@ -794,6 +852,7 @@ Profile newProfile(std::shared_ptr<const ProfileCourse> course)
     s.gravity.assign(courses, {});     // SEL.27: no marks until the learner puts them on
     s.testPrep.assign(courses, false); // SEL.29: off until the learner switches it on
     s.exams.assign(courses, {});       // QUIZ.39: final off, no midterm markers
+    s.practice.estimate.assign(courses, std::nullopt); // QUIZ.50: no estimate yet
     s.away.assign(courses, std::nullopt);
     s.diagnosedFrom.assign(courses, std::nullopt);
     s.supplementalDue.assign(courses, false);
@@ -880,6 +939,8 @@ Profile apply(Profile state, const ProfileEvent &event)
                     startQuizEvent(state, e);
                 else if constexpr (std::is_same_v<E, ExamStarted>)
                     startExamEvent(state, e);
+                else if constexpr (std::is_same_v<E, PracticeStarted>)
+                    startPracticeEvent(state, e);
                 else if constexpr (std::is_same_v<E, QuizAnswered>)
                     answerQuizEvent(state, e);
                 else if constexpr (std::is_same_v<E, MultistepStarted>)

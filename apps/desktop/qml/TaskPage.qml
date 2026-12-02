@@ -18,7 +18,8 @@ Column {
         switch (task.kind) {
         case "lesson": return qsTr("Lesson")
         case "review": return qsTr("Review")
-        case "quiz": return task.exam === "final" ? qsTr("Final exam") : task.exam === "midterm" ? qsTr("Midterm exam") : qsTr("Quiz")
+        case "quiz": return task.exam === "final" ? qsTr("Final exam") : task.exam === "midterm" ? qsTr("Midterm exam")
+                          : task.practice ? qsTr("Practice test") : qsTr("Quiz")
         case "multistep": return qsTr("Multistep task")
         }
         // LES.27: a learned topic read from the menu, outside any task.

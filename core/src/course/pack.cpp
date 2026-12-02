@@ -197,6 +197,16 @@ CourseError packError(const std::string &message)
     return CourseError({Issue{true, "pack", "", message}});
 }
 
+/** A course's practice-test mark in the pack (QUIZ.47); throws `CourseError` when it is malformed. */
+std::optional<PracticeMark> practiceOf(const json &course, const std::string &id)
+{
+    try {
+        return readPracticeMark(course);
+    } catch (const std::invalid_argument &e) {
+        throw packError("course \"" + id + "\": " + e.what());
+    }
+}
+
 /**
  * The package's courses: the first from the top of the pack, already in `loaded.course`, then
  * `courses` (format 2). Throws `CourseError` on a link that breaks GRAPH.37, a first course that is
@@ -207,6 +217,7 @@ void readSequence(LoadedCourse &loaded, const json &pack)
     loaded.course.next = pack.value("next", "");
     loaded.course.promotionOnly = pack.value("promotionOnly", false);
     loaded.course.holisticAllowed = pack.value("holistic", true);
+    loaded.course.practice = practiceOf(pack, loaded.course.id);
     loaded.courses = {loaded.course};
     for (const json &c : pack.value("courses", json::array())) {
         CourseDef def;
@@ -215,6 +226,7 @@ void readSequence(LoadedCourse &loaded, const json &pack)
         def.next = c.value("next", "");
         def.promotionOnly = c.value("promotionOnly", false);
         def.holisticAllowed = c.value("holistic", true);
+        def.practice = practiceOf(c, def.id);
         def.masteryFloor = c.value("masteryFloor", std::vector<std::string>{});
         for (const json &id : c.at("topics")) {
             const auto i = id.is_string() ? loaded.graph.find(id) : std::nullopt;
@@ -241,6 +253,33 @@ void readSequence(LoadedCourse &loaded, const json &pack)
 }
 
 } // namespace
+
+std::optional<PracticeMark> readPracticeMark(const json &course)
+{
+    // QUIZ.47: the full test's number of questions, its time limit and its score table.
+    if (!course.is_object() || !course.contains("practiceTest"))
+        return std::nullopt;
+    const json &m = course["practiceTest"];
+    if (!m.is_object())
+        throw std::invalid_argument("practiceTest is {questions, minutes, scores}");
+    for (const auto &[key, value] : m.items())
+        if (key != "questions" && key != "minutes" && key != "scores")
+            throw std::invalid_argument("practiceTest has no field \"" + key + "\"");
+    const json questions = m.value("questions", json());
+    if (!questions.is_number_integer() || questions.get<long long>() < 1 || questions.get<long long>() > 1000)
+        throw std::invalid_argument("practiceTest.questions is a whole number of questions from 1 to 1000");
+    const json minutes = m.value("minutes", json());
+    if (!minutes.is_number() || !(minutes.get<double>() > 0))
+        throw std::invalid_argument("practiceTest.minutes is the time limit in minutes, above 0");
+    const json scores = m.value("scores", json());
+    if (!scores.is_array() || !std::all_of(scores.begin(), scores.end(), [](const json &v) { return v.is_number(); }))
+        throw std::invalid_argument("practiceTest.scores is a list of numbers");
+    if (scores.size() != std::size_t(questions.get<long long>()) + 1)
+        throw std::invalid_argument("practiceTest.scores has one score for each number right from 0 to " +
+                                    std::to_string(questions.get<long long>()) + ", so " +
+                                    std::to_string(questions.get<long long>() + 1) + " of them");
+    return PracticeMark{questions.get<int>(), minutes.get<double>(), scores.get<std::vector<double>>()};
+}
 
 json buildPack(const PackageFiles &files)
 {
@@ -307,6 +346,7 @@ std::vector<GraphCourse> graphCourses(const LoadedCourse &loaded)
         g.masteryFloor = indices(c.masteryFloor);
         g.promotionOnly = c.promotionOnly;
         g.holisticAllowed = c.holisticAllowed;
+        g.practice = c.practice;
         if (!c.next.empty()) {
             const auto next = std::find_if(loaded.courses.begin(), loaded.courses.end(), [&](const CourseDef &d) { return d.id == c.next; });
             if (next == loaded.courses.end())

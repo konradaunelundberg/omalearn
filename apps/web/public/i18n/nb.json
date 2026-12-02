@@ -183,5 +183,8 @@
  "Final exam retake": "Ny avsluttende eksamen",
  "can be started from %1 to %2": "kan startes fra %1 til %2",
  "review period before the final exam": "repetisjonsperiode før avsluttende eksamen",
- "Final exam: end the course with a review period and an exam": "Avsluttende eksamen: avslutt kurset med en repetisjonsperiode og en eksamen"
+ "Final exam: end the course with a review period and an exam": "Avsluttende eksamen: avslutt kurset med en repetisjonsperiode og en eksamen",
+ "Practice test": "Prøveeksamen",
+ "No estimate yet": "Ingen anslått poengsum ennå",
+ "estimated score": "anslått poengsum"
 }

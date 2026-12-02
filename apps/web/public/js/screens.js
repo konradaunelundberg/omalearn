@@ -14,6 +14,7 @@ function taskBar(s, app, extra) {
   const task = s.task;
   if (!task) return null;
   const kind = task.exam ? examName(task.exam) // QUIZ.42: a course exam, run as a quiz
+    : task.practice ? t('Practice test') // QUIZ.49: a practice test, run as a quiz
     : { lesson: t('Lesson'), review: t('Review'), quiz: t('Quiz'), multistep: t('Multistep task') }[task.kind] || '';
   let progress = '';
   if (task.points) progress = t('%1 of %2', task.point + 1, task.points);
@@ -175,6 +176,8 @@ export function taskLabel(task) {
     case 'quiz': return [task.retake ? t('Quiz retake') : t('Quiz'), tn('%n question(s)', task.questions)];
     // QUIZ.40, QUIZ.41, QUIZ.45: a course exam, or its retake.
     case 'exam': return [task.retake ? (task.exam === 'final' ? t('Final exam retake') : t('Midterm exam retake')) : examName(task.exam),tn('%n question(s)', task.questions)];
+    // QUIZ.48: the course's practice test.
+    case 'practice': return [t('Practice test'), tn('%n question(s)', task.questions)];
     case 'placement': return [t('Placement'), t('Find out where I should start')];
     // CONT.43, CONT.49: one longer task in steps; a required one counts toward finishing the course.
     case 'multistep': return [task.required ? t('Required multistep task') : t('Multistep task'), task.title];
@@ -188,7 +191,7 @@ function taskSize(task) {
   if (task.courseTitle) parts.push(t('from %1', task.courseTitle)); // REP.7
   if (task.kind === 'multistep') parts.push(tn('%n question(s)', task.questions));
   if (task.xp) parts.push(t('%1 XP', task.xp));
-  if ((task.kind === 'quiz' || task.kind === 'exam') && task.minutes) parts.push(t('%1 min', Math.round(task.minutes)));
+  if ((task.kind === 'quiz' || task.kind === 'exam' || task.kind === 'practice') && task.minutes) parts.push(t('%1 min', Math.round(task.minutes)));
   // QUIZ.43: an exam outside its window waits for it.
   if (task.kind === 'exam' && task.startable === false && task.window) {
     parts.push(t('can be started from %1 to %2', momentDate(task.window.from), momentDate(task.window.until)));
@@ -279,7 +282,10 @@ export const screens = {
             stat(st.due ?? 0, tn('review(s) due', st.due ?? 0)),
             stat(`${st.xp?.today ?? 0}/${st.xp?.goal ?? 0}`, t('XP today'))),
           h('p', { class: 'stats course' },
-            stat(`${Math.round((st.progress ?? 0) * 100)}%`, t('of the course')),
+            // QUIZ.50: a course with practice tests shows the estimated score in place of progress.
+            st.estimate === undefined ? stat(`${Math.round((st.progress ?? 0) * 100)}%`, t('of the course'))
+              : st.estimate === null ? h('span', {}, t('No estimate yet'))
+              : stat(st.estimate, t('estimated score')),
             stat(Math.round(st.pace ?? 0), t('XP a weekday')),
             st.completion != null ? h('span', {}, t('Done around %1', dateOf(st.completion))) : null),
           goalForm(st, app), league(st.league, app), courses(st, app), missingCourses(st))
@@ -393,6 +399,8 @@ export const screens = {
       h('p', { class: 'stats' },
         quiz ? h('span', {}, h('b', {}, t('%1 of %2', s.right, s.questions.length)), ' ', t('right')) : null,
         quiz && typeof s.score === 'number' ? h('span', {}, h('b', {}, `${Math.round(s.score * 100)}%`)) : null,
+        // QUIZ.50: a practice test's estimated score.
+        s.practice && typeof s.estimate === 'number' ? h('span', { class: 'estimate' }, h('b', {}, String(s.estimate)), ' ', t('estimated score')) : null,
         h('span', {}, h('b', {}, `${signed(s.xp)} XP`)),
         s.band ? h('span', { class: 'band' }, bandLabel(s.band)) : null),
       // XP.14, XP.17: a failed task with rushed answers says so, with the XP it cost.

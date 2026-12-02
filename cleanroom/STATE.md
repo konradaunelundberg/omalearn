@@ -1036,6 +1036,20 @@ by changing the spec and ticking the question.
   new period or final). The review period runs from the end of the instruction phase (SEL.31);
   choosing a course in its review period does not promote. GRAPH.37, SEL.31, QUIZ.46, glossary,
   G-GRAPH.14 and tests. Code: yes (I5.53).
+- [ ] Q77 (from I5.38b) QUIZ.48, QUIZ.49: a practice test can be due while no topic of the course
+  or its lower courses is eligible yet (QUIZ.10: a schedule at least 24 hours old), and QUIZ.49 then
+  gives it no question. As built it stays due but is not shown on the menu until a topic is
+  eligible. Is that right, or should it be shown (and
+  refused), or not become due at all until a topic is eligible?
+- [ ] Q78 (from I5.38b) QUIZ.48: the count runs "since the course became the enrolled course". As
+  built a practice test waiting when the learner moves to another course is dropped, and coming
+  back starts the count from 0 again, so 500 XP are needed again. Is a waiting test meant to go
+  with the change of course, or to wait there for the learner's return?
+- [ ] Q79 (from I5.38b) QUIZ.47, QUIZ.50: the record keeps no estimate; replay computes each
+  practice test's estimate from the course's `practiceTest` mark in the current pack, so an author
+  who changes the score table (or the full count) changes past estimates too, and a mark removed
+  leaves no estimate (status then has none, as for an unmarked course). Is that intended, or should
+  the record keep the estimated score as it was given?
 
 ## Owner
 

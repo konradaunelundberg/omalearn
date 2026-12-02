@@ -579,6 +579,14 @@ void showAsides(const json &screen)
     std::cout << ")\n";
 }
 
+/** A practice test's estimated score (QUIZ.50), as the score table gives it. */
+std::string scoreText(const json &score)
+{
+    std::ostringstream out;
+    out << score.get<double>();
+    return out.str();
+}
+
 /** The introduction and worked examples of a reference or look-back screen. */
 void showPoints(const json &screen)
 {
@@ -626,6 +634,8 @@ int study(const std::string &dataDir, const std::string &course)
                 if (tasks[i]["kind"] == "exam" && !tasks[i].value("startable", true) && tasks[i]["window"].is_object())
                     std::cout << " [can be started " << dateOf((long long)std::floor(tasks[i]["window"]["from"].get<double>() + utcOffset()))
                               << " to " << dateOf((long long)std::floor(tasks[i]["window"]["until"].get<double>() + utcOffset())) << "]";
+                if (tasks[i]["kind"] == "practice") // QUIZ.49
+                    std::cout << " [" << tasks[i]["questions"] << " questions, " << scoreText(tasks[i]["minutes"]) << " minutes]";
                 if (tasks[i].contains("courseTitle"))
                     std::cout << " [" << text(tasks[i], "courseTitle") << "]";
                 if (tasks[i].contains("xp"))
@@ -655,6 +665,8 @@ int study(const std::string &dataDir, const std::string &course)
             const json &item = screen["item"];
             if (kind == "placement-question")
                 std::cout << "\nPlacement question " << screen["number"] << " (? if you don't know, stop to finish)";
+            else if (kind == "quiz-question" && screen["task"].value("practice", false))
+                std::cout << "\nPractice test question " << screen["task"]["question"] << " of " << screen["task"]["questions"];
             else if (kind == "quiz-question")
                 std::cout << "\nQuiz question " << screen["task"]["question"] << " of " << screen["task"]["questions"];
             else if (screen["task"]["kind"] == "multistep")
@@ -739,6 +751,8 @@ int study(const std::string &dataDir, const std::string &course)
                 std::cout << ", " << screen["right"] << " of " << screen["questions"].size() << " right"
                           << (screen.value("timeUp", false) ? " (time ran out)" : "");
             std::cout << "\n";
+            if (screen.value("practice", false) && !screen["estimate"].is_null()) // QUIZ.50
+                std::cout << "Estimated score: " << scoreText(screen["estimate"]) << "\n";
             if (screen.contains("results"))
                 for (const json &r : screen["results"])
                     std::cout << "  " << (r["passed"].get<bool>() ? "passed" : "not passed") << ": " << text(r, "title") << "\n";
@@ -812,7 +826,12 @@ int status(const std::string &dataDir, const std::string &course, bool asJson)
     }
     std::cout << "Learned " << st["learned"] << " of " << st["taught"] << " topics, " << st["due"] << " review(s) due. XP "
               << st["xp"]["total"] << ", " << st["xp"]["today"] << " of " << st["xp"]["goal"] << " today.\n";
-    std::cout << int(st["progress"].get<double>() * 100 + 0.5) << "% of the course, "
+    // QUIZ.50: a course with practice tests shows its estimated score in place of progress.
+    if (st.contains("estimate"))
+        std::cout << (st["estimate"].is_null() ? std::string("No estimate yet") : "Estimated score " + scoreText(st["estimate"])) << ", ";
+    else
+        std::cout << int(st["progress"].get<double>() * 100 + 0.5) << "% of the course, ";
+    std::cout
               << int(st["pace"].get<double>() + 0.5) << " XP a weekday";
     if (st["completion"].is_number())
         std::cout << ", done around " << dateOf(st["completion"].get<long long>());

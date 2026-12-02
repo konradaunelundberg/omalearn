@@ -665,3 +665,23 @@ test('the map marks topics of the course the learner is in to want them sooner, 
   assert.deepEqual(s.status.courses.find((c) => c.enrolled).gravity, []);
   s.close();
 });
+
+test('a practice test shows on the menu, runs as a quiz and estimates a score in place of progress (QUIZ.48-50)', () => {
+  // QUIZ.48: named on the menu, timed and priced like a quiz.
+  assert.deepEqual(taskLabel({ kind: 'practice', questions: 4 }), ['Practice test', '4 questions']);
+  const app = { begin() {}, status: { enrolled: true, courses: [], progress: 0.5, estimate: null } };
+  let menu = render({ kind: 'menu', tasks: [{ kind: 'practice', title: 'Practice test', questions: 4, minutes: 8, xp: 6 }] }, app);
+  assert.match(all(menu.node).find((e) => e.className === 'task').textContent, /8 min/);
+  // QUIZ.50: before the first test, no estimate yet, in place of the progress share.
+  assert.match(menu.node.textContent, /No estimate yet/);
+  assert.doesNotMatch(menu.node.textContent, /of the course/);
+  menu = render({ kind: 'menu', tasks: [] }, { ...app, status: { ...app.status, estimate: 650 } });
+  assert.match(menu.node.textContent, /650 estimated score/);
+  menu = render({ kind: 'menu', tasks: [] }, { ...app, status: { enrolled: true, courses: [], progress: 0.5 } });
+  assert.match(menu.node.textContent, /50% of the course/);
+  // QUIZ.49, QUIZ.50: its screens are a quiz's; the summary gives the estimate.
+  const summary = render({ kind: 'summary', passed: true, xp: 6, band: 'full', right: 4, score: 1, timeUp: false, questions: [],
+    practice: true, estimate: 800, task: { kind: 'quiz', practice: true, question: 4, questions: 4 } }, { proceed() {} });
+  assert.match(summary.node.textContent, /Practice test/);
+  assert.match(withClass(summary, 'estimate')[0].textContent, /800 estimated score/);
+});

@@ -211,7 +211,7 @@ void countQuizXp(QuizState &state, TaskKind kind, int award)
 bool isQuizDue(const QuizState &state, int eligible)
 {
     // QUIZ.6: 100 XP, 5 eligible topics, and no original quiz on the menu or in progress.
-    const bool originalOpen = state.open && !state.open->retake && !state.open->exam; // QUIZ.51: an exam is no quiz
+    const bool originalOpen = state.open && !state.open->retake && !state.open->exam && !state.open->practice; // QUIZ.51
     return state.clockXp >= QUIZ_DUE_XP && eligible >= QUIZ_MIN_TOPICS && !state.waitingXp && !originalOpen;
 }
 

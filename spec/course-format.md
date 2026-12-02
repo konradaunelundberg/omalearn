@@ -54,6 +54,7 @@ voice) is in [`lesson-style.md`](lesson-style.md).
 | `next` | course id | no | Format 2. The course a learner is promoted into on finishing this one (GRAPH.37): a course of this package |
 | `promotionOnly` | bool | no, default false | Format 2. Reached only by promotion (GRAPH.38). The first course is where a new learner starts, so it may not be |
 | `holistic` | bool | no, default true | Format 2. `false`: the course has no holistic mode (GRAPH.40) |
+| `practiceTest` | map | no | Format 2. The course has practice tests for the outside exam it prepares for (QUIZ.47): `questions`, the full test's number of questions (a whole number from 1 to 1000); `minutes`, its time limit (above 0); `scores`, the estimated score for each number right from 0 to `questions` (`questions` + 1 numbers). Without it the course never offers a practice test |
 | `courses` | list | no | Format 2. The package's further courses, below |
 
 ### Multistep
@@ -83,7 +84,7 @@ Each entry of `courses` is a course over the same topic files:
 | `description` | Markdown | no | |
 | `topics` | list of topic ids | yes | The course's own topics, as `topics` above; each needs its `module` (GRAPH.32) |
 | `masteryFloor` | list of topic ids | no | As above, for this course |
-| `next`, `promotionOnly`, `holistic` | | no | As above |
+| `next`, `promotionOnly`, `holistic`, `practiceTest` | | no | As above |
 
 The courses share one learner profile (spec/record-format.md). The `next` links form a sequence:
 finishing a course promotes the learner along it (GRAPH.37). The courses that lead to a course
@@ -190,7 +191,8 @@ a multistep question whose `topic` is not in the graph, or two questions of one 
 to the same topic (CONT.31); its questions follow the format-2 item rules. For the courses of a
 package: two courses with one id, a `next` that names no course of the package or links that
 form a cycle (GRAPH.37), a first course marked `promotionOnly` (GRAPH.38); in format 1, `next`,
-`promotionOnly`, `holistic` or `courses` at all.
+`promotionOnly`, `holistic`, `practiceTest` or `courses` at all. A course's `practiceTest` that is
+not a map of exactly `questions`, `minutes` and `scores` as above (QUIZ.47).
 
 The graph rules (errors in format 2, warnings in format 1):
 
@@ -230,7 +232,7 @@ out (`level`, `lessonMinutes`, `core`, `keyPrerequisites`, item fields, each fur
 `masteryFloor`), except that a format-2 prerequisite without `weight` stays without one. A course
 with multisteps has `multisteps` as `course.yaml` lists them, with `required` and their questions'
 item fields written out and media embedded; a course without them has no `multisteps`, so its
-content version is unchanged. `next`, `promotionOnly`, `holistic` and `courses` are in the pack
+content version is unchanged. `next`, `promotionOnly`, `holistic`, `practiceTest` and `courses` are in the pack
 only when `course.yaml` has them, so a one-course package builds as before; the pack's `id` is the
 package's, and of its first course. A front end that reads a package folder over the
 web fetches the listed topics (of every course) and then, in format 2, the topic files that they

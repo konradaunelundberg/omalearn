@@ -62,6 +62,8 @@ enum class Offer {
     MidtermRetake,
     /** A failed final's offered retake (QUIZ.45); `topic` is the course's index. */
     FinalRetake,
+    /** The waiting practice test of the enrolled course (QUIZ.48); `topic` is the course's index. */
+    PracticeTest,
 };
 
 /** One menu entry. `graph` and `topic` say which topic it is on; a quiz or retake has none (both 0), a multistep its index. */

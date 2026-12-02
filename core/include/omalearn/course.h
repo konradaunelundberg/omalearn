@@ -62,7 +62,17 @@ struct CourseDef
     bool promotionOnly = false;
     /** Holistic mode may be switched on (GRAPH.40). */
     bool holisticAllowed = true;
+    /** The practice-test mark, for a course with practice tests (QUIZ.47). */
+    std::optional<PracticeMark> practice;
 };
+
+/**
+ * The practice-test mark of a course entry of `course.yaml` or of the pack, its `practiceTest`
+ * field (QUIZ.47): nothing without one. Throws std::invalid_argument naming what is wrong when it
+ * is not `{questions, minutes, scores}` with a whole number of questions of 1 or more, minutes
+ * above 0, and one score for each number right from 0 to `questions`.
+ */
+std::optional<PracticeMark> readPracticeMark(const nlohmann::json &course);
 
 /** A pack ready for the models. */
 struct LoadedCourse

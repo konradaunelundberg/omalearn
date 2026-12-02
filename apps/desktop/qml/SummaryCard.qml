@@ -27,7 +27,9 @@ Card {
         width: parent.width
         text: card.placed
               ? qsTr("You know %1 of the %2 topics already. You can begin with these:").arg(card.screen.learned || 0).arg(card.screen.topics || 0)
-              : (card.quiz && typeof card.screen.score === "number" ? qsTr("Score %1%").arg(Math.round(card.screen.score * 100)) + " · " : "")
+              // QUIZ.50: a practice test's estimated score.
+              : (card.screen.practice && typeof card.screen.estimate === "number" ? qsTr("Estimated score %1").arg(card.screen.estimate) + " · " : "")
+                + (card.quiz && typeof card.screen.score === "number" ? qsTr("Score %1%").arg(Math.round(card.screen.score * 100)) + " · " : "")
                 + ((card.screen.xp || 0) > 0 ? "+" : "") + qsTr("%1 XP").arg(card.screen.xp || 0)
                 + (card.screen.band ? " · " + (card.bands[card.screen.band] || card.screen.band) : "")
         color: theme.muted

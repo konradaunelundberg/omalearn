@@ -27,6 +27,7 @@ add_executable(core_tests
   core/method_gravity_tests.cpp
   core/method_testprep_tests.cpp
   core/method_exam_tests.cpp
+  core/method_practice_tests.cpp
   core/record_tests.cpp)
 target_link_libraries(core_tests PRIVATE omalearn::core)
 target_include_directories(core_tests PRIVATE third_party ${CMAKE_SOURCE_DIR}/core/src)

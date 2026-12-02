@@ -19,6 +19,7 @@ Screens inside a task carry `task`:
 | `prerequisites` | list of `{topic, title}` | lessons: the topic's direct prerequisites as it lists them, then the current knowledge point's key prerequisites not listed yet (GRAPH.15); each opens in reference mode, learned or not (LES.27) |
 | `question`, `questions`, `deadline` | integer, integer, day | quizzes: this question (from 1), how many, when time is up |
 | `exam` | `midterm` \| `final` | a course exam, run as a quiz (QUIZ.42, QUIZ.43) |
+| `practice` | `true` | a practice test, run as a quiz (QUIZ.49) |
 | `course`, `courseTitle` | text | a review of another graph (REP.7): that course's id and title |
 
 Version 2 differs from version 1 in: menu tasks carry `xp`; remedial lessons are marked; the
@@ -27,7 +28,7 @@ is refused outside the diagnostic; the summary has the XP band and a quiz's scor
 `status` takes the learner's UTC offset and gives the daily goal, pace, completion, progress
 and the league, and no longer reports confidence or predictions; `set` and `settle` are added
 (the goal and leagues; added within version 2), and so are the courses of a package (`courses` in
-`status`, `set` `{course}` and `{holistic}`, `promoted`), gravity marks (`set` `{gravity}`, `topics` and `gravity` in `courses`), test-prep mode and early reviews (`set` `{testPrep}`, `testPrep` in `courses`, `early` on reviews), course exams (`exam` tasks, `exam` on a quiz's `task`, `set` `{exams}`, `exams` in `courses`), reviews of other graphs (`course` on reviews and their `task`, `otherGraphs`,
+`status`, `set` `{course}` and `{holistic}`, `promoted`), gravity marks (`set` `{gravity}`, `topics` and `gravity` in `courses`), test-prep mode and early reviews (`set` `{testPrep}`, `testPrep` in `courses`, `early` on reviews), course exams (`exam` tasks, `exam` on a quiz's `task`, `set` `{exams}`, `exams` in `courses`), practice tests (`practice` tasks, `practice` on a quiz's `task` and summary, `estimate` on the summary and in `status`), reviews of other graphs (`course` on reviews and their `task`, `otherGraphs`,
 `takeOtherEvents`, `graphs` in `status`) and the topics' `progress`; reference mode, a lesson's prerequisites, look-back and flags
 (below; added within version 2); there is no `secondOpinion` call and no `start`
 task; menu lessons and reviews carry no `minutes`. The front ends speak version 2 since I5.18. A
@@ -152,6 +153,14 @@ course's notation (or a JSON number). A version-1 list of indices is read as bef
   screens are `quiz-question` and a quiz `summary`, its `task` has `kind: "quiz"` and `exam`.
   Begin with `{kind: "exam", exam?, retake?}`; without `exam` or `retake`, the first exam on the
   menu.
+- `practice`: the practice test of the course the learner is in, when the course has one
+  (QUIZ.47) and it is due (QUIZ.48): `title` ("Practice test"), `questions` (count: the course's
+  full number, or one per topic it may ask now when fewer, QUIZ.49), `minutes` (its time limit,
+  scaled by the same share, QUIZ.49) and `xp` (nominal, XP.7). It never shows its topics; they
+  are drawn when it begins. It waits on the menu until begun, the menu is never reduced to it,
+  and it is not shown while it has no topic to ask. Begun with `{kind: "practice"}`, it runs as a
+  quiz: its screens are `quiz-question` and a quiz `summary`, its `task` has `kind: "quiz"` and
+  `practice: true`. Only one assessment is in progress at a time (QUIZ.51).
 - `multistep`: `id`, `questions` (count), `xp` (nominal, as a quiz's: CONT.47, XP.7),
   `required` (boolean, CONT.49), and `answered` (count) once it is under way (CONT.44). At most
   one is on the menu, and it stays until it is finished (CONT.43); it is an added task that
@@ -263,7 +272,10 @@ XP.14, XP.17). Quizzes also: `right` (count of right answers), `score` (the shar
 1, QUIZ.21), `timeUp` (boolean), `questions`: list of `{topic, prompt, response, expected,
 solution, correct, misconception?}` (`misconception` as on `feedback`: the notes come with the
 solutions at the end, CONT.41, QUIZ.20); a quiz is `passed` when its score is at least 80% (QUIZ.24),
-a course exam at 90% (QUIZ.44).
+a course exam at 90% (QUIZ.44). A practice test has no pass or fail (QUIZ.50): its summary has
+`practice: true`, `passed: true`, and `estimate`, the course's latest estimated score (the score
+table's value for the number right scaled to the course's full number, QUIZ.50), or null when the
+course has lost its practice test; its `band` is read as passed at 80% (XP.10).
 Multisteps have `right`, `score` and `questions` as a quiz has, and `required`; one is `passed`
 at 80% too (CONT.46). An optional multistep is done either way; a required one not passed comes
 back later as a fresh run (CONT.52). `promoted` `{id, title}`, only when the task finished the
@@ -285,7 +297,9 @@ course and the learner was promoted into the next one (GRAPH.37): the course the
   `completion` (the local day number, counted from 1970-01-01, the course should be done on at
   that pace, or null without an estimate, the required multisteps not passed counted in: XP.26),
   `progress` (the share of the course's topics learned and required multisteps passed, 0 to 1:
-  XP.27), `complete` (every course topic learned and every required multistep passed: GRAPH.37,
+  XP.27), `estimate` (only when the course has a practice test, QUIZ.47: the latest practice
+  test's estimated score, or null before the first; a front end shows it in place of `progress`,
+  and "no estimate yet" for null, QUIZ.50), `complete` (every course topic learned and every required multistep passed: GRAPH.37,
   CONT.49), `multisteps`: list of `{id, title, required, state, runs}` in course order, `state`
   one of `waiting`, `offered` (on the menu), `done` (an optional one finished) and `passed` (a
   required one), `runs` the runs finished; `tasks` (done), `learned`, `taught`, `due` (reviews due), `topics`:

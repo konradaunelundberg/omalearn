@@ -120,6 +120,8 @@ void RecordReader::eventV2(const std::string &type, const json &e, Day at)
         if (task == "quiz" && e.contains("exam")) // QUIZ.42, QUIZ.45: a course exam in the quiz slot
             apply(ExamStarted{e.at("exam") == "final" ? ExamKind::Final : ExamKind::Midterm, e.value("retake", false), at,
                               e.value("seed", std::uint32_t(0))});
+        else if (task == "quiz" && e.value("practice", false)) // QUIZ.49: a practice test in the quiz slot
+            apply(PracticeStarted{at, e.value("seed", std::uint32_t(0))});
         else if (task == "quiz")
             apply(QuizStarted{e.value("retake", false), at, e.value("seed", std::uint32_t(0))});
         else if (task == "multistep")

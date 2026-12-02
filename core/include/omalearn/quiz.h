@@ -91,12 +91,14 @@ struct QuizResponse
 /** Which course exam an assessment is (QUIZ.39). */
 enum class ExamKind { Midterm, Final };
 
-/** A quiz in progress (QUIZ.18), original or retake, or a course exam run the same way (QUIZ.43). */
+/** A quiz in progress (QUIZ.18), original or retake, or a course exam or practice test run the same way (QUIZ.43, QUIZ.49). */
 struct OpenQuiz
 {
     bool retake = false;
     /** A course exam or its retake (QUIZ.42), and its course; nothing for a quiz. */
     std::optional<ExamKind> exam;
+    /** A practice test of `course` (QUIZ.49), its time per question the marked limit over the full number of questions. */
+    bool practice = false;
     int course = 0;
     Day start = 0;
     double secondsPerQuestion = START_SECONDS_PER_QUESTION;

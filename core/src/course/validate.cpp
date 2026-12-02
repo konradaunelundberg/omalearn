@@ -631,6 +631,16 @@ std::optional<json> readYaml(Checker &c, const PackageFiles &files, const std::s
 
 } // namespace
 
+/** A course's `practiceTest` mark (QUIZ.47), when it has one, is well formed. */
+static void checkPracticeMark(Checker &c, const json &course, const std::string &where)
+{
+    try {
+        readPracticeMark(course);
+    } catch (const std::invalid_argument &e) {
+        c.error(where, std::string(e.what()) + " (QUIZ.47)");
+    }
+}
+
 /** A course of the package as `course.yaml` names it (GRAPH.37, GRAPH.38). */
 struct SequenceCourse
 {
@@ -660,7 +670,7 @@ std::vector<SequenceCourse> readCourses(Checker &c, const json &course, int form
     if (!course.is_object())
         return out;
     if (format == 1) {
-        for (const char *key : {"next", "promotionOnly", "holistic", "courses"})
+        for (const char *key : {"next", "promotionOnly", "holistic", "courses", "practiceTest"})
             if (course.contains(key))
                 c.error(key, "format 2 only");
         return out;
@@ -671,6 +681,7 @@ std::vector<SequenceCourse> readCourses(Checker &c, const json &course, int form
         out[0].promotionOnly = course["promotionOnly"];
     if (out[0].promotionOnly)
         c.error("promotionOnly", "the first course is where a new learner starts, so it cannot be promotion-only (GRAPH.38)");
+    checkPracticeMark(c, course, "practiceTest");
     const json list = course.value("courses", json::array());
     if (!list.is_array()) {
         c.error("courses", "expected a list of courses");
@@ -681,8 +692,10 @@ std::vector<SequenceCourse> readCourses(Checker &c, const json &course, int form
         const std::string w = at("courses", i);
         if (!c.object(list[i], w, {{"id", Type::String, true}, {"title", Type::String, true}, {"description", Type::String, false},
                                    {"topics", Type::StringList, true}, {"masteryFloor", Type::StringList, false},
-                                   {"next", Type::String, false}, {"promotionOnly", Type::Bool, false}, {"holistic", Type::Bool, false}}))
+                                   {"next", Type::String, false}, {"promotionOnly", Type::Bool, false}, {"holistic", Type::Bool, false},
+                                   {"practiceTest", Type::Other, false}}))
             continue;
+        checkPracticeMark(c, list[i], at(w, "practiceTest"));
         SequenceCourse sc;
         sc.where = w;
         if (c.str(list[i], "id")) {
@@ -742,7 +755,8 @@ std::vector<Issue> validate(const PackageFiles &files)
                                {"topics", Type::StringList, true}, {"masteryFloor", Type::StringList, false},
                                {"multisteps", Type::Other, false},
                                {"next", Type::String, false},       {"promotionOnly", Type::Bool, false},
-                               {"holistic", Type::Bool, false},     {"courses", Type::Other, false}})) {
+                               {"holistic", Type::Bool, false},     {"courses", Type::Other, false},
+                               {"practiceTest", Type::Other, false}})) {
         if (course->contains("format") && course->at("format").is_number()) {
             const json &f = course->at("format");
             if (f == json(1) || f == json(2))

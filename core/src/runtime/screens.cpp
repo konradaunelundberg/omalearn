@@ -88,6 +88,8 @@ json Runtime::State::taskScreen() const
     if (active->kind == ActiveKind::Quiz) {
         if (!active->exam.empty())
             j["exam"] = active->exam; // QUIZ.42: a course exam, run as a quiz (QUIZ.43)
+        if (active->practice)
+            j["practice"] = true; // QUIZ.49: a practice test, run as a quiz
         j["question"] = std::min(active->answered + 1, active->questions);
         j["questions"] = active->questions;
         j["deadline"] = active->deadline;
@@ -187,6 +189,12 @@ json Runtime::State::screen(Day now) const
             s["right"] = right;
             s["score"] = active->questions > 0 ? double(right) / active->questions : 0.0; // QUIZ.21
             s["timeUp"] = active->timeUp;
+            if (active->practice) {
+                // QUIZ.50: no pass or fail; the estimated score it gave.
+                const std::optional<double> &estimate = learner().practice.estimate[size_t(learner().enrolled)];
+                s["practice"] = true;
+                s["estimate"] = estimate ? json(*estimate) : json(nullptr);
+            }
         }
         if (active->kind == ActiveKind::Multistep) {
             // CONT.46: right of questions against the 80 percent bar, each question with its solution.
@@ -348,6 +356,12 @@ json Runtime::State::status(Day now, Day utcOffset, const json &others) const
         completionDay(p.xp, now, utcOffset, remainingNominalXp(unlearnedKps, unpassedRequiredQuestions(own, p.multisteps)));
     s["completion"] = done ? json(*done) : json(nullptr);
     s["complete"] = courseComplete(learnedCount, taughtCount, own, p.multisteps);
+    // QUIZ.50: in a course with practice tests, the latest estimated score takes the place of
+    // `progress` for the learner; null says there is no estimate yet.
+    if (enrolled && enrolledCourse(p).practice) {
+        const std::optional<double> &estimate = p.practice.estimate[size_t(p.enrolled)];
+        s["estimate"] = estimate ? json(*estimate) : json(nullptr);
+    }
     s["multisteps"] = json::array();
     for (size_t m = 0; m < defs.size(); ++m) {
         const json &ms = multistepJson(int(m));

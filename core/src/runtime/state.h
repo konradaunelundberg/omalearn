@@ -113,6 +113,8 @@ struct Active
     bool retake = false;
     /** Quizzes: a course exam, `midterm` or `final` (QUIZ.42); empty for a quiz. */
     std::string exam;
+    /** Quizzes: a practice test (QUIZ.49). */
+    bool practice = false;
     Stage stage = Stage::PlacementQuestion;
     /** The KP on screen (index from 0); in a multistep, its question on screen (index from 0). */
     int point = 0;

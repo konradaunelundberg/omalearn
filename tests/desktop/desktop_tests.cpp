@@ -423,6 +423,35 @@ private slots:
     }
 
     /** GRAPH.37, GRAPH.38, GRAPH.40: the package's courses on the menu, holistic mode and a promotion. */
+    void practiceTestStanding()
+    {
+        // QUIZ.47, QUIZ.50: a course with practice tests shows its estimated score in place of
+        // progress, and "no estimate yet" before the first.
+        QTemporaryDir data, package;
+        QDir from(SEQUENCE_FIXTURE_DIR);
+        QVERIFY(QDir(package.path()).mkdir("topics"));
+        QDirIterator files(SEQUENCE_FIXTURE_DIR, QDir::Files, QDirIterator::Subdirectories);
+        while (files.hasNext()) {
+            const QString file = files.next();
+            QVERIFY(QFile::copy(file, package.path() + "/" + from.relativeFilePath(file)));
+        }
+        QFile yaml(package.path() + "/course.yaml");
+        QVERIFY(yaml.open(QIODevice::Append));
+        yaml.write("practiceTest:\n  questions: 4\n  minutes: 8\n  scores: [200, 400, 600, 700, 800]\n");
+        yaml.close();
+        App app({data.path(), package.path()});
+        window = app.window();
+        QVERIFY(QTest::qWaitForWindowExposed(window));
+        for (int guard = 0; guard < 40 && !app.study().status()["enrolled"].toBool(); ++guard)
+            step(app);
+        for (int guard = 0; guard < 40 && app.study().screen()["kind"].toString() != "menu"; ++guard)
+            step(app);
+        QTest::qWait(50);
+        QVERIFY(app.study().status().contains("estimate"));
+        QVERIFY(showing(app.window()->contentItem(), "standing", "No estimate yet"));
+        QVERIFY(!showing(app.window()->contentItem(), "standing", "of the course"));
+    }
+
     void courseSequence()
     {
         QTemporaryDir data;

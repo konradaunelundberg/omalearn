@@ -219,6 +219,19 @@ std::vector<bool> courseFoundations(const Graph &graph, const std::vector<int> &
 std::vector<bool> widenedFoundations(const Graph &graph, const std::vector<int> &course, const std::vector<int> &masteryFloor,
                                      const std::vector<bool> &holistic);
 
+/**
+ * A course's practice-test mark (QUIZ.47): the outside exam's full number of questions, its time
+ * limit, and the score table from a number right out of `questions` to the estimated score.
+ */
+struct PracticeMark
+{
+    int questions = 0;
+    double minutes = 0;
+    /** By number right, 0 to `questions`: the estimated score. */
+    std::vector<double> scores;
+    bool operator==(const PracticeMark &) const = default;
+};
+
 /** A course of a graph and its place in a sequence of courses (GRAPH.31, GRAPH.33, GRAPH.37-40). */
 struct GraphCourse
 {
@@ -234,6 +247,8 @@ struct GraphCourse
     bool promotionOnly = false;
     /** Holistic mode may be switched on, unless the author marked the course otherwise (GRAPH.40). */
     bool holisticAllowed = true;
+    /** Marked by its author as having practice tests (QUIZ.47); nothing for none. */
+    std::optional<PracticeMark> practice = std::nullopt;
 };
 
 /**
