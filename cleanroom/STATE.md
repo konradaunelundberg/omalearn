@@ -58,7 +58,7 @@ modules beside the old ones, with no runtime change, so goldens stay put. I5.14 
 switch the record, the runtime and the front ends over to them. I5.19 removes the old models,
 and I5.20 is the simulation.
 
-- [ ] **I5.35** Lesson reference mode, look-back and content flags (A1 audit; LES.8, LES.9,
+- [x] **I5.35** Lesson reference mode, look-back and content flags (A1 audit; LES.8, LES.9,
   LES.27, LES.28, G-LES.10, G-LES.11, REV.10, CONT.20, CONT.44). Core and CLI: a reference screen
   for a learned topic (introduction and every KP's worked example, no questions), refused during
   quizzes and diagnostics, reachable from the menu, a review and a multistep (this replaces the
@@ -866,6 +866,14 @@ by changing the spec and ticking the question.
   new test line, G-PLACE.1 and G-GRAPH.14 texts and rows changed. Code: no (no behaviour changed: the
   widened sentences follow from GRAPH.2 and the existing PLACE.5 rule; the two new test lines are
   added to open I5.39a).
+- [ ] Q55 (from I5.35) LES.27, G-LES.10, PLACE.33: does "refused during diagnostics" also cover a
+  diagnostic paused on the menu? I5.35 read "during" as "while answering it", so reference mode
+  opens from the menu while a diagnostic is paused.
+- [ ] Q56 (from I5.35) LES.28, G-LES.11: are flags allowed outside lessons (a review's or
+  multistep's question or solution, reference mode opened from the menu)? I5.35 offers flags only on
+  lesson screens and asides over a lesson; reviews, multisteps and the menu refuse them.
+- [ ] Q57 (from I5.35) LES.8: must "continue" be its own input, or is `proceed()` after the
+  feedback screen enough? I5.35 used `proceed()` and says so in `spec/screens.md`.
 
 ## Owner
 
@@ -905,3 +913,9 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-02 Q49-Q53 answered (graph, placement, selection, content): complete course promotes at once unless test-prep mode is on for it, now switchable for any choosable course (GRAPH.37, SEL.29; I5.37b widened); an owed supplemental diagnostic blocks lessons like a first one (PLACE.32, SEL.5, G-PLACE.17; I5.39d widened); holistic mode offered only with holistic topics (GRAPH.40); owed first diagnostic re-checked on entering a course, current build right (PLACE.5); each course holds its own multisteps (CONT.35); new I5.49; Q54 filed (promotion and placement, podcast 4-1).
 - 2026-12-02 job 89: Q54 answered (promotion starts no diagnostic; credit is the shared topics,
   GRAPH.2; PLACE.5, GRAPH.37 widened, test lines to I5.39a). Code: no.
+- 2026-12-02 job 90: I5.35 (I, 664ccab, 59e6005): reference mode for learned topics from menu,
+  lesson, review and multistep, refused in quizzes and diagnostics (LES.27, G-LES.10, REV.10,
+  CONT.44); lesson screens list direct and key prerequisites (GRAPH.15); look-back and worked
+  example as unrecorded asides (LES.9); feedback stays until proceed (LES.8); `flag` input and record
+  event replaying to no change (LES.28, G-LES.11, CONT.20); CLI, desktop, web, i18n; map node
+  placement bug fixed (helpers clashed with QQuickItem members). Goldens unchanged. Q55-Q57 filed.
