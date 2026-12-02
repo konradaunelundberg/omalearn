@@ -285,3 +285,17 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 A1.facts: timed fact practice specced as new area `facts` (FACT.1-24, G-FACT.1-14): per-topic fact sets, timed askings (5 s default), misses re-asked spaced until right, one schedule per fact under REP rules, review-before-introducing drills as one added task, 1 XP, no topic effects; SAT rapid-fire practice runs as fact drills (G-FACT.3); CONT.34 reconciled, LES.7, SEL.1, REM.29, PLACE.38, SPEED.7, XP.15, REP.13 aligned; 6 jm sources added; I5.42 and A1.skip filed.
+
+## Archived 2026-12-02 02:40
+
+### Phase 5: Implementation (I; filled in by I4.1)
+
+- [x] **I5.10** Placement (PLACE.4-34), the first-diagnostic rules: scope, minimal-cover pool,
+  span, next topic, stopping, balances with time weights, crediting, conditional loss and
+  firming. Diagnostic kinds, re-assessment, refresher, clean slate and supplemental replay
+  (PLACE.31-38) are I5.39a-d's (R1.2). Pure. Files: new `core/include/omalearn/placement.h`,
+  `core/src/model/placement.cpp`, tests. Depends on I5.3 and I5.5.
+
+### Log
+
+- 2026-12-02 A1.skip: "I already know this" skip check specced (PLACE.40-47, XP.34, G-PLACE.21-25, G-XP.16; book p. 447, FAQ, 2024-09 post): offered on every menu lesson, up to 2 last-KP questions, both right gives placed diagnostic credit at balance 1 with no flow, first wrong answer ends it and starts the lesson; CONT.34 reconciled; coding questions stay out (G-CONT.25: no source says how code answers are judged). LES.9, LES.26, REP.5, SEL.7, SEL.19, SPEED.7, REM.29 updated. I5.43 filed. A1 audit queue empty.
