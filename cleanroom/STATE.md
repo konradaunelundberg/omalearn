@@ -58,7 +58,7 @@ modules beside the old ones, with no runtime change, so goldens stay put. I5.14 
 switch the record, the runtime and the front ends over to them. I5.19 removes the old models,
 and I5.20 is the simulation.
 
-- [ ] **I5.38a** Course exams and review period (A1 audit, R1.6; QUIZ.39-46, QUIZ.51, SEL.1,
+- [x] **I5.38a** Course exams and review period (A1 audit, R1.6; QUIZ.39-46, QUIZ.51, SEL.1,
   SEL.31, REV.27, REP.13, SPEED.7, FIRE.10, XP.7, XP.10, XP.27, GRAPH.37, G-QUIZ.15-17,
   G-SEL.14): the record holds per learner and course the final-exam switch (off), midterm markers
   (progress values, k/(N+1) for N evenly spaced), spent markers, the optional start window, the
@@ -1074,3 +1074,10 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
   `CLOSE_LESSON_DAYS`); checked against SEL.24, SEL.18, SEL.26, SEL.28, G-SEL.10, PLACE.47 and added
   12 subcases (strict 3-day bound, placed topics not passed, whole-session run, kept/pulled/remedial
   lessons count, review stretch, never barred). Tests only; goldens unchanged. No questions.
+- 2026-12-02 job 99: I5.38a (I, 8c4fe6e): course exams in the core (`exam.h`): per-course final switch (off),
+  midterm markers k/(N+1), spent markers, start window, review period (reviews and early reviews only)
+  with the passed-since tally, final due when every course topic has passed since; one question per
+  module (QUIZ.37 draw), pass at 0.9, misses to remedial reviews, one optional midterm retake, final
+  retaken until passed, promotion held until then, 1.5 XP per question; `exams` record event, `set
+  {exams}`, menu task `exam`, CLI `final`/`midterms`/`examwindow`, desktop and web switch and labels,
+  i18n, contracts, 12 tests. Goldens unchanged. Questions Q70-Q76 filed.
