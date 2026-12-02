@@ -485,3 +485,9 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 R1.6 (orchestrator, STATE.md only): split I5.16 into a (menu, lesson/review flows, XP, resume, goldens), b (diagnostic and quiz flows), c (CONT.38 serving, selfrate tests); I5.37 into a (gravity, pulled lessons), b (test-prep mode, early reviews), c (non-interference); I5.38 into a (course exams, review period), b (practice tests); I5.39 into a (kinds, re-assessment), b (refresher), c (clean slate), d (supplemental replay); I5.44 and I5.45 paired into one job; dependents repointed.
+
+## Archived 2026-12-02 05:36
+
+### Log
+
+- 2026-12-02 R1.7 (orchestrator, STATE.md and gap-analysis.md): record format 2 stays open for additive optional fields until I5.18 (I5.15 and gap-analysis say so); I5.14 tests go to a new `method_profile_tests.cpp`; I5.19 moves engine_tests' rng and graph cases into the method files and deletes it; each gap-analysis area lists the later I5 tasks that track it.

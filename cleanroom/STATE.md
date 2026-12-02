@@ -778,7 +778,6 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 
 ## Log
 
-- 2026-12-02 R1.7 (orchestrator, STATE.md and gap-analysis.md): record format 2 stays open for additive optional fields until I5.18 (I5.15 and gap-analysis say so); I5.14 tests go to a new `method_profile_tests.cpp`; I5.19 moves engine_tests' rng and graph cases into the method files and deletes it; each gap-analysis area lists the later I5 tasks that track it.
 - 2026-12-02 R1.8 (docs, 58f53f0): `docs/ARCHITECTURE.md` has an interim "Models" section: `schedule` (REP), `flow` (FIRE), `speed` (SPEED), `xp` (XP), `taskrun` (LES/REV) with their ids; `belief`, `calibration`, `ladder`, `credit`, `planner` and old parts of `mastery`/`learner`/`engine` marked removed in I5.19; I6.1 still rewrites it.
 - 2026-12-02 R1.9 (spec): "source event" defined as an explicit event from a graded task (not diagnostics, skip checks or fact drills); FIRE.10, G-FIRE.5, REP intro, REM.24, LES.26 and G-LES.9, and the CONT.30 and QUIZ.48 tests use the full set (any assessment, multisteps); no rule changes. Code check added to I5.46.
 - 2026-12-02 R1.11 (spec): gap texts state only the current choice and its sourced reason; G-CONT.19 no longer calls required projects unreleased (points to CONT.49-52); about 90 "(A1 audit: ...)"-style asides removed across 11 area files, history kept or added in the decisions "Why" column (G-CONT.25, G-GRAPH.5/14/15, G-QUIZ.6, G-SEL.14, G-XP.1); G-PLACE.2 Why restated as its current reason; no rule, number or id changed.
