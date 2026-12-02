@@ -328,7 +328,7 @@ export const screens = {
   'placed': (s, app) =>
     onward('placed', 'Continue', app,
       h('h1', {}, t('Placement done')), promoted(s),
-      h('p', { class: 'lead' }, s.learned ? t('You know %1 of %2 topics already. They count as learned.', s.learned, s.topics) : t('You start at the beginning.')),
+      h('p', { class: 'lead' }, s.learned ? t('You know %1 of %2 topics already: %3% of the course. They count as learned.', s.learned, s.topics, Math.round((s.progress ?? 0) * 100)) : t('You start at the beginning.')),
       s.ready?.length ? h('div', {}, h('h3', {}, t('Ready to learn')), h('ul', { class: 'plain' }, s.ready.map((r) => h('li', {}, r.title)))) : null),
 
   'lesson-intro': (s, app) =>

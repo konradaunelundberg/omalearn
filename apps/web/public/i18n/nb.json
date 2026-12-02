@@ -118,7 +118,7 @@
  "XP a weekday": "XP per ukedag",
  "XP penalty": "XP-trekk",
  "XP today": "XP i dag",
- "You know %1 of %2 topics already. They count as learned.": "Du kan %1 av %2 emner allerede. De regnes som lært.",
+ "You know %1 of %2 topics already: %3% of the course. They count as learned.": "Du kan %1 av %2 emner allerede: %3 % av kurset. De regnes som lært.",
  "You said": "Du sa",
  "You start at the beginning.": "Du begynner fra starten.",
  "Your answer": "Svaret ditt",

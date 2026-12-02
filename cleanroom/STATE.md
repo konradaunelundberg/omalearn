@@ -1077,6 +1077,10 @@ by changing the spec and ticking the question.
   the current graph; only right or wrong per question is kept, a corrected table gives a better
   estimate, and a course whose mark is removed shows its progress share like any unmarked course.
   QUIZ.50 sentence and test line, G-QUIZ.18 text and row. Code: test only (I5.55).
+- [ ] Q80 (from I5.39a) PLACE.35: a re-assessment is asked "with a question not yet asked". When
+  the topic's bank holds only one item that can be served, no such question exists. As built, the
+  history picker shows that same item again (it was shown longest ago). Should the re-assessment
+  be skipped instead, so the first answer stands?
 
 ## Owner
 

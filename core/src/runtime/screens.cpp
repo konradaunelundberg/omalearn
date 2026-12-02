@@ -121,6 +121,12 @@ json Runtime::State::screen(Day now) const
             learnedCount += taught()[size_t(t)] && learned(t) ? 1 : 0;
         s["learned"] = learnedCount;
         s["topics"] = int(std::count(taught().begin(), taught().end(), true));
+        // PLACE.39: the placement is the course progress (XP.27), as `status` gives it; the share
+        // of answers right is no measure and is not shown. The multisteps are the first course's.
+        const std::vector<MultistepDef> none;
+        const std::vector<MultistepDef> &own = learner().enrolled == 0 ? method->multisteps : none;
+        s["progress"] = courseProgress(learnedCount, s["topics"].get<int>(), passedRequiredMultisteps(own, learner().multisteps),
+                                       requiredMultisteps(own));
         if (!active->promoted.empty())
             s["promoted"] = {{"id", active->promoted}, {"title", enrolledDef().title}}; // GRAPH.37
         s["ready"] = json::array();

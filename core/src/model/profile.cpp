@@ -426,15 +426,16 @@ void endDiagnostic(Profile &s, Day at)
         s.conditional[Index(credit.topic)] = credit.conditional;
     }
     FinishedTask task{TaskKind::Diagnostic, 0, false, {}, 0};
-    for (const DiagnosticAnswer &a : d.answers)
+    for (const DiagnosticAnswer &a : d.answers) // XP.8: every answer given, a re-assessment's too
         task.answers.push_back({a.right && !a.dontKnow, a.seconds});
     earnXp(s, task, at);
-    // PLACE.31: the answers stand for later checks; a course's first finished diagnostic marks
-    // where its answers begin.
+    // PLACE.31: the standing answers (PLACE.35) are kept for later checks; a course's first
+    // finished diagnostic marks where its answers begin.
     std::optional<std::size_t> &from = s.diagnosedFrom[Index(s.enrolled)];
     if (!from)
         from = s.diagnosticAnswers.size();
-    s.diagnosticAnswers.insert(s.diagnosticAnswers.end(), d.answers.begin(), d.answers.end());
+    const std::vector<DiagnosticAnswer> standing = standingAnswers(d.answers);
+    s.diagnosticAnswers.insert(s.diagnosticAnswers.end(), standing.begin(), standing.end());
     s.diagnostic.reset();
     s.diagnosticDue = false;
     syncSchedules(s, at);
@@ -442,13 +443,16 @@ void endDiagnostic(Profile &s, Day at)
 
 OpenDiagnostic newDiagnostic(const Profile &s);
 
-void startDiagnostic(Profile &s, Day at)
+void startDiagnostic(Profile &s, const DiagnosticStarted &e)
 {
-    if (!s.diagnosticDue || s.diagnostic)
+    // PLACE.5: the owed first diagnostic. Refreshers (PLACE.36) and supplemental diagnostics
+    // (PLACE.32) are not run yet.
+    if (e.kind != DiagnosticKind::First || !s.diagnosticDue || s.diagnostic)
         return;
     s.diagnostic = newDiagnostic(s);
+    s.diagnostic->reassess = e.reassess;
     if (!nextDiagnosticQuestion(s))
-        endDiagnostic(s, at); // PLACE.12: nothing to ask
+        endDiagnostic(s, e.at); // PLACE.12: nothing to ask
 }
 
 /** A diagnostic on the enrolled course: its scope (PLACE.4) and its pool in the order of PLACE.6. */
@@ -474,8 +478,10 @@ OpenDiagnostic newDiagnostic(const Profile &s)
               [&](int a, int b) { return c.graph.topics[Index(a)].id < c.graph.topics[Index(b)].id; });
     ordered.insert(ordered.end(), foundations.begin(), foundations.end());
 
-    return OpenDiagnostic{diagnosticScope(c.graph, course.topics, course.masteryFloor, creditedTopics(s), holistic),
-                          diagnosticPool(c.graph, ordered), {}};
+    OpenDiagnostic d;
+    d.scope = diagnosticScope(c.graph, course.topics, course.masteryFloor, creditedTopics(s), holistic);
+    d.pool = diagnosticPool(c.graph, ordered);
+    return d;
 }
 
 void answerDiagnostic(Profile &s, const DiagnosticAnswered &e)
@@ -483,7 +489,9 @@ void answerDiagnostic(Profile &s, const DiagnosticAnswered &e)
     if (!s.diagnostic)
         return;
     checkTopic(s, e.answer.topic);
-    s.diagnostic->answers.push_back(e.answer); // PLACE.15
+    DiagnosticAnswer answer = e.answer;
+    answer.replaces = pendingReassessment(s) == answer.topic; // PLACE.35: the new answer replaces the old
+    s.diagnostic->answers.push_back(answer);                  // PLACE.15
     if (!nextDiagnosticQuestion(s))
         endDiagnostic(s, e.at); // PLACE.12
 }
@@ -717,7 +725,9 @@ void moveTo(Profile &s, int course, bool promoted)
     const bool learnedOne = std::any_of(topics.begin(), topics.end(), [&](int t) { return s.schedules[Index(t)].has_value(); });
     if (std::optional<CourseDiagnostic> &back = s.away[Index(course)]) {
         s.diagnostic = std::move(back->diagnostic);
-        s.diagnosticDue = back->due && (s.diagnostic || !learnedOne);
+        // PLACE.5, PLACE.33: a started one resumes; an unstarted one is judged afresh, and
+        // promotion starts none.
+        s.diagnosticDue = back->due && (s.diagnostic || (!promoted && !learnedOne));
         back.reset();
     } else {
         s.diagnosticDue = !promoted && !learnedOne;
@@ -932,7 +942,7 @@ Profile apply(Profile state, const ProfileEvent &event)
                 } else if constexpr (std::is_same_v<E, RecordedQuiz>)
                     recordedQuiz(state, e);
                 else if constexpr (std::is_same_v<E, DiagnosticStarted>)
-                    startDiagnostic(state, e.at);
+                    startDiagnostic(state, e);
                 else if constexpr (std::is_same_v<E, DiagnosticAnswered>)
                     answerDiagnostic(state, e);
                 else if constexpr (std::is_same_v<E, QuizStarted>)
@@ -963,7 +973,14 @@ std::optional<int> nextDiagnosticQuestion(const Profile &state)
         return std::nullopt;
     const ProfileCourse &c = *state.course;
     return nextDiagnosticTopic(c.graph, c.weights, state.diagnostic->scope, state.diagnostic->pool,
-                               state.diagnostic->answers);
+                               state.diagnostic->answers, state.diagnostic->reassess);
+}
+
+std::optional<int> pendingReassessment(const Profile &state)
+{
+    if (!state.diagnostic || !state.diagnostic->reassess)
+        return std::nullopt;
+    return suspectTopic(state.course->graph, state.diagnostic->answers); // PLACE.35
 }
 
 const GraphCourse &enrolledCourse(const Profile &state) { return state.course->courses[Index(state.enrolled)]; }

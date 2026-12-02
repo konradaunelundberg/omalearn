@@ -153,15 +153,21 @@ its time limit (QUIZ.22, QUIZ.23), and a multistep at its last answer.
 
 ### `diagnostic-started`
 
-The owed first diagnostic begins (PLACE.4, PLACE.5); `supplemental` (boolean) for a supplemental
-one (PLACE.31), not read yet. A paused diagnostic (PLACE.33) is rebuilt from it and the answers
-after it.
+A diagnostic begins (PLACE.4, PLACE.5). `kind`: `first`, `refresher` (PLACE.36) or
+`supplemental` (PLACE.31); missing, it is `first`, or `supplemental` when an earlier record wrote
+`supplemental: true`. Only the owed first diagnostic is run yet; a start of another kind changes
+nothing. `reassess` (boolean): the diagnostic re-assesses suspect answers (PLACE.35); missing, as
+in records written before re-assessment, it runs without, as it did then. A paused diagnostic
+(PLACE.33) is rebuilt from it and the answers after it.
 
 ### `placement-answered`
 
 A diagnostic question is answered. `topic`, `item`, `response` (`correct` or `incorrect`),
 `seconds` (PLACE.16) and `dontKnow` (boolean: "I don't know", PLACE.14, with `response`
-`incorrect`). The question is also in the question history (LES.26).
+`incorrect`). The question is also in the question history (LES.26). `replaces` (boolean, for
+reading) marks the re-assessment's answer, which replaces the topic's earlier answer (PLACE.35);
+replay works it out by the same rule: an answer on the topic of a pending re-assessment replaces
+the earlier one, and the balances come from the answers that stand.
 
 ### `placed`
 

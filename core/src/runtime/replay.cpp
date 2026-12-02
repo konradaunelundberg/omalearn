@@ -83,7 +83,7 @@ void RecordReader::event(const json &e)
         v1Finished = false;
         // Version 1: a placement test started with enrolling; it is the first diagnostic.
         if (format == 1 && e.value("placement", false))
-            apply(DiagnosticStarted{at});
+            apply(DiagnosticStarted{at, DiagnosticKind::First, false}); // PLACE.35: recorded without re-assessment
         return;
     }
     if (!enrolled)
@@ -156,7 +156,13 @@ void RecordReader::eventV2(const std::string &type, const json &e, Day at)
         else
             apply(ReviewFinished{t, std::move(answers), at});
     } else if (type == "diagnostic-started") {
-        apply(DiagnosticStarted{at}); // PLACE.5; a supplemental one (PLACE.31) is not read yet
+        // PLACE.5: the kind, `first` when missing (the boolean `supplemental` of earlier records
+        // names a supplemental one); PLACE.35: re-assessment only where the record says it ran.
+        const std::string kind = e.value("kind", e.value("supplemental", false) ? "supplemental" : "first");
+        const DiagnosticKind k = kind == "refresher"      ? DiagnosticKind::Refresher
+                                 : kind == "supplemental" ? DiagnosticKind::Supplemental
+                                                          : DiagnosticKind::First;
+        apply(DiagnosticStarted{at, k, e.value("reassess", false)});
     } else if (type == "placement-answered") {
         // LES.26: in the history once. Records written before diagnostic questions had `asked`
         // events put it there through its answer.

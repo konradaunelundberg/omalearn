@@ -189,9 +189,10 @@ next part is the same question: `number` stays.
 
 ### `placed`
 
-`learned` (topics taken as known), `topics` (topics the course teaches), `ready`: list of
-`{topic, title}` that can be learned next, and `promoted` as on `summary`. `proceed()` goes to the
-menu.
+`learned` (topics taken as known), `topics` (topics the course teaches), `progress` (the placement
+as course progress, 0 to 1, as in `status`: PLACE.39, XP.27; the share of answers right is not
+given), `ready`: list of `{topic, title}` that can be learned next, and `promoted` as on
+`summary`. `proceed()` goes to the menu.
 
 ### `lesson-intro`
 

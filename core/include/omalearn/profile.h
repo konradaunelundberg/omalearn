@@ -62,9 +62,15 @@ std::shared_ptr<const ProfileCourse> profileCourse(Graph graph, std::vector<int>
 std::shared_ptr<const ProfileCourse> profileCourses(Graph graph, std::vector<GraphCourse> courses,
                                                    std::vector<MultistepDef> multisteps = {});
 
-/** A first diagnostic in progress (PLACE.4-12, PLACE.33): its scope, its pool and the answers so far. */
+/**
+ * A diagnostic in progress (PLACE.4-12, PLACE.33-35): its kind, its scope, its pool and the
+ * answers so far, a re-assessment's answer after the one it replaces.
+ */
 struct OpenDiagnostic
 {
+    DiagnosticKind kind = DiagnosticKind::First;
+    /** Re-assessment is on (PLACE.35); off for diagnostics recorded before it was built. */
+    bool reassess = true;
     std::vector<bool> scope;
     /** The pool in the diagnostic order of PLACE.6: course topics as listed, then foundations by id. */
     std::vector<int> pool;
@@ -263,13 +269,23 @@ struct TaskAnswered
     Day at = 0;
 };
 
-/** The owed first diagnostic is started (PLACE.4, PLACE.5). */
+/**
+ * A diagnostic of `kind` is started (PLACE.4, PLACE.5): the owed first diagnostic. Refreshers and
+ * supplemental diagnostics (PLACE.32, PLACE.36) are not run yet; starting one changes nothing.
+ * `reassess` false runs it without re-assessment (PLACE.35), as it was recorded before that was built.
+ */
 struct DiagnosticStarted
 {
     Day at = 0;
+    DiagnosticKind kind = DiagnosticKind::First;
+    bool reassess = true;
 };
 
-/** The open diagnostic's question on `answer.topic` was answered at `at` (PLACE.15). */
+/**
+ * The open diagnostic's question on `answer.topic` was answered at `at` (PLACE.15). An answer on
+ * the topic of a pending re-assessment replaces its earlier one (PLACE.35); `answer.replaces` is
+ * worked out here, not read.
+ */
 struct DiagnosticAnswered
 {
     DiagnosticAnswer answer;
@@ -531,8 +547,14 @@ enum class GravityChange
 /** What putting a gravity mark on `topic` of `course` (`on`), or taking it off, would do (SEL.27). */
 GravityChange gravityChange(const Profile &state, int course, int topic, bool on);
 
-/** The topic of the open diagnostic's next question (PLACE.11), or nothing when none is open. */
+/**
+ * The topic of the open diagnostic's next question (PLACE.11), a pending re-assessment first
+ * (PLACE.35), or nothing when none is open.
+ */
 std::optional<int> nextDiagnosticQuestion(const Profile &state);
+
+/** The topic of the open diagnostic's pending re-assessment (PLACE.35), if any. */
+std::optional<int> pendingReassessment(const Profile &state);
 
 /** The topics credited: those with a schedule (GRAPH.12, without the floor). */
 std::vector<bool> creditedTopics(const Profile &state);

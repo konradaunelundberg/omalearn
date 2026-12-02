@@ -183,7 +183,7 @@ json Runtime::State::begin(const json &request, Day now)
         if (!learner().diagnostic) {
             if (!learner().diagnosticDue)
                 throw misuse("the learner is already placed");
-            emit({{"type", "diagnostic-started"}}, now); // PLACE.4, PLACE.5
+            emit({{"type", "diagnostic-started"}, {"kind", "first"}, {"reassess", true}}, now); // PLACE.4, PLACE.5, PLACE.35
         }
         active = Active();
         active->kind = ActiveKind::Placement;

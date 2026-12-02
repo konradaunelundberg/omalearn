@@ -167,9 +167,11 @@ json Runtime::State::placementAnswer(const json &input, Day now)
         correct = c.correct;
     }
     const double seconds = std::max(0.0, (now - active->shownAt) * SECONDS_PER_DAY); // PLACE.16
-    emit({{"type", "placement-answered"}, {"topic", idOf(active->itemTopic)}, {"item", active->item},
-          {"response", correct ? "correct" : "incorrect"}, {"seconds", seconds}, {"dontKnow", dontKnow}},
-         now);
+    json answered = {{"type", "placement-answered"}, {"topic", idOf(active->itemTopic)}, {"item", active->item},
+                     {"response", correct ? "correct" : "incorrect"}, {"seconds", seconds}, {"dontKnow", dontKnow}};
+    if (pendingReassessment(learner()) == active->itemTopic)
+        answered["replaces"] = true; // PLACE.35, for reading: replay works it out the same way
+    emit(answered, now);
     ++active->answered;
     if (!learner().diagnostic)
         return placementDone(now);

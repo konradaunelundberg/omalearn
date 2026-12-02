@@ -42,6 +42,11 @@ struct Diagnostic : Weighted
     {
         answers.push_back({at(id), right, seconds, dontKnow});
     }
+    /** The re-assessment's answer on `id`, replacing the earlier one (PLACE.35). */
+    void reassessed(const char *id, bool right, bool dontKnow = false)
+    {
+        answers.push_back({at(id), right, 60, dontKnow, true});
+    }
     void right(const char *id, double seconds = 60) { answer(id, true, seconds); }
     void wrong(const char *id, double seconds = 60) { answer(id, false, seconds); }
 
@@ -63,9 +68,9 @@ struct Diagnostic : Weighted
             out[std::size_t(at(n))] = true;
         return out;
     }
-    std::optional<int> next(const std::vector<const char *> &pool) const
+    std::optional<int> next(const std::vector<const char *> &pool, bool reassess = true) const
     {
-        return nextDiagnosticTopic(graph, weights, scope, ids(pool), answers);
+        return nextDiagnosticTopic(graph, weights, scope, ids(pool), answers, reassess);
     }
     bool may(const char *id) const { return mayAsk(graph, weights, scope, answers, at(id)); }
 };
@@ -506,5 +511,82 @@ TEST_CASE("PLACE.34: an answer is final and its topic is never asked again")
     d.wrong("a"); // b is back at 0, its span still has topics at 0
     CHECK(d.balance("b") == 0);
     CHECK(!d.may("b"));
+    // PLACE.35: the one exception, a's wrong answer re-assessed; then a is final too.
+    CHECK(d.next({"a", "b", "c"}) == d.at("a"));
+    d.reassessed("a", false);
+    CHECK(!d.may("a"));
+    CHECK(!d.may("b"));
     CHECK(d.next({"a", "b", "c"}) == d.at("c"));
+}
+
+TEST_CASE("PLACE.35: a wrong answer under a right descendant is re-asked once, first, and replaced")
+{
+    // A → D, with a third topic E beside them so the diagnostic has more to ask.
+    Diagnostic d({topic("A"), topic("D", {bare("A")}), topic("E")});
+    const std::vector<const char *> pool{"A", "D", "E"};
+    d.wrong("A");
+    CHECK(suspectTopic(d.graph, d.answers) == std::nullopt); // nothing right below A yet
+    d.right("D");
+    CHECK(suspectTopic(d.graph, d.answers) == d.at("A"));
+    CHECK(d.next(pool) == d.at("A")); // before E, which may still be asked
+    CHECK(d.may("E"));
+    // PLACE.35: the new answer replaces the old; the balances are D right and A right alone.
+    d.reassessed("A", true);
+    CHECK(standingAnswers(d.answers).size() == 2);
+    CHECK(d.balance("A") == Approx(2));
+    CHECK(d.balance("D") == Approx(1));
+    CHECK(suspectTopic(d.graph, d.answers) == std::nullopt);
+    CHECK(d.next(pool) == d.at("E")); // A is never asked a third time
+}
+
+TEST_CASE("PLACE.35: a re-assessed wrong answer stays and is never suspect again")
+{
+    Diagnostic d(chain({"A", "D"}));
+    d.wrong("A");
+    d.right("D");
+    d.reassessed("A", false);
+    CHECK(d.balance("A") == Approx(0)); // D right +1, A wrong -1 on A: the old wrong answer is gone
+    CHECK(d.balance("D") == Approx(0));
+    CHECK(suspectTopic(d.graph, d.answers) == std::nullopt);
+    CHECK(d.next({"A", "D"}) == std::nullopt); // PLACE.12: nothing pending and nothing to ask
+}
+
+TEST_CASE("PLACE.35: I don't know is never suspect")
+{
+    Diagnostic d(chain({"A", "D"}));
+    d.answer("A", false, 60, true);
+    d.right("D");
+    CHECK(suspectTopic(d.graph, d.answers) == std::nullopt);
+    CHECK(d.next({"A", "D"}) == std::nullopt);
+}
+
+TEST_CASE("PLACE.35: of several suspect answers the one answered first goes first; any distance below counts")
+{
+    // A → B → C and X → Y: C right conflicts with A two links up; Y right with X.
+    Diagnostic d({topic("A"), topic("B", {bare("A")}), topic("C", {bare("B")}), topic("X"), topic("Y", {bare("X")})});
+    d.wrong("X");
+    d.wrong("A");
+    d.right("C");
+    CHECK(suspectTopic(d.graph, d.answers) == d.at("A")); // X has nothing right below it yet
+    d.right("Y");
+    CHECK(suspectTopic(d.graph, d.answers) == d.at("X")); // answered before A
+    d.reassessed("X", true);
+    CHECK(suspectTopic(d.graph, d.answers) == d.at("A"));
+}
+
+TEST_CASE("PLACE.12, PLACE.35: the stop rule waits for a pending re-assessment")
+{
+    // PLACE.12's own example: B right and C wrong end it. With A answered wrong and B right
+    // instead, nothing may be asked by PLACE.10, yet A is re-asked first.
+    Diagnostic d(chain({"A", "B", "C"}));
+    d.right("B");
+    d.wrong("C");
+    CHECK(d.next({"A", "B", "C"}) == std::nullopt);
+    Diagnostic e(chain({"A", "B"}));
+    e.wrong("A");
+    e.right("B");
+    CHECK(!e.may("A"));
+    CHECK(!e.may("B"));
+    CHECK(e.next({"A", "B"}) == e.at("A"));
+    CHECK(e.next({"A", "B"}, false) == std::nullopt); // a diagnostic recorded without re-assessment
 }

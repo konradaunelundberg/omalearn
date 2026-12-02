@@ -165,12 +165,41 @@ std::vector<double> balanceChanges(const Graph &graph, const LinkRows &weights, 
     return out;
 }
 
+std::vector<DiagnosticAnswer> standingAnswers(const std::vector<DiagnosticAnswer> &answers)
+{
+    // PLACE.35: a re-assessment's answer replaces the earlier answer on its topic.
+    std::vector<DiagnosticAnswer> out;
+    for (std::size_t i = 0; i < answers.size(); i++) {
+        const auto replacing = [&](const DiagnosticAnswer &later) { return later.replaces && later.topic == answers[i].topic; };
+        if (std::none_of(answers.begin() + std::ptrdiff_t(i) + 1, answers.end(), replacing))
+            out.push_back(answers[i]);
+    }
+    return out;
+}
+
+std::optional<int> suspectTopic(const Graph &graph, const std::vector<DiagnosticAnswer> &answers)
+{
+    const std::vector<DiagnosticAnswer> standing = standingAnswers(answers);
+    for (const DiagnosticAnswer &a : standing) {
+        // PLACE.35: only a wrong answer; "I don't know" is never suspect, nor is a re-assessment.
+        if (a.right || a.dontKnow || a.replaces)
+            continue;
+        const std::vector<int> below = linkDistances(graph, a.topic, false);
+        const auto conflicts = [&](const DiagnosticAnswer &d) {
+            return d.right && !d.dontKnow && below[std::size_t(d.topic)] > 0;
+        };
+        if (std::any_of(standing.begin(), standing.end(), conflicts))
+            return a.topic; // standing answers keep answer order: the first answered goes first
+    }
+    return std::nullopt;
+}
+
 std::vector<double> diagnosticBalances(const Graph &graph, const LinkRows &weights, const std::vector<bool> &scope,
                                        const std::vector<DiagnosticAnswer> &answers)
 {
-    // PLACE.15: from 0, every answer's changes added; no other combination.
+    // PLACE.15: from 0, every standing answer's changes added (PLACE.35); no other combination.
     std::vector<double> balances(graph.topics.size(), 0);
-    for (const DiagnosticAnswer &answer : answers) {
+    for (const DiagnosticAnswer &answer : standingAnswers(answers)) {
         const std::vector<double> changes = balanceChanges(graph, weights, scope, answer);
         for (std::size_t i = 0; i < balances.size(); i++)
             balances[i] += changes[i];
@@ -217,8 +246,14 @@ bool supplementalNeeded(const Graph &graph, const LinkRows &weights, const std::
 }
 
 std::optional<int> nextDiagnosticTopic(const Graph &graph, const LinkRows &weights, const std::vector<bool> &scope,
-                                       const std::vector<int> &pool, const std::vector<DiagnosticAnswer> &answers)
+                                       const std::vector<int> &pool, const std::vector<DiagnosticAnswer> &answers,
+                                       bool reassess)
 {
+    // PLACE.11, PLACE.35: a pending re-assessment is asked before anything else, and the
+    // diagnostic does not end while one is pending (PLACE.12).
+    if (reassess)
+        if (const std::optional<int> suspect = suspectTopic(graph, answers))
+            return suspect;
     const std::vector<double> balances = diagnosticBalances(graph, weights, scope, answers);
     std::optional<int> best;
     double bestDoubt = 0;

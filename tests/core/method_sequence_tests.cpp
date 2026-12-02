@@ -285,3 +285,95 @@ TEST_CASE("GRAPH.37, CONT.49: the first course with a required multistep is comp
     CHECK(l.s.enrolled == 1);
     CHECK(l.learned("ones"));
 }
+
+namespace {
+
+using CourseList = std::vector<std::pair<std::vector<const char *>, std::optional<int>>>;
+
+/** A learner on the graph of `defs`, with courses given as their topic ids and next course. */
+Learner on(const std::vector<TopicDef> &defs, const CourseList &courses)
+{
+    Learner l;
+    Graph g = buildGraph(defs);
+    std::vector<GraphCourse> list;
+    for (std::size_t c = 0; c < courses.size(); c++) {
+        GraphCourse course{"c" + std::to_string(c), {}, {}, courses[c].second};
+        for (const char *id : courses[c].first)
+            course.topics.push_back(*g.find(id));
+        list.push_back(course);
+    }
+    l.s = newProfile(profileCourses(std::move(g), std::move(list)));
+    return l;
+}
+
+} // namespace
+
+TEST_CASE("PLACE.5, GRAPH.37, GRAPH.2: a promoted learner owes no diagnostic and carries the shared topics in")
+{
+    // X = {A, B} names Y = {A, B, C}, with C after B.
+    Learner l = on({topic("A"), topic("B", {w("A", 1)}), topic("C", {w("B", 1)})}, {{{"A", "B"}, 1}, {{"A", "B", "C"}, {}}});
+    l.diagnoseNothing(0);
+    l.lesson("A", 0.1);
+    l.lesson("B", 0.2);
+    const Schedule a = *l.s.schedules[std::size_t(l.at("A"))];
+    REQUIRE(l.s.enrolled == 1);
+    CHECK_FALSE(l.s.diagnosticDue);
+    CHECK_FALSE(l.s.diagnostic);
+    CHECK(l.learned("A")); // learned in Y, with their schedules
+    CHECK(l.learned("B"));
+    CHECK(l.s.schedules[std::size_t(l.at("A"))]->reps == a.reps);
+    const Menu &m = l.menu(2); // SEL.7: a day after B
+    REQUIRE(m.lessons.size() == 1);
+    CHECK(m.lessons[0] == MenuTask{Offer::Lesson, 0, l.at("C")});
+}
+
+TEST_CASE("PLACE.5: promotion into a course whose unstarted diagnostic was owed starts none")
+{
+    Learner l;
+    l(CourseChosen{1});
+    REQUIRE(l.s.diagnosticDue); // owed on the second course, not started
+    l(CourseChosen{0});
+    l.diagnoseNothing(0);
+    l.lesson("zeros", 0.1);
+    l.lesson("ones", 0.2);
+    REQUIRE(l.s.enrolled == 1);
+    CHECK_FALSE(l.s.diagnosticDue);
+    CHECK_FALSE(l.s.diagnostic);
+    CHECK(l.offered("twos", 2));
+}
+
+TEST_CASE("PLACE.5, PLACE.33: owing is judged on each entry; a started diagnostic resumes, T learned or not")
+{
+    // X = {U} with foundation T; Y = {T, V}. T is learned in X as its foundation.
+    const std::vector<TopicDef> defs{topic("T"), topic("U", {w("T", 1)}), topic("V")};
+    const CourseList courses{{{"U"}, {}}, {{"T", "V"}, {}}};
+    for (const bool learnT : {true, false}) {
+        Learner l = on(defs, courses);
+        l(CourseChosen{1}); // enrols in Y and leaves before starting its diagnostic
+        REQUIRE(l.s.diagnosticDue);
+        l(CourseChosen{0});
+        l.diagnoseNothing(0);
+        if (learnT)
+            l.lesson("T", 0.1);
+        l(CourseChosen{1});
+        CHECK(l.s.diagnosticDue == !learnT); // no topic of Y learned: owed again
+        CHECK_FALSE(l.s.diagnostic);
+    }
+    for (const bool learnT : {true, false}) {
+        Learner l = on(defs, courses);
+        l(CourseChosen{1});
+        l(DiagnosticStarted{0});
+        const std::optional<int> first = nextDiagnosticQuestion(l.s);
+        REQUIRE(first);
+        l(DiagnosticAnswered{{*first, false, 30, true}, 0});
+        REQUIRE(l.s.diagnostic); // one answer given; the diagnostic goes on
+        l(CourseChosen{0});
+        l.diagnoseNothing(0.1);
+        if (learnT)
+            l.lesson("T", 0.2);
+        l(CourseChosen{1});
+        CHECK(l.s.diagnosticDue);
+        REQUIRE(l.s.diagnostic); // PLACE.33: it resumes where it stopped
+        CHECK(l.s.diagnostic->answers.size() == 1);
+    }
+}

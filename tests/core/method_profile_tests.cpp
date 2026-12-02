@@ -100,6 +100,78 @@ TEST_CASE("PLACE.5, SEL.5: no course lesson is offered until the owed diagnostic
     CHECK(has(l.menu(0).lessons, Offer::Lesson, l.at("A")));
 }
 
+/**
+ * A → D and A → Z → Y, the course listing Y, D, A, Z: the pool is {Y, D, A} (Z is covered by A
+ * and Y, PLACE.8) and its questions come in that order while they tie (PLACE.11). With Y wrong
+ * and D right, A is asked while Z is still at 0 (PLACE.10), so a wrong answer on it conflicts
+ * with D's right one (PLACE.35).
+ */
+Session conflict()
+{
+    return Session({topic("A"), topic("D", {bare("A")}), topic("Z", {bare("A")}), topic("Y", {bare("Z")})},
+                   {"Y", "D", "A", "Z"});
+}
+
+TEST_CASE("PLACE.35, PLACE.12, PLACE.21, XP.8: a suspect answer is re-asked before the end, and the new one stands")
+{
+    Session l = conflict();
+    l(DiagnosticStarted{0});
+    REQUIRE(l.s.diagnostic);
+    CHECK(l.s.diagnostic->kind == DiagnosticKind::First);
+    CHECK(l.s.diagnostic->pool == std::vector<int>{l.at("Y"), l.at("D"), l.at("A")});
+    REQUIRE(nextDiagnosticQuestion(l.s) == l.at("Y"));
+    l(DiagnosticAnswered{{l.at("Y"), false, 30}, 0.01});
+    REQUIRE(nextDiagnosticQuestion(l.s) == l.at("D"));
+    l(DiagnosticAnswered{{l.at("D"), true, 30}, 0.02});
+    REQUIRE(nextDiagnosticQuestion(l.s) == l.at("A"));
+    CHECK_FALSE(pendingReassessment(l.s));
+    l(DiagnosticAnswered{{l.at("A"), false, 30}, 0.03});
+    // Every pool topic is asked, yet the diagnostic waits for A's re-assessment (PLACE.12).
+    REQUIRE(l.s.diagnostic);
+    CHECK(pendingReassessment(l.s) == l.at("A"));
+    CHECK(nextDiagnosticQuestion(l.s) == l.at("A"));
+    CHECK_FALSE(l.s.diagnostic->answers.back().replaces);
+    l(DiagnosticAnswered{{l.at("A"), true, 30}, 0.04});
+    // The new answer replaces the old: A has D's +1 and its own +1, D has +1 (PLACE.17, PLACE.21).
+    CHECK_FALSE(l.s.diagnostic);
+    CHECK(l.s.schedules[std::size_t(l.at("A"))]->reps == doctest::Approx(2));
+    CHECK(l.s.schedules[std::size_t(l.at("D"))]->reps == doctest::Approx(1));
+    CHECK_FALSE(l.learned("Z"));
+    CHECK_FALSE(l.learned("Y"));
+    CHECK(l.s.xp.back().award == 4); // XP.8: every answer given counts, the re-assessment's too
+    // PLACE.31: what stands is kept for later checks, the replaced answer not.
+    REQUIRE(l.s.diagnosticAnswers.size() == 3);
+    CHECK(l.s.diagnosticAnswers.back().topic == l.at("A"));
+    CHECK(l.s.diagnosticAnswers.back().right);
+}
+
+TEST_CASE("PLACE.35: I don't know is not re-asked, and a diagnostic recorded without re-assessment ends as it did")
+{
+    for (const bool dontKnow : {true, false}) {
+        Session l = conflict();
+        l(DiagnosticStarted{0, DiagnosticKind::First, dontKnow}); // the second run without re-assessment
+        l(DiagnosticAnswered{{l.at("Y"), false, 30}, 0.01});
+        l(DiagnosticAnswered{{l.at("D"), true, 30}, 0.02});
+        l(DiagnosticAnswered{{l.at("A"), false, 30, dontKnow}, 0.03});
+        CHECK_FALSE(l.s.diagnostic); // ended at once (PLACE.12)
+        CHECK_FALSE(l.learned("A")); // D's +1 and A's -1 cancel
+        CHECK_FALSE(l.learned("D"));
+    }
+}
+
+TEST_CASE("PLACE.5: only a first diagnostic is run for now; a refresher or supplemental start changes nothing")
+{
+    Session l({topic("A"), topic("B", {w("A", 1)})});
+    l(DiagnosticStarted{0, DiagnosticKind::Refresher});
+    CHECK_FALSE(l.s.diagnostic);
+    l(DiagnosticStarted{0, DiagnosticKind::Supplemental});
+    CHECK_FALSE(l.s.diagnostic);
+    CHECK(l.s.diagnosticDue);
+    l(DiagnosticStarted{0});
+    REQUIRE(l.s.diagnostic);
+    CHECK(l.s.diagnostic->kind == DiagnosticKind::First);
+}
+
 TEST_CASE("PLACE.6, PLACE.8, PLACE.11: the pool follows the diagnostic order, course as listed then foundations by id")
 {
     // Foundations zeta and alpha; the course lists C2 before C1. No topic covers another, so the

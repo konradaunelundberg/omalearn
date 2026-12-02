@@ -152,6 +152,89 @@ TEST_CASE("runtime: a diagnostic answered right credits topics (PLACE.21)")
     for (const json &e : events(l, "placement-answered"))
         CHECK(e["response"] == "correct");
     CHECK(l.rt.status(l.now)["learned"] == l.screen["learned"]);
+    // PLACE.39: the placement is the course progress; nothing reports the share of answers right.
+    CHECK(l.screen["progress"] == l.rt.status(l.now)["progress"]);
+    CHECK(!l.screen.contains("right"));
+    CHECK(!l.screen.contains("score"));
+}
+
+namespace {
+
+/**
+ * A → D and A → Z → Y, listed Y, D, A, Z: the diagnostic asks Y, D, then A while Z is still at 0
+ * (PLACE.8, PLACE.10, PLACE.11). Each topic has one knowledge point of three questions.
+ */
+json conflictCourse()
+{
+    const std::vector<std::pair<std::string, std::string>> topics{{"A", ""}, {"D", "A"}, {"Z", "A"}, {"Y", "Z"}};
+    omalearn::PackageFiles files;
+    for (const auto &[id, after] : topics) {
+        std::string yaml = "title: Topic " + id + "\nprerequisites: [" + after + "]\nknowledgePoints:\n" +
+                           "  - id: k\n    title: Point\n    explanation: Add.\n    items:\n";
+        for (int i = 0; i < 3; ++i)
+            yaml += "      - {id: q" + std::to_string(i) + ", kind: number, prompt: What is " + std::to_string(i) +
+                    " + 1?, value: " + std::to_string(i + 1) + ", solution: Add.}\n";
+        files["topics/" + id + ".yaml"] = yaml + "provenance: {draftedBy: human, sources: [], reviewedBy: [tests]}\n";
+    }
+    files["course.yaml"] = "id: test.conflict\nversion: 1.0.0\ntitle: C\nlanguage: en\nauthors: [t]\nlicence: CC0-1.0\n"
+                           "topics: [Y, D, A, Z]\nmasteryFloor: []\n";
+    return omalearn::buildPack(files);
+}
+
+} // namespace
+
+TEST_CASE("runtime: a suspect diagnostic answer is re-asked with a new question and replaced (PLACE.35, PLACE.39, XP.8)")
+{
+    Learner l({{"seed", 3}}, conflictCourse());
+    l.begin({{"kind", "placement"}});
+    // PLACE.5, PLACE.35: the kind and re-assessment are recorded with the start.
+    REQUIRE(events(l, "diagnostic-started").size() == 1);
+    CHECK(events(l, "diagnostic-started")[0]["kind"] == "first");
+    CHECK(events(l, "diagnostic-started")[0]["reassess"] == true);
+    std::vector<std::string> asked;
+    for (int guard = 0; guard < 10 && l.screen["kind"] == "placement-question"; ++guard) {
+        const std::string topic = events(l, "asked").back()["topic"];
+        asked.push_back(topic);
+        // Y and A wrong, D right; A right when asked again.
+        const bool right = topic == "D" || (topic == "A" && std::count(asked.begin(), asked.end(), "A") == 2);
+        l.answer(l.input(right));
+    }
+    REQUIRE(l.screen["kind"] == "placed");
+    CHECK(asked == std::vector<std::string>{"Y", "D", "A", "A"});
+    const std::vector<json> shown = events(l, "asked");
+    CHECK(shown[2]["item"] != shown[3]["item"]); // a question not asked before
+    const std::vector<json> answers = events(l, "placement-answered");
+    REQUIRE(answers.size() == 4);
+    for (size_t i = 0; i < 3; ++i)
+        CHECK(!answers[i].contains("replaces"));
+    CHECK(answers[3]["replaces"] == true); // for reading
+    // A stands right: A and D placed, Z and Y not; the placement is 2 of 4 topics (PLACE.39).
+    CHECK(l.screen["learned"] == 2);
+    CHECK(l.screen["progress"] == 0.5);
+    const json status = l.rt.status(l.now);
+    CHECK(status["xp"]["total"] == 4); // XP.8: the re-assessment's answer counts too
+    Runtime again(l.pack);
+    CHECK(again.replay(l.record, l.now) == status);
+
+    // A record written before re-assessment (no `reassess`) replays as it ran then: the
+    // diagnostic ended at A's wrong answer, which cancelled D's right one.
+    std::vector<std::string> old;
+    int placementAnswers = 0;
+    for (const std::string &line : l.record) {
+        json e = json::parse(line);
+        if (e.value("type", "") == "placement-answered" && ++placementAnswers > 3)
+            break;
+        if (e.value("type", "") == "diagnostic-started") {
+            e.erase("kind");
+            e.erase("reassess");
+        }
+        old.push_back(e.dump());
+    }
+    Runtime before(l.pack);
+    const json was = before.replay(old, l.now);
+    CHECK(was["placing"] == false);
+    CHECK(was["learned"] == 0);
+    CHECK(was["xp"]["total"] == 3);
 }
 
 TEST_CASE("runtime: a lesson with a miss (LES.2, LES.7, LES.12, XP.5, XP.10, XP.11)")
