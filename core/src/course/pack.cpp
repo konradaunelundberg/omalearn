@@ -339,6 +339,10 @@ LoadedCourse loadPack(const json &pack)
     for (const GraphProblem &p : validateCourse(defs, loaded.course.topics, loaded.course.masteryFloor))
         problems.push_back({format == json(2), "topics/" + p.topic + ".yaml", "",
                             format == json(2) ? p.message : p.message + FORMAT_1_NOTE});
+    // GRAPH.41: a format-2 course that is all core or all supplemental loads with a warning.
+    if (format == json(2))
+        if (const std::string w = coreBalanceWarning(defs, loaded.course.topics, loaded.course.id); !w.empty())
+            problems.push_back({false, "course.yaml", "", w});
     try {
         for (const json &t : pack["topics"])
             for (Issue &i : contentProblems(t, format.get<int>()))

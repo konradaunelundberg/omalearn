@@ -768,9 +768,9 @@ std::vector<Issue> validate(const PackageFiles &files)
         }
         // The rules format 2 enforces are warnings for format 1 (CONT.36, CONT.39), whose course
         // is its topics less the floor and all it rests on. GRAPH.30: listed beside the problems above.
-        std::vector<GraphProblem> course;
+        std::vector<GraphProblem> broken;
         if (format == 2) {
-            course = validateCourse(defs, courseTopics, floor);
+            broken = validateCourse(defs, courseTopics, floor);
         } else if (problems.empty()) {
             const Graph graph = buildGraph(defs);
             std::vector<int> floorIndices;
@@ -781,15 +781,23 @@ std::vector<Issue> validate(const PackageFiles &files)
             for (const std::string &id : courseTopics)
                 if (!under[size_t(*graph.find(id))])
                     taught.push_back(id);
-            course = validateCourse(defs, taught, floor);
+            broken = validateCourse(defs, taught, floor);
         }
-        for (const GraphProblem &p : course) {
+        for (const GraphProblem &p : broken) {
             c.file = "topics/" + p.topic + ".yaml";
             if (format == 2)
                 c.error("", p.message);
             else
                 c.warn("", p.message + FORMAT_1_NOTE);
         }
+        // GRAPH.41: format 2 warns about a course that is all core or all supplemental.
+        const json id = course->is_object() ? course->value("id", json()) : json();
+        if (format == 2)
+            if (const std::string w = coreBalanceWarning(defs, courseTopics, id.is_string() ? id.get<std::string>() : "");
+                !w.empty()) {
+                c.file = "course.yaml";
+                c.warn("", w);
+            }
     }
 
     // Topics of the course with no route from the mastery floor: nothing the learner is assumed

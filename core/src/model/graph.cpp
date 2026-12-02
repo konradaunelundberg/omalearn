@@ -345,17 +345,36 @@ std::vector<GraphProblem> validateCourse(const std::vector<TopicDef> &defs, cons
                        + " through this topic, which is not in the course");
     }
 
-    // GRAPH.35: every ancestor in the course of a core topic is core.
-    for (const TopicId &id : inCourse) {
-        if (links.byId.at(id)->core)
+    // GRAPH.35: every ancestor of a core topic is core, wherever either lies in the graph: the
+    // course, its foundations, its floor or beyond.
+    for (const auto &[id, def] : links.byId) {
+        if (def->core)
             continue;
         for (const TopicId &above : links.descendants(id))
-            if (inCourse.count(above) && links.byId.at(above)->core) {
+            if (links.byId.at(above)->core) {
                 report("supplemental-ancestor", id, "supplemental, but the core topic " + quoted(above) + " rests on it");
                 break;
             }
     }
     return problems;
+}
+
+std::string coreBalanceWarning(const std::vector<TopicDef> &defs, const std::vector<TopicId> &course,
+                               const std::string &courseId)
+{
+    // GRAPH.41: a course of two or more topics holds some core and some supplemental ones.
+    const Links links(defs);
+    std::set<TopicId> own;
+    for (const TopicId &id : course)
+        if (links.byId.count(id))
+            own.insert(id);
+    if (own.size() < 2)
+        return "";
+    const auto core = std::count_if(own.begin(), own.end(), [&links](const TopicId &id) { return links.byId.at(id)->core; });
+    if (core != 0 && std::size_t(core) != own.size())
+        return "";
+    return "the course \"" + courseId + "\" has only " + (core ? "core" : "supplemental")
+           + " topics; a course should hold some of each";
 }
 
 std::vector<bool> withFoundations(const Graph &graph, const std::vector<int> &start)

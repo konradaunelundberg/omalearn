@@ -63,8 +63,9 @@ struct LoadedCourse
     /** The pack's topic objects, by graph index. */
     std::vector<nlohmann::json> topics;
     /**
-     * Load warnings: the rules of `validateCourse` that a format-1 pack breaks (CONT.36). They
-     * change nothing in how it runs; a format-2 pack that breaks one does not load.
+     * Load warnings: the rules of `validateCourse` that a format-1 pack breaks (CONT.36), and in
+     * format 2 a course that is all core or all supplemental (GRAPH.41). They change nothing in
+     * how it runs; a format-2 pack that breaks a rule of `validateCourse` does not load.
      */
     std::vector<Issue> warnings;
 };

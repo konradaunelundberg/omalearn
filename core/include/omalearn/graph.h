@@ -137,12 +137,19 @@ std::vector<GraphProblem> validateTopics(const std::vector<TopicDef> &defs);
  * The graph rules a course pack of format 2 enforces and format 1 only warns about
  * (spec/course-format.md): key prerequisites wherever a topic has prerequisites (GRAPH.16),
  * no hole in the course (GRAPH.31), no course topic on the mastery floor (GRAPH.33) and core
- * topics closed under ancestors in the course (GRAPH.35). `defs` is the whole graph; links
+ * topics closed under ancestors anywhere in the graph (GRAPH.35). `defs` is the whole graph; links
  * to unknown topics are skipped and cycles are tolerated, so every violation is listed
  * alongside those of `validateTopics` (GRAPH.30).
  */
 std::vector<GraphProblem> validateCourse(const std::vector<TopicDef> &defs, const std::vector<TopicId> &course,
                                          const std::vector<TopicId> &masteryFloor);
+
+/**
+ * The warning for a course of two or more topics that are all core or all supplemental, naming
+ * the course; empty when it holds both kinds or fewer than two topics (GRAPH.41). Format 2 only.
+ */
+std::string coreBalanceWarning(const std::vector<TopicDef> &defs, const std::vector<TopicId> &course,
+                               const std::string &courseId);
 
 /** Validates the definitions and compiles them. Throws `GraphError` if they are invalid. */
 Graph buildGraph(const std::vector<TopicDef> &defs);

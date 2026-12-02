@@ -308,7 +308,8 @@ TEST_CASE("course: loadPack maps onto the graph")
 
 TEST_CASE("course format 2: a clean package builds and loads")
 {
-    const auto files = two("[a, b]", "[]", {{"a", t2("[]")}, {"b", t2("[a]")}});
+    // B supplemental, so the course holds both kinds (GRAPH.41).
+    const auto files = two("[a, b]", "[]", {{"a", t2("[]")}, {"b", t2("[a]", "", "core: false\n")}});
     CHECK(texts(files).empty());
     const json pack = buildPack(files);
     CHECK(pack["format"] == 2);
@@ -356,7 +357,7 @@ TEST_CASE("course format 2: key prerequisites are required after a prerequisite 
 TEST_CASE("course format 2: a key prerequisite lies behind its topic (GRAPH.17)")
 {
     // GRAPH.17: A→B→C with a KP of C keyed to A is accepted; keyed to an unrelated Z, rejected.
-    std::map<std::string, std::string> topics = {{"a", t2("[]")}, {"b", t2("[a]")}, {"c", t2("[b]", "[a]")}, {"z", t2("[]")}};
+    std::map<std::string, std::string> topics = {{"a", t2("[]")}, {"b", t2("[a]")}, {"c", t2("[b]", "[a]")}, {"z", t2("[]", "", "core: false\n")}};
     CHECK(texts(two("[a, b, c, z]", "[]", topics)).empty());
     topics["c"] = t2("[b]", "[z]");
     CHECK(has(errors(two("[a, b, c, z]", "[]", topics)), "names \"z\" as a key prerequisite, but it is not a prerequisite"));
@@ -365,7 +366,8 @@ TEST_CASE("course format 2: a key prerequisite lies behind its topic (GRAPH.17)"
 TEST_CASE("course format 2: explicit weights (GRAPH.22, GRAPH.23, GRAPH.26)")
 {
     const auto with = [](const std::string &prerequisites, const std::string &extra = "") {
-        return two("[a, b, c]", "[]", {{"a", t2("[]")}, {"b", t2("[]")}, {"c", t2(prerequisites, "[a]", extra)}});
+        // C supplemental, so the course holds both kinds (GRAPH.41).
+        return two("[a, b, c]", "[]", {{"a", t2("[]")}, {"b", t2("[]")}, {"c", t2(prerequisites, "[a]", "core: false\n" + extra)}});
     };
     // GRAPH.22: 1, 0.4 and 0 are weights; 1.2 and -0.1 are not, on prerequisites or encompassings.
     CHECK(texts(with("[{topic: a, weight: 1}]")).empty());
@@ -412,7 +414,7 @@ TEST_CASE("course format 2: holes (GRAPH.31) and every violation listed (GRAPH.3
     // GRAPH.31: A→M→B with course {A, B} has a hole at M; {A, M, B} has none.
     const std::map<std::string, std::string> chain = {{"a", t2("[]")}, {"m", t2("[a]")}, {"b", t2("[m]")}};
     CHECK(has(errors(two("[a, b]", "[]", chain)), "error: topics/m.yaml: the course has a hole here"));
-    CHECK(texts(two("[a, m, b]", "[]", chain)).empty());
+    CHECK(errors(two("[a, m, b]", "[]", chain)).empty());
     // GRAPH.30: a cycle and a hole are both listed.
     auto both = chain;
     both["c"] = t2("[d]");
@@ -489,4 +491,83 @@ TEST_CASE("course format 2: core topics are closed under ancestors (GRAPH.35)")
     // An unmarked topic is core; a supplemental topic after a core one is fine.
     CHECK(buildPack(two("[a, b]", "[]", {{"a", t2("[]")}, {"b", t2("[a]")}}))["topics"][0]["core"] == true);
     CHECK(texts(two("[a, b]", "[]", {{"a", t2("[]")}, {"b", t2("[a]", "", "core: false\n")}})).empty());
+}
+
+TEST_CASE("course format 2: core marks hold over the whole graph (GRAPH.35, GRAPH.30)")
+{
+    const std::string sup = "core: false\n";
+    /** The pack's topic object for `id`. */
+    const auto at = [](json &pack, const std::string &id) -> json & {
+        for (json &t : pack["topics"])
+            if (t["id"] == id)
+                return t;
+        throw std::out_of_range(id);
+    };
+
+    // GRAPH.35: course {B} with foundation F→B, B core and F supplemental: rejected (GRAPH.30).
+    const auto foundation = two("[b]", "[]", {{"f", t2("[]", "", sup)}, {"b", t2("[f]")}});
+    CHECK(has(errors(foundation), "error: topics/f.yaml: supplemental, but the core topic \"b\" rests on it"));
+    // GRAPH.35: with F unmarked it is accepted and F is core.
+    json pack = buildPack(two("[b]", "[]", {{"f", t2("[]")}, {"b", t2("[f]")}}));
+    CHECK(at(pack, "f")["core"] == true);
+    CHECK(loadPack(pack).warnings.empty());
+    // GRAPH.30: a pack whose foundation is supplemental under a core topic does not load.
+    at(pack, "f")["core"] = false;
+    CHECK_THROWS_AS(loadPack(pack), CourseError);
+
+    // GRAPH.35: a floor topic too. Course {C}, E→F→C, floor {E}: E supplemental is rejected.
+    CHECK(has(errors(two("[c]", "[e]", {{"e", t2("[]", "", sup)}, {"f", t2("[e]")}, {"c", t2("[f]")}})),
+              "error: topics/e.yaml: supplemental, but the core topic"));
+    // Even when the core topic resting on it is not the course's: F core over E, C supplemental.
+    CHECK(has(errors(two("[c]", "[e]", {{"e", t2("[]", "", sup)}, {"f", t2("[e]")}, {"c", t2("[f]", "", sup)}})),
+              "error: topics/e.yaml: supplemental, but the core topic \"f\" rests on it"));
+    // A supplemental topic that no core topic rests on is fine wherever it lies.
+    CHECK(errors(two("[c]", "[e]", {{"e", t2("[]", "", sup)}, {"f", t2("[e]", "", sup)}, {"c", t2("[f]", "", sup)}})).empty());
+
+    // Format 1: over the whole graph too, as a warning, and the pack loads with it as a load
+    // warning. Topics [e, a, b] with floor [e]: E is on the floor and A rests on it.
+    std::string course = COURSE;
+    course.replace(course.find("topics: [a, b]"), 14, "topics: [e, a, b]\nmasteryFloor: [e]");
+    const PackageFiles old = {{"course.yaml", course},
+                              {"topics/e.yaml", sup + topic("[]", ITEMS)},
+                              {"topics/a.yaml", topic("[e]", ITEMS)},
+                              {"topics/b.yaml", topic("[a]", ITEMS)}};
+    CHECK(has(texts(old), "warning: topics/e.yaml: supplemental, but the core topic \"a\" rests on it"));
+    CHECK(errors(old).empty());
+    const LoadedCourse loaded = loadPack(buildPack(old));
+    REQUIRE(loaded.warnings.size() == 1);
+    CHECK(loaded.warnings[0].message.find("supplemental, but the core topic \"a\" rests on it") != std::string::npos);
+}
+
+TEST_CASE("course format 2: a course holds core and supplemental topics (GRAPH.41)")
+{
+    const std::string sup = "core: false\n";
+    const std::string warning = "warning: course.yaml: the course \"t.two\"";
+    // Three topics, all core: accepted, with a warning naming the course, at check and at load.
+    const auto allCore = two("[a, b, c]", "[]", {{"a", t2("[]")}, {"b", t2("[a]")}, {"c", t2("[b]")}});
+    CHECK(errors(allCore).empty());
+    CHECK(has(texts(allCore), warning + " has only core topics"));
+    const LoadedCourse loaded = loadPack(buildPack(allCore));
+    REQUIRE(loaded.warnings.size() == 1);
+    CHECK(!loaded.warnings[0].error);
+    CHECK(loaded.warnings[0].file == "course.yaml");
+    CHECK(loaded.warnings[0].message.find("\"t.two\"") != std::string::npos);
+    // All supplemental: the same.
+    const auto allSup = two("[a, b, c]", "[]", {{"a", t2("[]", "", sup)}, {"b", t2("[a]", "", sup)}, {"c", t2("[b]", "", sup)}});
+    CHECK(errors(allSup).empty());
+    CHECK(has(texts(allSup), warning + " has only supplemental topics"));
+    CHECK(loadPack(buildPack(allSup)).warnings.size() == 1);
+    // One supplemental topic: no warning.
+    const auto mixed = two("[a, b, c]", "[]", {{"a", t2("[]")}, {"b", t2("[a]")}, {"c", t2("[b]", "", sup)}});
+    CHECK(texts(mixed).empty());
+    CHECK(loadPack(buildPack(mixed)).warnings.empty());
+    // A course of one topic: no warning, core or not.
+    CHECK(texts(two("[a]", "[]", {{"a", t2("[]")}})).empty());
+    CHECK(texts(two("[a]", "[]", {{"a", t2("[]", "", sup)}})).empty());
+    // Only the course's own topics count: a supplemental topic outside it does not balance it.
+    const auto outside = two("[b, c]", "[]", {{"a", t2("[]", "", sup)}, {"b", t2("[]")}, {"c", t2("[b]")}});
+    CHECK(has(texts(outside), warning + " has only core topics"));
+    // Format 1: no warning.
+    CHECK(texts(small()).empty());
+    CHECK(loadPack(buildPack(small())).warnings.empty());
 }

@@ -75,7 +75,7 @@ practice on their linked topics (CONT.45).
 | `module` | string | yes for a topic of the course | Its module: the course's topics are partitioned into modules (GRAPH.32). A module name means one module across the whole graph, whichever course a topic is in. A topic outside the course (such as a foundation) may name one; a topic without a module is a module of its own. Format 1: optional, and a topic without one is a module of its own |
 | `level` | number | no, default 0 | Position on the course's difficulty scale |
 | `lessonMinutes` | number | no, default 5 | Expected time for the lesson |
-| `core` | bool | no, default true | False for a supplemental topic. Every topic of the course that a core topic of the course rests on, directly or not, is core too (GRAPH.35) |
+| `core` | bool | no, default true | False for a supplemental topic. The mark is the topic's, the same in every course. Every topic of the graph that a core topic rests on, directly or not, is core too, in the course or outside it: foundations and floor topics included (GRAPH.35). A course of two or more topics holds some of each kind (GRAPH.41) |
 | `intro` | Markdown | no | Shown before the first knowledge point |
 | `encompasses` | list of `{topic, weight}` | no | Explicit weights to topics that are not direct prerequisites: an earlier topic this one rests on indirectly (such as a key prerequisite further back), or a topic it practises without needing it first (GRAPH.24, GRAPH.27). `weight` (0 to 1, format 1: above 0) is the share practised, as for `prerequisites`. A topic is linked at most once across `prerequisites` and `encompasses` (GRAPH.23). The weights must not form a cycle, alone or with the prerequisites, and a topic never encompasses one that rests on it (GRAPH.29) |
 | `interferesWith` | list of topic ids | no | Topics easily confused with this one (one side is enough). They are not taught close together, and once both are learned some reviews and quizzes mix their questions so the learner must tell them apart |
@@ -165,13 +165,17 @@ The graph rules (errors in format 2, warnings in format 1):
   along prerequisite links (GRAPH.31);
 - a topic of the course that is on the mastery floor, being a floor topic or one a floor topic
   rests on (GRAPH.33);
-- a supplemental topic of the course that a core topic of the course rests on (GRAPH.35).
+- a supplemental topic that a core topic rests on, anywhere in the graph: in the course, among
+  its foundations or on its floor (GRAPH.35).
 
 An invalid graph is refused whole, with every problem listed (GRAPH.30). Loading a pack applies
 the same rules: a format-2 pack that breaks one does not load, and a format-1 pack loads with
 them as load warnings.
 
-Warnings: a multistep with fewer than 8 or more than 13 questions (CONT.30), topics of the course unreachable from the masteryFloor, items without a solution
+Warnings: a multistep with fewer than 8 or more than 13 questions (CONT.30), a format-2 course of
+two or more topics that are all core or all supplemental, naming the course (GRAPH.41; a pack of
+it loads with this as a load warning; format 1: no warning), topics of the course unreachable
+from the masteryFloor, items without a solution
 (format 1), `provenance.reviewedBy` empty while `draftedBy: ai`, and the style warning for a
 bank of fewer than 10 items that can be asked (CONT.13).
 
