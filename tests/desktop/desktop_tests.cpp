@@ -50,7 +50,7 @@ private slots:
         QCOMPARE(app.study().courseId(), QString("test.colours"));
         QCOMPARE(kind(app), QString("menu"));
 
-        bool placed = false, shot = false, pictured = false;
+        bool placed = false, shot = false, pictured = false, triedD = false;
         QVariantMap summary;
         for (int step = 0; step < 200 && summary.isEmpty(); ++step) {
             const QVariantMap screen = app.study().screen();
@@ -71,6 +71,16 @@ private slots:
             } else if (k == "question") {
                 const QString answer = ANSWERS.value(item["id"].toString());
                 QVERIFY2(!answer.isEmpty(), qPrintable(item["id"].toString()));
+                if (!triedD && item["kind"] == "choice") { // no answer field to leave
+                    // LES.9, Q41: only the diagnostic has "I don't know"; D on a lesson question
+                    // sends nothing, and the question stays as it was.
+                    triedD = true;
+                    const int records = int(app.study().cards().size());
+                    key(Qt::Key_Escape);
+                    key(Qt::Key_D);
+                    QCOMPARE(app.study().screen(), screen);
+                    QCOMPARE(int(app.study().cards().size()), records);
+                }
                 if (item["kind"] == "choice") {
                     const int i = item["options"].toStringList().indexOf(answer);
                     QVERIFY(i >= 0);
@@ -80,7 +90,6 @@ private slots:
                     type(answer);
                     key(Qt::Key_Return);
                 }
-                key(Qt::Key_1); // sure
             } else if (k == "feedback") {
                 QVERIFY2(screen["correct"].toBool(), "a right answer was marked wrong");
                 QVERIFY(!screen["solution"].toString().isEmpty());
@@ -112,6 +121,7 @@ private slots:
             }
         }
         QVERIFY(placed);
+        QVERIFY(triedD);
         QVERIFY(!summary.isEmpty());
         QVERIFY(summary["passed"].toBool());
         QCOMPARE(summary["task"].toMap()["kind"].toString(), QString("lesson"));
@@ -138,10 +148,8 @@ private slots:
             App app({data.path(), FIXTURE_DIR});
             window = app.window();
             QVERIFY(QTest::qWaitForWindowExposed(window));
-            key(Qt::Key_2); // start from the beginning
-            if (kind(app) == "menu")
-                key(Qt::Key_Return); // the first lesson
-            QVERIFY(kind(app) != "menu");
+            key(Qt::Key_Return); // the placement test: the only way into a course (PLACE.5)
+            QCOMPARE(kind(app), QString("placement-question"));
         }
         App again({data.path(), {}});
         QCOMPARE(again.study().courseId(), QString("test.colours"));

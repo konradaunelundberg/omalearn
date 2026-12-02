@@ -59,8 +59,7 @@ json Runtime::State::menuJson(const Profile &p, Day now) const
         const bool lesson = isLessonOffer(t.offer);
         json j = {{"kind", lesson ? "lesson" : "review"}, {"topic", idOf(t.topic)}, {"topicTitle", titleOf(t.topic)},
                   {"title", titleOf(t.topic)},
-                  {"xp", lesson ? lessonNominalXp(points(t.topic)) : REVIEW_NOMINAL_XP}, // XP.4-6: the nominal XP
-                  {"minutes", lesson ? graph().topics[size_t(t.topic)].lessonMinutes : REVIEW_MENU_MINUTES}};
+                  {"xp", lesson ? lessonNominalXp(points(t.topic)) : REVIEW_NOMINAL_XP}}; // XP.4-6: the nominal XP
         if (t.offer == Offer::RemedialReview || t.offer == Offer::RemedialLesson)
             j["remedial"] = true; // REM.13, REM.17
         tasks.push_back(j);
@@ -86,9 +85,9 @@ json Runtime::State::begin(const json &request, Day now)
         throw misuse("begin takes a task from the menu");
     active.reset();
     const std::string kind = request.value("kind", "");
-    if (kind == "placement" || kind == "start") {
-        // `start` is the version-1 way in without the test; under PLACE.5 it leads to the
-        // first diagnostic too.
+    // PLACE.5: the only way into a course is the first diagnostic; the version-1 `start` is
+    // not on the menu, so it is refused like any task that is not.
+    if (kind == "placement") {
         if (!enrolled)
             emit({{"type", "enrolled"}, {"course", course.course.id}, {"contentVersion", course.pack["contentVersion"]},
                   {"seed", learnerSeed}},

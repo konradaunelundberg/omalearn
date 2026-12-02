@@ -128,26 +128,17 @@ textarea { resize: vertical; min-height: 6rem; }
 .options.locked .option[aria-checked="false"] { opacity: 0.55; }
 .field { display: flex; align-items: center; gap: 0.6rem; }
 .unit { color: var(--muted); }
-.confidence { margin-top: 1.5rem; }
-.confidence .row { margin-top: 0.5rem; }
-.confidence button { flex: 1; justify-content: center; }
-.ratings button { flex: 1; justify-content: center; }
-.rate-again { color: var(--wrong); }
 
-.worked, .solution, .misconception, .opinion, .model {
+.worked, .solution {
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 0.4rem 1.1rem 0.8rem; margin: 1.25rem 0;
 }
-.misconception { border-left: 3px solid var(--wrong); padding-top: 0.6rem; }
 .steps { padding-left: 1.3rem; }
 .steps li { margin: 0.5rem 0; }
 .goal { display: block; font-size: 0.9rem; color: var(--accent); }
 .answer { display: flex; gap: 0.8rem; align-items: baseline; border-top: 1px solid var(--line); padding-top: 0.5rem; }
 .points { padding-left: 1.3rem; }
 .plain { padding-left: 1.2rem; }
-.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-@media (max-width: 560px) { .compare { grid-template-columns: 1fr; } }
 .response { white-space: pre-wrap; margin: 0; }
-.rubric li { margin: 0.25rem 0; }
 
 .verdict { font-size: 1.5rem; font-weight: 650; margin: 0.25rem 0 0.75rem; }
 .verdict.right { color: var(--right); }
@@ -159,6 +150,12 @@ textarea { resize: vertical; min-height: 6rem; }
 .results { list-style: none; padding: 0; }
 .results li { border-left: 3px solid var(--right); padding: 0.2rem 0 0.2rem 1rem; margin: 1rem 0; }
 .results li.wrong { border-color: var(--wrong); }
+.parts { padding-left: 1.3rem; }
+.parts li { border-left: 3px solid var(--line); padding: 0.2rem 0 0.2rem 1rem; margin: 0.8rem 0; }
+.parts li.right { border-color: var(--right); }
+.parts li.wrong { border-color: var(--wrong); }
+.mark { color: var(--muted); }
+.band { font-weight: 650; color: var(--accent); }
 details summary { cursor: pointer; color: var(--muted); }
 
 .md :is(p, ul, ol):first-child { margin-top: 0; }

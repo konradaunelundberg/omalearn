@@ -6,6 +6,9 @@ let loading = null;
 /** Now, in days since the Unix epoch, as the desktop and CLI count it. */
 export const today = () => Date.now() / 86400000;
 
+/** The learner's local time minus UTC, in days: where their local days begin (XP.22). */
+export const localOffset = () => -new Date().getTimezoneOffset() / 1440;
+
 function unwrap(text) {
   const r = JSON.parse(text);
   if ('error' in r) {
@@ -34,15 +37,14 @@ export function loadCore() {
         }
       }
       /** record: JSON Lines text or a list of lines. Returns status. */
-      replay(record, now = today()) {
-        return unwrap(this.rt.replay(Array.isArray(record) ? record.join('\n') : record, now));
+      replay(record, now = today(), utcOffset = localOffset()) {
+        return unwrap(this.rt.replay(Array.isArray(record) ? record.join('\n') : record, now, utcOffset));
       }
-      status(now = today()) { return unwrap(this.rt.status(now)); }
+      status(now = today(), utcOffset = localOffset()) { return unwrap(this.rt.status(now, utcOffset)); }
       menu(now = today()) { return unwrap(this.rt.menu(now)); }
       begin(task, now = today()) { return unwrap(this.rt.begin(str(task), now)); }
       answer(input, now = today()) { return unwrap(this.rt.answer(str(input), now)); }
       proceed(now = today()) { return unwrap(this.rt.proceed(now)); }
-      secondOpinion(o, now = today()) { return unwrap(this.rt.secondOpinion(str(o), now)); }
       screen(now = today()) { return unwrap(this.rt.screen(now)); }
       active() { return unwrap(this.rt.active()); }
       resume(active, now = today()) { return unwrap(this.rt.resume(str(active), now)); }

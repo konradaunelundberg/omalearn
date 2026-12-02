@@ -54,10 +54,10 @@ Column {
             readonly property bool isLive: index === cards.count - 1
             source: {
                 switch (modelData.kind) {
-                case "selfrate": return "SelfrateCard.qml"
                 case "feedback": return "FeedbackCard.qml"
                 case "lesson-intro":
-                case "example": return "ExampleCard.qml"
+                case "example":
+                case "reference": return "ExampleCard.qml"
                 case "summary":
                 case "placed": return "SummaryCard.qml"
                 }
@@ -81,9 +81,9 @@ Column {
         triggeredOnStart: true
         onTriggered: {
             page.secondsLeft = (page.task.deadline - Date.now() / 86400000) * 86400
-            // Once, when the time runs out: the core then ends the quiz.
-            if (page.secondsLeft <= 0 && page.secondsLeft > -1.5)
-                study.refresh()
+            // When the time has run out, an answer ends the quiz (QUIZ.23), and this timer stops.
+            if (page.secondsLeft <= 0)
+                study.answer({ answer: "" })
         }
     }
 }

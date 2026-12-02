@@ -18,7 +18,7 @@ laid out the same way every time, and the app finds what it needs where it expec
                   +------------------+-----------+-----------+
                   | desktop (Qt 6)   | web (WASM + plain JS) | cli
                   +------------------+-----------------------+
-  optional, when `claude` is installed: drafting courses from material, a second opinion on free answers
+  optional, when `claude` is installed: drafting courses from material
 ```
 
 ## Repository layout
@@ -32,7 +32,7 @@ laid out the same way every time, and the app finds what it needs where it expec
 | `core/src/runtime/` | `Runtime`: the session state machine (`state.h`; `runtime.cpp`, `placement.cpp`, `tasks.cpp`, `screens.cpp`), the record and its replay (`record.cpp`), answer checking (`check.cpp`) | |
 | `apps/cli/` | `omalearn` command-line tool: `course check/build/graph/preview`, `status`, `study` (text mode) | core |
 | `apps/desktop/` | Qt 6 Quick app; the Omarchy-style window. `qml/` the pages, `i18n/` the Norwegian interface | core, Qt 6 |
-| `apps/desktop/claude/` | Drafting a course from your material and a second opinion on free answers, through the Claude Code CLI. Appears when `claude` is on the PATH; nothing to configure | Qt 6 |
+| `apps/desktop/claude/` | Drafting a course from your material, through the Claude Code CLI. Appears when `claude` is on the PATH; nothing to configure | Qt 6 |
 | `apps/web/` | The core compiled to WebAssembly (`src/`) plus a web UI in plain HTML, CSS and JavaScript modules (`public/`, with its `i18n/`): no npm, no bundler, no TypeScript, no build step for the UI | core, Emscripten |
 | `bin/` | `setup`, `dev`, `ci`, `build`, `install` | |
 | `pkgbuild/` | The Arch package, its launcher entry and icon | |
@@ -96,13 +96,12 @@ class Runtime {
 public:
   // pack: a built course pack; learner: the few things only the learner knows (seed, placement level)
   Runtime(const json &pack, const json &learner = {});
-  json replay(std::span<const std::string> recordLines, Day now);  // rebuild state; returns status
-  json status(Day now) const;                // progress, due reviews, XP, mastery per topic
+  json replay(std::span<const std::string> recordLines, Day now, Day utcOffset = 0);  // rebuild state; returns status
+  json status(Day now, Day utcOffset = 0) const;  // progress, due reviews, XP, goal, pace, topic states
   json menu(Day now) const;                  // ranked next tasks
   json begin(const json &task, Day now);     // start a lesson/review/quiz/placement; returns a screen
   json answer(const json &inputs, Day now);  // check, update, return the next screen
   json proceed(Day now);                     // continue past an explanation
-  json secondOpinion(const json &opinion, Day now);  // ignored now (CONT.38); goes with the old UI
   json screen(Day now) const;                // the current screen again
   json active() const;                       // the open task, to save (active.json)
   json resume(const json &active, Day now);  // reopen a saved task

@@ -1,25 +1,27 @@
 // One learner studying one course: the runtime plus the record it writes. No DOM here, so
 // the tests drive it in Node exactly as the page does.
-import { today } from './core.js';
+import { today, localOffset } from './core.js';
 
 export class Session {
   /**
    * core: from loadCore(). store: {learner, record(), active(), append(lines), replace(lines),
-   * setActive(a)} (store.js, or a plain object in the tests). clock: now in days.
+   * setActive(a)} (store.js, or a plain object in the tests). clock: now in days. offset: the
+   * learner's local time minus UTC in days, for status and replay (XP.22).
    */
-  static async open(core, pack, store, clock = today) {
-    const s = new Session(core, pack, store, clock);
-    s.status = s.rt.replay(store.record(), clock());
+  static async open(core, pack, store, clock = today, offset = localOffset) {
+    const s = new Session(core, pack, store, clock, offset);
+    s.status = s.rt.replay(store.record(), clock(), offset());
     const active = await store.active();
     s.screen = active ? s.rt.resume(active, clock()) : s.rt.screen(clock());
     return s;
   }
 
-  constructor(core, pack, store, clock) {
+  constructor(core, pack, store, clock, offset = localOffset) {
     this.core = core;
     this.pack = pack;
     this.store = store;
     this.clock = clock;
+    this.offset = offset;
     this.rt = new core.Runtime(pack, store.learner);
   }
 
@@ -30,7 +32,7 @@ export class Session {
     const lines = this.rt.takeEvents();
     if (lines.length) await this.store.append(lines);
     await this.store.setActive(this.rt.active());
-    this.status = this.rt.status(now);
+    this.status = this.rt.status(now, this.offset());
     this.screen = screen;
     return screen;
   }
@@ -41,7 +43,7 @@ export class Session {
 
   graph() { return this.rt.graph(); }
   refresh() {
-    this.status = this.rt.status(this.clock());
+    this.status = this.rt.status(this.clock(), this.offset());
     if (this.screen?.kind === 'menu') this.screen = this.rt.screen(this.clock());
     return this.screen;
   }
@@ -54,7 +56,7 @@ export class Session {
     const lines = text.split(/\r?\n/).filter((l) => l.trim());
     const trial = new this.core.Runtime(this.pack, this.store.learner);
     try {
-      trial.replay(lines, this.clock());
+      trial.replay(lines, this.clock(), this.offset());
     } finally {
       trial.close();
     }
@@ -62,7 +64,7 @@ export class Session {
     await this.store.setActive(null);
     this.rt.close();
     this.rt = new this.core.Runtime(this.pack, this.store.learner);
-    this.status = this.rt.replay(lines, this.clock());
+    this.status = this.rt.replay(lines, this.clock(), this.offset());
     this.screen = this.rt.screen(this.clock());
     return this.screen;
   }

@@ -132,8 +132,8 @@ Version 1 was written by the old engine. Its events, as read now:
 - `placed`: the placement test ended.
 - `answered`: `task`, `topic`, `item`, `correct` (as it counted), `seconds`, `response`, and in
   some records `confidence`, `misconception`, `selfRating`, `rating`, `secondOpinion`, `kept`,
-  `predicted`, none of which the reducer reads (only the old `status()` report of calibration
-  and prediction reads `confidence` and `predicted`, until screens version 2).
+  `predicted`, none of which is read (LES.7; screens version 2 dropped the old `status()`
+  report of calibration and prediction).
 - `finished`: `xp` and `outcome`: lesson `{kind: "lesson", topic, passed, grade?, stuckAt?}`
   (`stuckAt`: the index, from 0, of the knowledge point a failed lesson stopped at); review
   `{kind: "review", topic, passed, ...}`, one per topic of a mixed review; quiz

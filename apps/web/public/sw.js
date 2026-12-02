@@ -1,6 +1,6 @@
 // Offline: the app's own files are cached on install and served from the network when it is
 // there, from the cache when it is not. Courses and the record live in IndexedDB, not here.
-const CACHE = 'omalearn-2';
+const CACHE = 'omalearn-3';
 const FILES = [
   './', 'index.html', 'style.css', 'manifest.webmanifest', 'icon.svg', 'omalearn.js', 'omalearn.wasm',
   'js/main.js', 'js/core.js', 'js/session.js', 'js/store.js', 'js/screens.js', 'js/item.js', 'js/graph.js',

@@ -13,6 +13,3 @@ id starts with `draft.`. Read it, fix what is wrong, and study with care: an AI 
 confidently mistaken. The draft is a normal package in `drafts/` in the data folder, so you
 can edit it like any course ([Writing a course](03-writing-a-course.md)).
 
-The same feature gives a second opinion on answers you rated yourself. You always rate first;
-only a big disagreement replaces your rating, and K keeps yours. Your answer is sent to Claude
-for this, with the question and its model answer.

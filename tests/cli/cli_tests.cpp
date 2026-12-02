@@ -154,19 +154,17 @@ TEST_CASE("cli: study and status")
     CHECK(human.out.find(" of 40 today.") != std::string::npos);
     CHECK(human.out.find("0% of the course") != std::string::npos);
 
-    // Calibration scores the engine's logged predictions on review and quiz answers.
-    CHECK(run("calibration" + opts).out.find("No review or quiz answers yet") != std::string::npos);
+    // LES.7 (Q38): version-1 confidences and predictions load and are never reported; there is
+    // no calibration command.
     {
         std::ofstream add(folder / "record.jsonl", std::ios::app);
-        add << R"({"type":"answered","at":20000,"task":"review","topic":"primaries","item":"x","correct":true,"predicted":0.9})" "\n";
-        add << R"({"type":"answered","at":20000,"task":"review","topic":"primaries","item":"x","correct":false,"predicted":0.7})" "\n";
+        add << R"({"type":"answered","at":20000,"task":"review","topic":"primaries","item":"x","correct":true,"predicted":0.9,"confidence":"sure"})" "\n";
     }
-    const Run calibration = run("calibration" + opts);
-    CHECK(calibration.status == 0);
-    CHECK(calibration.out.find("2 review and quiz answers") != std::string::npos);
-    const json report = json::parse(run("calibration --json" + opts).out);
-    CHECK(report["answers"] == 2);
-    CHECK(report["bins"].size() == 2);
+    const json after = json::parse(run("status --json" + opts).out);
+    CHECK(!after.contains("calibration"));
+    CHECK(!after.contains("prediction"));
+    CHECK(run("status" + opts).out.find("When sure") == std::string::npos);
+    CHECK(run("calibration" + opts).status != 0);
 
     // A data folder in the old layout (one course, its record at the top) is moved on first use.
     const fs::path old = WORK / "old";

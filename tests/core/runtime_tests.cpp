@@ -178,8 +178,10 @@ TEST_CASE("runtime: before enrolling only the placement test is offered (PLACE.5
     CHECK_THROWS(l.begin({{"kind", "lesson"}, {"topic", "primaries"}}));
     CHECK(l.record.empty());
 
-    // The version-1 way in, `start`, leads to the first diagnostic too (PLACE.5).
-    l.begin({{"kind", "start"}});
+    // PLACE.5: the version-1 way in without the test, `start`, is not on the menu: refused.
+    CHECK_THROWS(l.begin({{"kind", "start"}}));
+    CHECK(l.record.empty());
+    l.begin({{"kind", "placement"}});
     CHECK(l.screen["kind"] == "placement-question");
     REQUIRE(l.record.size() == 4);
     CHECK(l.record[0] == R"({"record":"omalearn","version":2})");
@@ -313,7 +315,7 @@ TEST_CASE("runtime: a lesson with a miss (LES.2, LES.7, LES.12, XP.5, XP.10, XP.
     const int placementXp = l.rt.status(l.now)["xp"]["total"];
     const json lesson = l.task("lesson", "primaries");
     REQUIRE(!lesson.is_null());
-    CHECK(lesson["minutes"].get<double>() > 0);
+    CHECK(!lesson.contains("minutes")); // the effort shown is XP (XP.4), not an estimate in minutes
     CHECK(lesson["xp"] == 4); // XP.4, XP.5: the menu shows the nominal XP, 4 per KP
     CHECK(lesson["topicTitle"] == "Primary colours");
 
@@ -377,7 +379,9 @@ TEST_CASE("runtime: a lesson with a miss (LES.2, LES.7, LES.12, XP.5, XP.10, XP.
     CHECK(status["xp"]["total"] == placementXp + 4); // XP.22
     CHECK(status["topics"][0]["state"] == "learned");
     CHECK(status["topics"][1]["state"] == "not-started");
-    CHECK(status["calibration"]["sure"]["answers"] == 0);
+    // LES.7: only right or wrong counts; the status reports no confidence or prediction.
+    CHECK(!status.contains("calibration"));
+    CHECK(!status.contains("prediction"));
     CHECK(l.task("lesson", "secondaries") == nullptr); // SEL.7: not on the day its prerequisite was learned
 }
 
@@ -483,13 +487,13 @@ TEST_CASE("runtime: a lesson on a point with self-rated items asks only the serv
     l.answer({{"rating", "good"}});
     CHECK(l.screen.contains("issue"));
     CHECK(events(l, "answered").size() == before);
-    // The answer counts as given, and an outside opinion changes nothing.
+    // The answer counts as given; there is no rating to keep.
     l.answer(l.input(false));
     REQUIRE(l.screen["kind"] == "feedback");
     CHECK(events(l, "answered").size() == before + 1);
     const json feedback = l.screen;
     CHECK(!feedback.contains("selfRating"));
-    CHECK(l.keep(l.rt.secondOpinion({{"item", "m3"}, {"rating", "easy"}}, l.now)) == feedback);
+    CHECK(l.rt.screen(l.now) == feedback);
     CHECK_THROWS(l.rt.answer({{"keep", true}}, l.now));
     l.finish();
     for (const json &e : events(l, "asked"))
@@ -550,7 +554,7 @@ TEST_CASE("runtime: a review days later (REV.9, REV.13, REV.16, XP.6, REP.10)")
         review = l.task("review", "primaries");
     }
     REQUIRE(!review.is_null());
-    CHECK(review["minutes"] == 3.5);
+    CHECK(!review.contains("minutes"));
     CHECK(review["xp"] == 4); // XP.6
     const double dueBefore = l.topicStatus("primaries")["dueAt"];
     CHECK(dueBefore <= l.now); // REP.10: offered once due
@@ -976,6 +980,9 @@ TEST_CASE("runtime: a version-1 record from the fixture course keeps replaying (
     // XP.22: the record's awards (61), and XP.8 for the questions its diagnostic took, at most its 6.
     CHECK(status["xp"]["total"].get<int>() > 61);
     CHECK(status["xp"]["total"].get<int>() <= 67);
+    // LES.7 (Q38): its confidences and predictions load and are never read or reported.
+    CHECK(!status.contains("calibration"));
+    CHECK(!status.contains("prediction"));
 
     // Going on, the runtime writes version 2 under a second header.
     const json menu = rt.menu(130);

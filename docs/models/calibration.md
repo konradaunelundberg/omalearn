@@ -45,9 +45,9 @@ it), but scoring every review and quiz answer keeps the report useful with a sma
 
 ## Interface
 
-`Calibration::add(predicted, correct)`, `Calibration::report()`. The runtime keeps one per
-learner and gives the report as `prediction` in `status()` (spec/screens.md); the CLI prints it
-with `omalearn calibration [--json]`.
+`Calibration::add(predicted, correct)`, `Calibration::report()`. Nothing uses it since screens
+version 2 (I5.18): `status()` has no `prediction` and the CLI no `calibration` command (Q38). The
+model goes in I5.19.
 
 ## Tests
 

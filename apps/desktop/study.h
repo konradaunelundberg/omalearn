@@ -17,8 +17,6 @@
 
 #include <memory>
 
-class Opinion;
-
 class Study : public QObject
 {
     Q_OBJECT
@@ -31,8 +29,6 @@ class Study : public QObject
     Q_PROPERTY(QUrl mediaBase READ mediaBase NOTIFY changed)
     Q_PROPERTY(QVariantList courses READ courses NOTIFY coursesChanged)
     Q_PROPERTY(QString error READ error NOTIFY errorChanged)
-    Q_PROPERTY(QString opinion READ opinion NOTIFY changed)
-    Q_PROPERTY(bool claude READ claude CONSTANT)
 
 public:
     explicit Study(const QString &dataDir, QObject *parent = nullptr);
@@ -52,9 +48,6 @@ public:
     /** The packs in <data>/courses: [{id, title, topics, current}]. */
     QVariantList courses() const { return m_courses; }
     QString error() const { return m_error; }
-    /** The second opinion on the open self-rated answer: "", "asking" or "failed". */
-    QString opinion() const { return m_opinion; }
-    bool claude() const;
     QString dataDir() const { return m_data; }
 
     Q_INVOKABLE void refreshCourses();
@@ -65,10 +58,6 @@ public:
     Q_INVOKABLE void begin(int index);
     Q_INVOKABLE void answer(const QVariantMap &input);
     Q_INVOKABLE void proceed();
-    /** Keeps the learner's own rating over a second opinion. */
-    Q_INVOKABLE void keep();
-    /** Asks the core for the current screen again (a quiz's time running out). */
-    Q_INVOKABLE void refresh();
     Q_INVOKABLE QString markdown(const QString &text) const;
     Q_INVOKABLE void clearError();
 
@@ -82,7 +71,6 @@ private:
     void show(const nlohmann::json &screen);
     void save();
     bool fail(const QString &message);
-    void secondOpinion(const QString &item, int rating, const QString &reason);
     QString studyDir() const;
 
     QString m_data;
@@ -90,6 +78,5 @@ private:
     std::unique_ptr<omalearn::Runtime> m_runtime;
     QVariantMap m_screen, m_status, m_graph;
     QVariantList m_cards, m_courses;
-    QString m_error, m_opinion;
-    Opinion *m_opinionCall;
+    QString m_error;
 };

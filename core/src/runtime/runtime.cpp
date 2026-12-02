@@ -86,8 +86,6 @@ json Runtime::menu(Day now) const { return m->menu(now); }
 json Runtime::begin(const json &task, Day now) { return m->begin(task, now); }
 json Runtime::answer(const json &input, Day now) { return m->answer(input, now); }
 json Runtime::proceed(Day now) { return m->proceed(now); }
-// CONT.38: no self-rated answer is ever open, so there is nothing for an opinion to change.
-json Runtime::secondOpinion(const json &, Day now) { return m->screen(now); }
 json Runtime::screen(Day now) const { return m->screen(now); }
 
 json Runtime::active() const

@@ -20,8 +20,7 @@ bin/install            # Arch: installs the package, so OmaLearn shows up in the
 `omalearn [--data DIR] [--course PACK]` opens the window. Your courses and your record live in
 the platform's app data folder unless you give `--data`. The Courses page adds a course from a
 package folder or a pack. When [Claude Code](https://claude.com/claude-code) is installed, it
-can also draft a course from your notes or a goal, and give a second opinion on answers you
-rated yourself.
+can also draft a course from your notes or a goal.
 
 ## Keys
 
@@ -29,15 +28,15 @@ rated yourself.
 |---|---|
 | Enter | Answer, or go on |
 | Space | Go on |
-| 1–9 | Pick an option, a task or a rating |
-| D | Don't know |
+| 1–9 | Pick an option or a task |
+| D | I don't know (placement test) |
 | E | Example |
-| K | Keep my own rating over the second opinion |
+| O | Open the lesson (reviews) |
 | L | Tasks |
 | M | Overview |
 | C | Courses |
 | Esc | Leave the answer field, or go back |
-| Ctrl+Enter | Send a long answer |
+| Ctrl+Enter | Draft the course |
 | ↑↓ | Scroll |
 | ←→ | Scroll the graph |
 | ?/F1 | Show or hide the shortcuts |

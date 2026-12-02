@@ -1,0 +1,296 @@
+// The page's screens (screens version 2), rendered from real runtime screens into a small fake
+// DOM: what each screen offers, how a stepped item unfolds, and what the summary and menu say.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { loadCore, web } from './node.mjs';
+import { Session } from '../public/js/session.js';
+import { setTable } from '../public/js/i18n.js';
+
+// --- A fake DOM, just enough for dom.js, text.js and screens.js ----------------------------
+
+class El {
+  constructor(tag) {
+    this.tagName = tag.toUpperCase();
+    this.children = [];
+    this.attrs = {};
+    this.listeners = {};
+    this.className = '';
+    this.html = null;
+    this.value = '';
+    this.disabled = false;
+    this.dataset = {};
+  }
+  append(...c) { this.html = null; this.children.push(...c); }
+  setAttribute(k, v) { this.attrs[k] = String(v); }
+  getAttribute(k) { return this.attrs[k] ?? null; }
+  removeAttribute(k) { delete this.attrs[k]; }
+  addEventListener(type, fn) { (this.listeners[type] ??= []).push(fn); }
+  click() { for (const fn of this.listeners.click || []) fn({ preventDefault() {}, stopPropagation() {} }); }
+  focus() {}
+  querySelectorAll() { return []; }
+  get classList() {
+    const list = () => this.className.split(/\s+/).filter(Boolean);
+    const set = (l) => { this.className = l.join(' '); };
+    return {
+      add: (c) => set([...new Set([...list(), c])]),
+      remove: (c) => set(list().filter((x) => x !== c)),
+      toggle: (c, on) => ((on ?? !list().includes(c)) ? set([...new Set([...list(), c])]) : set(list().filter((x) => x !== c))),
+      contains: (c) => list().includes(c),
+    };
+  }
+  set innerHTML(v) { this.children = []; this.html = v; }
+  set textContent(v) { this.children = [String(v)]; this.html = null; }
+  get textContent() {
+    if (this.html != null) return this.html.replace(/<[^>]*>/g, '').replace(/&#(\d+);/g, (_, n) => String.fromCharCode(n)).replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+    return this.children.map((c) => (c instanceof El ? c.textContent : String(c))).join('');
+  }
+}
+
+globalThis.document = { createElement: (tag) => new El(tag), documentElement: { lang: 'en' }, querySelectorAll: () => [], head: new El('head') };
+
+/** Every element under `el`, itself first. */
+const all = (el) => [el, ...el.children.filter((c) => c instanceof El).flatMap(all)];
+const buttons = (view) => all(view.node).filter((e) => e.tagName === 'BUTTON');
+const button = (view, text) => buttons(view).find((b) => b.textContent.startsWith(text));
+const withClass = (view, cls) => all(view.node).filter((e) => e.classList.contains(cls));
+
+// --- A course with stepped and expression items -------------------------------------------
+
+const core = await loadCore();
+const { render } = await import('../public/js/screens.js');
+setTable('en', JSON.parse(readFileSync(join(web, 'public', 'i18n', 'en.json'), 'utf8')));
+
+const pack = core.buildPack({
+  'course.yaml': `id: test.steps
+version: 1.0.0
+title: Steps (test course)
+language: en
+authors: [OmaLearn tests]
+licence: CC0-1.0
+topics: [steps]
+masteryFloor: []
+`,
+  'topics/steps.yaml': `title: Steps
+prerequisites: []
+intro: Some questions come in parts.
+knowledgePoints:
+  - id: parts
+    title: Answer in parts
+    explanation: One part at a time.
+    items:
+      - id: st1
+        kind: stepped
+        prompt: A box holds 3 red and 4 blue balls.
+        parts:
+          - {kind: choice, prompt: Which colour is there more of?, options: [Blue, Red], correct: 0}
+          - {kind: number, prompt: How many balls in all?, value: 7}
+        solution: Blue; 7.
+      - id: st2
+        kind: stepped
+        prompt: A bag holds 2 green and 5 yellow pears.
+        parts:
+          - {kind: choice, prompt: Which colour is there more of?, options: [Yellow, Green], correct: 0}
+          - {kind: number, prompt: How many pears in all?, value: 7}
+        solution: Yellow; 7.
+      - {id: ex1, kind: expression, prompt: Write twice x plus one., value: 2x+1, solution: 2x+1.}
+      - {id: ex2, kind: expression, prompt: Write x times x plus x., value: x^2+x, solution: x^2+x.}
+provenance: {draftedBy: human, sources: [], reviewedBy: [tests]}
+`,
+});
+
+const items = new Map(pack.topics.flatMap((t) => t.knowledgePoints.flatMap((kp) => kp.items)).map((i) => [i.id, i]));
+
+/** The right answer to the question (or part) on screen. */
+function right(shown) {
+  const item = items.get(shown.id);
+  const one = (i, s) => {
+    if (i.kind === 'choice') return s.options.indexOf(i.options[i.correct[0] ?? i.correct]);
+    if (i.kind === 'number') return String(i.value);
+    return i.value ?? i.accept[0];
+  };
+  return item.kind === 'stepped' ? one(item.parts[shown.part], shown.parts[shown.part]) : one(item, shown);
+}
+
+function memoryStore(seed) {
+  let record = [];
+  let active = null;
+  return {
+    learner: { seed },
+    record: () => record,
+    active: async () => active,
+    append: async (lines) => { record = record.concat(lines); },
+    replace: async (lines) => { record = lines; },
+    setActive: async (a) => { active = a; },
+  };
+}
+
+/** A session whose clock the test moves, and an app object as main.js gives the renderers. */
+async function session(seed) {
+  const box = { t: 100 };
+  const s = await Session.open(core, pack, memoryStore(seed), () => box.t, () => 0);
+  const sent = [];
+  const app = {
+    now: () => box.t,
+    status: s.status,
+    answer: (input) => { sent.push(input); }, // the test sends it on, when it wants
+    proceed: () => s.proceed(),
+    begin: (task) => s.begin(task),
+    topicTitle: (id) => id,
+  };
+  return { s, app, sent, box, view: () => { app.status = s.status; return render(s.screen, app); } };
+}
+
+const task = (s, kind) => s.rt.menu(s.clock()).find((t) => t.kind === kind);
+
+test('the diagnostic has "I don\'t know" and Stop; a lesson question has neither', async () => {
+  const { s, app, sent, view } = await session(1);
+  await s.begin(task(s, 'placement'));
+  let v = view();
+  assert.equal(s.screen.kind, 'placement-question');
+  // PLACE.14, PLACE.33: the diagnostic's own answers.
+  assert.ok(button(v, "Don't know") && button(v, 'Stop the test'));
+  assert.equal(v.letter('d'), true);
+  assert.deepEqual(sent.at(-1), { dontKnow: true });
+  while (s.screen.kind === 'placement-question') await s.answer({ dontKnow: true });
+  await s.proceed();
+
+  // LES.9, Q41: no "I don't know" in a lesson question, and D does nothing.
+  await s.begin(task(s, 'lesson'));
+  while (s.screen.kind !== 'question') await s.proceed();
+  v = view();
+  assert.ok(!button(v, "Don't know"));
+  assert.ok(!button(v, 'Open the lesson'), 'only reviews open the lesson (REV.10)');
+  assert.equal(v.letter('d'), false);
+  assert.equal(app.status.enrolled, true);
+  s.close();
+});
+
+test('a stepped item unfolds part by part, unmarked until its feedback', async () => {
+  const { s, sent, view, box } = await session(2);
+  await s.begin(task(s, 'placement'));
+  while (s.screen.kind === 'placement-question') await s.answer({ dontKnow: true });
+  await s.proceed();
+  await s.begin(task(s, 'lesson'));
+  for (let guard = 0; guard < 50 && !(s.screen.kind === 'question' && s.screen.item.kind === 'stepped'); guard++) {
+    if (s.screen.kind === 'question') {
+      box.t += 20 / 86400;
+      await s.answer({ answer: right(s.screen.item) });
+    } else await s.proceed();
+  }
+  assert.equal(s.screen.item.kind, 'stepped');
+  // CONT.27: the whole prompt, then the part to answer, numbered.
+  let v = view();
+  assert.match(v.node.textContent, /A (box|bag) holds/);
+  assert.match(v.node.textContent, /Part 1/);
+  assert.equal(withClass(v, 'parts').length, 0);
+  assert.ok(v.digit(right(s.screen.item) + 1), 'the first part is a choice, picked by its number');
+  v.primary();
+  assert.deepEqual(sent.at(-1), { answer: right(s.screen.item) });
+  await s.answer({ answer: right(s.screen.item) });
+  // The next part: the first is listed with its answer and no mark.
+  assert.equal(s.screen.kind, 'question');
+  assert.equal(s.screen.item.part, 1);
+  v = view();
+  assert.match(v.node.textContent, /Part 2/);
+  const [list] = withClass(v, 'parts');
+  assert.ok(list);
+  assert.equal(list.children.length, 1);
+  assert.equal(list.children[0].className, '');
+  assert.equal(withClass(v, 'mark').length, 0);
+  // Feedback marks each part (CONT.27): here the second is wrong.
+  box.t += 20 / 86400;
+  await s.answer({ answer: '999' });
+  assert.equal(s.screen.kind, 'feedback');
+  v = view();
+  const marked = withClass(v, 'parts')[0].children.map((li) => li.className);
+  assert.deepEqual(marked, ['right', 'wrong']);
+  s.close();
+});
+
+test('quiz and placement questions never show a part right or wrong, even if one says so', async () => {
+  // G-CONT.27, Q43, QUIZ.20, PLACE.2: a screen with `correct` on a part still shows no mark.
+  const app = { now: () => 100, answer() {}, proceed() {} };
+  const item = { id: 'st1', kind: 'stepped', prompt: 'P', part: 1, parts: [
+    { kind: 'choice', prompt: 'A', options: ['x', 'y'], response: 'x', correct: true },
+    { kind: 'number', prompt: 'B' },
+  ] };
+  for (const kind of ['quiz-question', 'placement-question']) {
+    const v = render({ kind, number: 1, item, task: { kind: 'quiz', questions: 3, question: 1, deadline: 101 } }, app);
+    assert.equal(withClass(v, 'right').length + withClass(v, 'wrong').length + withClass(v, 'mark').length, 0, kind);
+    assert.match(v.node.textContent, /You said x/);
+    v.stop?.();
+  }
+});
+
+test('a quiz question has no "I don\'t know", and its timer ends the quiz with an answer', async () => {
+  const sent = [];
+  const app = { now: () => 100, answer: (i) => sent.push(i), proceed() {} };
+  const screen = { kind: 'quiz-question', item: { id: 'x', kind: 'text', prompt: 'Q' }, task: { kind: 'quiz', questions: 3, question: 2, deadline: 99.99 } };
+  const v = render(screen, app);
+  // QUIZ.19: nothing but the answer.
+  assert.deepEqual(buttons(v).map((b) => b.textContent), ['AnswerEnter']);
+  assert.equal(v.letter('d'), false);
+  // QUIZ.23: at the deadline the page sends an answer, which ends the quiz.
+  await new Promise((r) => setTimeout(r, 5));
+  assert.deepEqual(sent, [{ answer: '' }]);
+  v.stop();
+});
+
+test('a review can open its lesson', async () => {
+  const { s, sent, view, box } = await session(3);
+  await s.begin(task(s, 'placement'));
+  while (s.screen.kind === 'placement-question') await s.answer({ dontKnow: true });
+  await s.proceed();
+  await s.begin(task(s, 'lesson'));
+  for (let guard = 0; guard < 80 && s.screen.kind !== 'summary'; guard++) {
+    if (s.screen.kind === 'question') {
+      box.t += 20 / 86400;
+      await s.answer({ answer: right(s.screen.item) });
+    } else await s.proceed();
+  }
+  // XP.10: the summary names the award's band, with the XP.
+  let v = view();
+  assert.equal(s.screen.passed, true);
+  assert.ok(s.screen.band);
+  assert.equal(withClass(v, 'band').length, 1);
+  assert.match(v.node.textContent, new RegExp(`\\+${s.screen.xp} XP`));
+  await s.proceed();
+  // XP.4, XP.24, XP.27: the menu shows XP today against the goal, and progress.
+  v = view();
+  assert.match(v.node.textContent, new RegExp(`${s.status.xp.today}/40`));
+  assert.match(v.node.textContent, /100% of the course/);
+
+  let review = null;
+  for (let day = 1; day <= 120 && !review; day++) {
+    box.t += 1;
+    review = task(s, 'review');
+  }
+  assert.ok(review);
+  await s.begin(review);
+  while (s.screen.kind !== 'question') await s.proceed();
+  v = view();
+  // REV.10: "Open the lesson", also on O; REV.9: no "I don't know".
+  assert.ok(button(v, 'Open the lesson'));
+  assert.ok(!button(v, "Don't know"));
+  assert.equal(v.letter('o'), true);
+  assert.deepEqual(sent.at(-1), { openLesson: true });
+  await s.answer(sent.at(-1));
+  assert.equal(s.screen.kind, 'reference');
+  v = view();
+  assert.match(v.node.textContent, /Answer in parts/);
+  assert.ok(button(v, 'Back to the question'));
+  await s.proceed();
+  assert.equal(s.screen.kind, 'question');
+  s.close();
+});
+
+test('a blown-off task says it cost XP', () => {
+  // XP.14, XP.17
+  const app = { now: () => 100, proceed() {} };
+  const v = render({ kind: 'summary', passed: false, xp: -3, band: 'penalty', blownOff: true, task: { kind: 'lesson', title: 'Steps' } }, app);
+  assert.match(v.node.textContent, /-3 XP/);
+  assert.match(v.node.textContent, /XP penalty/);
+  assert.match(v.node.textContent, /rushed/);
+});

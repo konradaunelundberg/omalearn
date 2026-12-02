@@ -75,7 +75,7 @@ ApplicationWindow {
     Shortcut { sequence: "M"; context: Qt.ApplicationShortcut; enabled: !window.typing && study.courseId !== ""; onActivated: window.go("map") }
     Shortcut { sequence: "C"; context: Qt.ApplicationShortcut; enabled: !window.typing; onActivated: window.go("courses") }
     Repeater {
-        model: ["D", "E", "K", "O", "N"]
+        model: ["D", "E", "O", "N"]
         Item {
             required property string modelData
             Shortcut {
@@ -234,15 +234,15 @@ ApplicationWindow {
                     model: [
                         ["Enter", qsTr("Answer, or go on")],
                         ["Space", qsTr("Go on")],
-                        ["1–9", qsTr("Pick an option, a task or a rating")],
-                        ["D", qsTr("I don't know")],
+                        ["1–9", qsTr("Pick an option or a task")],
+                        ["D", qsTr("I don't know (placement test)")],
                         ["E", qsTr("Show the worked example")],
-                        ["K", qsTr("Keep my own rating")],
+                        ["O", qsTr("Open the lesson (reviews)")],
                         ["L", qsTr("Tasks")],
                         ["M", qsTr("Overview")],
                         ["C", qsTr("Courses")],
                         ["Esc", qsTr("Leave the answer field, or go back")],
-                        ["Ctrl+Enter", qsTr("Send a long answer")],
+                        ["Ctrl+Enter", qsTr("Draft the course")],
                         ["↑ ↓", qsTr("Scroll")],
                         ["← →", qsTr("Scroll the topic graph sideways")],
                         ["?", qsTr("Show or hide this list")],

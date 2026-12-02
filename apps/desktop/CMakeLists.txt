@@ -12,8 +12,7 @@ add_library(omalearn_desktop STATIC
   translator.cpp translator.h
   claude/claude.cpp claude/claude.h
   claude/drafter.cpp claude/drafter.h
-  claude/ingest.cpp claude/ingest.h
-  claude/opinion.cpp claude/opinion.h)
+  claude/ingest.cpp claude/ingest.h)
 target_include_directories(omalearn_desktop PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(omalearn_desktop PUBLIC omalearn::core Qt6::Quick Qt6::QuickControls2)
 
@@ -22,9 +21,9 @@ qt_add_resources(omalearn_desktop ui
   FILES
     qml/Main.qml qml/Card.qml qml/Kicker.qml qml/Md.qml qml/Segments.qml qml/Choice.qml
     qml/CoursesPage.qml qml/DraftPage.qml qml/MenuPage.qml qml/TaskPage.qml qml/MapPage.qml
-    qml/QuestionCard.qml qml/SelfrateCard.qml qml/FeedbackCard.qml qml/ExampleCard.qml qml/SummaryCard.qml
+    qml/QuestionCard.qml qml/FeedbackCard.qml qml/ExampleCard.qml qml/SummaryCard.qml
     i18n/en.json i18n/nb.json
-    claude/draft.md claude/opinion.md)
+    claude/draft.md)
 # The course format is drafted against the spec itself, so the two never drift apart.
 qt_add_resources(omalearn_desktop spec
   PREFIX /

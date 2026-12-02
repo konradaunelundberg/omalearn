@@ -174,6 +174,35 @@ test('an open task survives a reload', async () => {
   back.close();
 });
 
+test('status counts XP in the learner\'s local days, and shows goal, pace, completion and progress', async () => {
+  const store = memoryStore(5);
+  // The lesson is done just after midnight UTC on day 100.
+  const s = await open(store, 100);
+  await place(s);
+  await s.begin(task(s, 'lesson', 'primaries'));
+  await finish(s);
+  await s.proceed();
+  const later = s.time + 0.55;
+  const utc = s.rt.status(later, 0);
+  const east = s.rt.status(later, 0.5);
+  // XP.22: 0.55 days on it is still day 100 in UTC, so the lesson's XP is today's; half a day
+  // ahead of UTC the learner's day 100 has ended, and today has none yet.
+  assert.ok(utc.xp.today > 0);
+  assert.equal(east.xp.today, 0);
+  // XP.24: the daily goal is 40 until set; XP.25-27: pace, completion and progress are there.
+  assert.equal(utc.xp.goal, 40);
+  assert.equal(typeof utc.pace, 'number');
+  assert.ok('completion' in utc);
+  assert.ok(utc.progress > 0 && utc.progress <= 1);
+  // The page passes its offset to status and replay (Session.offset).
+  const shifted = await Session.open(core, pack, { ...memoryStore(5), record: () => store.record() }, () => later, () => 0.5);
+  assert.deepEqual(shifted.status, east);
+  shifted.refresh();
+  assert.deepEqual(shifted.status, east);
+  shifted.close();
+  s.close();
+});
+
 test('a course that does not load says why', () => {
   assert.throws(() => new core.Runtime({ format: 1 }), (e) => e.type === 'course');
   assert.throws(() => core.buildPack({ 'course.yaml': 'id: x\n' }), (e) => e.issues.some((i) => /version/.test(i.text)));

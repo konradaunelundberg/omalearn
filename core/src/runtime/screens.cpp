@@ -220,18 +220,6 @@ json Runtime::State::status(Day now, Day utcOffset) const
     s["progress"] = courseProgress(learnedCount, taughtCount);
     const std::optional<long long> done = completionDay(p.xp, now, utcOffset, remainingNominalXp(unlearnedKps, {}));
     s["completion"] = done ? json(*done) : json(nullptr);
-    json calibration = json::object();
-    for (const char *c : CONFIDENCES) {
-        const auto found = tally.confidence.find(c);
-        const auto [answers, wrong] = found == tally.confidence.end() ? std::pair<int, int>{0, 0} : found->second;
-        calibration[c] = {{"answers", answers}, {"wrong", wrong}};
-    }
-    const auto &sure = calibration["sure"];
-    calibration["sureWrongRate"] = sure["answers"].get<int>() > 0
-                                       ? json(double(sure["wrong"].get<int>()) / sure["answers"].get<int>())
-                                       : json(nullptr);
-    s["calibration"] = calibration;
-    s["prediction"] = tally.predictions.report();
     return s;
 }
 

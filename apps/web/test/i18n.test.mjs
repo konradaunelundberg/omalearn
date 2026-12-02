@@ -56,12 +56,13 @@ test('task labels come from the kind and its parameters, in the learner\'s langu
   globalThis.navigator ??= { languages: [] };
   await useLanguage('nb');
   const app = { topicTitle: (id) => id };
-  assert.deepEqual(taskLabel({ kind: 'review', topic: 'a', topicTitle: 'Brøk', mixWith: 'b', mixWithTitle: 'Desimaltall', title: 'x' }, app),
-    ['Repetisjon', 'Brøk, blandet med Desimaltall']);
-  assert.deepEqual(taskLabel({ kind: 'review', topic: 'a', topicTitle: 'Brøk', topics: ['a', 'b'], topicTitles: ['Brøk', 'Prosent'], title: 'x' }, app),
-    ['Repetisjon', 'Brøk, Prosent']);
-  assert.deepEqual(taskLabel({ kind: 'quiz', practice: true, questions: 8, title: 'Practice quiz' }, app), ['Prøve', 'Øvingsprøve']);
-  assert.deepEqual(taskLabel({ kind: 'start', title: 'Start from the beginning' }, app), ['', 'Begynn fra starten']);
+  // Screens version 2: a review is of one topic; remedial tasks (REM.13) and quiz retakes
+  // (QUIZ.27) say so; there is no `start`, `mixWith` or practice quiz.
+  assert.deepEqual(taskLabel({ kind: 'review', topic: 'a', topicTitle: 'Brøk', title: 'x' }, app), ['Repetisjon', 'Brøk']);
+  assert.deepEqual(taskLabel({ kind: 'review', remedial: true, topic: 'a', topicTitle: 'Brøk', title: 'x' }, app), ['Ekstra repetisjon', 'Brøk']);
+  assert.deepEqual(taskLabel({ kind: 'lesson', remedial: true, topic: 'a', topicTitle: 'Brøk', title: 'x' }, app), ['Leksjon igjen', 'Brøk']);
+  assert.deepEqual(taskLabel({ kind: 'quiz', questions: 8, title: 'x' }, app), ['Prøve', '8 spørsmål']);
+  assert.deepEqual(taskLabel({ kind: 'quiz', retake: true, questions: 1, title: 'x' }, app), ['Ny prøve', '1 spørsmål']);
   assert.equal(t('Question %1 of %2', 2, 5), 'Spørsmål 2 av 5');
   await useLanguage('en');
   assert.deepEqual(taskLabel({ kind: 'lesson', topic: 'a', topicTitle: 'Fractions', title: 'Fractions' }, app), ['Lesson', 'Fractions']);

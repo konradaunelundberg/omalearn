@@ -1,6 +1,4 @@
 #include "study.h"
-#include "claude/claude.h"
-#include "claude/opinion.h"
 #include "markdown.h"
 
 #include <omalearn/course.h>
@@ -26,6 +24,9 @@ namespace {
 
 /** Now, in days since the Unix epoch, as the command line counts them. */
 double now() { return double(QDateTime::currentMSecsSinceEpoch()) / 86400000.0; }
+
+/** The learner's local time minus UTC, in days: where their local days begin (XP.22). */
+double utcOffset() { return QDateTime::currentDateTime().offsetFromUtc() / 86400.0; }
 
 QVariant toVariant(const json &j) { return QJsonDocument::fromJson(QByteArray::fromStdString(json::array({j}).dump())).array().first().toVariant(); }
 
@@ -119,22 +120,13 @@ QVariantMap layout(const json &graph)
 
 } // namespace
 
-Study::Study(const QString &dataDir, QObject *parent) : QObject(parent), m_data(dataDir), m_opinionCall(new Opinion(this))
+Study::Study(const QString &dataDir, QObject *parent) : QObject(parent), m_data(dataDir)
 {
     QDir().mkpath(m_data + "/courses");
-    connect(m_opinionCall, &Opinion::given, this, &Study::secondOpinion);
-    connect(m_opinionCall, &Opinion::failed, this, [this](const QString &item) {
-        if (m_screen["item"].toMap()["id"].toString() == item) {
-            m_opinion = "failed";
-            emit changed();
-        }
-    });
     refreshCourses();
 }
 
 Study::~Study() = default;
-
-bool Study::claude() const { return ClaudeCall::available(); }
 
 QString Study::studyDir() const { return m_data + "/study/" + m_courseId; }
 
@@ -224,7 +216,7 @@ bool Study::openCourse(const QString &id)
         for (const QByteArray &line : readBytes(m_data + "/study/" + id + "/record.jsonl").split('\n'))
             if (!line.trimmed().isEmpty())
                 lines.push_back(line.toStdString());
-        runtime->replay(lines, now());
+        runtime->replay(lines, now(), utcOffset());
         const json active = json::parse(readBytes(m_data + "/study/" + id + "/active.json").toStdString(), nullptr, false);
         m_runtime = std::move(runtime);
         m_courseId = id;
@@ -258,48 +250,19 @@ void Study::begin(int index)
 
 void Study::answer(const QVariantMap &input)
 {
-    const QVariantMap before = m_screen;
     call([&](omalearn::Runtime &rt) { return rt.answer(fromVariant(input), now()); });
-    // After a self-rating, a second opinion in the background, when Claude is there.
-    if (before["kind"] == "selfrate" && m_screen["kind"] == "feedback" && claude()) {
-        const QVariant r = input["rating"];
-        static const QStringList names{"again", "hard", "good", "easy"};
-        const int rating = r.typeId() == QMetaType::QString ? int(names.indexOf(r.toString())) + 1 : r.toInt();
-        m_opinion = "asking";
-        m_opinionCall->ask(before, rating);
-        emit changed();
-    }
-}
-
-void Study::secondOpinion(const QString &item, int rating, const QString &reason)
-{
-    if (m_screen["kind"] != "feedback" || m_screen["item"].toMap()["id"].toString() != item)
-        return;
-    m_opinion.clear();
-    call([&](omalearn::Runtime &rt) {
-        return rt.secondOpinion({{"item", item.toStdString()}, {"rating", rating}, {"reason", reason.toStdString()}}, now());
-    });
 }
 
 void Study::proceed()
 {
-    m_opinion.clear();
     call([](omalearn::Runtime &rt) { return rt.proceed(now()); });
 }
 
-void Study::keep()
-{
-    call([](omalearn::Runtime &rt) { return rt.answer({{"keep", true}}, now()); });
-}
-
-void Study::refresh()
-{
-    call([](omalearn::Runtime &rt) { return rt.screen(now()); });
-}
-
 /**
- * Lessons and reviews stack their screens as cards on one page: a question's feedback takes the
- * question's place, everything else goes below. Placement and quiz questions come one at a time.
+ * Lessons and reviews stack their screens as cards on one page: a question's feedback, or its
+ * stepped item's next part (CONT.27), takes the question's place, and so does a look back at the
+ * example or the lesson (LES.9, REV.10); everything else goes below. Placement and quiz
+ * questions come one at a time.
  */
 void Study::show(const json &next)
 {
@@ -313,17 +276,15 @@ void Study::show(const json &next)
         m_cards.clear();
     else if (kind == "placement-question" || kind == "placed" || task == "quiz")
         m_cards = {s};
-    else if (!m_cards.isEmpty() && (s.contains("issue") || (lastKind == "question" && kind == "example") ||
-                                    (QStringList{"question", "selfrate", "feedback"}.contains(lastKind) &&
-                                     (kind == "selfrate" || kind == "feedback") && sameItem)))
+    else if (!m_cards.isEmpty() &&
+             (s.contains("issue") || (lastKind == "question" && (kind == "example" || kind == "reference")) ||
+              (lastKind == "question" && (kind == "question" || kind == "feedback") && sameItem)))
         m_cards.last() = s;
     else
         m_cards.append(s);
     m_screen = s;
-    if (kind != "feedback")
-        m_opinion.clear();
     save();
-    m_status = toVariant(m_runtime->status(now())).toMap();
+    m_status = toVariant(m_runtime->status(now(), utcOffset())).toMap();
     m_graph = layout(m_runtime->graph());
     emit changed();
 }

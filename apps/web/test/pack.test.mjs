@@ -24,7 +24,8 @@ test('validate reports nothing wrong with the fixture, and errors in a broken co
 
 test('every screen kind in spec/screens.md has a renderer', () => {
   const spec = readFileSync(join(root, 'spec', 'screens.md'), 'utf8');
-  const kinds = [...spec.matchAll(/^### `([a-z-]+)`/gm)].map((m) => m[1]);
+  // A kind whose section begins "No longer sent" (selfrate, CONT.38) needs none.
+  const kinds = [...spec.matchAll(/^### `([a-z-]+)`\n\n(.*)/gm)].filter((m) => !m[2].startsWith('No longer sent')).map((m) => m[1]);
   assert.ok(kinds.length >= 10, `found ${kinds}`);
   const js = readFileSync(join(web, 'public', 'js', 'screens.js'), 'utf8');
   const missing = kinds.filter((k) => !js.includes(`'${k}':`));

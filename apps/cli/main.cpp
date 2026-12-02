@@ -30,9 +30,8 @@ const char *const USAGE = R"(usage:
   omalearn course graph DIR          print the prerequisite graph as Mermaid
   omalearn course preview DIR TOPIC  print one topic's lesson and questions
   omalearn status [--json]           progress in the course being studied
-  omalearn calibration [--json]      how well the engine predicted the answers given
   omalearn study                     study in the terminal
-options for status, calibration and study:
+options for status and study:
   --data DIR     the data folder (default ~/.local/share/omalearn); spec/record-format.md
   --course PACK  the course: a built pack or a package directory (kept in DIR/courses);
                  without it, the course studied last
@@ -579,35 +578,6 @@ int status(const std::string &dataDir, const std::string &course, bool asJson)
     std::cout << ".\n";
     for (const json &t : st["topics"])
         std::cout << "  " << text(t, "state") << "\t" << text(t, "title") << "\n";
-    const json &sure = st["calibration"]["sure"];
-    if (sure["answers"].get<int>() > 0)
-        std::cout << "When sure, wrong " << sure["wrong"] << " of " << sure["answers"] << " times.\n";
-    return 0;
-}
-
-/** The engine's predictions scored against the answers (docs/models/calibration.md). */
-int calibration(const std::string &dataDir, const std::string &course, bool asJson)
-{
-    Study s(dataDir, course);
-    const json report = s.runtime->status(today())["prediction"];
-    if (asJson) {
-        std::cout << report.dump(2) << "\n";
-        return 0;
-    }
-    if (report["answers"].get<int>() == 0) {
-        std::cout << "No review or quiz answers yet.\n";
-        return 0;
-    }
-    std::cout << report["answers"] << " review and quiz answers. Log loss " << report["logLoss"].get<double>()
-              << ", Brier score " << report["brier"].get<double>() << " (lower is better).\n"
-              << "predicted   answers  right\n";
-    for (const json &b : report["bins"]) {
-        char line[80];
-        std::snprintf(line, sizeof line, "%3.0f-%3.0f%%  %7d  %4.0f%% (said %2.0f%%)\n", 100 * b["from"].get<double>(),
-                      100 * b["to"].get<double>(), b["answers"].get<int>(), 100 * b["correct"].get<double>(),
-                      100 * b["predicted"].get<double>());
-        std::cout << line;
-    }
     return 0;
 }
 
@@ -642,8 +612,6 @@ int run(std::vector<std::string> args)
     }
     if (n == 1 && rest[0] == "status")
         return status(dataDir, course, asJson);
-    if (n == 1 && rest[0] == "calibration")
-        return calibration(dataDir, course, asJson);
     if (n == 1 && rest[0] == "study")
         return study(dataDir, course);
     std::cerr << USAGE;

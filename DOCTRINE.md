@@ -26,7 +26,7 @@ makes the final call. If you want it to go elsewhere, fork it with our blessing.
 **Be nice and sincere.** That is the whole rule for how we treat each other.
 
 **AI helps, but never learns for you.** Agents are welcome to help build OmaLearn, and a human
-reviews everything that lands. In the product, AI may draft courses and give a second opinion,
-but the learner always does the remembering and the thinking. That is how learning happens.
+reviews everything that lands. In the product, AI may draft courses, but the learner always does
+the remembering and the thinking. That is how learning happens.
 
 **Have fun.** Show up, fix something, teach someone something.

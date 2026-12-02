@@ -12,24 +12,29 @@ Column {
     function digit(i) { if (i < tasks.length) study.begin(i) }
     function letter(c) {}
     function back() {}
+    /** A local day number (days from 1970-01-01) as a date in the interface language. */
+    function dateOf(day) {
+        const d = new Date(day * 86400000)
+        return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()).toLocaleDateString(Qt.locale(), Locale.LongFormat)
+    }
 
     function label(task) {
         switch (task.kind) {
         case "placement": return qsTr("Find out where I should start")
-        case "start": return qsTr("Start from the beginning")
-        case "quiz": return task.practice ? qsTr("Practice quiz") : qsTr("Quiz")
-        case "lesson": return task.topicTitle
-        case "review": return task.topicTitles ? task.topicTitles.join(", ") : task.mixWith ? qsTr("%1, mixed with %2").arg(task.topicTitle).arg(task.mixWithTitle) : task.topicTitle
+        case "quiz": return task.retake ? qsTr("Quiz retake") : qsTr("Quiz")
+        case "lesson":
+        case "review": return task.topicTitle
         }
         return task.title
     }
     function detail(task) {
         switch (task.kind) {
+        // XP.4-7: the effort shown is the XP; QUIZ.17: a quiz's time limit.
         case "placement": return qsTr("A short test, usually 10–30 questions. You get no answers along the way.")
-        case "start": return qsTr("Begin with the first topics, without a test.")
-        case "lesson": return qsTr("Lesson · about %1 min").arg(Math.round(task.minutes || 0))
-        case "review": return qsTr("Review · about %1 min").arg(Math.round(task.minutes || 0))
+        case "lesson": return (task.remedial ? qsTr("Lesson again") : qsTr("Lesson")) + " · " + qsTr("%1 XP").arg(task.xp || 0)
+        case "review": return (task.remedial ? qsTr("Extra review") : qsTr("Review")) + " · " + qsTr("%1 XP").arg(task.xp || 0)
         case "quiz": return qsTr("Timed · %n question(s) · about %1 min", "", task.questions).arg(Math.round(task.minutes || 0))
+                     + " · " + qsTr("%1 XP").arg(task.xp || 0)
         }
         return ""
     }
@@ -56,6 +61,20 @@ Column {
         visible: !!page.status.enrolled
         text: qsTr("%1 of %2 topics learned").arg(page.status.learned || 0).arg((page.status.topics || []).length)
               + ((page.status.due || 0) > 0 ? " · " + qsTr("%n review(s) due", "", page.status.due) : "")
+        color: theme.muted
+        font.pixelSize: 16
+        wrapMode: Text.Wrap
+    }
+    Text {
+        // XP.24: today's XP against the daily goal; XP.27: progress; XP.25: pace; XP.26: completion.
+        width: parent.width
+        visible: !!page.status.enrolled
+        text: qsTr("%1 of %2 XP today").arg((page.status.xp || {}).today || 0).arg((page.status.xp || {}).goal || 0)
+              + " · " + qsTr("%1% of the course").arg(Math.round((page.status.progress || 0) * 100))
+              + " · " + qsTr("%1 XP a weekday").arg(Math.round(page.status.pace || 0))
+              + (page.status.completion !== null && page.status.completion !== undefined
+                 ? " · " + qsTr("done around %1").arg(page.dateOf(page.status.completion))
+                 : "")
         color: theme.muted
         font.pixelSize: 16
         wrapMode: Text.Wrap

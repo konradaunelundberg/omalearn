@@ -92,17 +92,7 @@ void Runtime::State::read(const std::string &line)
         // Only the open task's own questions; one that does not apply changes nothing (Replay).
         if (!openEvents.empty() && e.value("task", "") == openEvents.front().value("task", ""))
             openEvents.push_back(e);
-        if (type == "answered") {
-            // Version-1 confidences and predictions, kept for `status()` only (LES.7: they count for nothing).
-            if (e.contains("confidence") && e["confidence"].is_string()) {
-                auto &[answers, wrong] = tally.confidence[e["confidence"].get<std::string>()];
-                ++answers;
-                wrong += e.at("correct").get<bool>() ? 0 : 1;
-            }
-            const std::string task = e.value("task", "");
-            if (e.contains("predicted") && (task == "review" || task == "quiz"))
-                tally.predictions.add(e["predicted"].get<double>(), e.at("correct").get<bool>());
-        }
+        // LES.7: a version-1 `confidence` or `predicted` counts for nothing and is not read.
     } else if (type == "finished") {
         openEvents.clear();
         const json &outcome = e.at("outcome");

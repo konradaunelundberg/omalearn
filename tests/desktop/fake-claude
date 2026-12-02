@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Stands in for `claude -p` in the desktop tests. A draft request gets a package that fails the
-# check (a knowledge point with two items) and, once the issues come back, a valid one. A grading
-# request gets a second opinion. FAKE_CLAUDE_MODE=ratelimit answers as a usage limit would.
+# check (a knowledge point with two items) and, once the issues come back, a valid one.
+# FAKE_CLAUDE_MODE=ratelimit answers as a usage limit would.
 import json, os, sys
 
 args = sys.argv[1:]
@@ -17,9 +17,6 @@ if os.environ.get("FAKE_CLAUDE_MODE") == "ratelimit":
     print(json.dumps({"type": "result", "subtype": "error", "is_error": True,
                       "result": "Claude AI usage limit reached", "api_error_status": 429}))
     sys.exit(1)
-
-if '"reason"' in schema:
-    reply({"rating": 1, "reason": "The answer names neither colour."})
 
 course = """id: draft.tides
 version: 0.1.0

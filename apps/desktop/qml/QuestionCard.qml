@@ -1,90 +1,89 @@
 import QtQuick
 import QtQuick.Controls
 
-// A question in a placement test, a lesson, a review or a quiz. Choice options take digits; text
-// and number answers a field. Lessons and reviews then ask how sure the learner is.
+// A question in a placement test, a lesson, a review or a quiz. Choice options take digits; text,
+// number and expression answers a field. The answer goes as soon as it is given: only right or
+// wrong counts (LES.7). A stepped item (CONT.27) shows the question as a whole, the parts answered
+// so far with their answers and no marks, then the part to answer now.
 Card {
     id: card
     property var screen: ({})
     readonly property var item: screen.item || ({})
+    readonly property bool stepped: item.kind === "stepped"
+    // What is answered now: the item, or a stepped item's current part.
+    readonly property var asked: stepped ? (item.parts || [])[item.part] || ({}) : item
     readonly property bool placement: screen.kind === "placement-question"
-    readonly property bool quiz: screen.kind === "quiz-question"
-    readonly property bool selfrated: item.kind === "selfrated"
-    // "answer", then "confidence" (lessons, reviews and quizzes) or "rate" (a self-rated placement question).
-    property string stage: "answer"
-    property var chosen: []
+    // REV.10: a review question can open its topic's lesson.
+    readonly property bool review: screen.kind === "question" && (screen.task || {}).kind === "review"
+    property int chosen: -1
 
     function answerValue() {
-        if (item.kind === "choice")
-            return item.multiple ? chosen.slice().sort() : chosen[0]
+        if (asked.kind === "choice")
+            return chosen
         return field.item ? field.item.text.trim() : ""
     }
-    function ready() { return item.kind === "choice" ? chosen.length > 0 : answerValue() !== "" }
-    function send(input) {
-        stage = "answer"
-        study.answer(input)
-    }
+    function ready() { return asked.kind === "choice" ? chosen >= 0 : answerValue() !== "" }
+    function send(input) { study.answer(input) }
     function primary() {
-        if (stage !== "answer" || !ready())
-            return
-        if (placement && !selfrated) {
+        if (ready())
             send({ answer: answerValue() })
-            return
-        }
-        stage = placement ? "rate" : "confidence"
-        card.forceActiveFocus()
     }
     function digit(i) {
-        if (stage === "confidence") {
-            if (i < 3)
-                send({ answer: answerValue(), confidence: ["sure", "unsure", "guessing"][i] })
-        } else if (stage === "rate") {
-            if (i < 4)
-                send({ rating: i + 1 })
-        } else if (item.kind === "choice" && i < (item.options || []).length) {
-            if (!item.multiple)
-                chosen = [i]
-            else
-                chosen = chosen.indexOf(i) < 0 ? chosen.concat([i]) : chosen.filter(c => c !== i)
-        }
+        if (asked.kind === "choice" && i < (asked.options || []).length)
+            chosen = i
     }
+    // PLACE.14: only the diagnostic has "I don't know" (LES.9, REV.9, QUIZ.19); PLACE.33: it can
+    // be stopped. LES.9: a lesson may look back at the example; REV.10: a review may open its lesson.
     function letter(c) {
-        if (c === "d" && !quiz)
+        if (c === "d" && placement)
             send({ dontKnow: true })
         else if (c === "e" && screen.canShowExample)
             send({ showExample: true })
-    }
-    function back() {
-        if (stage !== "answer")
-            stage = "answer"
+        else if (c === "o" && review)
+            send({ openLesson: true })
     }
 
-    onScreenChanged: { chosen = []; stage = "answer"; focusField.restart() }
+    onScreenChanged: { chosen = -1; if (field.item) field.item.text = ""; focusField.restart() }
     onLiveChanged: focusField.restart()
     Timer { id: focusField; interval: 0; onTriggered: if (card.live && field.item) field.item.forceActiveFocus() }
 
     Kicker { text: card.placement ? qsTr("Question %1").arg(card.screen.number) : qsTr("Question") }
     Md { source: card.item.prompt || ""; font.pixelSize: 19 }
 
+    // CONT.27: the parts before this one, each with the answer given; no part is marked right or
+    // wrong on a question (QUIZ.20, PLACE.2, G-CONT.27), only on its feedback.
+    Repeater {
+        model: card.stepped ? (card.item.parts || []).slice(0, card.item.part) : []
+        Column {
+            required property var modelData
+            width: parent.width
+            spacing: 4
+            Md { source: modelData.prompt || ""; font.pixelSize: 16 }
+            Text {
+                width: parent.width
+                text: qsTr("You said: %1").arg(modelData.response || "—")
+                color: theme.muted
+                font.pixelSize: 15
+                wrapMode: Text.Wrap
+            }
+        }
+    }
+    Kicker { visible: card.stepped; text: qsTr("Part %1").arg((card.item.part || 0) + 1) }
+    Md { visible: card.stepped && source !== ""; source: card.stepped ? card.asked.prompt || "" : ""; font.pixelSize: 18 }
+
     Column {
         width: parent.width
         spacing: 8
-        visible: card.item.kind === "choice"
-        Text {
-            visible: !!card.item.multiple
-            text: qsTr("Pick every right option.")
-            color: theme.muted
-            font.pixelSize: 14
-        }
+        visible: card.asked.kind === "choice"
         Repeater {
-            model: card.item.kind === "choice" ? card.item.options : []
+            model: card.asked.kind === "choice" ? card.asked.options : []
             Choice {
                 required property string modelData
                 required property int index
                 number: index + 1
                 label: modelData
-                chosen: card.chosen.indexOf(index) >= 0
-                enabled: card.stage === "answer"
+                chosen: card.chosen === index
+                enabled: card.live
                 onPicked: card.digit(index)
             }
         }
@@ -93,85 +92,30 @@ Card {
     Loader {
         id: field
         width: parent.width
-        active: card.item.kind !== "choice"
-        sourceComponent: card.selfrated ? longField : shortField
-    }
-    Component {
-        id: shortField
-        TextField {
+        active: card.asked.kind !== "choice"
+        sourceComponent: TextField {
             objectName: "answerField"
-            enabled: card.stage === "answer"
-            placeholderText: card.item.kind === "number"
-                             ? (card.item.unit ? qsTr("A number, in %1").arg(card.item.unit) : qsTr("A number"))
+            enabled: card.live
+            placeholderText: card.asked.kind === "number"
+                             ? (card.asked.unit ? qsTr("A number, in %1").arg(card.asked.unit) : qsTr("A number"))
                              : qsTr("Your answer")
             font.pixelSize: 18
-            inputMethodHints: card.item.kind === "number" ? Qt.ImhFormattedNumbersOnly : Qt.ImhNone
-        }
-    }
-    Component {
-        id: longField
-        TextArea {
-            objectName: "longAnswer"
-            enabled: card.stage === "answer"
-            placeholderText: qsTr("Write your answer. Ctrl+Enter sends it.")
-            wrapMode: TextArea.Wrap
-            font.pixelSize: 17
-            height: Math.max(120, implicitHeight)
-        }
-    }
-
-    Column {
-        width: parent.width
-        spacing: 8
-        visible: card.stage === "confidence"
-        Text { text: qsTr("How sure are you?"); color: theme.text; font.pixelSize: 16; font.weight: Font.Medium }
-        Repeater {
-            model: [qsTr("Sure"), qsTr("Unsure"), qsTr("Guessing")]
-            Choice {
-                required property string modelData
-                required property int index
-                number: index + 1
-                label: modelData
-                onPicked: card.digit(index)
-            }
-        }
-    }
-    Column {
-        width: parent.width
-        spacing: 8
-        visible: card.stage === "rate"
-        Kicker { text: qsTr("Model answer") }
-        Md { objectName: "placementAnswer"; source: card.screen.answer || "" }
-        Kicker { visible: (card.screen.rubric || []).length > 0; text: qsTr("A good answer") }
-        Repeater {
-            model: card.screen.rubric || []
-            Md { required property string modelData; source: "• " + modelData; font.pixelSize: 15 }
-        }
-        Text { text: qsTr("How well did you answer?"); color: theme.text; font.pixelSize: 16; font.weight: Font.Medium }
-        Repeater {
-            model: [qsTr("Again: I could not"), qsTr("Hard: with real effort"), qsTr("Good"), qsTr("Easy")]
-            Choice {
-                required property string modelData
-                required property int index
-                number: index + 1
-                label: modelData
-                onPicked: card.digit(index)
-            }
+            inputMethodHints: card.asked.kind === "number" ? Qt.ImhFormattedNumbersOnly : Qt.ImhNone
         }
     }
 
     Row {
         spacing: 8
-        visible: card.stage === "answer"
+        visible: card.live
         Button {
-            text: card.item.kind === "choice" || card.placement ? qsTr("Answer") : qsTr("Answer…")
+            text: qsTr("Answer")
             highlighted: true
             enabled: card.ready()
             focusPolicy: Qt.NoFocus
             onClicked: card.primary()
         }
         Button {
-            visible: !card.quiz
+            visible: card.placement
             flat: true
             focusPolicy: Qt.NoFocus
             text: qsTr("I don't know (D)")
@@ -183,6 +127,13 @@ Card {
             focusPolicy: Qt.NoFocus
             text: qsTr("Example (E)")
             onClicked: card.letter("e")
+        }
+        Button {
+            visible: card.review
+            flat: true
+            focusPolicy: Qt.NoFocus
+            text: qsTr("Open the lesson (O)")
+            onClicked: card.letter("o")
         }
         Button {
             visible: card.placement

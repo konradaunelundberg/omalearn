@@ -38,7 +38,7 @@ public:
     nlohmann::json replay(std::span<const std::string> recordLines, Day now, Day utcOffset = 0);
     /**
      * Progress, XP against the daily goal, pace and completion, each topic's state and schedule,
-     * due reviews; version-1 calibration. `utcOffset`: the learner's local time minus UTC, in
+     * due reviews. `utcOffset`: the learner's local time minus UTC, in
      * days, which says where their local days begin (XP.22, XP.24-26).
      */
     nlohmann::json status(Day now, Day utcOffset = 0) const;
@@ -50,12 +50,6 @@ public:
     nlohmann::json answer(const nlohmann::json &input, Day now);
     /** Continues past a screen that asks nothing (intro, example, feedback, summary). */
     nlohmann::json proceed(Day now);
-    /**
-     * An outside opinion on a self-rated answer: `{"item", "rating", "reason"?}`. Always ignored,
-     * as no self-rated item is served (CONT.38); kept for version-1 front ends until they drop
-     * it. Returns the current screen.
-     */
-    nlohmann::json secondOpinion(const nlohmann::json &opinion, Day now);
     /** The current screen: the open task's, or the menu. */
     nlohmann::json screen(Day now) const;
     /** The open task, for the front end to keep beside the record (active.json); null if none. */

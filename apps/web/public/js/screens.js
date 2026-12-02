@@ -1,15 +1,14 @@
 // One renderer per screen kind of spec/screens.md. A renderer takes the screen and the app
-// ({answer, proceed, begin, topicTitle, now}) and returns a view: {node, primary?, digit?,
-// letter?, back?, hints, stop?}. main.js routes the keys to it.
+// ({answer, proceed, begin, topicTitle, now, status, description}) and returns a view: {node,
+// primary?, digit?, letter?, back?, hints, stop?}. main.js routes the keys to it.
 import { h, kbd, button } from './dom.js';
 import { fill } from './text.js';
-import { answerBox } from './item.js';
+import { answerBox, partsList } from './item.js';
 import { t, tn } from './i18n.js';
 
 const md = (text, tag = 'div', cls = 'md') => fill(h(tag, { class: cls }), text);
-const RATINGS = ['again', 'hard', 'good', 'easy'];
-const CONFIDENCE = [['sure', 'Sure'], ['unsure', 'Unsure'], ['guessing', 'Guessing']];
-const RATING_LABEL = { again: 'Again', hard: 'Hard', good: 'Good', easy: 'Easy' };
+// XP.10: the band a finished task's award came from.
+const bandLabel = (band) => ({ bonus: t('Bonus XP'), full: t('Full XP'), most: t('Most of the XP'), little: t('A little XP'), zero: t('No XP'), penalty: t('XP penalty') })[band] ?? band;
 
 function taskBar(s, app, extra) {
   const task = s.task;
@@ -23,12 +22,11 @@ function taskBar(s, app, extra) {
     h('span', { class: 'progress' }, progress), extra);
 }
 
-const rated = (r) => t(RATING_LABEL[r] || String(r)).toLowerCase();
 const issue = (s) => (s.issue ? h('p', { class: 'issue', role: 'alert' }, s.issue) : null);
 const page = (cls, ...children) => h('section', { class: `screen ${cls}` }, ...children);
 const actions = (...b) => h('div', { class: 'actions' }, ...b);
+const signed = (xp) => `${xp > 0 ? '+' : ''}${xp ?? 0}`;
 
-/** A screen that asks nothing: Enter continues. */
 /** A knowledge point's worked example, or null without one. */
 function worked(ex) {
   return ex ? h('div', { class: 'worked' },
@@ -37,6 +35,7 @@ function worked(ex) {
     h('div', { class: 'answer' }, h('span', { class: 'tag' }, t('Answer')), md(ex.answer))) : null;
 }
 
+/** A screen that asks nothing: Enter continues. */
 function onward(cls, label, app, ...body) {
   return {
     node: page(cls, ...body, actions(button(t(label), 'Enter', () => app.proceed(), 'primary'))),
@@ -46,73 +45,43 @@ function onward(cls, label, app, ...body) {
 }
 
 /**
- * A question: the answer first, then how sure you are, then it goes. confidence=false for
- * placement. Extra letter keys: {d: don't know, e: example, s: stop}.
+ * A question: the answer goes as soon as it is given; only right or wrong counts (LES.7).
+ * extras: [label, letter key, fn] buttons beside Answer.
  */
-function asking(s, app, { cls, confidence = true, extras = [], bar }) {
-  let stage = 'answer';
+function asking(s, app, { cls, extras = [], bar }) {
   const box = answerBox(s.item, () => next());
-  const sureRow = h('div', { class: 'confidence', hidden: true },
-    h('p', { class: 'hint' }, t('How sure are you?')),
-    h('div', { class: 'row' }, CONFIDENCE.map(([v, label], i) => button(t(label), String(i + 1), () => send(v)))));
   const note = h('p', { class: 'hint wait', hidden: true });
-  const answerRow = actions(
-    button(t('Answer'), 'Enter', () => next(), 'primary'),
-    extras.map(([label, key, fn]) => button(t(label), key.toUpperCase(), fn, 'quiet')));
+  const choosing = (s.item.kind === 'stepped' ? s.item.parts[s.item.part] : s.item).kind === 'choice';
   function next() {
-    if (stage !== 'answer') return;
     const v = box.value();
     if (v === undefined) {
       note.hidden = false;
-      note.textContent = s.item.kind === 'choice' ? t('Choose an answer first.') : t('Type an answer first.');
+      note.textContent = choosing ? t('Choose an answer first.') : t('Type an answer first.');
       return;
     }
-    if (!confidence) return app.answer({ answer: v });
-    stage = 'sure';
-    box.lock();
-    document.activeElement?.blur();
-    answerRow.hidden = true;
-    note.hidden = true;
-    sureRow.hidden = false;
-    sureRow.querySelector('button').focus({ preventScroll: true });
-  }
-  function send(c) { if (stage === 'sure') app.answer({ answer: box.value(), confidence: c }); }
-  function back() {
-    if (stage !== 'sure') return false;
-    stage = 'answer';
-    box.unlock();
-    sureRow.hidden = true;
-    answerRow.hidden = false;
-    box.focus();
-    return true;
+    app.answer({ answer: v });
   }
   const keys = Object.fromEntries(extras.map(([, key, fn]) => [key, fn]));
   setTimeout(() => box.focus(), 0);
   return {
-    node: page(cls, bar ?? taskBar(s, app), issue(s), box.node, note, answerRow, sureRow),
+    node: page(cls, bar ?? taskBar(s, app), issue(s), box.node, note,
+      actions(button(t('Answer'), 'Enter', () => next(), 'primary'),
+        extras.map(([label, key, fn]) => button(t(label), key.toUpperCase(), fn, 'quiet')))),
     primary: next,
-    digit: (n) => (stage === 'sure' ? (n <= 3 && send(CONFIDENCE[n - 1][0]), true) : box.digit(n)),
-    letter: (c) => (stage === 'answer' && keys[c] ? (keys[c](), true) : false),
-    back,
+    digit: (n) => box.digit(n),
+    letter: (c) => (keys[c] ? (keys[c](), true) : false),
     hints: [
-      ...(s.item.kind === 'choice' ? [['1-9', t('choose')]] : []),
+      ...(choosing ? [['1-9', t('choose')]] : []),
       ['Enter', t('answer')],
-      ...(confidence ? [['1-3', t('how sure')]] : []),
       ...extras.map(([l, k]) => [k.toUpperCase(), t(l).toLowerCase()]),
     ],
-  };
-}
-
-function rating(app, field = 'rating') {
-  return {
-    row: h('div', { class: 'row ratings' }, RATINGS.map((r, i) => button(t(RATING_LABEL[r]), String(i + 1), () => app.answer({ [field]: RATINGS[i] }), `rate-${RATINGS[i]}`))),
-    digit: (n) => (n >= 1 && n <= 4 ? (app.answer({ [field]: RATINGS[n - 1] }), true) : false),
   };
 }
 
 function clock(deadline, app, onTimeUp) {
   const el = h('span', { class: 'timer', 'aria-live': 'off' });
   let done = false;
+  let id = null;
   const tick = () => {
     const left = Math.max(0, (deadline - app.now()) * 86400);
     const m = Math.floor(left / 60), sec = Math.floor(left % 60);
@@ -120,41 +89,63 @@ function clock(deadline, app, onTimeUp) {
     el.classList.toggle('low', left < 60);
     if (left <= 0 && !done) {
       done = true;
-      onTimeUp();
+      clearInterval(id);
+      setTimeout(onTimeUp, 0); // after the screen on show has finished rendering
     }
   };
   tick();
-  const id = setInterval(tick, 1000);
+  if (!done) id = setInterval(tick, 1000);
   return { el, stop: () => clearInterval(id) };
 }
 
+/** A local day number (days from 1970-01-01) as a date in the interface language. */
+function dateOf(day) {
+  const lang = globalThis.document?.documentElement?.lang || 'en';
+  return new Date(day * 86400000).toLocaleDateString(lang, { timeZone: 'UTC', year: 'numeric', month: 'long', day: 'numeric' });
+}
+
 /** [tag, title] for a menu task, built from its kind and parameters (spec/screens.md). */
-export function taskLabel(task, app) {
+export function taskLabel(task) {
   switch (task.kind) {
-    case 'lesson': return [t('Lesson'), task.topicTitle];
-    case 'review': return [t('Review'), task.topicTitles ? task.topicTitles.join(', ') : task.mixWith ? t('%1, mixed with %2', task.topicTitle, task.mixWithTitle) : task.topicTitle];
-    case 'quiz': return [t('Quiz'), task.practice ? t('Practice quiz') : (task.topics || []).map(app.topicTitle).join(', ') || tn('%n question(s)', task.questions)];
+    case 'lesson': return [task.remedial ? t('Lesson again') : t('Lesson'), task.topicTitle];
+    case 'review': return [task.remedial ? t('Extra review') : t('Review'), task.topicTitle];
+    case 'quiz': return [task.retake ? t('Quiz retake') : t('Quiz'), tn('%n question(s)', task.questions)];
     case 'placement': return [t('Placement'), t('Find out where I should start')];
-    case 'start': return ['', t('Start from the beginning')];
     default: return ['', task.title];
   }
+}
+
+/** What a menu task is worth, and a quiz's time limit (XP.4-7, QUIZ.17). */
+function taskSize(task) {
+  const parts = [];
+  if (task.xp) parts.push(t('%1 XP', task.xp));
+  if (task.kind === 'quiz' && task.minutes) parts.push(t('%1 min', Math.round(task.minutes)));
+  return parts.join(' · ');
 }
 
 export const screens = {
   'menu': (s, app) => {
     const st = app.status || {};
+    const stat = (value, label) => h('span', {}, h('b', {}, String(value)), ' ', label);
+    // XP.24: today's XP against the daily goal; XP.27: progress; XP.25: pace; XP.26: completion.
     const head = st.enrolled
-      ? h('p', { class: 'stats' },
-          h('span', {}, h('b', {}, String(st.learned ?? 0)), ' ', tn('of %n topic(s)', st.taught ?? 0)),
-          h('span', {}, h('b', {}, String(st.due ?? 0)), ' ', tn('review(s) due', st.due ?? 0)),
-          h('span', {}, h('b', {}, String(st.xp?.today ?? 0)), ' ', t('XP today')))
-      : md(app.description || t('Take a short placement test so you start where you are, or begin at the start.'), 'div', 'md lead');
+      ? h('div', {},
+          h('p', { class: 'stats' },
+            stat(st.learned ?? 0, tn('of %n topic(s)', st.taught ?? 0)),
+            stat(st.due ?? 0, tn('review(s) due', st.due ?? 0)),
+            stat(`${st.xp?.today ?? 0}/${st.xp?.goal ?? 0}`, t('XP today'))),
+          h('p', { class: 'stats course' },
+            stat(`${Math.round((st.progress ?? 0) * 100)}%`, t('of the course')),
+            stat(Math.round(st.pace ?? 0), t('XP a weekday')),
+            st.completion != null ? h('span', {}, t('Done around %1', dateOf(st.completion))) : null))
+      : md(app.description || t('Take a short placement test so you start where you are.'), 'div', 'md lead');
     const tasks = s.tasks || [];
-    const list = h('ol', { class: 'tasks' }, tasks.map((t, i) => {
-      const [tag, title] = taskLabel(t, app);
-      return h('li', {}, h('button', { type: 'button', class: 'task', onclick: () => app.begin(t) },
+    const list = h('ol', { class: 'tasks' }, tasks.map((task, i) => {
+      const [tag, title] = taskLabel(task);
+      const size = taskSize(task);
+      return h('li', {}, h('button', { type: 'button', class: 'task', onclick: () => app.begin(task) },
         kbd(String(i + 1)), h('span', { class: 'tag' }, tag), h('span', { class: 'title' }, title),
-        t.minutes ? h('span', { class: 'mins' }, t('%1 min', Math.round(t.minutes))) : null));
+        size ? h('span', { class: 'mins' }, size) : null));
     }));
     return {
       node: page('menu', h('h1', {}, st.enrolled ? t('Next up') : t('Welcome')), head,
@@ -165,29 +156,12 @@ export const screens = {
     };
   },
 
+  // PLACE.14: only the diagnostic has "I don't know"; PLACE.33: it can be stopped.
   'placement-question': (s, app) => {
     const bar = h('div', { class: 'taskbar' }, h('span', { class: 'tag' }, t('Placement')),
       h('span', { class: 'title' }, t('Question %1', s.number)), h('span', { class: 'progress' }, t('Answer what you can; skip what you don\'t know.')));
-    if (s.item.kind === 'selfrated') {
-      const r = rating(app);
-      return {
-        node: page('placement', bar, issue(s), md(s.item.prompt, 'div', 'prompt'),
-          s.answer ? h('div', { class: 'model' }, h('h3', {}, t('Model answer')), md(s.answer)) : null,
-          s.rubric?.length ? h('div', {}, h('h3', {}, t('Check for')), h('ul', { class: 'rubric' }, s.rubric.map((x) => fill(h('li'), x, true)))) : null,
-          h('p', { class: 'hint' }, t('How well would you have answered?')), r.row,
-          actions(button(t('Don\'t know'), 'D', () => app.answer({ dontKnow: true }), 'quiet'), button(t('Stop the test'), 'S', () => app.answer({ stop: true }), 'quiet'))),
-        digit: r.digit,
-        letter: (c) => {
-          if (c === 'd') app.answer({ dontKnow: true });
-          else if (c === 's') app.answer({ stop: true });
-          else return false;
-          return true;
-        },
-        hints: [['1-4', t('rate')], ['D', t('Don\'t know').toLowerCase()], ['S', t('stop')]],
-      };
-    }
     return asking(s, app, {
-      cls: 'placement', confidence: false, bar,
+      cls: 'placement', bar,
       extras: [['Don\'t know', 'd', () => app.answer({ dontKnow: true })], ['Stop the test', 's', () => app.answer({ stop: true })]],
     });
   },
@@ -205,68 +179,53 @@ export const screens = {
   'example': (s, app) =>
     onward('example', 'Try one', app, taskBar(s, app), h('h2', {}, s.title || ''), md(s.explanation), worked(s.example)),
 
-  // A review's look at its topic's lesson; proceeding goes back to the question.
+  // REV.10, LES.27: a review's look at its topic's lesson; proceeding goes back to the question.
   'reference': (s, app) =>
-    onward('example', 'Continue', app, taskBar(s, app), h('h1', {}, s.title || ''), md(s.intro, 'div', 'md lead'),
+    onward('example', 'Back to the question', app, taskBar(s, app), h('h1', {}, s.title || ''), md(s.intro, 'div', 'md lead'),
       ...(s.points || []).map((p) => h('div', {}, h('h2', {}, p.title || ''), md(p.explanation), worked(p.example)))),
 
+  // LES.9, REV.9: no "I don't know" here. A lesson may look back at the example (LES.9); a
+  // review may open its lesson (REV.10).
   'question': (s, app) =>
     asking(s, app, {
       cls: 'question',
-      extras: [['Don\'t know', 'd', () => app.answer({ dontKnow: true })],
-        ...(s.canShowExample ? [['Show example', 'e', () => app.answer({ showExample: true })]] : [])],
+      extras: [
+        ...(s.canShowExample ? [['Show example', 'e', () => app.answer({ showExample: true })]] : []),
+        ...(s.task?.kind === 'review' ? [['Open the lesson', 'o', () => app.answer({ openLesson: true })]] : []),
+      ],
     }),
 
-  'selfrate': (s, app) => {
-    const r = rating(app);
-    return {
-      node: page('selfrate', taskBar(s, app), issue(s), md(s.item.prompt, 'div', 'prompt'),
-        h('div', { class: 'compare' },
-          h('div', {}, h('h3', {}, t('Your answer')), h('p', { class: 'response' }, s.response || '')),
-          h('div', {}, h('h3', {}, t('Model answer')), md(s.answer))),
-        s.rubric?.length ? h('div', {}, h('h3', {}, t('Check for')), h('ul', { class: 'rubric' }, s.rubric.map((x) => fill(h('li'), x, true)))) : null,
-        h('p', { class: 'hint' }, t('How did you do?')), r.row),
-      digit: r.digit,
-      hints: RATINGS.map((r, i) => [String(i + 1), t(RATING_LABEL[r]).toLowerCase()]),
-    };
-  },
-
+  // QUIZ.19: no "I don't know". When the time is up, an answer ends the quiz (QUIZ.23).
   'quiz-question': (s, app) => {
-    const timer = clock(s.task.deadline, app, () => app.answer({ dontKnow: true }));
-    const view = asking(s, app, { cls: 'quiz', bar: taskBar(s, app, timer.el), extras: [['Don\'t know', 'd', () => app.answer({ dontKnow: true })]] });
+    const timer = clock(s.task.deadline, app, () => app.answer({ answer: '' }));
+    const view = asking(s, app, { cls: 'quiz', bar: taskBar(s, app, timer.el) });
     view.stop = timer.stop;
     return view;
   },
 
-  'feedback': (s, app) => {
-    const keep = s.canKeep ? () => app.answer({ keep: true }) : null;
-    const op = s.secondOpinion;
-    const view = onward('feedback', 'Continue', app, taskBar(s, app),
+  'feedback': (s, app) =>
+    onward('feedback', 'Continue', app, taskBar(s, app),
       h('p', { class: `verdict ${s.correct ? 'right' : 'wrong'}`, role: 'status' }, s.correct ? t('Right') : t('Not this time')),
       md(s.item.prompt, 'div', 'prompt small'),
+      // CONT.27: a stepped question's parts, each marked, once it has ended.
+      s.item.kind === 'stepped' ? partsList(s.item.parts || [], true) : null,
       h('dl', { class: 'answers' },
         s.response != null ? [h('dt', {}, t('You said')), fill(h('dd'), s.response || '—', true)] : null,
-        s.expected ? [h('dt', {}, t('Answer')), fill(h('dd'), s.expected, true)] : null,
-        s.rating ? [h('dt', {}, t('Rating')), h('dd', {}, s.selfRating && s.selfRating !== s.rating ? t('%1 (you said %2)', rated(s.rating), rated(s.selfRating)) : rated(s.rating))] : null),
-      s.misconception ? h('div', { class: 'misconception' }, md(s.misconception)) : null,
-      op ? h('div', { class: 'opinion' }, h('h3', {}, t('Second opinion: %1', rated(op.rating))), op.reason ? md(op.reason) : null) : null,
-      h('div', { class: 'solution' }, h('h3', {}, t('Solution')), md(s.solution)),
-      keep ? actions(button(t('Keep my rating'), 'K', keep, 'quiet')) : null);
-    if (keep) {
-      view.letter = (c) => (c === 'k' ? (keep(), true) : false);
-      view.hints.push(['K', t('Keep my rating').toLowerCase()]);
-    }
-    return view;
-  },
+        s.expected ? [h('dt', {}, t('Answer')), fill(h('dd'), s.expected, true)] : null),
+      h('div', { class: 'solution' }, h('h3', {}, t('Solution')), md(s.solution))),
 
   'summary': (s, app) => {
     const quiz = Array.isArray(s.questions);
-    let head = s.passed ? t('Well done') : t('Not passed yet');
-    if (quiz) head = s.timeUp ? t('Time is up') : t('Quiz done');
+    const head = s.passed ? t('Well done') : t('Not passed yet');
     return onward('summary', 'Continue', app, taskBar(s, app), h('h1', {}, head),
       h('p', { class: 'stats' },
         quiz ? h('span', {}, h('b', {}, t('%1 of %2', s.right, s.questions.length)), ' ', t('right')) : null,
-        h('span', {}, h('b', {}, `+${s.xp ?? 0}`), ' XP')),
+        quiz && typeof s.score === 'number' ? h('span', {}, h('b', {}, `${Math.round(s.score * 100)}%`)) : null,
+        h('span', {}, h('b', {}, `${signed(s.xp)} XP`)),
+        s.band ? h('span', { class: 'band' }, bandLabel(s.band)) : null),
+      // XP.14, XP.17: a failed task with rushed answers says so, with the XP it cost.
+      s.blownOff ? h('p', { class: 'issue' }, t('Too many answers were rushed, so this task costs XP. Take your time.')) : null,
+      quiz && s.timeUp ? h('p', { class: 'lead' }, t('The time ran out. The questions not answered count as wrong.')) : null,
       !quiz && !s.passed ? h('p', { class: 'lead' }, t('This one comes back soon, with more help.')) : null,
       quiz ? h('ol', { class: 'results' }, s.questions.map((q) =>
         h('li', { class: q.correct ? 'right' : 'wrong' },

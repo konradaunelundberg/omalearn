@@ -21,9 +21,10 @@ Screens inside a task carry `task`:
 Version 2 differs from version 1 in: menu tasks carry `xp`; remedial lessons are marked; the
 item has no `multiple` and may be `stepped`; reviews open their lesson for reference; `{dontKnow}`
 is refused outside the diagnostic; the summary has the XP band and a quiz's score as a share;
-`status` takes the learner's UTC offset and gives the daily goal, pace, completion and progress.
-Version-1 front ends keep working until they move (I5.18): the old inputs they send are still
-accepted, as noted below.
+`status` takes the learner's UTC offset and gives the daily goal, pace, completion and progress,
+and no longer reports confidence or predictions; there is no `secondOpinion` call and no `start`
+task; menu lessons and reviews carry no `minutes`. The front ends speak version 2 since I5.18. A
+few old inputs are still read, as noted below.
 
 ## Calls
 
@@ -32,7 +33,6 @@ accepted, as noted below.
 | `begin(task)` | a task from the menu, as given | the task's first screen |
 | `answer(input)` | an input listed for the current screen | the next screen |
 | `proceed()` | nothing | the next screen (for screens that ask nothing) |
-| `secondOpinion(o)` | `{item, rating, reason?}` | the current screen, unchanged: no self-rated item is served (CONT.38) |
 | `screen()` | nothing | the current screen |
 
 A call that does not fit the screen (answering a screen that asks nothing, beginning a task
@@ -79,13 +79,12 @@ course's notation (or a JSON number). A version-1 list of indices is read as bef
 - `placement`: the first diagnostic (PLACE.5). Before enrolling it is the only task; beginning
   it enrols the learner. After that it is offered first while the diagnostic is owed or paused
   (PLACE.33), beside the other tasks. Beginning `{kind: "start"}`, the version-1 way in without
-  placement, begins the diagnostic too: the method has no way into a course's lessons that skips
-  it (PLACE.5), so `start` is only an old spelling of `placement`, never offered. It is accepted
-  until version-1 front ends are gone (I5.18).
+  placement, throws like any task not on the menu: the method has no way into a course's lessons
+  that skips the diagnostic (PLACE.5).
 - `lesson`, `review`: `topic` (id), `topicTitle`, `xp` (the nominal XP: XP.4 to XP.6). A
   remedial review (REM.13) or remedial lesson (REM.17) has `remedial: true`. A review is on one
-  topic (REV.1): there are no contrast or mixed reviews. `minutes` (an estimate) is still sent
-  for version-1 front ends and goes with them.
+  topic (REV.1): there are no contrast or mixed reviews. There is no `minutes` estimate: the
+  effort shown is the XP.
 - `quiz`: `minutes` (its time limit), `questions` (count), `xp` (nominal, XP.7); a retake has
   `retake: true` (QUIZ.27). Its topics are drawn when it begins (QUIZ.14); there is no practice
   quiz.
@@ -122,8 +121,8 @@ on request.
 
 A lesson or review question: `item`; lessons also `canShowExample`. Inputs:
 
-- `{answer}`; a `confidence` sent with it, as version-1 front ends do, is accepted and ignored
-  (LES.7: only right or wrong counts) until they move;
+- `{answer}`; a `confidence` sent with it, as version-1 front ends did, is ignored (LES.7: only
+  right or wrong counts);
 - `{showExample: true}` (lessons, when `canShowExample`): the knowledge point's `example`, a
   look back at it (LES.9);
 - `{openLesson: true}` (reviews): the `reference` screen, the topic's lesson to read (REV.10).
@@ -149,8 +148,9 @@ rating, and no screen shows a model answer before a quiz ends.
 `item`, and `task.deadline`. Input: `{answer}` as for `question`. There is no `showExample` or
 `openLesson`, and `{dontKnow: true}` is refused as on `question` (QUIZ.19): `issue`, the same
 question, nothing marked, the clock still running (QUIZ.18). No feedback: the next screen is the
-next question (or part) or the `summary`. An answer after the deadline ends the quiz; the
-questions not answered count as wrong.
+next question (or part) or the `summary`. An answer after the deadline ends the quiz, whatever it
+is; the questions not answered count as wrong. So a front end whose clock reaches
+`task.deadline` sends `{answer: ""}` to end it.
 
 ### `feedback`
 
@@ -187,12 +187,10 @@ goes to the menu.
   that pace, or null without an estimate: XP.26), `progress` (the share of the course's topics
   learned, 0 to 1: XP.27), `tasks` (done), `learned`, `taught`, `due` (reviews due), `topics`:
   list of `{id, title, state, retrievability?, dueAt?}` (REP.9, REP.10), `state` as in [Topic
-  states](#topic-states). Version 1 also gave `calibration` (`sure`, `unsure`, `guessing` each
-  `{answers, wrong}`, and `sureWrongRate`) and `prediction` (`{answers, logLoss, brier, bins}`),
-  read from the confidences and predictions of version-1 records only; the method neither asks
-  for nor reports either (LES.7). They are still sent until version-1 front ends move, and
-  dropping them changes no loading: the reducer never reads a version-1 `confidence` or
-  `predicted`.
+  states](#topic-states). Version 1 also gave `calibration` and `prediction`, read from the
+  confidences and predictions of version-1 records; the method neither asks for nor reports
+  either (LES.7), so version 2 drops them. A version-1 record still loads: its `confidence` and
+  `predicted` are never read.
 - `graph()`: `topics` [{id, title, strand, module, level, state}], `links` [{from, to, weight}].
   `state` as in [Topic states](#topic-states).
 - `active()`: the open task as an opaque object with `contentVersion`, or null. Front ends keep

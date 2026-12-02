@@ -11,7 +11,6 @@
 
 #include "omalearn/runtime.h"
 
-#include "omalearn/calibration.h"
 #include "omalearn/course.h"
 #include "omalearn/record.h"
 #include "omalearn/rng.h"
@@ -39,8 +38,6 @@ constexpr int ACTIVE_FORMAT = 2;
 constexpr double SECONDS_PER_DAY = 86400;
 /** Topic state `mastered`: a repetition interval (REP.8) of at least this many days. */
 constexpr double MASTERED_DAYS = 30;
-/** The menu's `minutes` for a review: a label for version-1 front ends only, which go with I5.18. */
-constexpr double REVIEW_MENU_MINUTES = 3.5;
 
 // --- Names -------------------------------------------------------------------------------
 // Each enum has one table of the names it is written with, in enumerator order. The names
@@ -59,8 +56,6 @@ enum class Stage { PlacementQuestion, Placed, LessonIntro, Example, Question, Fe
 constexpr const char *ACTIVE_KINDS[] = {"placement", "lesson", "review", "quiz"};
 constexpr const char *STAGES[] = {"placement-question", "placed", "lesson-intro", "example",
                                   "question",           "feedback", "summary",     "reference"};
-/** Confidences, as version-1 records hold them; read for `status().calibration` only. */
-constexpr const char *CONFIDENCES[] = {"sure", "unsure", "guessing"};
 /** XP bands (XP.10), in `XpBand` order. */
 constexpr const char *XP_BANDS[] = {"bonus", "full", "most", "little", "zero", "penalty"};
 
@@ -142,13 +137,9 @@ struct Active
 void to_json(json &j, const Active &a);
 void from_json(const json &j, Active &a);
 
-/** What `status()` reads of the record beside the learner: version-1 confidences and predictions, failed lessons. */
+/** What `status()` reads of the record beside the learner: failed lessons. */
 struct Tally
 {
-    /** Per confidence name: answers given with it, and how many of those were wrong. */
-    std::map<std::string, std::pair<int, int>> confidence;
-    /** The old engine's predictions on review and quiz answers, against how they went. */
-    Calibration predictions;
     /** By topic: a lesson attempt on it failed (topic state `in-progress`). */
     std::vector<bool> failedLesson;
 };

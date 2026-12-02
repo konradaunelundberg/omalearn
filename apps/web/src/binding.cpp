@@ -98,20 +98,19 @@ public:
             return json(true);
         });
     }
-    /** `record`: the record as JSON Lines text. */
-    std::string replay(const std::string &record, double now)
+    /** `record`: the record as JSON Lines text. `utcOffset`: local time minus UTC, in days (XP.22). */
+    std::string replay(const std::string &record, double now, double utcOffset)
     {
         return guard([&] {
             const std::vector<std::string> l = lines(record);
-            return get().replay(l, now);
+            return get().replay(l, now, utcOffset);
         });
     }
-    std::string status(double now) { return guard([&] { return get().status(now); }); }
+    std::string status(double now, double utcOffset) { return guard([&] { return get().status(now, utcOffset); }); }
     std::string menu(double now) { return guard([&] { return get().menu(now); }); }
     std::string begin(const std::string &task, double now) { return guard([&] { return get().begin(json::parse(task), now); }); }
     std::string answer(const std::string &input, double now) { return guard([&] { return get().answer(json::parse(input), now); }); }
     std::string proceed(double now) { return guard([&] { return get().proceed(now); }); }
-    std::string secondOpinion(const std::string &o, double now) { return guard([&] { return get().secondOpinion(json::parse(o), now); }); }
     std::string screen(double now) { return guard([&] { return get().screen(now); }); }
     std::string active() { return guard([&] { return get().active(); }); }
     std::string resume(const std::string &a, double now) { return guard([&] { return get().resume(json::parse(a), now); }); }
@@ -147,7 +146,6 @@ EMSCRIPTEN_BINDINGS(omalearn)
         .function("begin", &Runtime::begin)
         .function("answer", &Runtime::answer)
         .function("proceed", &Runtime::proceed)
-        .function("secondOpinion", &Runtime::secondOpinion)
         .function("screen", &Runtime::screen)
         .function("active", &Runtime::active)
         .function("resume", &Runtime::resume)
