@@ -655,3 +655,13 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 Q29-Q30 answered (selection): Q29 an added (remedial) review counts as knocked out for SEL.14 (confirmed), a kept review does not, so a new covering lesson is chosen and the kept review withdrawn (corrected, book p. 421); Q30 (a) stretch judged step by step on the backlog as it stands (confirmed) and stretch-withdrawn kept lessons are kept after all when covering lessons end the stretch (corrected), (b) and (c) confirmed; SEL.14, 18, 22, 24, 26, G-SEL.8, G-SEL.12 and rows updated; three buildMenu changes noted under I5.14; Q31 filed (pulled lesson priority after a stretch ends).
+
+## Archived 2026-12-02 08:20
+
+### Review findings
+
+- [x] **R20261202-08.1** (I) An expression question's wrong-answer notes ignore its required form: `checkAnswer` (core/src/runtime/check.cpp, kind "expression") matches a note by `sameValue` only, so when the question lists `forms`, every answer of the expected value in an unlisted form gets the note written for one particular form (e.g. a note for the expanded `x^2+2x+1` on a question whose form is `(x+1)^2` is also shown for `(x+1)*(x+1)` or `1+2x+x^2`). CONT.41 matches a typed answer "equal to a given value by the rule of CONT.26", and CONT.26 includes the form rule when the question states one. Change: on a question with `forms`, a note matches only an answer that has the note's value and reads the same as the note by the `written` rule; add a core test.
+
+### Log
+
+- 2026-12-02 Q31 answered (selection): a pulled (gravity) lesson skipped for a review stretch comes back with its SEL.28 priority when the covering lessons end the stretch, after the restored kept lessons and before the fill (corrected; sources silent on order, gravity pull "as quickly as possible", jm:math-academy-podcast-1); SEL.18, SEL.22, SEL.28, G-SEL.11 and row updated; buildMenu change noted under I5.14.
