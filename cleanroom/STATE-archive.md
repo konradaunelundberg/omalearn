@@ -1044,3 +1044,9 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 job 91: Q55-Q57 answered (lessons). Q55: a paused diagnostic allows reference mode
+
+## Archived 2026-12-02 20:05
+
+### Log
+
+- 2026-12-02 job 92: I5.36 (I, 3a6856a): reviews across graphs: `otherGraphs` input, due topics of

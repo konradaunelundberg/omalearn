@@ -1199,7 +1199,6 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
   (book p. 443; LES.27, G-LES.10), and a quiz left with its clock running refuses it (QUIZ.16,
   QUIZ.18). Q56: flags on any content item in any task and in reference mode (book p. 428; LES.28,
   G-LES.11 widened). Q57: `proceed()` is enough (LES.8 test line widened). New I5.50 builds Q55/Q56.
-- 2026-12-02 job 92: I5.36 (I, 3a6856a): reviews across graphs: `otherGraphs` input, due topics of
   every other graph on the menu (REP.7, SEL.8), run, credited and recorded only in their own graph
   (`takeOtherEvents`), missing or unreplayable packs skipped and shown (G-REP.11), asides during
   such a review routed to its graph; `progress` shading per topic (REP.27); contracts, CLI,
