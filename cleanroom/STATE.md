@@ -58,7 +58,7 @@ modules beside the old ones, with no runtime change, so goldens stay put. I5.14 
 switch the record, the runtime and the front ends over to them. I5.19 removes the old models,
 and I5.20 is the simulation.
 
-- [ ] **I5.34** Course sequences, promotion and holistic mode (A1 audit; GRAPH.37-40, PLACE.31,
+- [x] **I5.34** Course sequences, promotion and holistic mode (A1 audit; GRAPH.37-40, PLACE.31,
   G-GRAPH.14, G-GRAPH.15): a package that defines several courses over its one graph, each with an
   optional next course, a promotion-only mark and a not-holistic mark (decide the shape in
   `spec/course-format.md`; one-course packages load unchanged); validation of next-course links (no
@@ -801,6 +801,21 @@ by changing the spec and ticking the question.
   multistep never counts a question as unanswered (every one is asked; it resumes). CONT.45 (two
   sentences) and its test line, G-CONT.18 and its row changed. Code: no; I5.32b adds the CONT.45
   test (unfinished run moves no accuracy).
+- [ ] Q49 (from I5.34) GRAPH.37, GRAPH.38: choosing a course that is already complete and has a
+  next course promotes the learner at once (built so). Intended, or may the learner stay in it?
+- [ ] Q50 (from I5.34) PLACE.31, PLACE.5: does an owed supplemental diagnostic block the course's
+  lessons as the first diagnostic does? Now only computed (`supplementalDue`), blocks nothing
+  (running it is I5.39d).
+- [ ] Q51 (from I5.34) GRAPH.40: the holistic switch shows whenever the course allows it, even
+  when the course has no holistic topics (no lower course). Should it be offered only when there
+  are holistic topics?
+- [ ] Q52 (from I5.34) PLACE.5, PLACE.33: returning to a course whose first diagnostic is still
+  owed, after learning one of its topics elsewhere (e.g. holistic mode): still owed? Built: no,
+  unless a diagnostic was paused there.
+- [ ] Q53 (from I5.34) GRAPH.37, CONT.49: in a package of several courses, which course do the
+  multisteps belong to? Built: the first (they hold back only its completion, count only in its
+  progress, and are still offered in later courses). Should `courses[i]` list its own
+  multisteps, or should they stop being offered once the learner moves on?
 
 ## Owner
 
@@ -839,3 +854,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-02 Q47-Q48 (S): Q47 confirmed, added tasks (waiting quiz, remedial lesson, owed diagnostic) do not hold back a required multistep when selection's own menu is empty (CONT.51, G-CONT.23); Q48 confirmed, a multistep's answers count for speed at its end, in order, before its events, and never as unanswered (CONT.45, G-CONT.18). Code: no; I5.32b widened with the two tests. check green.
 - 2026-12-02 I5.32b (I, 829f13f): web multistep screens (menu label/size, `multistep-context`, situation above questions with Open the lesson, step counter, required-not-passed summary note, nb strings); web and desktop tests drive optional failed, required failed (returns at question 1) and required passed runs on `tests/fixtures/multistep`; core tests for the widened CONT.51 (required multistep at once beside a waiting quiz) and CONT.45 (unfinished run moves no speed; finished, answers counted before events) lines. No golden change; bin/ci, web tests and check green.
 - 2026-12-02 I5.33 (I, ce77d31): core marks checked over the whole graph, floor and foundations included (GRAPH.35, GRAPH.30; format 2 error, format 1 warning); new `coreBalanceWarning` gives a format-2 check and load warning naming a course of two or more topics all of one kind (GRAPH.41); `spec/course-format.md` core row, validation list and warnings; five clean-course tests now mark a leaf supplemental; fixture `steps` (all core) now loads with the GRAPH.41 warning, left as specified. Rebased over I5.32b (course-format warnings line merged). No golden change; bin/ci, web tests and check green.
+- 2026-12-02 I5.34 (I, 5ec517b, b481eb4): course sequences: format-2 `courses:` (next, promotionOnly, holistic; one-course packs unchanged), next-link validation (no cycle, known course), promotion as a replayed reducer rule (held seam for test-prep, I5.37b), `set {course}` refusing promotion-only and mid-task changes, pausing a placement (PLACE.33), owed first diagnostic per course (PLACE.5); `lowerCourses`/`holisticTopics`, holistic mode per course widening foundations, PLACE.31 supplemental computed only; GRAPH.41 per course; multisteps tied to the first course; CLI/desktop/web course chooser, holistic switch, promotion line, nb; fixture `tests/fixtures/sequence`. Rebased once onto main (worktree started from an old base). Q49-Q53 filed. bin/ci green (one transient desktop failure, green on 3 reruns), web tests and check green.
