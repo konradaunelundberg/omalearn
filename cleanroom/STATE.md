@@ -27,7 +27,7 @@ A1 still come first; these go before the next I5 task they name, otherwise in th
   with `eventSource(TaskKind)` for flow, and `taskrun`/`xp` take the same answer struct
   `{correct, seconds}` (drop the `rights()` conversion in `method_xp_tests.cpp`). After I5.10 and
   Q15; no behaviour change.
-- [ ] **R1.8** (I, docs) Interim `docs/ARCHITECTURE.md` model list: add `schedule`, `flow`,
+- [x] **R1.8** (I, docs) Interim `docs/ARCHITECTURE.md` model list: add `schedule`, `flow`,
   `speed`, `xp`, `taskrun` (one line each, statement families) and mark the old models "removed
   in I5.19". I6.1 still rewrites it.
 - [ ] **R1.9** (S) Task-kind lists written before QUIZ.51 and CONT.45-52: XP.9, XP.10, XP.14,
@@ -610,3 +610,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-02 R1.4 (tests, 0bcb6d7): golden snapshots for the pure modules in `tests/core/method_golden_tests.cpp` (schedule, flow, speed, xp, taskrun; seeded tables, cases name their REP/FIRE/SPEED/XP/LES/REV ids); shared `golden.h/.cpp` helper moved out of engine_tests so both files write one engine.json; bin/golden added 5 keys, no existing value changed.
 - 2026-12-02 R1.6 (orchestrator, STATE.md only): split I5.16 into a (menu, lesson/review flows, XP, resume, goldens), b (diagnostic and quiz flows), c (CONT.38 serving, selfrate tests); I5.37 into a (gravity, pulled lessons), b (test-prep mode, early reviews), c (non-interference); I5.38 into a (course exams, review period), b (practice tests); I5.39 into a (kinds, re-assessment), b (refresher), c (clean slate), d (supplemental replay); I5.44 and I5.45 paired into one job; dependents repointed.
 - 2026-12-02 R1.7 (orchestrator, STATE.md and gap-analysis.md): record format 2 stays open for additive optional fields until I5.18 (I5.15 and gap-analysis say so); I5.14 tests go to a new `method_profile_tests.cpp`; I5.19 moves engine_tests' rng and graph cases into the method files and deletes it; each gap-analysis area lists the later I5 tasks that track it.
+- 2026-12-02 R1.8 (docs, 58f53f0): `docs/ARCHITECTURE.md` has an interim "Models" section: `schedule` (REP), `flow` (FIRE), `speed` (SPEED), `xp` (XP), `taskrun` (LES/REV) with their ids; `belief`, `calibration`, `ladder`, `credit`, `planner` and old parts of `mastery`/`learner`/`engine` marked removed in I5.19; I6.1 still rewrites it.
