@@ -299,3 +299,9 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 A1.skip: "I already know this" skip check specced (PLACE.40-47, XP.34, G-PLACE.21-25, G-XP.16; book p. 447, FAQ, 2024-09 post): offered on every menu lesson, up to 2 last-KP questions, both right gives placed diagnostic credit at balance 1 with no flow, first wrong answer ends it and starts the lesson; CONT.34 reconciled; coding questions stay out (G-CONT.25: no source says how code answers are judged). LES.9, LES.26, REP.5, SEL.7, SEL.19, SPEED.7, REM.29 updated. I5.43 filed. A1 audit queue empty.
+
+## Archived 2026-12-02 02:43
+
+### Log
+
+- 2026-12-02 I5.5 pure `schedule` module (schedule.h/.cpp, 28 tests named by REP.1-27 and PLACE.22): interval, memory, due, raw credit, early discount (fails too), overdue decay, applyCredit for W-weighted flow, lesson and placed start states, profile progress (REP.27); no runtime change, goldens untouched. Left to later tasks: REP.7 (I5.13/I5.36), REP.11 knock-out (I5.7/I5.13), event sources REP.13 (I5.14/I5.32), schedule deletion REP.5 (I5.10/I5.11), speed values (I5.6), FIRE.18/FIRE.28 caps (I5.7). Unspecced guard: an event dated before `last` counts as 0 days. 366ad12.
