@@ -15,3 +15,6 @@ __pycache__/
 
 # Clean-room notes quote the sources. Never commit or publish.
 cleanroom/notes/
+
+# Courses built from material licensed to the owner (own local git, never pushed)
+courses/private/
