@@ -859,3 +859,24 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 I5.18 (I, 674f8f2): desktop and web on screens 2: selfrate, confidence, ratings and second opinion removed (Runtime::secondOpinion, claude/opinion.*, SelfrateCard.qml); "Don't know" only in the diagnostic (Q41); stepped parts unmarked on quiz/placement questions (Q43, CONT.27); openLesson and reference back (REV.10); quiz deadline sends `{answer:""}` (QUIZ.23, screens.md); summary band/blownOff, menu goal/pace/progress/completion with UTC offset (XP.10, XP.17, XP.22, XP.24-27); `begin({kind:"start"})` throws (Q35); calibration/prediction gone from status and CLI (Q38); new web screens tests; leftovers queued as I5.18a and in I5.19.
+
+## Archived 2026-12-02 11:59
+
+### Phase 5: Implementation (I; filled in by I4.1)
+
+- [x] **I5.37b** Test-prep mode and early reviews (A1 audit, R1.6; SEL.23, SEL.29, SEL.30,
+  GRAPH.37, G-SEL.13): record format 2 holds per course test-prep mode (off by default); v1
+  records keep loading. Input: switch test-prep mode. Early reviews (enrolled course, lowest memory
+  first) take the menu place after backlog reviews and before remaining lessons. No promotion
+  while test-prep mode is on. Early reviews are a third review kind (REV.3): marked early on the
+  menu and in the record, run by the ordinary review rules (REV.4-REV.18), priced as early events
+  (REV.21), worth 4 XP (XP.6), and a failed one never brings back the lesson (REV.24). Screen for
+  the mode switch; `spec/record-format.md`, `spec/screens.md`, both i18n folders, tests. Depends
+  on I5.37a. SEL.31 (review period) is I5.38a's. Q49: the switch takes any course the learner
+  could choose (not only the enrolled one; a promotion-only course they have not reached is
+  refused), and choosing a complete course with a next course does not promote while test-prep
+  mode is on for it (GRAPH.37, SEL.29 test lines).
+
+### Log
+
+- 2026-12-02 I5.19 (I, 8c3005b): old models removed (belief, calibration, credit, engine, ladder, learner incl. mixWith, mastery, memory, planner; 22 files, -24404 lines incl. golden); graph's old credit reach and 0.05 cutoff gone too (FIRE.7: no cutoff); `CourseDef` moved to course.h; rng and valid graph cases moved from engine_tests.cpp (deleted) to method_rng/graph/golden tests; Q42 replay test (CONT.38, G-CONT.26) added; goldens: only snapshots of removed code dropped, every kept value identical
