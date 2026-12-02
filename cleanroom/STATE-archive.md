@@ -402,3 +402,34 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 Q15-Q18 answered (xp): every assessment and multistep can be blown off and extends or ends runs ("graded task"; practice test failed below 0.8; unanswered timed-out questions never rushed; skip checks outside runs); XP.25 test fixed (Mon-Wed pace 30); no finished task gives today alone, pace 0; league membership is decided when used (opt in/out mid-week), G-XP.6/12/15 extended. Code: I5.46 filed; Day encoding left to I5.15.
+
+## Archived 2026-12-02 04:28
+
+### Phase 5: Implementation (I; filled in by I4.1)
+
+- [x] **I5.14b** The learner reducer (Q25-Q31 module fixes already done in I5.14a): one pure `apply(state, event)` combining I5.5-I5.13
+  into the new learner state, with whole-session conformance tests (lesson pass, then the due
+  review is knocked out by a later lesson; plateau, then remedial review, then return; quiz,
+  then remedial reviews, then retake; diagnostic, then conditional loss). Files: new
+  `core/include/omalearn/profile.h`, `core/src/model/profile.cpp`, new
+  `tests/core/method_profile_tests.cpp` (R1.7). The pool candidates and pool are passed in the
+  diagnostic order of PLACE.6 (course topics as listed, then foundations by topic id; Q20).
+  Note (R1.5): the old `learner.h` still declares its own `omalearn::TaskKind`; a file including
+  both it and `task.h` will not compile, so rename the old enum until I5.19 removes it.
+  Q24: when a topic loses its schedule (PLACE.29, PLACE.37, PLACE.38), drop its open remedial
+  reviews; they no longer hold back the returned lesson (REM.15) or the retake (QUIZ.28); REM.31
+  tests, and the REM.13/REM.16 test with a scheduled review serving a plateau (Q21).
+  Q25-Q28 (fix in the I5.12 quiz module, test here and there): a wrong answer on a conditional
+  topic applies its failed event and flow, then removes the credit (QUIZ.33); a retake asks only
+  the original topics still eligible at its start (QUIZ.27); a waiting quiz or retake with no
+  eligible topic leaves the menu unrun, lifting QUIZ.8's hold (QUIZ.52); QUIZ.14, QUIZ.29 tests.
+  Q29-Q30 (fix in the I5.13 menu module, test there): kept reviews do not count as knocked out
+  in SEL.14 (added reviews and all menu lessons do) and are checked against the backlog after all
+  lessons; a kept lesson withdrawn for the stretch is kept after all when covering lessons end it
+  (SEL.22); SEL.14, SEL.18, SEL.22, SEL.24, SEL.26 test lines.
+  Q31 (same module): pulled lessons skipped for the stretch come back, after the restored kept
+  lessons and before the fill, when covering lessons end it (SEL.28); SEL.18, SEL.28 test lines.
+
+### Log
+
+- 2026-12-02 Q19 answered (speed): all speeds one task's events read come from one state (accuracies after its answers), lazily created records never feed each other (SPEED.12 sentence and test, FIRE.22, G-SPEED.5 extended; sources silent, Q12 rule extended). Code: I5.47 filed.

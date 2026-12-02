@@ -55,28 +55,6 @@ modules beside the old ones, with no runtime change, so goldens stay put. I5.14 
 switch the record, the runtime and the front ends over to them. I5.19 removes the old models,
 and I5.20 is the simulation.
 
-- [x] **I5.14b** The learner reducer (Q25-Q31 module fixes already done in I5.14a): one pure `apply(state, event)` combining I5.5-I5.13
-  into the new learner state, with whole-session conformance tests (lesson pass, then the due
-  review is knocked out by a later lesson; plateau, then remedial review, then return; quiz,
-  then remedial reviews, then retake; diagnostic, then conditional loss). Files: new
-  `core/include/omalearn/profile.h`, `core/src/model/profile.cpp`, new
-  `tests/core/method_profile_tests.cpp` (R1.7). The pool candidates and pool are passed in the
-  diagnostic order of PLACE.6 (course topics as listed, then foundations by topic id; Q20).
-  Note (R1.5): the old `learner.h` still declares its own `omalearn::TaskKind`; a file including
-  both it and `task.h` will not compile, so rename the old enum until I5.19 removes it.
-  Q24: when a topic loses its schedule (PLACE.29, PLACE.37, PLACE.38), drop its open remedial
-  reviews; they no longer hold back the returned lesson (REM.15) or the retake (QUIZ.28); REM.31
-  tests, and the REM.13/REM.16 test with a scheduled review serving a plateau (Q21).
-  Q25-Q28 (fix in the I5.12 quiz module, test here and there): a wrong answer on a conditional
-  topic applies its failed event and flow, then removes the credit (QUIZ.33); a retake asks only
-  the original topics still eligible at its start (QUIZ.27); a waiting quiz or retake with no
-  eligible topic leaves the menu unrun, lifting QUIZ.8's hold (QUIZ.52); QUIZ.14, QUIZ.29 tests.
-  Q29-Q30 (fix in the I5.13 menu module, test there): kept reviews do not count as knocked out
-  in SEL.14 (added reviews and all menu lessons do) and are checked against the backlog after all
-  lessons; a kept lesson withdrawn for the stretch is kept after all when covering lessons end it
-  (SEL.22); SEL.14, SEL.18, SEL.22, SEL.24, SEL.26 test lines.
-  Q31 (same module): pulled lessons skipped for the stretch come back, after the restored kept
-  lessons and before the fill, when covering lessons end it (SEL.28); SEL.18, SEL.28 test lines.
 - [ ] **I5.15** Record format 2 (`spec/record-format.md`): the new events (`asked`,
   `started`, `menu`, `diagnostic-started`), the changed fields, and v1 replay mapped onto the
   reducer as in gap-analysis "Contract changes". Files: `spec/record-format.md`,
@@ -709,7 +687,6 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 
 ## Log
 
-- 2026-12-02 Q19 answered (speed): all speeds one task's events read come from one state (accuracies after its answers), lazily created records never feed each other (SPEED.12 sentence and test, FIRE.22, G-SPEED.5 extended; sources silent, Q12 rule extended). Code: I5.47 filed.
 - 2026-12-02 R1.10, R1.12 (spec, 3e24ffb): G-XP.5 cited by XP.5 and XP.7 (re-checked: sources still silent on re-attempt XP); glossary is now the one place terms are defined (13 area term lists replaced by a pointer; graded task, finished, answer time, tier, alpha, odds, week moved in; post-requisite cites GRAPH.11/13, waiting lesson REM.7/15/17, local day/week covers XP.22-31); README says statements are ordered by subject. No rule changes. Note for R1.9: "week" is defined only in the glossary, and its "task" entry lists skip check.
 - 2026-12-02 R1.3 (tools, ad7821e): `tools/cleanroom/check` now also fails on undefined cited ids (range ends included) in spec/, STATE.md, core/, tests/, apps/; uncited or unretired gaps; gaps without exactly one decisions row; statements without a test line; method TEST_CASEs naming no id; source citations in code. All pass; info lines list ids not yet named in tests per area (e.g. SEL 31/31, REM 30/30, FACT 24/24 unbuilt).
 - 2026-12-02 R1.4 (tests, 0bcb6d7): golden snapshots for the pure modules in `tests/core/method_golden_tests.cpp` (schedule, flow, speed, xp, taskrun; seeded tables, cases name their REP/FIRE/SPEED/XP/LES/REV ids); shared `golden.h/.cpp` helper moved out of engine_tests so both files write one engine.json; bin/golden added 5 keys, no existing value changed.
