@@ -1168,7 +1168,6 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 
 ## Log
 
-- 2026-12-02 job 89: Q54 answered (promotion starts no diagnostic; credit is the shared topics,
   GRAPH.2; PLACE.5, GRAPH.37 widened, test lines to I5.39a). Code: no.
 - 2026-12-02 job 90: I5.35 (I, 664ccab, 59e6005): reference mode for learned topics from menu,
   lesson, review and multistep, refused in quizzes and diagnostics (LES.27, G-LES.10, REV.10,
