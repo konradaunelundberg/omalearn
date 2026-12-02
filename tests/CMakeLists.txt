@@ -1,5 +1,6 @@
 add_executable(core_tests
   core/main.cpp
+  core/golden.cpp
   core/engine_tests.cpp
   core/yaml_tests.cpp
   core/course_tests.cpp
@@ -10,7 +11,8 @@ add_executable(core_tests
   core/method_speed_tests.cpp
   core/method_flow_tests.cpp
   core/method_taskrun_tests.cpp
-  core/method_xp_tests.cpp)
+  core/method_xp_tests.cpp
+  core/method_golden_tests.cpp)
 target_link_libraries(core_tests PRIVATE omalearn::core)
 target_include_directories(core_tests PRIVATE third_party ${CMAKE_SOURCE_DIR}/core/src)
 target_compile_definitions(core_tests PRIVATE
