@@ -180,3 +180,27 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 
 - 2026-12-01 A1 audit lessons: reference mode (LES.27, G-LES.10) and content flags (LES.28, G-LES.11) restored; LES.7-9 widened (untimed, solution stays, look-back to intro, earlier KPs, answered solutions, prerequisites); G-LES.1-9 kept with sourced reasons; CONT.20/44, REV.10 aligned; I5.35 filed.
 - 2026-12-01 A1 audit repetition: early discount covers fails (REP.15-16, G-REP.7 changed); reviews across graphs (REP.7, SEL.8, REV.21, FIRE.22; G-REP.11 reversed); mastery shading restored (REP.27, G-REP.10); REP.13 adds remedial and multistep events; G-REP.1-6/8/9 kept with sourced reasons. I5.5 widened, I5.36 filed.
+
+## Archived 2026-12-02 02:08
+
+### R1 Review (recurring job, 2026-12-02)
+
+- [x] **R1.3** (I, tools) `tools/cleanroom/check` gains: every statement or gap id cited in
+  `spec/`, `cleanroom/STATE.md`, `core/`, `tests/`, `apps/` (range ends included) is defined in
+  `spec/method`; every gap is cited by at least one statement unless retired; every gap has
+  exactly one `decisions.md` row; every statement has a test line; every `TEST_CASE` in
+  `tests/core/method_*.cpp` names a statement id; no source citations (`book p.`, `jm:`,
+  `podcast`) in `core/`, `tests/`, `apps/`. All pass today except the gap-cite rule (G-XP.5, see
+  R1.10), so land R1.10 first or with it. Optional info line: ids not yet named in tests per area.
+- [x] **R1.10** (S) Spec tidying: G-XP.5 is cited by no statement (add it to the re-attempt and
+  retake XP statement, XP.4-7); glossary "post-requisite" cites GRAPH.8 and "waiting lesson" cites
+  REM.4, neither of which uses the term; glossary "local day" says "for XP display" but XP.22,
+  XP.25, XP.31 compute with it; area term lists that repeat the glossary (`speed.md`) drop the
+  repeats or the glossary points to them.
+- [x] **R1.12** (S) `spec/method/README.md`: say that statements are ordered by subject and new ids
+  may sit out of numeric order (as in `content.md`). Do with R1.10.
+
+### Log
+
+- 2026-12-01 A1 audit fire: knock-outs need W = 1 and partial credit leaves a due topic due (FIRE.25, new FIRE.28, G-FIRE.8; book p. 413); FIRE.10 covers every REP.13 event (G-FIRE.5 widened); G-FIRE.1-7 kept; SEL.10/11/16 tests and REP.20 aligned; I5.7, I5.13 widened
+- 2026-12-01 A1 audit selection: gravity (SEL.27-28, G-SEL.11 reversed), test-prep mode (SEL.29-30, G-SEL.13), review period before final exams (SEL.31, G-SEL.14, inactive until quizzes audit), non-interference by module/confusion marks over 3 days (SEL.24, G-SEL.10 changed); SEL.14/17/18/22/23/25 widened, GRAPH.37 holds; G-SEL.1-9/12 kept with sourced reasons. I5.37 filed.

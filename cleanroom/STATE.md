@@ -22,13 +22,6 @@ area file, and every gap has one decisions row. Not yet named in `tests/` or `co
 ids, which is the queue still to build (SEL, REM, QUIZ, PLACE, FACT almost wholly). Q items and
 A1 still come first; these go before the next I5 task they name, otherwise in this order.
 
-- [x] **R1.3** (I, tools) `tools/cleanroom/check` gains: every statement or gap id cited in
-  `spec/`, `cleanroom/STATE.md`, `core/`, `tests/`, `apps/` (range ends included) is defined in
-  `spec/method`; every gap is cited by at least one statement unless retired; every gap has
-  exactly one `decisions.md` row; every statement has a test line; every `TEST_CASE` in
-  `tests/core/method_*.cpp` names a statement id; no source citations (`book p.`, `jm:`,
-  `podcast`) in `core/`, `tests/`, `apps/`. All pass today except the gap-cite rule (G-XP.5, see
-  R1.10), so land R1.10 first or with it. Optional info line: ids not yet named in tests per area.
 - [ ] **R1.4** (I) Golden snapshots for the new pure modules (`schedule`, `flow`, `speed`, `xp`,
   `taskrun`): seeded tables in a new `tests/core/method_golden_tests.cpp`, cases named `golden*`
   so `bin/golden` picks them up; one `bin/golden` that only adds keys. The old-model goldens go
@@ -57,17 +50,10 @@ A1 still come first; these go before the next I5 task they name, otherwise in th
   XP) and QUIZ.48 still say "lesson, review or quiz". Name the full set once (glossary term) and
   use it there; diagnostics and fact drills stay outside runs (XP.15). Do with Q15, which it
   answers.
-- [x] **R1.10** (S) Spec tidying: G-XP.5 is cited by no statement (add it to the re-attempt and
-  retake XP statement, XP.4-7); glossary "post-requisite" cites GRAPH.8 and "waiting lesson" cites
-  REM.4, neither of which uses the term; glossary "local day" says "for XP display" but XP.22,
-  XP.25, XP.31 compute with it; area term lists that repeat the glossary (`speed.md`) drop the
-  repeats or the glossary points to them.
 - [ ] **R1.11** (S) Gap texts that carry audit history: G-CONT.19 still argues required projects
   are unreleased while CONT.49-52 specify them; restate it as the current choice only (optional
   multisteps, 80% pass, no retake or remedial review) and move the history to the decisions "Why"
   column. Same pass over other "(A1 audit: ...)" asides (G-QUIZ.18, G-REP.10). No rule changes.
-- [x] **R1.12** (S) `spec/method/README.md`: say that statements are ordered by subject and new ids
-  may sit out of numeric order (as in `content.md`). Do with R1.10.
 
 ## Areas
 
@@ -595,8 +581,6 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 
 ## Log
 
-- 2026-12-01 A1 audit fire: knock-outs need W = 1 and partial credit leaves a due topic due (FIRE.25, new FIRE.28, G-FIRE.8; book p. 413); FIRE.10 covers every REP.13 event (G-FIRE.5 widened); G-FIRE.1-7 kept; SEL.10/11/16 tests and REP.20 aligned; I5.7, I5.13 widened
-- 2026-12-01 A1 audit selection: gravity (SEL.27-28, G-SEL.11 reversed), test-prep mode (SEL.29-30, G-SEL.13), review period before final exams (SEL.31, G-SEL.14, inactive until quizzes audit), non-interference by module/confusion marks over 3 days (SEL.24, G-SEL.10 changed); SEL.14/17/18/22/23/25 widened, GRAPH.37 holds; G-SEL.1-9/12 kept with sourced reasons. I5.37 filed.
 - 2026-12-01 A1 audit reviews: early reviews of test-prep mode and the review period made a third review kind under the same rules (REV.2-4, REV.21, REV.24; G-REV.6-7 widened; glossary, XP.6 aligned); G-REV.1-5/9-11 kept with sourced reasons; no source mixes confusable topics inside a review. I5.37 widened.
 - 2026-12-02 A1 audit quizzes: course exams (QUIZ.39-46, G-QUIZ.15-17; midterms at progress markers, optional final after a reviews-only period, pass 0.9, retakes) and SAT-style practice tests (QUIZ.47-50, G-QUIZ.18) restored, SEL.31 active (G-SEL.14); quizzes draw from every graph (QUIZ.10, G-QUIZ.6) spread across modules (QUIZ.37); confusion marks unused (QUIZ.38, G-QUIZ.14); assessments defined (QUIZ.51) and SEL.1, REV.27, REP.13, SPEED.7, FIRE.10, XP.7/10/23/27, glossary, README aligned; G-QUIZ.1-5/7-13 kept. I5.12 widened, I5.38 filed.
 - 2026-12-02 A1 audit placement: learner-triggered refresher diagnostic averaged into the profile (PLACE.36-37, G-PLACE.2 reversed, G-PLACE.19) and clean slate (PLACE.38, G-PLACE.20; book p. 441); suspect answers re-assessed (PLACE.35, G-PLACE.18 reversed; book p. 376); supplemental exams replay quiz and exam answers too (G-PLACE.17 changed); first diagnostic after a clean slate, not on promotion (G-PLACE.1 changed); placement shown as progress (PLACE.39); PLACE.4/10-12/21/24/29/34 widened; G-PLACE.3-16 kept. GRAPH.12, REP.5, REM.21, XP.27, glossary aligned. I5.39 filed.
