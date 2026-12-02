@@ -238,8 +238,11 @@ answer. As with a quiz (QUIZ.31), the events are applied when the multistep is f
 order, each at its own time; an unfinished multistep applies none yet. Each event sends implicit credit or penalty as QUIZ.32 says, and a wrong answer on a topic
 credited only conditionally removes that credit (PLACE.28) as QUIZ.33 says, while the rest of the
 multistep still counts; a right answer on such a topic makes its credit firm as PLACE.30 says
-for a quiz question. The answers are practice answers for `speed` (SPEED.7). [book p. 448;
-jm:the-math-academy-way-faq; gap: G-CONT.18]
+for a quiz question. The answers are practice answers for `speed` (SPEED.7), counted when the
+multistep is finished, in answer order, just before its events are applied, as a quiz's answers
+are; nothing of an unfinished multistep is counted yet. Since every question is asked and an
+unfinished run resumes (CONT.44), a multistep never counts a question as left unanswered.
+[book p. 448; jm:the-math-academy-way-faq; gap: G-CONT.18]
 
 **CONT.46** A multistep passes overall when at least 80 percent of its questions are right (the
 quiz bar of QUIZ.24). Passed or not, a finished optional multistep (one not marked required,
@@ -272,7 +275,10 @@ time, on the same 100 XP clock, the first one the learner can take in the course
 required multistep can be taken while its prerequisites are learned and it is not yet passed. One
 addition: when selection offers nothing (SEL.23) and a required multistep can be taken, it is added
 to the menu at once, without waiting for the clock, so a course whose topics are all learned can
-still be completed. [jm:math-academy-podcast-1; gap: G-CONT.23]
+still be completed. Selection offers nothing when the menu as it works it out holds no lesson and
+no review of its own (SEL.23's outcome); tasks added by other areas (SEL.26: a waiting quiz or
+retake, a returned or remedial lesson, an owed diagnostic) do not hold the addition back, since the
+multistep only joins them as an offer (CONT.43). [jm:math-academy-podcast-1; gap: G-CONT.23]
 
 **CONT.52** A required multistep runs, gives repetition events and earns XP as any multistep does
 (CONT.44, CONT.45, CONT.47), and passes at the bar of CONT.46. Passed, it is done and never offered
@@ -518,8 +524,11 @@ chosen: all questions asked in order; right/wrong and solution after each, as in
 no clock; reference allowed; resume where it stopped (as LES.22, REV.22); one repetition event per
 answer as quiz answers give (QUIZ.31 to QUIZ.33); answers count as practice answers. Why: each piece
 is the rule the sources give for the nearest task: reviews for an open-book task with feedback,
-quizzes for per-topic events in a mixed task (book p. 448 puts the two together). (listed in
-decisions.md)
+quizzes for per-topic events in a mixed task (book p. 448 puts the two together). The answers
+are counted for speed when the multistep ends, just before its events (Q48), as a quiz's are: speed
+is read at each event after its task's answers are counted (SPEED.18), the events wait for the end,
+and so one moment serves both; counting as each answer is given would let an unfinished run change
+speeds while its own events are still held back. (listed in decisions.md)
 
 **G-CONT.19** When a multistep passes, and what follows an optional one. Sources: a multistep can
 pass "overall" (book p. 448), with no threshold given; multisteps served beside a course's topics
@@ -555,8 +564,13 @@ would be invented. (listed in decisions.md)
 **G-CONT.23** How a required multistep is served. Sources: multisteps come one every so many XP
 (jm:math-academy-podcast-1, jm:the-future-of-multistep-tasks-on-math-academy); projects are worked
 into task selection, with no rule given. Default chosen: the CONT.35 rule for all multisteps, plus
-an immediate offer when selection has nothing to offer. Why: the one sourced serving rule; the
-addition only keeps completion reachable once every topic is learned and no XP is being earned.
+an immediate offer when selection has nothing to offer, read as selection's own outcome (no lesson
+and no review of its own), whatever tasks other areas have added. Why: the one sourced serving
+rule; the addition only keeps completion reachable once every topic is learned and no XP is being
+earned. Added tasks do not hold it back (Q47): a required multistep is a unit of the course like a
+topic (jm:math-academy-podcast-1), and a topic's lesson stands on the menu beside a waiting quiz or
+remedial lesson rather than waiting for it; the multistep is only an offer (CONT.43) and hides
+nothing, so offering it costs the added tasks nothing; and the test stays one fact of selection.
 (listed in decisions.md)
 
 **G-CONT.24** What follows a failed required multistep. Sources: every project must be passed
@@ -702,8 +716,9 @@ task with no answers at all. Nothing new is added. (listed in decisions.md)
 - CONT.45: a multistep answered right on topic A and wrong on topic B, when finished, gives A a
   passed event and B a failed one at their answer times; B, credited conditionally by placement,
   has its failed event and its penalty (FIRE.14) applied first and then loses that credit and its
-  schedule (PLACE.29); a multistep left unfinished has changed no schedule; its answers count in
-  the speed accuracies as practice.
+  schedule (PLACE.29); a multistep left unfinished after 4 answers has changed no schedule and no
+  speed accuracy; once finished, all its answers count in the speed accuracies as practice, in
+  answer order, before its events are applied (so the events read speeds that include them).
 - CONT.46: a multistep of 10 questions with 8 right passes and one with 7 right fails; either way
   it is never offered again, no retake or remedial review is created, SEL.19's count is unchanged
   and course progress is the same as before it.
@@ -716,7 +731,8 @@ task with no answers at all. Nothing new is added. (listed in decisions.md)
   diagnostic never asks about M.
 - CONT.51: with A and B learned, no lesson candidate and nothing due, M is added to the menu at
   once with only 20 XP earned since the last multistep; with lessons still offered it waits for
-  100 XP like an optional one.
+  100 XP like an optional one; with no lesson candidate and nothing due but a quiz (or a remedial
+  lesson) waiting, M is still added at once, beside it, and the quiz stays on the menu.
 - CONT.52: M answered with 7 of 10 right fails, gives its events and XP, creates no remedial
   review, and is offered again by CONT.51 starting at question 1; passed on that run, it is never
   offered again.

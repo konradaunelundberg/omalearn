@@ -63,8 +63,10 @@ and I5.20 is the simulation.
   `multistep`, the `multistep-context` screen, the context above multistep questions with the
   open-the-lesson button, the step counter, the summary note for a required multistep not passed,
   nb strings; a desktop test and a web test that drive a whole multistep run (optional and
-  required, a failed required one returning) on `tests/fixtures/multistep`. After Q47/Q48 are
-  answered, apply any code change they name.
+  required, a failed required one returning) on `tests/fixtures/multistep`. Q47/Q48 need no code
+  change; add core tests for the widened CONT.51 test line (required multistep added at once with a
+  quiz waiting and no lesson or review) and CONT.45 test line (an unfinished run moves no speed
+  accuracy; finished, its answers are counted before its events).
 - [ ] **I5.33** Core marks over the whole graph (A1 audit; GRAPH.35, GRAPH.30, GRAPH.41): the core
   closure covers every ancestor of a core topic, foundations and floor topics included, not only
   the course's own topics (format-2 error, format-1 warning); a format-2 course of two or more
@@ -795,13 +797,25 @@ by changing the spec and ticking the question.
   `stepped`. CONT.40 (two sentences) and its test line, CONT.36 (range now CONT.37 to CONT.40),
   G-CONT.16 and its row, `spec/course-format.md` ("Format 1": kinds sentence, note bullet) changed.
   No pack change. Code: yes, new I5.48 (the load warning).
-- [ ] Q47 (from I5.32) CONT.51, SEL.23: "when selection offers nothing" is read as: the menu, as
+- [x] Q47 (from I5.32) CONT.51, SEL.23: "when selection offers nothing" is read as: the menu, as
   worked out, has no selected lesson and no selected review (SEL.23's own outcome); added tasks
   (a waiting quiz or retake, a returned or remedial lesson, the owed diagnostic) do not stop the
   required multistep being added at once. Should any added task hold it back instead?
-- [ ] Q48 (from I5.32) CONT.44, CONT.45: a multistep's answers are counted for speed (SPEED.7)
+  Answer: the reading is right; no added task holds it back. Sources silent on this case; a
+  required multistep is a course unit like a topic (jm:math-academy-podcast-1), and a topic's
+  lesson is offered beside a waiting quiz or remedial lesson rather than after it; the multistep is
+  only an offer that hides nothing (CONT.43), so it costs the added tasks nothing. CONT.51 (one
+  sentence) and its test line, G-CONT.23 and its row changed. Code: no; I5.32b adds the CONT.51
+  test case with a quiz waiting.
+- [x] Q48 (from I5.32) CONT.44, CONT.45: a multistep's answers are counted for speed (SPEED.7)
   when it ends, just before its events are applied, as a quiz's are; nothing of an unfinished
   multistep counts. Confirm, or should each answer count for speed as it is given?
+  Answer: confirmed. Sources give no moment; speed is read at each event after its task's answers
+  are counted (SPEED.18) and the events wait for the end (QUIZ.31 as CONT.45), so one moment serves
+  both; counting as given would let an unfinished run move speeds while its events are held back. A
+  multistep never counts a question as unanswered (every one is asked; it resumes). CONT.45 (two
+  sentences) and its test line, G-CONT.18 and its row changed. Code: no; I5.32b adds the CONT.45
+  test (unfinished run moves no accuracy).
 
 ## Owner
 
@@ -840,3 +854,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-02 R20261202-08.1 (I, 66e4e01): on an expression question with `forms`, a wrong-answer note matches only an answer of its value written as the note (`written` rule; CONT.26, CONT.41); new content test, two old CONT.41 test answers rewritten to the note's writing; bin/ci passes (agent saw the desktop Qt test fail 2 of 5 runs, not reproduced, case unknown).
 - 2026-12-02 Q44-Q46 (S, 28d388b): `[[n]]` kept (counted from 1, may sit inside TeX math), blank options now Markdown with math (CONT.42); all notes of wrong blanks shown in blank order (G-CONT.5); format-1 note on a right answer loads with a warning, never shown, format 2 refuses (CONT.40, G-CONT.16); every format-2 kind allowed in format 1. New I5.48 for the code. check green.
 - 2026-12-02 I5.32 (I, 4edf8b5, a8217c1): multistep tasks: pure `multistep.h/.cpp`; pack `multisteps` (CONT.30/31, load errors), reducer events MultistepStarted/Answered, due rule on the positive-XP clock (XP.23), menu `multistep` added task knocking out nothing (CONT.46, SEL.26, SEL.19), run with context screen, solution after each, open the lesson, resume; end applied as a quiz (QUIZ.31-33), speed at the end, pass at 80 percent, XP 1.5 per question; required multisteps (CONT.49-52, XP.26/27, GRAPH.37) in completion, progress, estimate, immediate offer when no lesson or review is selected, fresh rerun until passed; record v2 additive `multistep` fields, screens and course-format contracts; CLI; desktop screens and nb strings; fixture `tests/fixtures/multistep`; no golden change, bin/ci and check green. Branch rebased over Q44-Q46 (STATE.md conflict merged). Q47, Q48 filed; web and run tests left as I5.32b.
+- 2026-12-02 Q47-Q48 (S): Q47 confirmed, added tasks (waiting quiz, remedial lesson, owed diagnostic) do not hold back a required multistep when selection's own menu is empty (CONT.51, G-CONT.23); Q48 confirmed, a multistep's answers count for speed at its end, in order, before its events, and never as unanswered (CONT.45, G-CONT.18). Code: no; I5.32b widened with the two tests. check green.
