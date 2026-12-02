@@ -255,7 +255,13 @@ combined with the profile they have. Its scope is every topic of the course and 
 except the mastery floor, learned or not. It runs like a first diagnostic over the course's pool,
 from balance 0 (PLACE.9 to PLACE.20, PLACE.33 to PLACE.35); only its end differs (PLACE.37). It
 can place a learner further, as a rusty learner's returning memory allows, and it can peel the
-frontier back after forgetting. [book p. 441; book p. 446; jm:the-math-academy-way-faq; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures; gap: G-PLACE.19]
+frontier back after forgetting. The learner may ask for it at any time, also with another task
+begun and not ended: the request is accepted, the refresher is put on the menu as an added task
+(SEL.26), and the begun task stays and resumes as its own area says (LES.22, REV.22; a quiz's clock
+runs on, QUIZ.18). A course has one diagnostic at a time: while a first, supplemental or refresher
+diagnostic of the course is owed or not ended, the request adds no second one, and the one already
+there is the diagnostic the learner takes; once it has ended they may ask again. A diagnostic of
+another course, left paused there (PLACE.33), does not stand in the way. [book p. 441; book p. 446; jm:the-math-academy-way-faq; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures; jm:math-academy-podcast-5-part-1; gap: G-PLACE.19]
 
 **PLACE.37** When a refresher ends, each scope topic's new value is v = (r + b) / 2: the average of
 its `reps` as the refresher ends (r, 0 for a topic unlearned then) and its final balance (b). Work done
@@ -265,7 +271,13 @@ toward it, and a credit lost meanwhile leaves r at 0. With v above
 `reps` = v, `memory` = 1, `last` = the end of the refresher, replacing any earlier schedule, and it
 is placed when v is at least 1 and conditionally placed below that, replacing any earlier mark.
 With v at 0 or below, a learned topic loses its credit (schedule and marks removed, unlearned, as
-in PLACE.29) and an unlearned one stays unlearned. No flow is sent. [book p. 441; jm:the-math-academy-way-faq; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures; gap: G-PLACE.19]
+in PLACE.29) and an unlearned one stays unlearned. No flow is sent. A task begun and not ended
+when the refresher ends meets the new state: a review whose topic the refresher leaves unlearned is
+dropped unrun with no event, since a review needs a schedule (REV.1, as REM.31), and so is a lesson
+attempt whose topic it credits, since lessons are for unlearned topics (SEL.5). Any other begun task
+stays and resumes; a review whose topic is credited again applies its event to the new schedule, and
+a quiz, course exam or practice test under way applies its events at its end (QUIZ.31) only to
+topics learned then, each answer still counting in its score. [book p. 441; jm:the-math-academy-way-faq; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures; gap: G-PLACE.19]
 
 **PLACE.38** A learner may ask for a clean slate on their current course at any time, for when
 forgetting has made the work far too hard. It wipes the knowledge profile of the graph the course
@@ -506,7 +518,15 @@ old and the new value, both measured in repetitions by the sources' own rule; no
 given. Q81: r is the topic's `reps` when the refresher ends, not when it started. Sources: the
 diagnostic is averaged into the profile the learner has; that profile includes reviews and lessons
 done while the refresher waited, and taking the starting value would throw that evidence away when
-the refresher's credit replaces the schedule. (listed in decisions.md)
+the refresher's credit replaces the schedule. Q87: the sources let the learner trigger it
+whenever they choose and note that learners click around freely (podcast 5-1); tasks left
+unfinished are kept (LES.22, REV.22), so a begun task never blocks the request, as for the clean
+slate (G-PLACE.20). One diagnostic per course at a time: the sources speak of the diagnostic, never
+of two at once, and a second one over the same scope would measure nothing the open one does not;
+an owed first diagnostic already places the learner, with no profile yet to average into. At its
+end a begun task holding a topic it changes follows the rules for topics that lose or gain credit:
+a review needs a schedule (REV.1, REM.31), a lesson is for an unlearned topic, and a timed
+assessment runs on to its end. (listed in decisions.md)
 
 **G-PLACE.20** What a clean slate wipes. Sources: it wipes the existing profile and has the learner
 take a diagnostic to recalibrate; the book counts knowledge profiles and learning speeds as separate
@@ -682,11 +702,21 @@ the diagnostic (G-PLACE.1) and fact drills (G-FACT.11). (listed in decisions.md)
   question, and its new answer replaces the old.
 - PLACE.36: given a learner with topic T learned by lesson, when they ask for a refresher, then T is in
   its scope and may be asked; given T on the mastery floor, then it is not.
+- PLACE.36: given a review of T begun and left after 2 answers, when the learner asks for a
+  refresher, then it is accepted and on the menu, and the review is still there and resumes with
+  its 2 answers. Given a first diagnostic owed on the course, or a supplemental one owed, or a
+  refresher paused, when the learner asks for a refresher, then no diagnostic is added and the one
+  there is the one offered. Given a first diagnostic paused on course B, a refresher asked on
+  course A is accepted and B's stays paused.
 - PLACE.37: at the end of a refresher, reps 3 and balance 1 give reps 2, placed; unlearned and balance 2
   give reps 1, placed; reps 1 and balance −1 give 0, the topic loses its credit; conditionally placed
   with reps 0.5 and balance 1 give 0.75, conditionally placed; in every credited case memory is 1 and
   last is the refresher's end; given T at reps 3 when a refresher starts, paused while a review on T
   passes and leaves reps 4, and b = 1 at its end, then v = 2.5 (not 2).
+- PLACE.37: given a review of T begun and left unfinished, a refresher ending with v = 0 for T drops
+  it with no event; one ending with v = 2 keeps it, and when it passes its event applies to the
+  schedule at reps 2. Given a lesson attempt on unlearned L begun and left after KP1, a refresher
+  crediting L drops the attempt with no event and L is learned.
 - PLACE.38: given a learner with learned topics in graph G and in graph H, when they ask for a clean
   slate on a course of G, then every topic of G is unlearned with no schedule, H is unchanged, XP is
   unchanged, and the next task is a first diagnostic on the course.

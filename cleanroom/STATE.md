@@ -242,7 +242,7 @@ and I5.20 is the simulation.
   its lesson again; its supplemental half (no learned topic in scope) lands with I5.39d.
   `bin/golden` only if goldens change.
 
-- [ ] **I5.56** The Q83-Q86 answers (PLACE.38, G-PLACE.20, SPEED.12, GRAPH.33). (a) Q86, change: a
+- [ ] **I5.56** The Q83-Q87 answers (PLACE.38, G-PLACE.20, SPEED.12, GRAPH.33). (a) Q86, change: a
   clean slate is accepted with a task open on another graph; that task stays unfinished and resumes
   with its answers (LES.22, REV.22); begun tasks holding a topic of the wiped graph are dropped unrun
   (no events, remedial reviews or retake); drop the "Finish the open task first." refusal and its
@@ -253,6 +253,18 @@ and I5.20 is the simulation.
   schedule loses it, stays learned, the diagnostic does not ask it, and a course topic whose only
   prerequisite is it is a lesson candidate after the diagnostic. Tests name PLACE.38 (and SPEED.12,
   GRAPH.33). `bin/golden` only if goldens change.
+  (c) Q87, change (PLACE.36, PLACE.37, G-PLACE.19): a refresher is accepted while a task is begun on
+  any graph; that task stays unfinished and resumes with its answers (LES.22, REV.22), a quiz under
+  way keeps its clock (QUIZ.18). Keep refusing while a first, supplemental or refresher diagnostic
+  of the same course is owed or not ended; one paused on another course does not block. At the
+  refresher's end a begun review of a topic it leaves unlearned, and a begun lesson attempt of a
+  topic it credits, are dropped unrun with no event; any other begun task resumes (a review of a
+  re-credited topic applies its event to the new schedule, reps = v; a quiz, exam or practice test
+  under way applies events at its end only to topics learned then, its score counting every
+  answer). Drop the open-task refusal and its strings if unused. Tests from the PLACE.36 and
+  PLACE.37 test lines (review resumed after a refresher; no second diagnostic while one is
+  owed/paused; course B's paused diagnostic does not block A; v = 0 drops a begun review of T, v = 2
+  keeps it and its pass applies at reps 2; crediting L drops a begun lesson attempt of L).
 
 ## Phase 6: Sweep (I)
 
@@ -1146,10 +1158,23 @@ by changing the spec and ticking the question.
   and resumes with its answers. Refusing adds a precondition the sources and spec do not have.
   PLACE.38 sentence and test line, G-PLACE.20 text and row. Code: change (I5.56).
 
-- [ ] Q87 (from job 109, Q86) PLACE.36, LES.22, REV.22: I5.39b refuses a refresher diagnostic while a
+- [x] Q87 (from job 109, Q86) PLACE.36, LES.22, REV.22: I5.39b refuses a refresher diagnostic while a
   task is open (and while a diagnostic is owed or open). By the Q86 answer (unfinished tasks are kept
   and resumed, the request never refused for them), should the refresher be accepted with a task
   open, the open task kept to resume? Built: refused.
+  Answer: change for the open task, as built for the diagnostic. The sources let the learner trigger
+  a refresher whenever they choose (book p. 441, p. 445-446) and note learners click around (podcast
+  5-1); unfinished tasks are kept (LES.22, REV.22). So the request is accepted with any task begun:
+  the refresher goes on the menu (SEL.26), the begun task stays and resumes (a quiz's clock runs on,
+  QUIZ.18). A course has one diagnostic at a time: while a first, supplemental or refresher
+  diagnostic of the course is owed or not ended, no second one is added and the one there is taken;
+  a diagnostic paused on another course does not block. New (the case was already reachable through
+  a paused refresher): when the refresher ends, a begun review of a topic it leaves unlearned is
+  dropped unrun with no event (REV.1, as REM.31), and so is a begun lesson attempt of a topic it
+  credits (SEL.5); other begun tasks resume, a review re-credited applies its event to the new
+  schedule, a timed assessment under way applies events at its end only to topics learned then,
+  each answer still scored. PLACE.36 and PLACE.37 sentences and test lines, G-PLACE.19 text and row.
+  Code: change (I5.56).
 
 ## Owner
 
@@ -1227,3 +1252,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-02 job 107: Q81-Q82 (spec, 8685d13): both as built. Q81: PLACE.37's r is the topic's reps as the refresher ends, so pause work counts (G-PLACE.19). Q82: PLACE.26's test line was stale after the A1 reversal of G-PLACE.2; rewritten so a refresher can lower learned topics, a supplemental still cannot. Tests go to I5.55 (widened to Q77-Q82).
 - 2026-12-02 job 108: I5.39c (I, 834515b): clean slate (PLACE.38, G-PLACE.20): `set {cleanSlate:true}` wipes the course graph's topic states, schedules, remediation state, begun tasks, diagnostic answers; XP, question history, flags and other graphs kept; clean-slate time recorded per graph (`clean-slate` record event, old records load); first diagnostic owed again (PLACE.5). Confirm step in CLI, desktop and web, nb strings. Goldens unchanged; bin/ci green (pre-existing flaky desktop test failed once, R1.flaky filed), web tests, check green. Q83-Q86 filed.
 - 2026-12-02 job 109: Q83-Q86 (spec): clean slate (PLACE.38, G-PLACE.20). Q83 speed accuracies kept (book p. 326: speed and profile are separate traits; SPEED.12). Q84 due unbegun tasks follow their own rules (QUIZ.52, QUIZ.42/45/49, SEL.31); begun tasks holding a wiped topic dropped with no event or retake. Q85 floor still treated as learned (GRAPH.33/34). Q86 changed: a begun task of another graph no longer blocks the request; it stays and resumes (LES.22, REV.22). Tests and the Q86 code go to new I5.56. Q87 filed (same question for the refresher refusal).
+- 2026-12-02 job 110: Q87 (spec): change, a refresher is accepted with a task begun on any graph, the task kept and resumed (book p. 441, 445-446; podcast 5-1; LES.22, REV.22); still one diagnostic per course at a time (refused while one is owed or open, G-PLACE.19). New PLACE.37 rule for begun tasks at the refresher's end (review of an uncredited topic and lesson of a credited topic dropped unrun; others resume). PLACE.36/37 sentences and test lines, G-PLACE.19 text and row. Code: I5.56 (c).
