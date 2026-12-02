@@ -5,6 +5,7 @@ first open task whose inputs exist. Mark `[x]` when done and add a line to the l
 Roles: **S** = spec agent (sees the sources), **I** = implementation agent (never sees them).
 
 ## Review findings
+- [ ] **R20261202-13.1** (S) GRAPH.37 / XP.27 / SEL.31 tie the end of the instruction phase to progress reaching the whole course, and XP.27 says progress rises only on lessons (and required multisteps), so it stays at 100% through the review period. The same passage cited for the instruction-phase split (jm:math-academy-podcast-6-part-3, 04:23-04:39) says otherwise. With final exams, finishing every lesson leaves progress short of the whole course ("100 % of the done lessons, maybe you're 97 % through the course"), and the review period's reviews carry it up ("progressing through the reviews closer to 99 % to take a final exam"). That is sourced behavior dropped. Change: with the final exam on, give progress a review-period share that the period's reviews advance (G-SEL.14 / G-QUIZ.16 can set the split and the rule as a gap), and keep instruction-phase-done defined by topics learned and multisteps passed rather than by progress reaching 100%. Fix the XP.27 "rises only on lessons" wording to match.
 
 
 ## A1 Fidelity audit (owner priority, `cleanroom/factory.md`; before the queue)
