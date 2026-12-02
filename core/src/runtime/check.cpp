@@ -741,10 +741,14 @@ Checked checkAnswer(const json &item, const json &answer, const std::vector<int>
                 listed = listed || written(form.get<std::string>()) == written(typed);
             out.correct = listed;
         }
-        // CONT.41: a note matches an answer of its value.
+        // CONT.41: a note matches an answer of its value by the rule of CONT.26, which on a
+        // question with forms also asks that the answer read the same as the note.
+        const bool hasForms = item.contains("forms");
         if (!out.correct)
-            out.note = noteFor(item.value("misconceptions", json::array()),
-                               [&](const json &m) { return m.is_string() && sameValue(m.get<std::string>(), typed, comma); });
+            out.note = noteFor(item.value("misconceptions", json::array()), [&](const json &m) {
+                return m.is_string() && sameValue(m.get<std::string>(), typed, comma) &&
+                       (!hasForms || written(m.get<std::string>()) == written(typed));
+            });
         return out;
     }
     return unreadable("this item is not checked by rule");

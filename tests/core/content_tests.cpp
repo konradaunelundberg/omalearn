@@ -309,6 +309,26 @@ TEST_CASE("CONT.40 format-1 misconception notes are wrong-answer notes and load 
     CHECK(checkAnswer(itemOf(pack, "n"), "5", {}, false).note == "G");
 }
 
+TEST_CASE("CONT.41 CONT.26 on an expression question with forms a note matches only an answer written as the note")
+{
+    // CONT.26: with forms the rule counts how the answer is written, so a note written for the
+    // expanded form is not shown for another unlisted form of the same value (CONT.41).
+    const json withForms = json::parse(R"j({"kind": "expression", "value": "(x+1)^2", "forms": ["(x+1)^2"],
+        "misconceptions": [{"match": "x^2+2x+1", "feedback": "X"}, {"match": "x^2+1", "feedback": "W"}]})j");
+    CHECK(checkAnswer(withForms, "x^2+2x+1", {}, false).note == "X");
+    CHECK(checkAnswer(withForms, "x^2 + 2*x + 1", {}, false).note == "X"); // spacing and signs set aside
+    CHECK(checkAnswer(withForms, "(x+1)*(x+1)", {}, false).note.empty());
+    CHECK(checkAnswer(withForms, "1+2x+x^2", {}, false).note.empty());   // order counts
+    CHECK(checkAnswer(withForms, "x^2+2x+1", {}, false).correct == false);
+    CHECK(checkAnswer(withForms, "1+x^2", {}, false).note.empty());      // a wrong value too
+    CHECK(checkAnswer(withForms, "x^2+1", {}, false).note == "W");
+    // Without forms, a note matches any answer of its value, as before.
+    const json noForms = json::parse(R"j({"kind": "expression", "value": "2x",
+        "misconceptions": [{"match": "x^2+2x+1", "feedback": "X"}]})j");
+    CHECK(checkAnswer(noForms, "(x+1)*(x+1)", {}, false).note == "X");
+    CHECK(checkAnswer(noForms, "1+2x+x^2", {}, false).note == "X");
+}
+
 TEST_CASE("CONT.41 wrong-answer notes match a wrong option or a typed value, in format 2 too")
 {
     const json choice = json::parse(R"j({"kind": "choice", "options": ["a", "b", "c"], "correct": 0,
@@ -327,8 +347,8 @@ TEST_CASE("CONT.41 wrong-answer notes match a wrong option or a typed value, in 
     CHECK(checkAnswer(number, "0.333", {}, false).note.empty());
     const json expression = json::parse(R"j({"kind": "expression", "value": "x^2+2x", "forms": ["x(x+2)"],
         "misconceptions": [{"match": "x^2+2x", "feedback": "F"}, {"match": "x^2+2", "feedback": "E"}]})j");
-    CHECK(checkAnswer(expression, "x*x+2*x", {}, false).note == "F"); // right value, not the asked form
-    CHECK(checkAnswer(expression, "2+x^2", {}, false).note == "E");
+    CHECK(checkAnswer(expression, "x^2 + 2*x", {}, false).note == "F"); // right value, not the asked form
+    CHECK(checkAnswer(expression, "x^2+2", {}, false).note == "E");
     CHECK(checkAnswer(expression, "x(x+2)", {}, false).note.empty()); // right: no note
     // Notes belong to the parts of a stepped question.
     const json stepped = json::parse(R"j({"kind": "stepped", "parts": [{"kind": "number", "value": 2,
