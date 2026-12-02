@@ -564,3 +564,18 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 I5.11 pure `remediation` module (remediation.h/.cpp, method_remediation_tests.cpp; 3dfacff): waiting lessons and 24 h pause, plateau detection, remedial reviews (on the menu at once, one per topic, quiz entry point), remedial lessons, return, credit loss from a failed plateau review; REM.1-23, G-REM.6-8, REV.23 tested; menu placement left to I5.13, event application and fresh schedule to I5.14; goldens unchanged; Q21-Q24 filed
+
+## Archived 2026-12-02 06:46
+
+### Phase 5: Implementation (I; filled in by I4.1)
+
+- [x] **I5.18** (Q43: stepped parts on `quiz-question` and `placement-question` render with no right/wrong marks, CONT.27, G-CONT.27.) (I5.17 leftovers: desktop and web still offer "Don't know" on lesson, review and quiz questions (now an `issue`); no `openLesson` button (REV.10), no stepped part-by-part rendering, no summary band/blownOff, no status goal, pace, completion, progress, and no UTC offset passed to `status`/`replay`; the web quiz timer still sends `{dontKnow}` at the deadline (send a deadline input instead). I5.16a leftovers: web `taskLabel` and i18n
+  still handle `start` and `mixWith`; I5.16b: desktop `MenuPage.qml` still labels `practice` and `mixWith`, which the runtime no longer sends. Q35: once no front end sends it, `begin({kind: "start"})`
+  throws. Q38: `status()` drops `calibration` and `prediction`, with their displays. Q41: no "I don't know" button outside the diagnostic. I5.16c: dead selfrate/second-opinion UI: `SelfrateCard.qml`, `QuestionCard.qml` selfrated branch, `FeedbackCard.qml`, `claude/opinion.*`, `Study::secondOpinion`; web ratings UI in `apps/web/public/js/screens.js` and the rating i18n strings.) Front ends on screens 2: desktop QML (drop confidence, selfrate and the
+  Claude second opinion; add the reference, stepped and expression items, and the XP goal
+  and pace), web JS, and i18n strings. Files: `apps/desktop/`, `apps/web/`,
+  `apps/desktop/i18n/`, `apps/web/public/i18n/`, `tests/desktop/`.
+
+### Log
+
+- 2026-12-02 Q21-Q24 answered (remediation): Q21 any review serving a plateau (REM.11, scheduled, or REV.27 quiz remedial) counts as the plateau's for REM.15/REM.16 (REM.13, REV.25, G-REM.8); Q22 a returned lesson leaves the menu while a REM.15 condition fails and comes back when they hold (REM.7, G-REM.2); Q23 REM.17 "not paused" = not a waiting lesson at all (G-REM.6); Q24 corrects the built reading: new REM.31, a remedial review whose topic loses its schedule is dropped unrun and no longer blocks REM.15 or the QUIZ.28 retake (G-REM.5); code change carried by I5.14
