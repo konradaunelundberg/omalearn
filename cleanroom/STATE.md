@@ -55,8 +55,6 @@ modules beside the old ones, with no runtime change, so goldens stay put. I5.14 
 switch the record, the runtime and the front ends over to them. I5.19 removes the old models,
 and I5.20 is the simulation.
 
-- [x] **I5.14a** (split from I5.14) Q25-Q31 fixes in the pure quiz and menu modules, below,
-  with their tests (done, 0daac8e).
 - [ ] **I5.14b** The learner reducer (Q25-Q31 module fixes already done in I5.14a): one pure `apply(state, event)` combining I5.5-I5.13
   into the new learner state, with whole-session conformance tests (lesson pass, then the due
   review is knocked out by a later lesson; plateau, then remedial review, then return; quiz,
@@ -708,7 +706,6 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 
 ## Log
 
-- 2026-12-02 Q15-Q18 answered (xp): every assessment and multistep can be blown off and extends or ends runs ("graded task"; practice test failed below 0.8; unanswered timed-out questions never rushed; skip checks outside runs); XP.25 test fixed (Mon-Wed pace 30); no finished task gives today alone, pace 0; league membership is decided when used (opt in/out mid-week), G-XP.6/12/15 extended. Code: I5.46 filed; Day encoding left to I5.15.
 - 2026-12-02 Q19 answered (speed): all speeds one task's events read come from one state (accuracies after its answers), lazily created records never feed each other (SPEED.12 sentence and test, FIRE.22, G-SPEED.5 extended; sources silent, Q12 rule extended). Code: I5.47 filed.
 - 2026-12-02 R1.10, R1.12 (spec, 3e24ffb): G-XP.5 cited by XP.5 and XP.7 (re-checked: sources still silent on re-attempt XP); glossary is now the one place terms are defined (13 area term lists replaced by a pointer; graded task, finished, answer time, tier, alpha, odds, week moved in; post-requisite cites GRAPH.11/13, waiting lesson REM.7/15/17, local day/week covers XP.22-31); README says statements are ordered by subject. No rule changes. Note for R1.9: "week" is defined only in the glossary, and its "task" entry lists skip check.
 - 2026-12-02 R1.3 (tools, ad7821e): `tools/cleanroom/check` now also fails on undefined cited ids (range ends included) in spec/, STATE.md, core/, tests/, apps/; uncited or unretired gaps; gaps without exactly one decisions row; statements without a test line; method TEST_CASEs naming no id; source citations in code. All pass; info lines list ids not yet named in tests per area (e.g. SEL 31/31, REM 30/30, FACT 24/24 unbuilt).
