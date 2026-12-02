@@ -491,3 +491,9 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 R1.7 (orchestrator, STATE.md and gap-analysis.md): record format 2 stays open for additive optional fields until I5.18 (I5.15 and gap-analysis say so); I5.14 tests go to a new `method_profile_tests.cpp`; I5.19 moves engine_tests' rng and graph cases into the method files and deletes it; each gap-analysis area lists the later I5 tasks that track it.
+
+## Archived 2026-12-02 05:40
+
+### Log
+
+- 2026-12-02 R1.8 (docs, 58f53f0): `docs/ARCHITECTURE.md` has an interim "Models" section: `schedule` (REP), `flow` (FIRE), `speed` (SPEED), `xp` (XP), `taskrun` (LES/REV) with their ids; `belief`, `calibration`, `ladder`, `credit`, `planner` and old parts of `mastery`/`learner`/`engine` marked removed in I5.19; I6.1 still rewrites it.
