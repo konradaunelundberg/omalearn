@@ -192,8 +192,7 @@ repetition. Default chosen: +`q` on a pass, −(1 − `q`) on a fail (REP.14). W
 credit is discounted when the event comes early, that is when memory is still high, without
 limiting this to passes. Default chosen: every event, pass or fail, scales by
 min(1, (1 − m) / 0.5) (REP.15, REP.16). Why: full weight exactly when due (same threshold as
-G-REP.4), none right after a repetition, linear between. (A1 audit: an earlier default exempted
-fails, which narrowed the sourced rule; reversed.)
+G-REP.4), none right after a repetition, linear between.
 
 **G-REP.8** How `decay` grows with lateness. Sources: starts at 1 and grows as the event becomes
 more overdue relative to the interval. Default chosen: max(1, days since last event / interval)
@@ -212,8 +211,7 @@ sources describe light topics just after completion and dark ones at full master
 into the repetitions and takes months, but give no scale. Default chosen: straight-line from
 `reps` 1 (a perfect lesson at speed 1) to `reps` 5 (REP.27). Why: 5 is the last rung of the only
 concrete interval ladder in the sources and the "repetition 5" they use as a far-along example;
-at speed 1 it is reached about two months after the lesson. (A1 audit: an earlier default left
-the shading out as display only, dropping a sourced feature; changed.)
+at speed 1 it is reached about two months after the lesson.
 
 **G-REP.11** Learners who use more than one graph. The sources assume a single graph holding every
 course and say every learned topic goes on being reviewed after the learner switches course,
@@ -223,8 +221,7 @@ any graph the learner has learned in are review candidates, cleared only by thei
 reviews (and by implicit credit inside their own graph); a graph whose content the learner no
 longer has cannot be asked about and is skipped until it is back. Why: it keeps the sourced
 promise that nothing learned stops being reviewed; separate graphs only lose the knock-outs that
-links would give, which the sources already expect for courses with few encompassings. (A1
-audit: an earlier default froze a graph not being studied, dropping its reviews; reversed.)
+links would give, which the sources already expect for courses with few encompassings.
 
 ## Tests
 

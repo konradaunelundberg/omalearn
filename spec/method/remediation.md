@@ -190,69 +190,67 @@ first. The engine never reads the report. [book p. 304–305; gap: G-REM.11]
 **G-REM.1** How long a failed lesson waits. Sources: "another day", "a day's rest", "a delay
 period", no hours. Default chosen: 24 hours from the failed attempt's last answer, with no
 exception. Why: a day in the sources' sense; the same wait as G-SEL.3 and G-REV.5, so every failed
-task waits alike. (A1 audit: kept. Every source gives a day: "try again another day" (book p. 211),
+task waits alike. Every source gives a day: "try again another day" (book p. 211),
 "a day's rest" (jm 2024), a delay before any re-attempt (book p. 313); 24 hours is also the
-shortest review interval and the quiz-retake delay.) (listed in decisions.md)
+shortest review interval and the quiz-retake delay. (listed in decisions.md)
 
 **G-REM.2** How a paused lesson comes back. Sources: the learner comes back to it later; selection
 expects remediation to add it (SEL.1). Default chosen: once its conditions hold, it is put on the
 menu outside the lesson places and stays until attempted; the learner chooses when. Why: makes the
 return certain without forcing it, and the menu already lets the learner choose the order.
-(A1 audit: kept. The sources say the system asks for the re-attempt after a break and the learner
-comes back to the lesson; nothing forces it first or lets it be skipped.) (listed in decisions.md)
+The sources say the system asks for the re-attempt after a break and the learner
+comes back to the lesson; nothing forces it first or lets it be skipped. (listed in decisions.md)
 
 **G-REM.3** What counts as "no further progress". Sources: failing again in the same place, at the
 same KP or worked example, without getting further. Default chosen: compare the reach with the
 attempt just before; equal or lower is a plateau, target is the latest failed KP; higher reach is a
 new first failure. Why: the FAQ's later wording ("without getting any further") includes a lower
-reach, and the stuck point is where the learner stands now. (A1 audit: kept. The 2026 FAQ and
+reach, and the stuck point is where the learner stands now. The 2026 FAQ and
 the 2023 post both say "without getting any further"; "the segment where they plateaued" is the
-latest one.) (listed in decisions.md)
+latest one. (listed in decisions.md)
 
 **G-REM.4** Key prerequisites that cannot be reviewed. Sources assume each KP has some. Default
 chosen: only scheduled key prerequisites get reviews; if none, the plateau is handled like a first
 failure. Why: floor topics are never reviewed (SEL.6) and unlearned ones have no review; no
-fallback target is described. (A1 audit: kept. Every source names key prerequisites as the target
+fallback target is described. Every source names key prerequisites as the target
 and none a fallback; floor topics count as fully mastered (GRAPH.33), and a key prerequisite that is
-not learned still gets its lesson (REM.17), so no sourced remedial work is lost.) (listed in
+not learned still gets its lesson (REM.17), so no sourced remedial work is lost. (listed in
 decisions.md)
 
 **G-REM.5** When the lesson returns after remedial reviews. Sources: reviews first, then the
 re-attempt; no delay given. Default chosen: after the 24-hour pause and once every remedial review
 is finished and every key prerequisite of the failed KP is learned. Why: keeps one pause rule and
-puts the strengthened foundations before the re-attempt. (A1 audit: kept. The FAQ has the
+puts the strengthened foundations before the re-attempt. The FAQ has the
 prerequisite review come before the re-attempt (book p. 467); no extra delay is given, so none is
-added.) (listed in decisions.md)
+added. (listed in decisions.md)
 
 **G-REM.6** What "given the corresponding lessons" does to the prerequisite. Sources: the profile
 is peeled back slowly; failed remedial reviews lead to those lessons. Default chosen: that topic
 alone loses credit and schedule; its lesson is put on the menu; a new pass gives a fresh schedule
 from `reps` 0. Why: "peeling back" means losing credit, and taking only the failed topic is the
-slowest form the sources allow. (A1 audit: kept. The FAQ answers a question about peeling back the
+slowest form the sources allow. The FAQ answers a question about peeling back the
 knowledge profile, so being given the lesson means losing the credit; it calls the strong-evidence
-case slow, unlike the conditional case where topics built on the failed one go too.) (listed in
+case slow, unlike the conditional case where topics built on the failed one go too. (listed in
 decisions.md)
 
 **G-REM.7** Third and later failures. Sources: "and so on", no cap. Default chosen: the same rules
 every time, no limit, no extra escalation. Why: no other mechanism is described; plateaus are rare
-(99% pass within two tries). (A1 audit: kept. "And so on" is the sources' whole account; no cap,
-tutor or teacher step is described, and the FAQ says there is no human help.) (listed in
+(99% pass within two tries). "And so on" is the sources' whole account; no cap,
+tutor or teacher step is described, and the FAQ says there is no human help. (listed in
 decisions.md)
 
 **G-REM.8** Remedial reviews that clash with other reviews. Sources: remedial reviews follow at
-once, after a plateau and after a missed quiz question (book p. 300, 417; FAQ); a delay comes
-before re-attempting a failed task (book p. 313). Default chosen: an existing review of the topic on
-the menu serves as the remedial one; otherwise the remedial review is added at once, even within
-24 hours of the topic's own failed review. Why: no duplicate tasks; and the sources' "immediately"
-is said of remedial reviews themselves, while the delay is said of retrying the same failed task.
-(A1 audit: changed. The earlier choice held the remedial review until REV.23's wait ended, against
-"immediately"; REV.23 aligned.) (listed in decisions.md)
+once, after a plateau and after a missed quiz question (book p. 300, 417; FAQ); a delay comes before
+re-attempting a failed task (book p. 313). Default chosen: an existing review of the topic on the
+menu serves as the remedial one; otherwise the remedial review is added at once, even within 24
+hours of the topic's own failed review. Why: no duplicate tasks; and the sources' "immediately" is
+said of remedial reviews themselves, while the delay is said of retrying the same failed task.
+(listed in decisions.md)
 
 **G-REM.9** What the engine does about signs of misuse. Sources give them as advice to learners and
 helpers. Default chosen: nothing beyond letting them be read (REM.29). Why: no engine action is
 described; the FAQ asks the adult to check the signs, and the podcast parent checks the past day's
-failed tasks and negative XP. (A1 audit: kept for engine action; the history that makes the signs
-readable is REM.29.) (listed in decisions.md)
+failed tasks and negative XP. (listed in decisions.md)
 
 **G-REM.10** What the task history shows. Sources: the signs are lesson failures, negative XP and
 XP per minute in a session (book p. 431; FAQ); a parent looks back at what happened yesterday and

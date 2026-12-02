@@ -263,47 +263,46 @@ one assessment is in progress at a time. Their XP is given by XP.7. [book p. 288
 
 **G-QUIZ.1** What makes a quiz due. Sources: quick and frequent, an illustrative "15 minutes every
 couple of days", XP as the cadence measure (a 30 XP window; practice tests every 500 XP in a test
-prep course); about one minute per XP. Default chosen: due after 100 XP earned outside quizzes
-since the last original quiz, once at least 5 topics are eligible; one original quiz open at a
-time (QUIZ.6, QUIZ.7). Why: at a typical 50 XP a day this is one quiz every couple of days, about
-an eighth of study time; counting XP rather than days keeps the share fixed whatever the learner's
+prep course); about one minute per XP. Default chosen: due after 100 XP earned outside quizzes since
+the last original quiz, once at least 5 topics are eligible; one original quiz open at a time
+(QUIZ.6, QUIZ.7). Why: at a typical 50 XP a day this is one quiz every couple of days, about an
+eighth of study time; counting XP rather than days keeps the share fixed whatever the learner's
 pace; 5 topics is the least that makes a mixed quiz. Diagnostic XP counts, since a diagnostic is
-work outside quizzes; XP from quizzes, retakes and the other assessments (A1 audit: course exams
-and practice tests added) does not, so tests never make more quizzes. A1 audit: kept; the sources
-still give only "quick, frequent", the illustrative 15 minutes every couple of days and XP-counted
-cadences (the 30 XP window, practice tests every 500 XP); "a speed bump when you need them"
-(podcast 7-1) names no trigger.
+work outside quizzes; XP from quizzes, retakes and the other assessments (course exams and practice
+tests included) does not, so tests never make more quizzes. The sources give only "quick, frequent",
+the illustrative 15 minutes every couple of days and XP-counted cadences (the 30 XP window, practice
+tests every 500 XP); "a speed bump when you need them" (podcast 7-1) names no trigger.
 
 **G-QUIZ.2** What happens when the 30 XP window runs out. Sources give the window and say the quiz
 has to be taken. Default chosen: after 30 XP on other tasks, the menu offers only the quiz
 (QUIZ.8). Why: the simplest reading of a deadline counted in XP; the quiz never expires, so
-nothing is lost. A1 audit: kept; the window is the only number and no source says what ends it.
+nothing is lost. The window is the only number and no source says what ends it.
 
 **G-QUIZ.3** Number of questions. Only an illustration of 7 to 12 questions in 15 minutes.
 Default chosen: 10, or fewer when fewer topics are eligible (QUIZ.14). Why: the middle of the
-illustration; with QUIZ.17 it gives the illustrated 15 minutes. A1 audit: kept; no other count found.
+illustration; with QUIZ.17 it gives the illustrated 15 minutes; no other count is given.
 
 **G-QUIZ.4** The time limit and its shape. Sources: one clock for the whole quiz (an interrupted
 quiz is ended); illustration of 15 minutes; per-question limits are described only for a
 separate facts-practice feature. Default chosen: 90 seconds per question at the start, one clock
 for the quiz (QUIZ.17). Why: 15 minutes for 10 questions; scaling with length keeps short quizzes
-equally timed. A1 audit: kept; only the math-facts feature times single questions (FACT.15).
+equally timed. Only the math-facts feature times single questions (FACT.15).
 
 **G-QUIZ.5** How quizzes are made tougher. Sources: difficulty is calibrated toward 80 to 85
 percent, tougher after doing well; a properly calibrated time constraint; mechanism not given.
 Default chosen: the time per question moves 10 seconds after each original quiz, down above 0.85
 and up below 0.8, within 60 to 120 seconds (QUIZ.25). Why: time is the only quiz condition the
 sources tie to calibration; the band is the stated target; changing topic or question choice would
-need a difficulty measure the sources do not give for a single learner. A1 audit: kept; podcast 6-3 says
+need a difficulty measure the sources do not give for a single learner. Podcast 6-3 says
 accuracy shapes "what kind of quizzes to give" without a mechanism.
 
-**G-QUIZ.6** Which topics (A1 audit: widened and changed). Sources: all topics the learner has
+**G-QUIZ.6** Which topics. Sources: all topics the learner has
 learned "on the system", not only recent ones, after the lesson is passed, a wide variety and broad
 mix, older topics matter, practised enough to expect automaticity, some forgetting set in; for
 generated exams the founders count two questions from one module as too close and spread them out
 (podcast 6-3). Default chosen: every scheduled topic of every graph the learner has learned in
-(the audit lifted a limit to the enrolled course's graph, which the sources never set and which
-REP.7 and SEL.8 no longer have for reviews), off the enrolled course's mastery floor, whose schedule
+(with no limit to the enrolled course's graph, which the sources never set, as REP.7 and SEL.8
+set none for reviews), off the enrolled course's mastery floor, whose schedule
 began at least 24 hours before; drawn with the seed, each draw uniform among the topics whose module
 is least used so far (QUIZ.10, QUIZ.14, QUIZ.37). Why: "on the system" covers every course;
 spreading over modules is the one spread rule the sources apply to generated tests and the plainest
@@ -312,19 +311,19 @@ new; 24 hours keep out topics learned in the same sitting, matching the shortest
 
 **G-QUIZ.7** Which question within a topic. Sources: similar to lesson questions, not the same;
 retakes use new ones. Default chosen: a KP picked with the seed, question by the review rules
-(QUIZ.15). Why: reuses REV.5 to REV.7; no source ranks KPs for quizzes. A1 audit: kept.
+(QUIZ.15). Why: reuses REV.5 to REV.7; no source ranks KPs for quizzes.
 
 **G-QUIZ.8** Order, skipping and feedback inside a quiz. Sources: no "I don't know" button; quizzes
 in the research cited give feedback; a tutor goes over the quiz afterwards. Default chosen: one
 question at a time, no skipping or going back, results and solutions only at the end (QUIZ.19,
 QUIZ.20). Why: simplest flow without a skip; feedback at the end keeps test conditions and still
-corrects every mistake before the follow-up reviews. A1 audit: kept; the sources speak of quizzes
+corrects every mistake before the follow-up reviews. The sources speak of quizzes
 followed by corrective feedback and a tutor going over them, never of feedback inside a quiz.
 
 **G-QUIZ.9** The score and the line for "did well". Sources: right or wrong per question, a quiz
 can pass overall, a retake after less than well, target 80 to 85 percent. Default chosen: score
 = fraction right; pass at 0.8 or more (QUIZ.21, QUIZ.24). Why: the bottom of the target band;
-performing within the target is doing well. A1 audit: kept for quizzes; the 90% of podcast 6-3 is
+performing within the target is doing well. The 90% of podcast 6-3 is
 said of the final exam only (QUIZ.44).
 
 **G-QUIZ.10** Retake scope, timing and limits. Sources: retake after the follow-up reviews, with
@@ -334,28 +333,27 @@ after all follow-up reviews are finished and 24 hours have passed; optional, dro
 quiz is due; never a second retake; no effect on calibration (QUIZ.25, QUIZ.27 to QUIZ.30). Why:
 "retake the quiz" means the same quiz; the 1-day delay matches failed lessons and reviews
 (G-REV.5); one retake is what the sources describe; a retake right after reviews would bias
-calibration. A1 audit: kept; "different problems of the same types" (2026) still means the same
+calibration. "Different problems of the same types" (2026) means the same
 quiz with new questions.
 
 **G-QUIZ.11** How a quiz answer moves a schedule. Sources: broad assessments advance spaced
 repetition; quiz answers are explicit events. Default chosen: one event per question, pass = right,
 quality 1 or 0 (QUIZ.31). Why: REP.12 defines quality as the fraction right of the event's
-questions, and each quiz question is the only question on its topic. A1 audit: kept.
+questions, and each quiz question is the only question on its topic.
 
 **G-QUIZ.12** An interrupted quiz. Sources: the quiz was found completed with unanswered questions
 wrong, and no do-over is given; elsewhere a low score earns a retake. Default chosen: the clock
 runs in real time and the quiz is ended at its limit; the normal retake rule applies (QUIZ.18,
 QUIZ.23). Why: matches the reported behaviour; the no-do-over answer refuses a fresh attempt on
-request, not the retake every low score earns. A1 audit: kept; the same FAQ (p. 404) promises a
+request, not the retake every low score earns. The same FAQ (p. 404) promises a
 retake after the follow-up reviews, and the 2024 post already had it.
 
 **G-QUIZ.13** Topic difficulty from quiz results across all learners. The book uses it to set
 first intervals; the engine has one learner. Default chosen: not pooled by the engine (QUIZ.35); a
 figure given with the course pack enters speed (SPEED.15, G-SPEED.6). Why: no population exists in
-one learner's record; the `speed` area owns topic difficulty. A1 audit: kept; the speed audit
-restored the figure.
+one learner's record; the `speed` area owns topic difficulty.
 
-**G-QUIZ.14** Confusable topics in an assessment (A1 audit: added). Sources: non-interference
+**G-QUIZ.14** Confusable topics in an assessment. Sources: non-interference
 keeps related material apart while it is being learned (book pp. 247–250, 321) and is applied to
 lessons (SEL.24); interleaving on reviews and assessments mixes topics so the learner learns to
 match each problem with its technique, similar-looking problems included (book p. 288, glossary
@@ -363,31 +361,31 @@ pp. 473–474); no source keeps confusable topics out of one quiz. Default chose
 play no part in the draw (QUIZ.38); module spread (QUIZ.37) still applies. Why: keeping them apart
 would remove the discrimination practice the sources want from mixed tests.
 
-**G-QUIZ.15** Course exam settings, midterm timing and scheduling (A1 audit: added). Sources:
-Math Academy has midterms and finals generated like quizzes, with retakes; taken where a school
-wants them and not yet on for everyone; a learner cannot yet ask for one from the screen; midterms
-first came N evenly spaced per learner, then at progress markers chosen for the class (a 50% mark,
-fine to take at 53%); unlike quizzes they have no 30 XP window but are scheduled by the teacher into
-class time, a start date and a class period (podcasts 1, 6-3, 9). Default chosen: per learner and
-course, a final exam switch (off) and midterm markers (none), changed by the learner or the adult
-directing the work as for the daily goal; a midterm due when progress first reaches a marker; one
-midterm at a time; an optional start window; exams wait without being forced (QUIZ.39, QUIZ.40,
-QUIZ.43). Why: the settings are the closest single-learner form of "if you're taking a final exam"
-and of school-chosen markers; N evenly spaced is one way to fill the markers; the start window is the
-teacher's scheduling reduced to what the engine can check (when it may start); supervision of the
-sitting stays outside.
+**G-QUIZ.15** Course exam settings, midterm timing and scheduling. Sources: Math Academy has
+midterms and finals generated like quizzes, with retakes; taken where a school wants them and not
+yet on for everyone; a learner cannot yet ask for one from the screen; midterms first came N evenly
+spaced per learner, then at progress markers chosen for the class (a 50% mark, fine to take at 53%);
+unlike quizzes they have no 30 XP window but are scheduled by the teacher into class time, a start
+date and a class period (podcasts 1, 6-3, 9). Default chosen: per learner and course, a final exam
+switch (off) and midterm markers (none), changed by the learner or the adult directing the work as
+for the daily goal; a midterm due when progress first reaches a marker; one midterm at a time; an
+optional start window; exams wait without being forced (QUIZ.39, QUIZ.40, QUIZ.43). Why: the
+settings are the closest single-learner form of "if you're taking a final exam" and of school-chosen
+markers; N evenly spaced is one way to fill the markers; the start window is the teacher's
+scheduling reduced to what the engine can check (when it may start); supervision of the sitting
+stays outside.
 
-**G-QUIZ.16** When the final exam is offered (A1 audit: added). Sources: a pure review period after
-the instruction phase, then the final; how much review is needed was an open question for the
-founders; one learner's remaining review period was read from data as about 170 XP, four or five days,
-so it varies by learner (podcasts 1, 6-3). Default chosen: the final becomes due once every course
-topic has had a passed explicit or implicit repetition event since the period began (QUIZ.41);
-passing it ends the period (QUIZ.46). Why: no length is given; a review of the whole course before a
-whole-course exam is the literal reading of "pure review period", it is met by the period's own early
-reviews (SEL.30) lowest memory first, and its length then depends on the course and the learner, as
-the sources' example shows.
+**G-QUIZ.16** When the final exam is offered. Sources: a pure review period after the instruction
+phase, then the final; how much review is needed was an open question for the founders; one
+learner's remaining review period was read from data as about 170 XP, four or five days, so it
+varies by learner (podcasts 1, 6-3). Default chosen: the final becomes due once every course topic
+has had a passed explicit or implicit repetition event since the period began (QUIZ.41); passing it
+ends the period (QUIZ.46). Why: no length is given; a review of the whole course before a
+whole-course exam is the literal reading of "pure review period", it is met by the period's own
+early reviews (SEL.30) lowest memory first, and its length then depends on the course and the
+learner, as the sources' example shows.
 
-**G-QUIZ.17** Course exam length, pass line, retakes and effects (A1 audit: added). Sources:
+**G-QUIZ.17** Course exam length, pass line, retakes and effects. Sources:
 generated like quizzes, with retakes; below about 90% on the final means remediation on the misses
 and then the final again; midterms and finals help set the pace; questions too close in one module
 should be spread. Default chosen: one question per course module with an eligible topic, never fewer
@@ -399,7 +397,7 @@ the module spread taken to its end; 0.9 is the one exam number given, used for m
 they are built the same way; "take the final again" until passed keeps the review period finite in
 purpose; a midterm retake follows the quiz pattern; calibration stays tied to original quizzes only.
 
-**G-QUIZ.18** Practice tests (A1 audit: added; they had been left out). Sources: the SAT prep
+**G-QUIZ.18** Practice tests. Sources: the SAT prep
 course, reached by promotion from the fundamentals course, shows an estimated SAT score instead of a
 progress percentage and gives full-length mock exams every 500 XP, made from questions already in
 the system to imitate the real exam and spread across modules; they are not aimed at weak points;

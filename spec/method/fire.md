@@ -168,7 +168,7 @@ inferred one. Default chosen: product of weights along a path, the strongest pat
 exist, an explicit weight on the pair always wins, implicit events do not re-send (FIRE.6 to
 FIRE.8, FIRE.13). Why: the product is the plain reading of "unhindered" and "fades", and matches
 the weight's reading as a fraction of problems; taking the strongest path never counts the same
-practice twice and keeps W within [0, 1]. (A1 audit: kept.) (listed in decisions.md)
+practice twice and keeps W within [0, 1]. (listed in decisions.md)
 
 **G-FIRE.2** Whether penalties going up use the encompassing weights. Sources say penalties climb
 many layers but give no scaling. Default chosen: the same effective weight as credit, read from the
@@ -176,12 +176,12 @@ advanced topic to the failed one (FIRE.9). Why: one weight per pair; the share o
 that rests on the failed one is the natural size of the evidence against it. (listed in
 decisions.md)
 
-**G-FIRE.3** The size of an implicit event and which state, timing and speed it uses. Sources:
-the weight sets the size of the credit; the update formula is per topic; early implicit credit is
+**G-FIRE.3** The size of an implicit event and which state, timing and speed it uses. Sources: the
+weight sets the size of the credit; the update formula is per topic; early implicit credit is
 discounted. Default chosen: raw credit W times the source's raw credit, then the receiver's own
 update (early discount, decay, speed, last) applies (FIRE.21, FIRE.22). Why: reuses the one update
 rule of `repetition.md`; the discount and decay describe the receiver's memory, not the source's.
-(A1 audit: kept.) (A1 audit: kept.) (listed in decisions.md)
+(listed in decisions.md)
 
 **G-FIRE.4** What the speed-below-1 shut-off covers. The sources describe it as incoming credit
 that would trickle down from the advanced topics encompassing the slow one, forcing explicit
@@ -189,7 +189,7 @@ reviews; they say nothing of penalties or of topics further down. Default chosen
 arrive, and credit still reaches topics beyond the blocked one (FIRE.19, FIRE.20). Why: the rule's
 own description names only the downward credit into the slow topic; a fail on a component is
 evidence against a hard topic too; the credit to deeper topics is evidence about the source work,
-not about the blocked topic. (A1 audit: kept.) (listed in decisions.md)
+not about the blocked topic. (listed in decisions.md)
 
 **G-FIRE.5** Which events send flow and at what grain. Sources: the book (2026) says a completed
 learning task updates states through FIRe; an earlier reply (2024) pictures every answer as a
@@ -200,18 +200,17 @@ graded task is a source; a failed lesson sends
 nothing; flow follows each event in order (FIRE.10 to FIRE.12, FIRE.24). Why: the later source
 speaks of the completed task, and per-answer events where an area gives them keep every answer
 flowing as the earlier reply says; one rule for all events at the grain the repetition model
-already uses; a failed lesson has no event (REP.5, G-LES.6). (A1 audit: kept; multistep answers
-added to the list.) (listed in decisions.md)
+already uses; a failed lesson has no event (REP.5, G-LES.6). (listed in decisions.md)
 
 **G-FIRE.6** Which topics can receive. A source remark limits implicit knock-outs to the review
 phase. Default chosen: only topics with a schedule receive; flow never creates one, and unlearned
 topics still pass flow through (FIRE.14, FIRE.15). Why: a topic with no schedule has nothing to
-update, and new topics are learned through lessons. (A1 audit: kept.) (listed in decisions.md)
+update, and new topics are learned through lessons. (listed in decisions.md)
 
 **G-FIRE.7** A minimum credit worth applying. Sources say tiny weights are not worth setting, yet
 show small credit being applied. Default chosen: no minimum; any W above 0 is applied, W = 0 sends
 nothing (FIRE.16). Why: the one example applies a small credit, and a threshold would be a new
-parameter. (A1 audit: kept.) (listed in decisions.md)
+parameter. (listed in decisions.md)
 
 **G-FIRE.8** How much implicit credit knocks out a due review. Sources: a review on a topic that
 fully encompasses others gives them repetitions and knocks out their due reviews; a topic that
@@ -221,8 +220,7 @@ partial encompassings give only a fraction of a repetition. Default chosen: only
 partial credit on a due topic raises `reps` and sets `last` but cannot lift memory above 0.5
 (FIRE.25, FIRE.28). Why: the threshold is the one the sources name (full practice), so no new
 number; capping memory at the due threshold is the least change to the one update rule that keeps
-the topic due while its later waits grow. (A1 audit: added; earlier text let any credit that
-lifted memory past 0.5 knock out a due topic, against book p. 413.) (listed in decisions.md)
+the topic due while its later waits grow. (listed in decisions.md)
 
 ## Tests
 

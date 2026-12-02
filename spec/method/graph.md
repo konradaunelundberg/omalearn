@@ -229,64 +229,66 @@ course. [book pp. 391–392; gap: G-GRAPH.16]
 whether it gates readiness. Default chosen: it must be a direct prerequisite or an ancestor, and it
 adds no readiness condition. Why: every example in the sources lies some steps back along the
 prerequisite chain; requiring it keeps readiness on direct links alone (as the book's arrows
-describe) while guaranteeing a key prerequisite was learned before the lesson starts. (A1 audit: kept. The sources place key
-prerequisites several steps back along the hierarchy, up to three or four links away, and describe
-none elsewhere; the book's ancestors by direct or key prerequisite paths are then the same set as
-by direct links alone, so no sourced ancestor is lost.)
+describe) while guaranteeing a key prerequisite was learned before the lesson starts. The sources
+place key prerequisites several steps back along the hierarchy, up to three or four links away, and
+describe none elsewhere; the book's ancestors by direct or key prerequisite paths are then the same
+set as by direct links alone, so no sourced ancestor is lost.
 
 **G-GRAPH.2** Key prerequisites for a topic with no prerequisites. Default chosen: none required.
-Why: such a topic has no earlier topic to point to; requiring one would force a false link. (A1 audit: kept; no source example has one.)
+Why: such a topic has no earlier topic to point to; requiring one would force a false link. No
+source example has one.
 
-**G-GRAPH.3** Whether encompassing weights sit on knowledge-point links (one post) or on topic
-pairs (the book). Default chosen: one weight per ordered topic pair, in [0, 1], unset means 0;
-the topic's key prerequisites are the union over its knowledge points. Why: repetition state is
-per topic, the book describes topic-pair edges, and per-point weights would need a combining rule
-no source gives; the range follows from the weight being a fraction. (A1 audit: kept. The one post that hangs weights on
+**G-GRAPH.3** Whether encompassing weights sit on knowledge-point links (one post) or on topic pairs
+(the book). Default chosen: one weight per ordered topic pair, in [0, 1], unset means 0; the topic's
+key prerequisites are the union over its knowledge points. Why: repetition state is per topic, the
+book describes topic-pair edges, and per-point weights would need a combining rule no source gives;
+the range follows from the weight being a fraction. The one post that hangs weights on
 knowledge-point links still defines each weight over the topic pair, as the share of the
-prerequisite topic that a problem of the post-requisite topic exercises, so one value per pair
-keeps its meaning.)
+prerequisite topic that a problem of the post-requisite topic exercises, so one value per pair keeps
+its meaning.
 
 **G-GRAPH.4** Rules on encompassing weights beyond their range. Default chosen: no self weight,
 no cycle among weights, and the simpler topic is never a descendant of the advanced one. Why:
 credit flows to simpler topics and penalties to advanced ones; a cycle or a reversed pair would
-send a topic's own credit back to itself. (A1 audit: kept; the sources draw every weight from an
-advanced topic to a simpler one, which these rules only restate.)
+send a topic's own credit back to itself. The sources draw every weight from an
+advanced topic to a simpler one, which these rules only restate.
 
 **G-GRAPH.5** What the engine does with an invalid graph (the sources name cycles and course holes,
 mention a few other unnamed checks, and an undescribed self-healing). Default chosen: reject the
 whole graph and list every violation. Why: simplest safe choice; the method itself validates each
-change before it goes live. (A1 audit: kept. The self-healing the sources mention is not described, so
-nothing of it can be built; the core-mark and next-course checks of GRAPH.30 are added by
-GRAPH.35 and GRAPH.37.)
+change before it goes live. The self-healing the sources mention is not described, so
+nothing of it can be built. The checks of GRAPH.30 include the core-mark and next-course rules of
+GRAPH.35 and GRAPH.37.
 
 **G-GRAPH.6** Whether the per-lesson knowledge point count and the 3 to 4 limits on direct and key
 prerequisites are enforced. Default chosen: not enforced; they are authoring guidance. Why: the
-sources present them as design heuristics with known exceptions. (A1 audit: kept; every source gives
+sources present them as design heuristics with known exceptions. Every source gives
 these numbers as an author's comfort limits with named exceptions, never as a rule the system
-applies.)
+applies.
 
 **G-GRAPH.7** Whether distance counts key prerequisite links, and whether it follows link
 direction. Default chosen: shortest chain of direct prerequisite links, followed in their own
 direction, between a topic and its ancestor; no distance between other pairs. Why: the book counts
 prerequisite edges, and key prerequisites always lie on such chains (G-GRAPH.1); its one use of
 distance measures how far an ancestor or a descendant of a topic lies from it, which only needs
-directed chains, and an undirected measure would be a second notion the sources never use. (A1 audit: kept.)
+directed chains, and an undirected measure would be a second notion the sources never use.
 
-**G-GRAPH.8** What counts as learned for readiness. Default chosen: passed, placed or
-conditionally placed (PLACE.21) or on the mastery floor; a topic with no prerequisites is always ready. Why:
+**G-GRAPH.8** What counts as learned for readiness. Default chosen: passed, placed or conditionally
+placed (PLACE.21) or on the mastery floor; a topic with no prerequisites is always ready. Why:
 conditional completion is described as completion that can later be undone, and floor topics are
-treated as mastered. (A1 audit: kept; a podcast lets a topic open when its prerequisites are
-mastered or at least proficient, which conditional credit is.)
+treated as mastered. A podcast lets a topic open when its prerequisites are mastered or at least
+proficient, which conditional credit is.
 
 **G-GRAPH.9** How the mastery floor is chosen (the sources give two criteria and "a few courses
 back", no number). Default chosen: authored per course as a list of topics, extended to all their
-ancestors. Why: no computable rule is given; anything below a floor topic is further back still. (A1 audit: kept. The later FAQ only adds "a few
-courses back" with no number, and its plan to remove the floor is not yet done.)
+ancestors. Why: no computable rule is given; anything below a floor topic is further back still. The
+later FAQ only adds "a few courses back" with no number, and its plan to remove the floor is not yet
+done.
 
 **G-GRAPH.10** The exact set of a course's foundations. Default chosen: ancestors of course topics
 outside the course, minus the floor. Why: matches the book's description of lower-grade
-prerequisites, cut where the floor says no assessment is needed. (A1 audit: kept; holistic mode, GRAPH.40,
-adds the lower-course topics the course does not need.)
+prerequisites, cut where the floor says no assessment is needed. Holistic mode (GRAPH.40)
+adds the lower-course topics the course does not need.
 
 **G-GRAPH.11** What a module is, what a leaf topic is, and whether topics outside a course have
 modules. Default chosen: modules are an authored partition of the graph's topics, required for a
@@ -297,22 +299,20 @@ credit within modules there, and foundations come from lower courses that have m
 own. A missing module on an outside topic gives it no module mates, which spreads no credit and
 borrows no speed, the cautious reading. Module names are graph-wide, because the learner's state
 is held per topic of the graph (GRAPH.2) and each topic has exactly one module; scoping names per
-course would give a shared topic one module per course, which the partition rules out. (A1 audit: kept.)
+course would give a shared topic one module per course, which the partition rules out.
 
-**G-GRAPH.12** How core topics are found (the sources keep the algorithm private). A1 audit:
-changed. The closure had been checked only among a course's own topics, and the second stated
-condition, a balance in each course, was left out. Default chosen: an authored mark on each topic of
-the graph, a topic not marked supplemental being core, closed under all its ancestors in or out of
-the course (GRAPH.35); the balance is GRAPH.41. Why: the book states both conditions over the
-knowledge graph and all of a core topic's ancestors; with the algorithm private, an authored mark
-held to those two conditions is the nearest buildable form. Selection uses it as its first ranking
-tier (SEL.17).
+**G-GRAPH.12** How core topics are found (the sources keep the algorithm private). Default chosen:
+an authored mark on each topic of the graph, a topic not marked supplemental being core, closed
+under all its ancestors in or out of the course (GRAPH.35); the balance is GRAPH.41. Why: the book
+states both conditions over the knowledge graph and all of a core topic's ancestors; with the
+algorithm private, an authored mark held to those two conditions is the nearest buildable form.
+Selection uses it as its first ranking tier (SEL.17).
 
 **G-GRAPH.13** How learner state survives a change to the graph (the sources only say topics are
 swapped in live and supplemental diagnostics exist). Default chosen: carry state by topic identity,
 nothing for new topics, ignore removed ones. Why: simplest rule that loses no valid state; a split
-topic shows up as new topics that the learner meets again. (A1 audit: kept; the supplemental diagnostic
-the sources name for this is PLACE.31.)
+topic shows up as new topics that the learner meets again. The supplemental diagnostic
+the sources name for this is PLACE.31.
 
 **G-GRAPH.14** Course sequences and promotion. Sources: a learner who completes a course moves on
 to the next one and is promoted to it unless test-prep mode is on; some courses can be reached only
@@ -322,28 +322,26 @@ each course may name one next course of the same graph; complete means every cou
 promotion is immediate and runs on while the next course is complete as well; with no next course
 the learner stays; a course may be marked promotion-only; next-course links form no cycle. Why:
 every passage speaks of a single next course; all topics learned is the one completion measure the
-method keeps (XP.27); a cycle would put a course below itself (GRAPH.39). (A1 audit: added; course
-sequences and promotion are sourced and had been left out.)
+method keeps (XP.27); a cycle would put a course below itself (GRAPH.39).
 
 **G-GRAPH.15** Holistic mode. Sources: in it a learner also closes gaps in earlier-grade material
-their current course does not rest on; university courses switch it off,
-and the sources' tutor example has the learner ask for it, with an assessment of the lower material
-first. Not given: which courses are lower, who switches it on, its default, or how the added topics
-are taught. Default chosen: lower courses are those leading to the course by next-course links
-(GRAPH.39); the added topics are treated exactly as foundations; allowed unless the course is marked
-otherwise, off until the learner switches it on; switching on runs PLACE.31's check. Why: the
-sources call the alternative the natural course of things and frame holistic filling as a request;
-the foundations already hold missing lower-grade knowledge a course rests on, so reusing them
-adds no mechanism; the floor stays out because its topics count as mastered for anyone in the course.
-(A1 audit: added; a sourced mode that had been left out.)
+their current course does not rest on; university courses switch it off, and the sources' tutor
+example has the learner ask for it, with an assessment of the lower material first. Not given: which
+courses are lower, who switches it on, its default, or how the added topics are taught. Default
+chosen: lower courses are those leading to the course by next-course links (GRAPH.39); the added
+topics are treated exactly as foundations; allowed unless the course is marked otherwise, off until
+the learner switches it on; switching on runs PLACE.31's check. Why: the sources call the
+alternative the natural course of things and frame holistic filling as a request; the foundations
+already hold missing lower-grade knowledge a course rests on, so reusing them adds no mechanism; the
+floor stays out because its topics count as mastered for anyone in the course.
 
-**G-GRAPH.16** How the balance of core and supplemental topics is held. Sources: each standard course
-must have some of both, the book naming all-core and all-supplemental as the cases to avoid, with
-the balance varying by course and some courses mostly core. Not given: any amount, or which courses
-are standard. Default chosen: a warning when a course of two or more topics is all core or all
-supplemental; no amount checked. Why: those two extremes are the only checkable part of the
+**G-GRAPH.16** How the balance of core and supplemental topics is held. Sources: each standard
+course must have some of both, the book naming all-core and all-supplemental as the cases to avoid,
+with the balance varying by course and some courses mostly core. Not given: any amount, or which
+courses are standard. Default chosen: a warning when a course of two or more topics is all core or
+all supplemental; no amount checked. Why: those two extremes are the only checkable part of the
 condition, and a warning flags them without refusing a course the sources might not count as
-standard. (A1 audit: added.)
+standard.
 
 ## Tests
 

@@ -324,14 +324,15 @@ blocking that course's lessons, on a course enrolled in with no course topic lea
 clean slate; none on promotion; refreshers and clean slates on request; pausing allowed with no time
 limit, a course switch leaving it paused. Why: matches "on joining" and the learner-triggered
 options; a promoted learner's frontier already rests on their own work, and no source adds that
-trigger. (A1 audit: changed, refresher and clean slate restored; listed in decisions.md)
+trigger. (listed in decisions.md)
 
 **G-PLACE.2** How a later diagnostic combines with the profile. Sources: a triggered diagnostic is
 averaged into the existing profile, it can place a rusty learner further and it peels back the
 frontier after a break; no averaging rule is given. Default chosen: a first or supplemental
 diagnostic changes only unlearned topics; a refresher (PLACE.36, PLACE.37) changes learned ones too.
-Why: the earlier choice (only ever add credit) dropped the sourced averaging and peel-back. (A1
-audit: reversed; listed in decisions.md)
+Why: averaging into the profile and peeling back the frontier are what the sources give a
+diagnostic the learner asks for, which is the refresher; a first diagnostic meets no learned topic,
+and a supplemental one asks only about topics not asked before (PLACE.32). (listed in decisions.md)
 
 **G-PLACE.3** Whether the learner sees right/wrong during the diagnostic. Sources: helpers must not
 comment on correctness; the aim is a placement, not a score. Default chosen: no feedback and no
@@ -346,14 +347,16 @@ true minimum is costly to find and the sources give no algorithm; a fixed order 
 repeatable. (listed in decisions.md)
 
 **G-PLACE.5** Which question next. Later source (2026 FAQ): ask where most unsure, to maximise
-information gain; the book gives no criterion. Default chosen: smallest absolute balance among
-pool topics whose answer could still inform a topic at 0; ties to the topic whose worse outcome
-(right or wrong) still moves the most topics at 0, then course order; each topic once. Why: the balance is the stated confidence measure, and the
-tie rule halves the unknown region like a search. (listed in decisions.md)
+information gain; the book gives no criterion. Default chosen: smallest absolute balance among pool
+topics whose answer could still inform a topic at 0; ties to the topic whose worse outcome (right or
+wrong) still moves the most topics at 0, then course order; each topic once. Why: the balance is the
+stated confidence measure, and the tie rule halves the unknown region like a search. (listed in
+decisions.md)
 
 **G-PLACE.6** When to stop. Sources: it keeps going until every topic has evidence; typical lengths
-only. Default chosen: stop when no remaining question could give evidence to a topic still at 0;
-no cap. Why: the plain reading of the stated rule; a cap would be a new number. (listed in decisions.md)
+only. Default chosen: stop when no remaining question could give evidence to a topic still at 0; no
+cap. Why: the plain reading of the stated rule; a cap would be a new number. (listed in
+decisions.md)
 
 **G-PLACE.7** Which question within a topic. Sources: the most advanced kind of problem, yet not
 the hardest instance. Default chosen: a question from the topic's last knowledge point; the choice
@@ -365,7 +368,7 @@ questions on a re-attempt (book p. 313), never repeat a lesson question in a rev
 and give the general aim that questions differ every time so answers cannot be memorised
 (jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures); a diagnostic retake is
 allowed any time (book p. 445–446), so the rule every other task uses applies here too rather than
-a new one. (Q14: extended.) (listed in decisions.md)
+a new one. (listed in decisions.md)
 
 **G-PLACE.8** How "I don't know" scores. Sources: missed questions are taken as not known; no
 weight given. Default chosen: a wrong answer of weight 1. Why: it is the learner saying they cannot
@@ -407,8 +410,8 @@ topic, missing questions on the topic or its prerequisites, per question in quiz
 removed from the topic and the more advanced topics on it. Default chosen: a failed review or a
 wrong quiz answer on a topic, or a failed lesson knowledge point (counted against each of its key
 prerequisites), removes the credit of every conditionally placed topic that is that topic or a
-descendant of it; removal deletes the schedule. Why: these are the tasks the sources name; fully placed and lesson-learned
-topics follow the slow rules. (listed in decisions.md)
+descendant of it; removal deletes the schedule. Why: these are the tasks the sources name; fully
+placed and lesson-learned topics follow the slow rules. (listed in decisions.md)
 
 **G-PLACE.16** When conditional credit becomes firm. Sources: credit is kept as long as tasks that
 assume the topic are passed; no end point. Default chosen: at the topic's first passed explicit
@@ -422,8 +425,7 @@ answer and every assessment answer (QUIZ.51) on that graph since the first diagn
 clean slate), each weighed and propagated as a diagnostic answer; ask by the normal rules about
 topics never asked; then credit the scope by PLACE.21, except topics that lost credit since. Why:
 "assessment" is what the sources call quizzes and the diagnostic; lessons and reviews are not
-replayed; a later failure outweighs older answers. (A1 audit: changed, had replayed diagnostic
-answers only; listed in decisions.md)
+replayed; a later failure outweighs older answers. (listed in decisions.md)
 
 **G-PLACE.18** Re-checking suspect answers. Sources: answers suspected of being scored wrongly are
 detected and assessed again, with no trigger or form given; the two conflicts the sources name are
@@ -431,29 +433,29 @@ an advanced topic right with a simpler one wrong, and right but slow; silly mist
 they name. Default chosen: a wrong answer (not "I don't know") on a topic with a right answer on a
 descendant is asked once more, first, with a new question, the new answer replacing the old; slow
 answers are left to their weight (PLACE.16). Why: the only conflict that can mark a single answer as
-false from right/wrong data; the replacement reads "re-assessing" literally. (A1 audit: reversed,
-had dropped re-assessment; listed in decisions.md)
+false from right/wrong data; the replacement reads "re-assessing" literally. (listed in
+decisions.md)
 
 **G-PLACE.19** How a refresher is averaged in. Sources: a triggered diagnostic is averaged into the
 profile; a diagnostic credits a topic with repetitions equal to its balance. Default chosen: scope
 includes learned topics; at the end v = (reps before + final balance) / 2 per scope topic, credited
 as a diagnostic credit when above 0, credit removed when 0 or below. Why: the plain mean of the
 old and the new value, both measured in repetitions by the sources' own rule; no other formula is
-given. (A1 audit: added; listed in decisions.md)
+given. (listed in decisions.md)
 
 **G-PLACE.20** What a clean slate wipes. Sources: it wipes the existing profile and has the learner
-take a diagnostic to recalibrate. Default chosen: every topic state of the course's graph, with
-what other areas keep per topic, unfinished tasks there and the stored diagnostic answers; XP, the
+take a diagnostic to recalibrate. Default chosen: every topic state of the course's graph, with what
+other areas keep per topic, unfinished tasks there and the stored diagnostic answers; XP, the
 question history and content flags stay; then a first diagnostic. Why: the profile is per graph
-(GRAPH.3); effort already done and the record of asked questions are not knowledge. (A1 audit:
-added; listed in decisions.md)
+(GRAPH.3); effort already done and the record of asked questions are not knowledge. (listed in
+decisions.md)
 
 **G-PLACE.21** Where "I already know this" is offered. Sources: a button on lessons (2024), on any
 lesson the learner receives, to keep adjusting the profile after the diagnostic (book p. 447, FAQ
 2026). Default chosen: on every lesson task of the menu, of any kind, while no attempt of it is
 under way, re-attempts included; never inside an attempt. Why: "any lesson" is the sources' own
 scope; inside an attempt the lesson is already teaching, and an attempt offers no skip (LES.9).
-(A1.skip: added; listed in decisions.md)
+(listed in decisions.md)
 
 **G-PLACE.22** How a skip check asks. Sources: a couple of questions from the last knowledge point,
 credit if both are right (2024); a couple of advanced questions on the topic (2026, same rule
@@ -461,26 +463,25 @@ reworded). Default chosen: exactly 2 questions from the last KP, picked as lesso
 example, hint, "I don't know" or clock; per-answer feedback as in a lesson. Why: "both" fixes the
 count; the last KP is the hardest kind (LES.3) and the diagnostic's own source (PLACE.13);
 feedback after every problem is the method's rule outside timed tests; a learner unsure of the
-topic simply takes the lesson. (A1.skip: added; listed in decisions.md)
+topic simply takes the lesson. (listed in decisions.md)
 
 **G-PLACE.23** Whether a skip check stops early. Sources: credit only when both are right. Default
 chosen: the first wrong answer ends it. Why: a second answer can no longer change the outcome, and
-the sources want the check fast. (A1.skip: added; listed in decisions.md)
+the sources want the check fast. (listed in decisions.md)
 
 **G-PLACE.24** What the credit is. Sources: the learner "gets credit"; the check exists to fine-tune
 the profile after the diagnostic. Default chosen: the diagnostic's own credit at balance 1 (placed,
 not conditional, no flow). Why: the later source frames the check as diagnostic follow-up asking the
 diagnostic's kind of question; 1 is the smallest balance the diagnostic counts as placed, and
-diagnostic credit sends no flow (PLACE.22); no other form of credit is described. (A1.skip: added;
-listed in decisions.md)
+diagnostic credit sends no flow (PLACE.22); no other form of credit is described. (listed in
+decisions.md)
 
-**G-PLACE.25** What follows a failed check, and the check as a task. Sources: none beyond the
-button and its rule. Default chosen: a failed check changes nothing and the lesson starts at once;
-pause and resume as a diagnostic; questions enter the asked history; answers do not count toward
-accuracy or the review count; task history entry; the credited topic's origin recorded. Why: the
-lesson is what the learner would otherwise have taken; no source gives a check any cost or effect
-beyond credit; diagnostic answers are treated the same way (SPEED.7, SEL.19). (A1.skip: added;
-listed in decisions.md)
+**G-PLACE.25** What follows a failed check, and the check as a task. Sources: none beyond the button
+and its rule. Default chosen: a failed check changes nothing and the lesson starts at once; pause
+and resume as a diagnostic; questions enter the asked history; answers do not count toward accuracy
+or the review count; task history entry; the credited topic's origin recorded. Why: the lesson is
+what the learner would otherwise have taken; no source gives a check any cost or effect beyond
+credit; diagnostic answers are treated the same way (SPEED.7, SEL.19). (listed in decisions.md)
 
 ## Tests
 

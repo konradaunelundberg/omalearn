@@ -169,9 +169,8 @@ reuse only when a bank is exhausted, which a 10+ bank rarely is.
 **G-REV.5** The wait before a failed review's topic is reviewed again. Sources: a failed task is
 re-attempted after a delay with new questions; no length is given for reviews. Default chosen: 24
 hours. Why: equals the shortest interval (REP.8) and the delay the sources use for lessons; it keeps
-the learner from retrying from short-term memory without leaving a due topic waiting long.
-(A1 remediation audit: the wait does not hold remedial reviews, which the sources serve
-"immediately"; REM.13, G-REM.8.)
+the learner from retrying from short-term memory without leaving a due topic waiting long. The wait
+does not hold remedial reviews, which the sources serve "immediately" (REM.13, G-REM.8).
 
 **G-REV.6** Whether failing scheduled, early or quiz-remedial reviews ever brings back the lesson.
 Only a failed remedial review on a key prerequisite (after lesson failures) is said to. Default

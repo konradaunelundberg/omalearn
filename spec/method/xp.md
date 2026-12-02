@@ -230,13 +230,14 @@ from the task's size: lesson 4 per KP, review 4, quiz 1.5 per question; no per-l
 per-topic calibration and no dependence on time taken (XP.4 to XP.7, XP.20). Why: a single
 learner gives no population to calibrate on; these sizes match the described question counts
 at about a minute per question plus a worked example per KP, and give the illustrated quiz
-length. A1 audit (quizzes): course exams and practice tests take the quiz price per question,
+length. Course exams and practice tests take the quiz price per question,
 being built the same way; no source prices them.
 
 **G-XP.2** Whether the diagnostic earns XP. Sources are silent. Default chosen: 1 XP per question
-asked, "I don't know" included, no bands, no penalty, awarded at the end (XP.8). Why: the
-diagnostic is real work and XP counts work done on finished tasks (XP.1, XP.3), but paying more for right answers or for guesses than for an honest
-"I don't know" would push the learner away from what PLACE.14 asks.
+asked, "I don't know" included, no bands, no penalty, awarded at the end (XP.8). Why: the diagnostic
+is real work and XP counts work done on finished tasks (XP.1, XP.3), but paying more for right
+answers or for guesses than for an honest "I don't know" would push the learner away from what
+PLACE.14 asks.
 
 **G-XP.3** Where the bands lie. Sources name six bands with no thresholds; one missed question
 loses the bonus; the bar for any XP lies below the pass bar ("nearly passable" earns a little).
@@ -274,7 +275,6 @@ one illustration of -10 for a task. Default chosen: -10 for the first blown-off 
 -10 is the one size the sources give for a penalty past the ramp; "more if it continues" asks
 for a larger amount on a repeat, and twice the first is the smallest whole step that is clearly
 more; the run ends where the learner stops blowing off tasks, which is where "continues" ends.
-(A1 audit: kept; reason restated.)
 
 **G-XP.8** Warnings. Both speakers want learners told about penalties, including what the full
 penalty would be during the ramp; no rule given. Default chosen: the task's result says it was
@@ -286,16 +286,14 @@ a task; no floor or day boundary given. Default chosen: awarded at finish, never
 with no floor; days in the learner's local time (XP.3, XP.22). Why: the sources award XP on
 completing a task, so the award belongs to that moment; a penalty takes XP away, so a floor would
 cancel penalties for a learner with a low total; and a daily target only makes sense in the
-learner's own days. (A1 audit: kept; reason restated.)
+learner's own days.
 
 **G-XP.10** Whether penalties count against the XP clocks of quizzes. Sources are silent.
 Default chosen: those clocks count positive awards only (XP.23). Why: the clocks stand for work
 done since the last quiz, and a penalty is no work done; letting it subtract would push quizzes
-later, a further effect the sources do not give penalties (XP.18). (A1 audit: kept; reason
-restated.)
+later, a further effect the sources do not give penalties (XP.18).
 
-**G-XP.11** The daily goal (A1 audit: changed; it had been fixed at 40 XP with no setting, which
-dropped the setting the sources describe). Sources: parents and teachers set a daily target in
+**G-XP.11** The daily goal. Sources: parents and teachers set a daily target in
 XP, and learners are told to choose a daily goal they can keep up; suggested amounts run from 15
 XP per weekday (the lowest recommended pace) through 40 (baseline pace, the school programme) to
 about 50. Not given: a starting value, bounds, when a change applies, any effect of meeting it.
@@ -313,20 +311,19 @@ swings; a learner who has done no work has earned no XP per weekday, and a date 
 no work would be invented (Q17).
 
 **G-XP.13** How the completion date estimates the XP remaining. Sources: from recent performance
-(lower accuracy means more reviews), then divided by recent XP per day; progress counts topics,
-not XP. Default chosen: remaining lesson XP times the learner's recent ratio of all XP to lesson
-XP, 2 by default (XP.26); progress is the learned share of the course, which a diagnostic sets
-and lost conditional credit lowers (XP.27). Why: it follows the sources' two steps (XP remaining
-from recent performance, then divided by recent XP per day) and grows when reviews take more of
-the learner's work, as the sources say lower accuracy does; 2 assumes about half the work is lessons, inside the sources' lessons-at-
-least-a-quarter rule, until the learner has history.
+(lower accuracy means more reviews), then divided by recent XP per day; progress counts topics, not
+XP. Default chosen: remaining lesson XP times the learner's recent ratio of all XP to lesson XP, 2
+by default (XP.26); progress is the learned share of the course, which a diagnostic sets and lost
+conditional credit lowers (XP.27). Why: it follows the sources' two steps (XP remaining from recent
+performance, then divided by recent XP per day) and grows when reviews take more of the learner's
+work, as the sources say lower accuracy does; 2 assumes about half the work is lessons, inside the
+sources' lessons-at- least-a-quarter rule, until the learner has history.
 
-**G-XP.14** Streaks (A1 audit: changed; leagues were dropped here and are now restored by
-G-XP.15). Sources: streaks are named as a future addition and as being worked on, and learners
-still ask for them later; no rule for them is given anywhere. Default chosen: none (XP.28). Why:
-the sources describe no streak behaviour to build, only an intention.
+**G-XP.14** Streaks. Sources: streaks are named as a future addition and as being worked on, and
+learners still ask for them later; no rule for them is given anywhere. Default chosen: none (XP.28).
+Why: the sources describe no streak behaviour to build, only an intention.
 
-**G-XP.15** Weekly leagues (A1 audit: restored; they had been left out as needing other learners).
+**G-XP.15** Weekly leagues.
 Sources: optional weekly leaderboards; learners grouped in smaller leagues of similar competitive
 ability; earning enough XP to finish the week near the top of the league moves a learner up a
 league, finishing near the bottom moves them down; some learners choose not to take part. Not
@@ -351,7 +348,7 @@ is a choice the sources accept.
 **G-XP.16** XP for a skip check. Sources: none for the check; a diagnostic gives about 1 XP per
 question (book p. 309). Default chosen: 1 XP per question asked, no bands or penalties. Why: the
 check is the diagnostic's kind of evidence on one topic (PLACE.44), so the diagnostic's own price
-is the figure the sources give closest to it. (A1.skip: added; listed in decisions.md)
+is the figure the sources give closest to it. (listed in decisions.md)
 
 ## Tests
 

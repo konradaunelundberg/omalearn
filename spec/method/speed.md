@@ -194,24 +194,21 @@ The book gives the structure (ratio of ability speedup to difficulty slowdown, r
 accuracy, propagation along encompassings, a neighbourhood prior, a population difficulty) and the
 example speeds 2 and 0.5, but no formula for any part. The later podcast (2026-01) adds the
 separate quiz and non-quiz accuracies and an overall accuracy beside the per-topic ones; the book
-(2026-08) adds nothing that contradicts it. A1 audit (2026-12-02): the speed range, topic
-difficulty, the overall accuracy and the efficiency percentage were restored (G-SPEED.1, 5, 6, 7,
-12, 13); the other gaps were kept with the reasons below.
+(2026-08) adds nothing that contradicts it.
 
-**G-SPEED.1** How accuracy becomes a speedup, and which accuracy is baseline. Sources: a ratio,
-an order of cells in a table, the example speeds 2 and 0.5, 80% accuracy described as solid and
-typical of average aptitude; quizzes aim for 80-85%; Skycak calls log-odds the fitter scale for
-comparing accuracies, since gains are harder near the top. Default chosen: speedup = odds(a) /
-odds(0.8) (SPEED.14, SPEED.16). Why: a ratio, as the book says, on the scale the sources prefer,
-with baseline at the one accuracy the sources call average; unlike the earlier accuracy / 0.8
-(A1 audit: changed), it can reach the book's 2x example. Since a typical learner sits near 80%,
-speed sits near 1 and the FIRE.18 switch flips often for such learners; the I5.20 simulation
-checks this. (listed in decisions.md)
+**G-SPEED.1** How accuracy becomes a speedup, and which accuracy is baseline. Sources: a ratio, an
+order of cells in a table, the example speeds 2 and 0.5, 80% accuracy described as solid and typical
+of average aptitude; quizzes aim for 80-85%; Skycak calls log-odds the fitter scale for comparing
+accuracies, since gains are harder near the top. Default chosen: speedup = odds(a) / odds(0.8)
+(SPEED.14, SPEED.16). Why: a ratio, as the book says, on the scale the sources prefer, with baseline
+at the one accuracy the sources call average; and it can reach the book's 2x example. Since a
+typical learner sits near 80%, speed sits near 1 and the FIRE.18 switch flips often for such
+learners; the I5.20 simulation checks this. (listed in decisions.md)
 
 **G-SPEED.2** How recent answers are weighted. Sources: more weight on recent answers, no scheme.
 Default chosen: a running average with step 0.1 per full-weight answer (SPEED.8). Why: the
 simplest recency weighting; its memory of about ten answers is roughly one lesson (a lesson asks
-about ten questions, per the critique post's historic scale). A1 audit: kept. (listed in decisions.md)
+about ten questions, per the critique post's historic scale). (listed in decisions.md)
 
 **G-SPEED.3** Which answers count and how quiz and non-quiz accuracy combine. Sources: separate
 assessment and non-assessment accuracies, averaged, said of the learner's measure; per-topic
@@ -219,33 +216,32 @@ accuracy also kept; quizzes, midterms and finals calibrate. Default chosen: two 
 topic, plain mean; lessons, reviews, multisteps and every assessment count, retakes included;
 placement answers do not (SPEED.6, SPEED.7). Why: applies the one published combination at the
 topic grain; the podcast's assessment examples are quizzes and exams, and diagnostic answers are
-about topics not yet taught and have their own mechanism (`placement`). A1 audit: kept.
+about topics not yet taught and have their own mechanism (`placement`).
 (listed in decisions.md)
 
 **G-SPEED.4** How answers propagate through the graph. Sources: correct answers down to
 encompassed topics, wrong answers up to encompassing ones; no weights or depth. Default chosen:
 the effective weights W of FIRE.6 as answer weights, one step, to every topic with W > 0
 (SPEED.9 to SPEED.11). Why: reuses the graph's one notion of how much one topic exercises another,
-the same direction as repetition flow. A1 audit: kept. (listed in decisions.md)
+the same direction as repetition flow. (listed in decisions.md)
 
-**G-SPEED.5** The starting prediction of a topic's accuracy. Sources: predicted from direct and
-key prerequisites, encompassings and same-module topics; an overall accuracy exists; no
-combination. Default chosen: plain mean of those with records, else the learner's overall
-accuracy (SPEED.27), fixed at creation (SPEED.12, SPEED.13). Why: unweighted mean is the simplest
-combination; the fallback uses the overall measure the podcast names (A1 audit: changed from a
-mean over the learner's topic records). The sources do not say what a prediction sees when one
-answer creates several records (Q12). Default chosen: every prediction reads the state before that
-answer (SPEED.12). Why: the book calls the starting value a prediction of how the topic will go,
-made from what is already known; reading neighbours or the overall accuracy after the answer has
-moved them would count that answer twice on the new topic (once in the prior, once directly), and
-the result would depend on an order the sources never give. The same applies when records are
-created because speeds are needed while one task's events, direct and implicit, are applied (Q19):
-default chosen: every speed of that task is read from the accuracies as they stand once its answers
-are counted (SPEED.18), and a record created by one read never feeds the prediction of another.
-Why: the same rule as for answers; a flow's credit should not depend on the order of its reads,
-which the sources never give. (listed in decisions.md)
+**G-SPEED.5** The starting prediction of a topic's accuracy. Sources: predicted from direct and key
+prerequisites, encompassings and same-module topics; an overall accuracy exists; no combination.
+Default chosen: plain mean of those with records, else the learner's overall accuracy (SPEED.27),
+fixed at creation (SPEED.12, SPEED.13). Why: unweighted mean is the simplest combination; the
+fallback uses the overall measure the podcast names. The sources do not say what a prediction sees
+when one answer creates several records (Q12). Default chosen: every prediction reads the state
+before that answer (SPEED.12). Why: the book calls the starting value a prediction of how the topic
+will go, made from what is already known; reading neighbours or the overall accuracy after the
+answer has moved them would count that answer twice on the new topic (once in the prior, once
+directly), and the result would depend on an order the sources never give. The same applies when
+records are created because speeds are needed while one task's events, direct and implicit, are
+applied (Q19): default chosen: every speed of that task is read from the accuracies as they stand
+once its answers are counted (SPEED.18), and a record created by one read never feeds the prediction
+of another. Why: the same rule as for answers; a flow's credit should not depend on the order of its
+reads, which the sources never give. (listed in decisions.md)
 
-**G-SPEED.6** Topic difficulty (A1 audit: reversed; it had been set neutral for every topic).
+**G-SPEED.6** Topic difficulty.
 Sources: the accuracy of serious learners' assessment answers on the topic, pooled over many
 learners; it improves the first prediction and corrects for too little or too much review; the
 FAQ says each schedule is calibrated by it. One learner's record cannot hold it. Default chosen:
@@ -256,31 +252,30 @@ the 0.8 neutral point mirror G-SPEED.1. (listed in decisions.md)
 
 **G-SPEED.7** Bounds on speed. Sources give only the examples 2 and 0.5. Default chosen: speed
 kept between 0.5 and 2 (SPEED.16). Why: both bounds are the book's own examples; a speed of 0
-would freeze a schedule and the odds form is unbounded near accuracy 1. A1 audit: changed (the
-top had been 1.25, which made the book's 2x example impossible). (listed in decisions.md)
+would freeze a schedule and the odds form is unbounded near accuracy 1. (listed in decisions.md)
 
 **G-SPEED.8** The speed of a learner or topic with no data (carried over from REP.18). Default
 chosen: accuracy 0.8, so speed 1 unless the topic has a difficulty figure (SPEED.17). Why:
 baseline is the neutral assumption before any evidence about the learner; the difficulty figure is
-the book's evidence about the topic. A1 audit: kept, widened for difficulty. (listed in decisions.md)
+the book's evidence about the topic. (listed in decisions.md)
 
 **G-SPEED.9** Whether answer time enters speed. No source makes it an input; the founders say the
 algorithms run on right or wrong. Default chosen: no (SPEED.4). Why: the sources' speed measure is
-accuracy only. A1 audit: kept. (listed in decisions.md)
+accuracy only. (listed in decisions.md)
 
 **G-SPEED.10** When speed is evaluated. Sources: speed reflects how the learner is performing and
 scales losses as well as gains; no moment is given. Default chosen: at each repetition event,
 after the answers of its task are counted (SPEED.18). Why: the update is the only place speed is
 used, and the latest evidence is the best; the softer penalty after a failed task is the sourced
-scaling of losses by speed. A1 audit: kept. (listed in decisions.md)
+scaling of losses by speed. (listed in decisions.md)
 
 **G-SPEED.11** Whether speed changes lessons or other tasks. Sources tie extra lesson questions to
 struggle inside the task, say scaffolding stays the same for all, tie quiz difficulty to quiz
 scores, and describe the same-day depth hold as fixed, with loosening by accuracy only intended.
 Default chosen: speed acts only through REP.18 and FIRE.18 (SPEED.19). Why: those are the only uses
-the sources give. A1 audit: kept. (listed in decisions.md)
+the sources give. (listed in decisions.md)
 
-**G-SPEED.12** Learning efficiency (A1 audit: changed; the percentage had been dropped). Sources:
+**G-SPEED.12** Learning efficiency. Sources:
 the method computes for the learner a percentage of the course's maximum efficiency from pass rate
 and accuracy across task types, with work = 1 / efficiency; no formula; separately, an empirical
 pace multiplier used to tabulate completion times. Default chosen: efficiency = pass rate ×
@@ -290,7 +285,7 @@ inputs, is 1 only for perfect work and falls with failed tasks and wrong answers
 is the one pace already uses. The multiplier is a population finding, not a rule. (listed in
 decisions.md)
 
-**G-SPEED.13** How the overall accuracy is kept (A1 audit: added). Sources: an overall accuracy
+**G-SPEED.13** How the overall accuracy is kept. Sources: an overall accuracy
 across all topics exists beside the per-topic ones; no scheme. Default chosen: the per-topic rule
 (two accuracies, step 0.1, plain mean) over every counted direct answer, starting at 0.8
 (SPEED.27). Why: one rule for both measures; a propagated answer would count one answer several

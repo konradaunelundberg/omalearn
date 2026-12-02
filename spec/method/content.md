@@ -347,43 +347,40 @@ CONT.26. [jm:math-academy-podcast-7-part-1; gap: G-CONT.13]
 first worked example; its contents are not described. Default chosen: it introduces the topic,
 leads into KP 1, teaches no later KP and asks no question. Why: the smallest reading of "minimum
 effective dose" before KP 1's own worked example, which is where the sources put the first
-explanation of the skill. (A1 audit: kept; reason restated.) (listed in decisions.md)
+explanation of the skill. (listed in decisions.md)
 
 **G-CONT.2** Whether questions in one bank differ in difficulty. Sources: KPs rise in difficulty;
 within a KP every question is like the worked example. Default chosen: equal and interchangeable.
 Why: the sources describe no ordering inside a KP, and say its questions are all of the worked
 example's kind and that a review may use any question of the pool (book p. 464), which only holds
-if they are alike. (A1 audit: kept; reason restated.) (listed in decisions.md)
+if they are alike. (listed in decisions.md)
 
 **G-CONT.3** How a question is picked among those allowed. Sources: review questions come from the
 same pool as the lesson's (book p. 464), and no order of picking is described. Default chosen:
 uniformly at random with the session seed. Why: rests on CONT.11 (the questions of a bank are
 interchangeable), so no question is favoured, and the seed keeps runs reproducible as the core
-requires. (A1 audit: kept; reason restated.) (listed in decisions.md)
+requires. (listed in decisions.md)
 
 **G-CONT.4** What happens when a bank has fewer than 10 questions. Sources give only "10+".
 Default chosen: run it, reusing questions as LES.24 and REV.7 allow, and warn the author. Why:
 "10+" describes the courses as built, not a rule that stops a smaller bank; the source number stays
-the target, and nothing sourced is held back. (A1 audit: kept; reason restated; it narrows
-nothing.) (listed in decisions.md)
+the target, and nothing sourced is held back. (listed in decisions.md)
 
 **G-CONT.5** What feedback carries beyond the solution. Sources: a full solution after every graded
 answer (book p. 165, p. 428); feedback on every problem says whether it was right and, if not, what
-to do differently (jm:the-biggest-lever-you-can-pull-to-make-learning-fun-is-to-not-overwhelm-the-learner);
+to do differently
+(jm:the-biggest-lever-you-can-pull-to-make-learning-fun-is-to-not-overwhelm-the-learner);
 explanations are written in advance and served at the right moment (book p. 466); what lowers the
 bar is help before the answer (book pp. 299–300). No source says how a wrong answer's feedback is
 tied to the answer. Default chosen: one solution per question, the same for every answer, plus
 optional authored notes, each for one foreseen wrong answer, shown with the solution after grading
-(CONT.41). Why: the closest reading of the "if not, what to do differently" clause that stays
-within fixed, pre-written content. (A1 audit: changed; it had ruled out per-answer notes, dropping
-the "what to do differently" part of sourced feedback.)
-(listed in decisions.md)
+(CONT.41). Why: the closest reading of the "if not, what to do differently" clause that stays within
+fixed, pre-written content. (listed in decisions.md)
 
 **G-CONT.6** How many options a multiple-choice question has. Sources give no number. Default
 chosen: any count from 2 up, exactly one right. Why: no source fixes a count; one right option is
 what grading right or wrong by the engine needs (book p. 466), and the answer-letter remark (book
-p. 436) assumes several letters. (A1 audit: kept; reason restated; any count the author writes
-is allowed.) (listed in decisions.md)
+p. 436) assumes several letters. (listed in decisions.md)
 
 **G-CONT.7** How the right option's position is kept unpredictable. Sources: answer choices carry
 letters, and a check over the stored questions makes sure right answers are spread at random over
@@ -392,43 +389,41 @@ fixed order per question (and per drop-down blank), drawn at random once from th
 identity, so the stored positions are random by construction; format-1 items marked not to be
 reordered keep their order. Why: keeps the sources' picture of a fixed order per question and
 reaches the random spread without a separate statistical check, whose threshold the sources do not
-give. (A1 audit: changed; it had reshuffled with the session seed at every showing, which the
-sources do not describe.)
+give.
 (listed in decisions.md)
 
 **G-CONT.8** When a free-response answer counts as right. Sources: compare by evaluating at sample
 points (jm:math-academy-podcast-7-part-1); no tolerance or form rule. Default chosen: exact value
 equality for numbers, sample-point agreement for expressions, plus a match against the author's
-listed forms when the question names a required form, where a match ignores only spacing and how
-an operator sign is typed (a multiplication sign written or left out included), so order and
-brackets count; an answer with no value is matched against listed answers by the same rule, with
-letter case, punctuation or accents set aside only where the author asks, as a short way of
-listing variants. Why: value checking is the only method the sources describe; a form demand (and a
-value-less answer) cannot be judged by value, and a written-form match is the least extra needed
-to grade such a question right or wrong from the answer alone (CONT.21), with the demand visible
-in the question. (A1 audit: kept, widened to value-less typed answers so no authored question goes
-unserved. Q7/Q8: typed value-less answers are free response; the match is strict beyond spacing
-and sign typing, any further leeway being the author's own listing.) (listed in decisions.md)
+listed forms when the question names a required form, where a match ignores only spacing and how an
+operator sign is typed (a multiplication sign written or left out included), so order and brackets
+count; an answer with no value is matched against listed answers by the same rule, with letter case,
+punctuation or accents set aside only where the author asks, as a short way of listing variants.
+Why: value checking is the only method the sources describe; a form demand (and a value-less answer)
+cannot be judged by value, and a written-form match is the least extra needed to grade such a
+question right or wrong from the answer alone (CONT.21), with the demand visible in the question.
+Typed answers with no value are free response, so no authored question goes unserved; the match is
+strict beyond spacing and sign typing, any further leeway being the author's own listing. (listed in
+decisions.md)
 
 **G-CONT.9** How a stepped question is scored. Sources: each part unfolds after a right answer to
 the previous one; scoring unstated. Default chosen: one question, right only when every part is
 right, ending at the first wrong part. Why: keeps one right-or-wrong result per question, which
 every pass rule assumes; the sources show a part only after the one before was right, so a wrong
-part leaves nothing more to show. (A1 audit: kept; reason restated; parts may now also be select
-answers.) (listed in decisions.md)
+part leaves nothing more to show. A part may also be a select answer. (listed in decisions.md)
 
 **G-CONT.10** Whether the diagnostic question is authored separately. Sources give criteria, not a
 place. Default chosen: none is authored; the diagnostic uses the last KP's bank, written to meet the
 criteria. Why: the book asks for the most advanced question type of each topic (book p. 379) and,
 within it, the simplest question that convinces an expert and uses every prerequisite (book pp.
-380–381); the last KP is that type, and its bank is written to the criteria. (A1 audit: kept;
-reason restated.) (listed in decisions.md)
+380–381); the last KP is that type, and its bank is written to the criteria. (listed in
+decisions.md)
 
 **G-CONT.11** What the engine does with content that breaks the rules. Sources: silent. Default
 chosen: missing structure is an error; numeric guidelines are warnings. Why: the engine cannot run a
 KP without a worked example or a question without an answer, but it can run a short bank; the
 sources require the structure (book p. 74, p. 165) and give the numbers only as typical values.
-(A1 audit: kept; reason restated; the multistep checks are added.) (listed in decisions.md)
+(listed in decisions.md)
 
 **G-CONT.12** When a multistep is served. Sources: one is served every time the learner completes
 100 XP, in courses that have enough of them (jm:the-future-of-multistep-tasks-on-math-academy,
@@ -440,8 +435,7 @@ topic learned, since each question uses a skill learned before); the first takab
 order; an offer that stays until finished, with no second one due meanwhile. Why: 100 is the only
 value given as the setting, and the later remark is an explicit guess; "learned" is the condition
 the sources state; course order is the author's own sequence; the one-at-a-time rule is the one
-QUIZ.6 uses for quizzes. (A1 audit: changed; it had not served multisteps at all, dropping a task
-type the sources describe as served.)
+QUIZ.6 uses for quizzes.
 (listed in decisions.md)
 
 **G-CONT.13** What happens to older (format 1) packs that break the structure rules. Sources:
@@ -453,7 +447,7 @@ their order (CONT.25), a number tolerance the author set is honoured, and a type
 keeps the format's default leeway (letter case set aside) (CONT.48). Why: the least
 the engine can do and still run the pack; the sources ask at minimum for feedback on whether an
 answer was right, and a fixed option order or an author's tolerance still gives an engine-graded
-answer (CONT.21). (A1 audit: kept; reason restated; the two served item kinds are stated.)
+answer (CONT.21).
 (listed in decisions.md)
 
 **G-CONT.14** Self-graded and multi-answer questions in format-1 packs. Sources: every answer is
@@ -462,7 +456,7 @@ are the four of CONT.22 (jm:math-academy-podcast-7-part-1); none is graded by th
 asks for a set of options. Default chosen: loaded with a warning, never served, no credit. Why: a
 self-graded question breaks the sourced rule that the system grades every answer; a pick-several
 question is a format no source describes, and serving it would add one. Nothing sourced is
-dropped. (A1 audit: kept; reason restated; it no longer leans on multisteps being unserved.)
+dropped.
 (listed in decisions.md)
 
 **G-CONT.15** Format-1 KPs that list no key prerequisites although their topic has prerequisites.
@@ -470,83 +464,73 @@ Sources: every KP has key prerequisites, used to target remediation. Default cho
 as empty; a plateau gives no remedial reviews and the lesson returns on time and readiness alone.
 Why: guessing key prerequisites (for example all direct prerequisites) would invent links the
 author did not make, and remediation in the sources always goes to the KP's own key prerequisites
-(book p. 467). (A1 audit: kept; reason restated.) (listed in decisions.md)
+(book p. 467). (listed in decisions.md)
 
-**G-CONT.16** Per-answer misconception notes in format-1 packs. Sources: as G-CONT.5. Default chosen:
-they are wrong-answer notes (CONT.41) and are shown after a matching graded answer, with the
-solution. Why: they are what CONT.41 describes, already authored. (A1 audit: changed; it had
-dropped them with a load warning.) (listed in decisions.md)
+**G-CONT.16** Per-answer misconception notes in format-1 packs. Sources: as G-CONT.5. Default
+chosen: they are wrong-answer notes (CONT.41) and are shown after a matching graded answer, with the
+solution. Why: they are what CONT.41 describes, already authored. (listed in decisions.md)
 
 **G-CONT.17** How a select question with several blanks is graded. Sources: static and dynamic
 select questions with drop-downs set inside text and equations (jm:math-academy-podcast-7-part-1);
 no scoring rule. Default chosen: one question, right only when every blank is right. Why: the same
 rule as a stepped question (G-CONT.9), keeping one right-or-wrong result per question as every
-pass rule assumes. (A1 audit: added.) (listed in decisions.md)
+pass rule assumes. (listed in decisions.md)
 
 **G-CONT.18** How a multistep runs and what its answers do. Sources: one part at a time (book p.
-218); every question tied to a different topic, a wrong one costing that topic credit while the
-task can still pass (book p. 448); when stuck, open the lesson in reference mode (book p. 464).
-Clock, skipping, feedback timing, unfinished runs and the speed use of answers are not described.
-Default chosen: all questions asked in order; right/wrong and solution after each, as in reviews
-(REV.11); no clock; reference allowed; resume where it stopped (as LES.22, REV.22); one repetition
-event per answer as quiz answers give (QUIZ.31 to QUIZ.33); answers count as practice answers.
-Why: each piece is the rule the sources give for the nearest task: reviews for an open-book task
-with feedback, quizzes for per-topic events in a mixed task (book p. 448 puts the two together).
-(A1 audit: added.) (listed in decisions.md)
+218); every question tied to a different topic, a wrong one costing that topic credit while the task
+can still pass (book p. 448); when stuck, open the lesson in reference mode (book p. 464). Clock,
+skipping, feedback timing, unfinished runs and the speed use of answers are not described. Default
+chosen: all questions asked in order; right/wrong and solution after each, as in reviews (REV.11);
+no clock; reference allowed; resume where it stopped (as LES.22, REV.22); one repetition event per
+answer as quiz answers give (QUIZ.31 to QUIZ.33); answers count as practice answers. Why: each piece
+is the rule the sources give for the nearest task: reviews for an open-book task with feedback,
+quizzes for per-topic events in a mixed task (book p. 448 puts the two together). (listed in
+decisions.md)
 
-**G-CONT.19** When a multistep passes and what follows. Sources: it can pass "overall" (book p.
-448); multisteps were supplemental and a course could be completed without them
-(jm:math-academy-podcast-1); no threshold, retake or remediation is described. Default chosen: pass
-at 80 percent right, the bar QUIZ.24 uses for the other mixed task; finished either way, no retake,
-no remedial review, no count toward completion or progress; it knocks out no due topic. Why: a
-number the spec already uses for a mixed assessment; anything after a failure would be a mechanism
-the sources do not describe; and as an optional offer it must not hold back due reviews. The later
-podcast also describes projects becoming required units that count toward completion; it says this
-of the coding-project courses, which a still later source (jm:math-academy-podcast-7-part-1,
-2026-02) gives as not yet released, so it is treated as planned, like coding questions (CONT.34).
-(A1 audit: added. Q11 re-check: the podcast says the engine change behind required projects is
-finished, but names as using it only the machine-learning course and, loosely, other courses to
-come, in the future tense; that course was still unreleased in 2026-02, waiting on the coding interface,
-and no later source (through the FAQ of 2026-10) names a released course with required projects
-or multisteps, or describes how one would be placed in the graph, retaken or remediated. The FAQ
-still treats multisteps beside quizzes as tasks passed overall. Kept. Reversed in part on the
-owner's fidelity rule: the sources describe required projects as a finished engine feature, and an
-engine that serves any course must have it, so required multisteps are restored (CONT.49 to
-CONT.52, G-CONT.21 to G-CONT.24); this gap now covers optional multisteps only.) (listed in decisions.md)
+**G-CONT.19** When a multistep passes, and what follows an optional one. Sources: a multistep can
+pass "overall" (book p. 448), with no threshold given; multisteps served beside a course's topics
+are supplemental, and a course can be completed without them (jm:math-academy-podcast-1); no
+retake or remediation is described for them. Required multisteps are CONT.49 to CONT.52
+(G-CONT.21 to G-CONT.24). Default chosen: every multistep passes at 80 percent right, the bar
+QUIZ.24 uses for the other mixed task; an optional one is finished either way, with no retake, no
+remedial review, no count toward completion or progress, and it knocks out no due topic. Why: a
+number the spec already uses for a mixed assessment; anything after a failed optional multistep
+would be a mechanism the sources do not describe; and as an optional offer it must not hold back
+due reviews. (listed in decisions.md)
 
 **G-CONT.20** What a multistep earns in XP. Sources: XP stands for minutes of focused work (book p.
 309) and is banded by how well a task went (book p. 311); no figure for a multistep is given.
 Default chosen: 1.5 XP per question, banded as a quiz, with CONT.46's pass. Why: a multistep is
 scored like a quiz (CONT.46), so it is paid by the quiz's per-question rule rather than a new
-figure. (A1 audit: added.) (listed in decisions.md)
+figure. (listed in decisions.md)
 
 **G-CONT.21** What a required multistep counts toward. Sources: projects become units of a course
 just as topics are; every one must be passed, and they enter completion and progress
 (jm:math-academy-podcast-1); no formula. Default chosen: complete means every topic learned and
 every required multistep passed; progress and the estimate count each as one more unit (XP.26,
 XP.27); a pass is never undone. Why: the plainest reading of "as a topic is" for the two measures
-the sources name; nothing sourced takes a project's pass away. (Q11: added.) (listed in decisions.md)
+the sources name; nothing sourced takes a project's pass away. (listed in decisions.md)
 
 **G-CONT.22** Where a required multistep sits in the graph. Sources: projects are graph nodes
 linked to the rest and handled by the graph traversals (jm:math-academy-podcast-1); the links are
 not described. Default chosen: its prerequisites are its linked topics; nothing depends on it; no
 schedule, credit or diagnostic of its own. Why: a multistep may be taken once its linked topics
 are learned (CONT.35), which is exactly a prerequisite link; any link onward, schedule or credit
-would be invented. (Q11: added.) (listed in decisions.md)
+would be invented. (listed in decisions.md)
 
 **G-CONT.23** How a required multistep is served. Sources: multisteps come one every so many XP
 (jm:math-academy-podcast-1, jm:the-future-of-multistep-tasks-on-math-academy); projects are worked
 into task selection, with no rule given. Default chosen: the CONT.35 rule for all multisteps, plus
 an immediate offer when selection has nothing to offer. Why: the one sourced serving rule; the
 addition only keeps completion reachable once every topic is learned and no XP is being earned.
-(Q11: added.) (listed in decisions.md)
+(listed in decisions.md)
 
 **G-CONT.24** What follows a failed required multistep. Sources: every project must be passed
 (jm:math-academy-podcast-1); a multistep passes overall (book p. 448); no retake or remediation
 rule. Default chosen: it stays open and returns by CONT.51 as a fresh full run, any number of
 times; no remedial review of its own. Why: a unit that must be passed has to come back until it
 is, as a failed lesson does; the per-topic failed events (CONT.45) already drive the topics'
-reviews, so a further remedial step would be new. (Q11: added.) (listed in decisions.md)
+reviews, so a further remedial step would be new. (listed in decisions.md)
 
 **G-CONT.25** Coding questions. Sources: the machine-learning course's projects include steps
 where the learner writes Python, checked in the browser by an editor and evaluation system that was
@@ -555,8 +539,7 @@ source mentions it. Nothing says how a code answer is judged right or wrong, wha
 gets, how long it takes or how a course pack holds it. Default chosen: no coding questions; every
 question uses a CONT.22 format. Why: the only described use is one unreleased course's projects,
 and a format with no rule for its right-or-wrong result would have to be invented whole, which the
-method forbids. (A1.skip: re-checked; kept out; "I already know this" moved in, PLACE.40 to
-PLACE.47; listed in decisions.md)
+method forbids. (listed in decisions.md)
 
 ## Tests
 

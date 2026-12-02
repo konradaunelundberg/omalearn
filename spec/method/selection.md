@@ -292,8 +292,7 @@ instruction phase, then a pure review period, then the final, remediation and a 
 90%; the exam is generated like a quiz; length and trigger are not given. Default chosen: the
 period runs from course completion to a passed final, offers reviews only (due ones, then early ones
 as in test-prep mode) and keeps the learner enrolled; the exam itself, its setting and when it is
-offered are `quizzes.md`'s (QUIZ.39 to QUIZ.46, G-QUIZ.15 to G-QUIZ.17; active since the quizzes
-audit). Why:
+offered are `quizzes.md`'s (QUIZ.39 to QUIZ.46, G-QUIZ.15 to G-QUIZ.17). Why:
 "pure review" read literally, filled with the one early-review rule the sources give. (listed in
 decisions.md)
 
