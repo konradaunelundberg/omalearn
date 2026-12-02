@@ -58,12 +58,6 @@ modules beside the old ones, with no runtime change, so goldens stay put. I5.14 
 switch the record, the runtime and the front ends over to them. I5.19 removes the old models,
 and I5.20 is the simulation.
 
-- [x] **I5.39b** Refresher diagnostic (A1 audit, R1.6; PLACE.36, PLACE.37, G-PLACE.19): learner
-  input; scope includes learned topics (floor excluded); at its end each scope topic gets v = (reps
-  before, 0 if unlearned, + final balance) / 2; v > 0 sets reps v, memory 1, last = end, placed at
-  v >= 1 else conditional (replacing schedule and mark); v <= 0 removes credit; no flow. Screen to
-  ask for a refresher (`spec/screens.md`), both i18n folders, record kind, tests. Depends on
-  I5.39a.
 - [ ] **I5.39c** Clean slate (A1 audit, R1.6; PLACE.38, G-PLACE.20): learner input; wipes every
   topic state of the course's graph plus per-topic remediation state, unfinished tasks there and
   stored diagnostic answers; XP, question history and flags kept; then a first diagnostic. Record:
@@ -1104,7 +1098,6 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 
 ## Log
 
-- 2026-12-02 I5.33 (I, ce77d31): core marks checked over the whole graph, floor and foundations included (GRAPH.35, GRAPH.30; format 2 error, format 1 warning); new `coreBalanceWarning` gives a format-2 check and load warning naming a course of two or more topics all of one kind (GRAPH.41); `spec/course-format.md` core row, validation list and warnings; five clean-course tests now mark a leaf supplemental; fixture `steps` (all core) now loads with the GRAPH.41 warning, left as specified. Rebased over I5.32b (course-format warnings line merged). No golden change; bin/ci, web tests and check green.
 - 2026-12-02 I5.34 (I, 5ec517b, b481eb4): course sequences: format-2 `courses:` (next, promotionOnly, holistic; one-course packs unchanged), next-link validation (no cycle, known course), promotion as a replayed reducer rule (held seam for test-prep, I5.37b), `set {course}` refusing promotion-only and mid-task changes, pausing a placement (PLACE.33), owed first diagnostic per course (PLACE.5); `lowerCourses`/`holisticTopics`, holistic mode per course widening foundations, PLACE.31 supplemental computed only; GRAPH.41 per course; multisteps tied to the first course; CLI/desktop/web course chooser, holistic switch, promotion line, nb; fixture `tests/fixtures/sequence`. Rebased once onto main (worktree started from an old base). Q49-Q53 filed. bin/ci green (one transient desktop failure, green on 3 reruns), web tests and check green.
 - 2026-12-02 Q49-Q53 answered (graph, placement, selection, content): complete course promotes at once unless test-prep mode is on for it, now switchable for any choosable course (GRAPH.37, SEL.29; I5.37b widened); an owed supplemental diagnostic blocks lessons like a first one (PLACE.32, SEL.5, G-PLACE.17; I5.39d widened); holistic mode offered only with holistic topics (GRAPH.40); owed first diagnostic re-checked on entering a course, current build right (PLACE.5); each course holds its own multisteps (CONT.35); new I5.49; Q54 filed (promotion and placement, podcast 4-1).
 - 2026-12-02 job 89: Q54 answered (promotion starts no diagnostic; credit is the shared topics,

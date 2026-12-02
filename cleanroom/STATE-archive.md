@@ -985,3 +985,18 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 I5.32b (I, 829f13f): web multistep screens (menu label/size, `multistep-context`, situation above questions with Open the lesson, step counter, required-not-passed summary note, nb strings); web and desktop tests drive optional failed, required failed (returns at question 1) and required passed runs on `tests/fixtures/multistep`; core tests for the widened CONT.51 (required multistep at once beside a waiting quiz) and CONT.45 (unfinished run moves no speed; finished, answers counted before events) lines. No golden change; bin/ci, web tests and check green.
+
+## Archived 2026-12-02 13:47
+
+### Phase 5: Implementation (I; filled in by I4.1)
+
+- [x] **I5.39b** Refresher diagnostic (A1 audit, R1.6; PLACE.36, PLACE.37, G-PLACE.19): learner
+  input; scope includes learned topics (floor excluded); at its end each scope topic gets v = (reps
+  before, 0 if unlearned, + final balance) / 2; v > 0 sets reps v, memory 1, last = end, placed at
+  v >= 1 else conditional (replacing schedule and mark); v <= 0 removes credit; no flow. Screen to
+  ask for a refresher (`spec/screens.md`), both i18n folders, record kind, tests. Depends on
+  I5.39a.
+
+### Log
+
+- 2026-12-02 I5.33 (I, ce77d31): core marks checked over the whole graph, floor and foundations included (GRAPH.35, GRAPH.30; format 2 error, format 1 warning); new `coreBalanceWarning` gives a format-2 check and load warning naming a course of two or more topics all of one kind (GRAPH.41); `spec/course-format.md` core row, validation list and warnings; five clean-course tests now mark a leaf supplemental; fixture `steps` (all core) now loads with the GRAPH.41 warning, left as specified. Rebased over I5.32b (course-format warnings line merged). No golden change; bin/ci, web tests and check green.
