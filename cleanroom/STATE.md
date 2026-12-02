@@ -55,15 +55,6 @@ modules beside the old ones, with no runtime change, so goldens stay put. I5.14 
 switch the record, the runtime and the front ends over to them. I5.19 removes the old models,
 and I5.20 is the simulation.
 
-- [x] **I5.16b** Switch the runtime to the reducer, part 2 (R1.6): diagnostic and quiz flows from
-  I5.10 and I5.12 on the reducer, version-1 screen shapes kept; rerun `bin/golden` and check every
-  changed value; desktop and CLI tests that assert old diagnostic or quiz behaviour updated.
-  Depends on I5.16a. Note from I5.16a: the diagnostic and quiz were already ported minimally onto the
-  reducer there (the record is shared); check them fully against I5.10/I5.12 here. Q37: a shown
-  diagnostic question writes `asked` (`task: "diagnostic"`), joins the question history on replay,
-  and a resumed diagnostic picks its next question afresh (PLACE.33). Q40: the diagnostic's XP
-  counts answered questions (`placement-answered`), never `asked` ones (XP.8). The old practice
-  quiz and mixed/contrast reviews are gone from the runtime (REV.1); practice tests come back in I5.38b.
 - [ ] **I5.16c** Serving (R1.6; CONT.38, Q6): from here the runtime serves no format-1 selfrated or
   multi-answer item (via `served()`; note from I5.16b: the diagnostic and quiz still fall back to
   selfrated items, and a quiz `selfrate` screen shows the model answer before the quiz ends); the core, desktop and web tests that drive selfrating are
@@ -794,7 +785,6 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 
 ## Log
 
-- 2026-12-02 R1.9 (spec): "source event" defined as an explicit event from a graded task (not diagnostics, skip checks or fact drills); FIRE.10, G-FIRE.5, REP intro, REM.24, LES.26 and G-LES.9, and the CONT.30 and QUIZ.48 tests use the full set (any assessment, multisteps); no rule changes. Code check added to I5.46.
 - 2026-12-02 R1.11 (spec): gap texts state only the current choice and its sourced reason; G-CONT.19 no longer calls required projects unreleased (points to CONT.49-52); about 90 "(A1 audit: ...)"-style asides removed across 11 area files, history kept or added in the decisions "Why" column (G-CONT.25, G-GRAPH.5/14/15, G-QUIZ.6, G-SEL.14, G-XP.1); G-PLACE.2 Why restated as its current reason; no rule, number or id changed.
 - 2026-12-02 I5.10 pure `placement` module (placement.h/.cpp, 32 tests; 6b7bfd8): first-diagnostic scope, minimal-cover pool (new `linkDistances` in graph.h), span, next topic, stopping, time-weighted balances, crediting via `placedSchedule`, conditional loss and firming; PLACE.4-34 tested except parts owned by I5.39 (refresher/supplemental, PLACE.5, 31-32, PLACE.35 interplay), I5.45 (PLACE.13), runtime (PLACE.27, 33 course switch) and PLACE.26 (nothing to code). Q20 filed (topic order over foundations). No runtime change, goldens unchanged.
 - 2026-12-02 Q20 answered (placement): diagnostic order = course topics as listed, then foundations by ascending id (PLACE.6, used by PLACE.8 pass and PLACE.11 last tie-break; G-PLACE.4 extended, decisions row; sources silent); I5.14 builds the candidates in that order

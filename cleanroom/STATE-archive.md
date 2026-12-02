@@ -497,3 +497,21 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 R1.8 (docs, 58f53f0): `docs/ARCHITECTURE.md` has an interim "Models" section: `schedule` (REP), `flow` (FIRE), `speed` (SPEED), `xp` (XP), `taskrun` (LES/REV) with their ids; `belief`, `calibration`, `ladder`, `credit`, `planner` and old parts of `mastery`/`learner`/`engine` marked removed in I5.19; I6.1 still rewrites it.
+
+## Archived 2026-12-02 05:48
+
+### Phase 5: Implementation (I; filled in by I4.1)
+
+- [x] **I5.16b** Switch the runtime to the reducer, part 2 (R1.6): diagnostic and quiz flows from
+  I5.10 and I5.12 on the reducer, version-1 screen shapes kept; rerun `bin/golden` and check every
+  changed value; desktop and CLI tests that assert old diagnostic or quiz behaviour updated.
+  Depends on I5.16a. Note from I5.16a: the diagnostic and quiz were already ported minimally onto the
+  reducer there (the record is shared); check them fully against I5.10/I5.12 here. Q37: a shown
+  diagnostic question writes `asked` (`task: "diagnostic"`), joins the question history on replay,
+  and a resumed diagnostic picks its next question afresh (PLACE.33). Q40: the diagnostic's XP
+  counts answered questions (`placement-answered`), never `asked` ones (XP.8). The old practice
+  quiz and mixed/contrast reviews are gone from the runtime (REV.1); practice tests come back in I5.38b.
+
+### Log
+
+- 2026-12-02 R1.9 (spec): "source event" defined as an explicit event from a graded task (not diagnostics, skip checks or fact drills); FIRE.10, G-FIRE.5, REP intro, REM.24, LES.26 and G-LES.9, and the CONT.30 and QUIZ.48 tests use the full set (any assessment, multisteps); no rule changes. Code check added to I5.46.
