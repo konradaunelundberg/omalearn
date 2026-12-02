@@ -13,7 +13,11 @@ Terms used here:
 
 - **Task**: a lesson attempt, a review (scheduled or remedial, including a review after a quiz),
   a quiz (original or retake), another assessment (a course exam, its retake or a practice test;
-  QUIZ.51), or a diagnostic.
+  QUIZ.51), a multistep (CONT.47), a diagnostic, a skip check (PLACE.40) or a fact drill
+  (FACT.22).
+- **Graded task**: a lesson attempt, a review, an assessment (QUIZ.51) or a multistep: the tasks
+  whose award is set by quality bands and penalties (XP.10, XP.14). Diagnostics, skip checks and
+  fact drills are not graded tasks (XP.8, XP.34, FACT.22).
 - **Finished**: a task has ended with an outcome under its area's rules: a lesson attempt passed
   or failed (LES.16, LES.18), a review passed or failed (REV.16, REV.17), a quiz ended (QUIZ.22,
   QUIZ.23), a diagnostic ended (PLACE.12). An unfinished task (LES.22, REV.22, PLACE.33) is not.
@@ -72,20 +76,20 @@ included, awarded in one amount when the diagnostic ends. Quality bands (XP.10) 
 
 ### Quality of work
 
-**XP.9** Awards for lessons, reviews and quizzes are scaled by how well the task went, in six
+**XP.9** Awards for graded tasks are scaled by how well the task went, in six
 bands from best to worst: a bonus above nominal for perfect work, the full nominal for nearly
 perfect work, most of it for work that passes otherwise, a little for work that falls just short
 of passing, nothing for poor work, and a penalty for a blown-off task. A learner must clear a bar
 to earn any XP, and doing a stellar job pays clearly more than doing just enough. [book p. 311;
 jm:math-academy-podcast-2]
 
-**XP.10** The band of a finished lesson attempt, review or quiz is decided from its right and
+**XP.10** The band of a finished graded task is decided from its right and
 wrong answers alone, taking the first that applies: (1) blown off (XP.14): penalty; (2) passed
 with no wrong answer: bonus; (3) passed with exactly 1 wrong answer: full; (4) passed with 2 or
 more wrong answers: most; (5) failed with at least half of its answers right: a little; (6) failed
 otherwise: zero. For a quiz, a question left unanswered when the time ran out counts as a wrong
 answer here, and the same holds for every other assessment (QUIZ.51). Pass and fail are those of
-the task's own area (LES.16, LES.18, REV.16, REV.17, QUIZ.24, QUIZ.44); a practice test, which has no
+the task's own area (LES.16, LES.18, REV.16, REV.17, QUIZ.24, QUIZ.44, CONT.46); a practice test, which has no
 pass or fail (QUIZ.50), counts here as passed at a score of at least 0.8, the quiz line. [book p. 311; jm:math-academy-podcast-2; jm:math-academy-podcast-6-part-3; gap: G-XP.3]
 
 **XP.11** The award for each band, as a share of the nominal XP n, rounded to the nearest whole
@@ -107,15 +111,18 @@ The only evidence of it is right or wrong plus answer time: an answer is rushed 
 and its answer time is under 15 seconds. A right answer is never rushed, however fast.
 [book p. 431; book p. 435–436; jm:the-math-academy-way-faq; gap: G-XP.6]
 
-**XP.14** A lesson attempt, review or quiz is blown off when it failed and holds at least 3 rushed
-answers. A passed task is never blown off. [book p. 311–312; book p. 431; book p. 436;
-jm:the-math-academy-way-faq; gap: G-XP.6]
+**XP.14** Any graded task (a lesson attempt, a review, any assessment of QUIZ.51 or a multistep)
+is blown off when it failed and holds at least 3 rushed answers. A passed task is never blown
+off. A practice test, which has no pass or fail of its own, counts here as failed below the 0.8
+line of XP.10. A question left unanswered when an assessment's time ran out has no answer time,
+so it is never a rushed answer, though XP.10 counts it as wrong. [book p. 311–313; book p. 431;
+book p. 436; jm:the-math-academy-way-faq; gap: G-XP.6]
 
 **XP.15** The full penalty grows while the learner keeps blowing off tasks. A run is a sequence of
-finished lessons, reviews and quizzes that are all blown off, with no other finished lesson,
-review or quiz between them; diagnostics and fact drills (FACT.22) neither extend nor end a run. The first blown-off task
-of a run carries a full penalty of -10 XP, and each later one in the same run -20 XP. The run
-ends at the first finished lesson, review or quiz that is not blown off. [book p. 313;
+finished graded tasks that are all blown off, with no other finished graded task between them;
+diagnostics, skip checks (XP.34) and fact drills (FACT.22) neither extend nor end a run. The
+first blown-off task of a run carries a full penalty of -10 XP, and each later one in the same
+run -20 XP. The run ends at the first finished graded task that is not blown off. [book p. 313;
 jm:math-academy-podcast-2; gap: G-XP.7]
 
 **XP.16** Newcomers get a ramp: counting every blown-off task since the learner began (the
@@ -170,8 +177,9 @@ jm:we-are-working-on-streaks; gap: G-XP.11]
 **XP.25** Pace is the learner's XP per weekday on average. It is worked out over the 28 local
 days ending today: the XP of that span (XP.22) divided by its 20 weekdays. For a learner whose
 first finished task was fewer than 28 days ago, the span starts on that task's local day and the
-divisor is the number of Monday-to-Friday days in it, at least 1. Work done at weekends counts in
-the XP. [book p. 387–389; book p. 476; gap: G-XP.12]
+divisor is the number of Monday-to-Friday days in it, at least 1. For a learner with no finished
+task yet, the span is today alone: pace is 0, and XP.26 gives no estimate. Work done at weekends
+counts in the XP. [book p. 387–389; book p. 476; gap: G-XP.12]
 
 **XP.26** The estimated completion date of the enrolled course is today plus R / D days, rounded
 up, where D is the XP of the pace span divided by its number of days, and R is the XP still
@@ -205,8 +213,11 @@ book p. 310; book p. 475; gap: G-XP.15]
 
 **XP.30** Tiers are numbered from 1, the lowest, upward with no top limit, and a learner starts
 in tier 1. Each week, the learners taking part who share a tier form that tier's league, so a
-league groups learners whose past weeks have put them at a like level. [book p. 310;
-book p. 475; gap: G-XP.15]
+league groups learners whose past weeks have put them at a like level. Membership is not fixed
+when the week starts: at any moment the league holds those of the tier taking part then, and it
+is settled (XP.32) with those taking part when it settles. A learner who opts out mid-week leaves
+that week's league at once; one who opts in mid-week joins it at once with their whole week XP
+(XP.31). [book p. 310; book p. 475; gap: G-XP.15]
 
 **XP.31** A learner's week XP is the sum of the XP of the seven local days of the week (XP.22),
 penalties included. While the week runs, the leaderboard lists every member of the learner's
@@ -271,7 +282,12 @@ alone are not penalised. Default chosen: a wrong answer in under 15 seconds is r
 task with at least 3 rushed answers is blown off; passed tasks never are (XP.13, XP.14). Why:
 problems take 1 to 2 minutes, so a wrong answer in a quarter of the shortest time is not a real
 attempt; requiring 3 such answers and a failure makes it a pattern that defeats the task, which
-is the behaviour the sources describe, and an honest slip never triggers it.
+is the behaviour the sources describe, and an honest slip never triggers it. Which tasks
+(Q15): the book attaches the penalty to blowing off "a task" and names no kind that is exempt, so
+every graded task can be blown off and takes part in runs, assessments and multisteps included;
+only the tasks that have no quality bands (diagnostic, skip check, fact drill) stay out, as their
+own gaps decide. A practice test fails here below the 0.8 line XP.10 already uses for it, and an
+unanswered timed-out question is not rushed, since no answer was given in under 15 seconds.
 
 **G-XP.7** Penalty size and escalation. Sources: take some XP, more if blowing off continues;
 one illustration of -10 for a task. Default chosen: -10 for the first blown-off task in a run,
@@ -312,7 +328,10 @@ and no source ties an award or a decision to meeting the goal.
 
 **G-XP.12** The window for pace. Sources: XP per weekday on average, "recent" pace for the
 completion date, no length. Default chosen: the last 28 local days, divided by their weekdays
-(XP.25). Why: four whole weeks give every weekday equal weight and smooth day-to-day swings.
+(XP.25); a learner with no finished task yet has the span of today alone, so pace 0 and no
+completion date. Why: four whole weeks give every weekday equal weight and smooth day-to-day
+swings; a learner who has done no work has earned no XP per weekday, and a date projected from
+no work would be invented (Q17).
 
 **G-XP.13** How the completion date estimates the XP remaining. Sources: from recent performance
 (lower accuracy means more reviews), then divided by recent XP per day; progress counts topics,
@@ -343,7 +362,12 @@ described as the choice of some learners, so taking part is the starting state; 
 as a minority at each end, a quarter, rounded up so that any league of two can move; "enough XP"
 rules out moving up on no work; net XP matches the learner's total (XP.22), so a penalty also
 costs rank as penalties are meant to; the local week follows the local day of every other XP
-count.
+count. Who is in a week's league (Q18): the sources settle a learner by where they "end the
+week" in their league and let a learner choose not to take part, with no rule on timing, so
+membership is read when it is used, not fixed at the week's start: opting out takes effect at
+once (XP.29) and opting in joins the current week. This keeps no record of who took part at the
+week's start; a learner who opts out late gives up promotion as well as demotion, and opting out
+is a choice the sources accept.
 
 **G-XP.16** XP for a skip check. Sources: none for the check; a diagnostic gives about 1 XP per
 question (book p. 309). Default chosen: 1 XP per question asked, no bands or penalties. Why: the
@@ -385,10 +409,15 @@ is the figure the sources give closest to it. (A1.skip: added; listed in decisio
   seconds is not.
 - XP.14: given a failed lesson whose failing KP had four wrong answers in 5, 6, 8 and 30 seconds,
   then it is blown off; given a passed review with three wrong answers in 5 seconds each, then
-  it is not.
+  it is not. A failed midterm, a failed multistep and a practice test scoring 0.5, each with 3
+  wrong answers under 15 seconds, are each blown off; a practice test at 0.8 with the same 3 is
+  not; a quiz failed with 2 rushed answers and 5 questions left unanswered at the time limit is
+  not.
 - XP.15: given a learner past the ramp who blows off three tasks in a row, then penalties are
-  -10, -20, -20; after a passed review, the next blown-off task is -10 again; a diagnostic between
-  two blown-off tasks leaves the second at -20.
+  -10, -20, -20; after a passed review, the next blown-off task is -10 again; a diagnostic, a
+  skip check or a fact drill between two blown-off tasks leaves the second at -20; a blown-off
+  course exam right after a blown-off lesson is -20, and a multistep passed between them makes it
+  -10.
 - XP.16: given a new learner blowing off 11 tasks, each separated by a passed review, then the
   penalties are 0, 0, 0, -1, -1, -1, -2, -2, -2, -10, -10; given 4 blown-off tasks in one run
   from the start, then the 4th is -1.
@@ -412,9 +441,11 @@ is the figure the sources give closest to it. (A1.skip: added; listed in decisio
   met and a 45-XP day as met, and the menus that follow are the same in both cases. Given a
   learner with 30 XP today who sets the goal to 25, then today shows as met; a goal of 0 is
   refused; goals of 15 and 200 are accepted.
-- XP.25: given 800 XP over the last 28 days, then pace is 40; given a learner who began on a
-  Monday 3 days ago with 90 XP, then pace is 30; given one who began on a Saturday this weekend
-  with 20 XP, then pace is 20.
+- XP.25: given 800 XP over the last 28 days, then pace is 40; given a learner whose first task
+  was on Monday and 90 XP since, then on Wednesday pace is 30 (3 weekdays) and, with no more XP,
+  on Thursday 22.5 (4 weekdays); given one whose first task was on Saturday with 20 XP, then on
+  Sunday pace is 20 (no weekday, divisor 1); given a learner with no finished task, then pace is
+  0 and there is no completion estimate.
 - XP.26: given 840 XP over 28 days (D = 30) of which 420 from lessons, and 10 unlearned 3-KP
   topics, then R = 240 and the estimate is today plus 8 days; given no lesson XP in the span, then
   R = 240 uses the factor 2; given D = 0, then no estimate.
@@ -427,6 +458,10 @@ is the figure the sources give closest to it. (A1.skip: added; listed in decisio
   leaderboard; after opting back in, they are in tier 3.
 - XP.30: given a new learner, then they are in tier 1; given participants in tiers 1, 2 and 2 and
   one opted-out learner in tier 2, then the tier-2 league holds exactly the two participants.
+  Given a tier-2 learner who opts out on Thursday, then the tier-2 leaderboard no longer lists
+  them and the settlement neither moves them nor counts them in n; given a tier-2 learner who
+  opts back in on Saturday with 50 XP earned since Monday, then they are listed at 50 and settled
+  with the league.
 - XP.31: given awards of 12 on Monday, -10 on Wednesday and 30 on Sunday, then the week XP is 32;
   a task finished at 00:05 local time on the next Monday counts in the next week.
 - XP.32: given a tier-3 league of 8 with week XP 90, 80, 70, 60, 50, 40, 30, 20, then 90 and 80

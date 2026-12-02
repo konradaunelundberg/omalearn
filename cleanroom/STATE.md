@@ -380,6 +380,17 @@ and I5.20 is the simulation.
   question at some seed when none were) and the new LES.26 case (a skip check's question is not
   repeated by a later diagnostic). Depends on I5.8.
 
+- [ ] **I5.46** XP after Q15/Q17 (XP.9, XP.10, XP.14, XP.15, XP.25): "graded task" covers every
+  assessment and multistep; a practice test below 0.8 counts as failed for XP.14; a question left
+  unanswered at the time limit is never rushed; skip checks, diagnostics and fact drills neither
+  extend nor end a penalty run; the pace span starts at the first finished task of any kind. Check
+  the xp module against each, fix what differs, add the new XP.14/XP.15/XP.25 test lines as tests.
+- [ ] **I5.47** One speed state per task (Q19; SPEED.12, FIRE.22, G-SPEED.5): every speed a task's
+  direct event and its flow read comes from the accuracies once the task's answers are counted;
+  records created by those reads never feed each other's start. Snapshot the needed speeds before
+  applying the events, then create missing records; add the SPEED.12 order test (B 0.6, C 0.8 in
+  either read order).
+
 ## Phase 6: Sweep (I)
 
 - [ ] **I6.1** Rewrite `docs/ARCHITECTURE.md` and `docs/models/` from the new code; remove what no
@@ -508,26 +519,59 @@ by changing the spec and ticking the question.
   new one. PLACE.13 now states it with a test, LES.26 lists PLACE.13 and PLACE.41 as readers of the
   history (new skip-check-then-diagnostic test), CONT.12 lists them; G-PLACE.7 extended, decisions
   row updated. Code: I5.45.
-- [ ] Q15 (from I5.9) XP.14, XP.15: can course exams, their retakes, practice tests and multisteps
+- [x] Q15 (from I5.9) XP.14, XP.15: can course exams, their retakes, practice tests and multisteps
   be blown off, and do they extend or end a penalty run? XP.14 and XP.15 name only "lesson
   attempt, review or quiz", while XP.10 reaches every assessment through QUIZ.51 and CONT.47
   prices a multistep as a quiz. I5.9 treats all of them as quizzes (blown off possible; they
   extend or end runs).
-- [ ] Q16 (from I5.9) XP.25: the test text says a learner who began on a Monday 3 days ago with
+  Answer: yes, all of them. The book's penalty is for blowing off any task, no kind exempt. New
+  term "graded task" (lesson attempt, review, any assessment, multistep) used by XP.9, XP.10,
+  XP.14, XP.15; XP.14 adds: a practice test counts as failed below 0.8, and a question left
+  unanswered at the time limit is never rushed; XP.15 adds skip checks to what neither extends
+  nor ends a run. "Task" now also lists multistep, skip check and fact drill. G-XP.6 extended
+  (row updated). Code: I5.9 is right as described; check two points and fix if not: practice
+  test below 0.8 counts as failed for XP.14, and unanswered timed-out questions are not rushed;
+  a skip check must not end a run.
+- [x] Q16 (from I5.9) XP.25: the test text says a learner who began on a Monday 3 days ago with
   90 XP has pace 30, but Monday 3 days ago makes today Thursday (4 weekdays, pace 22.5). Which is
   meant? I5.9's test uses Monday to Wednesday (pace 30).
-- [ ] Q17 (from I5.9) XP.25, XP.26: what is the pace span for a learner with no finished task yet?
+  Answer: the statement is right, the test text was wrong. XP.25 test rewritten: first task on
+  Monday, 90 XP, pace 30 on Wednesday and 22.5 on Thursday; Saturday/Sunday case made explicit.
+  Code: no change (I5.9's Monday-Wednesday test matches).
+- [x] Q17 (from I5.9) XP.25, XP.26: what is the pace span for a learner with no finished task yet?
   I5.9 uses today alone (pace 0, no completion estimate).
-- [ ] Q18 (from I5.9) XP.29, XP.30, XP.32: is a week's league membership fixed when the week starts
+  Answer: today alone, pace 0, no estimate; now said in XP.25 with a test line. G-XP.12 extended
+  (row updated). Code: no change for this case. Note: "first finished task" now covers every
+  task kind, multisteps, skip checks and fact drills included; check I5.9 does too.
+- [x] Q18 (from I5.9) XP.29, XP.30, XP.32: is a week's league membership fixed when the week starts
   or decided at settlement? It matters for a learner who opts out or back in mid-week.
   `settleLeague` takes the member list it is given, so the answer only changes who builds it.
   Also (from I5.9, no answer needed unless the spec disagrees): `Day` is counted from 1970-01-01
   UTC with the local offset as an argument in days; `spec/record-format.md` should say so when the
   runtime adopts the XP module (I5.15).
-- [ ] Q19 (from R1 review) SPEED.12, SPEED.17: `topicSpeed()` creates a topic's speed record
+  Answer: decided when used, not fixed at the week's start (the sources move learners by where
+  they end the week and let them opt out at will). XP.30 now says: the league holds whoever of
+  the tier takes part at the moment; opting out mid-week leaves it at once, opting in joins the
+  current week with the whole week XP; settlement uses those taking part when it settles. Test
+  lines added; G-XP.15 extended (row updated). Code: no change in `settleLeague`; I5.15 builds
+  the member list from the learners taking part at settlement. `Day`: the method spec only needs
+  local calendar days and Monday-Sunday weeks, so it says nothing on the encoding; I5.15 should
+  document it in spec/record-format.md as planned (1970-01-01 was a Thursday, mind weekday
+  arithmetic; a whole-day offset cannot express zones like UTC+5:30, so derive the local day
+  from a minute offset if the runtime has one).
+- [x] Q19 (from R1 review) SPEED.12, SPEED.17: `topicSpeed()` creates a topic's speed record
   lazily, and `flow.h SpeedOf` fixes the order it asks for speeds, so a flow's results could depend
   on which record is created first. Must a flow read every speed from the state before the event
   (as `countAnswer` does for starts)?
+  Answer: yes. Sources silent (book p. 302, 371 only call the start a prediction from what is
+  known); the Q12 rule extends. SPEED.12 now says every speed read for one task's repetition
+  events, direct and implicit, comes from one state (accuracies once the task's answers are
+  counted, SPEED.18), and a record created by one read never feeds another read's prediction; new
+  SPEED.12 test (B, C read in either order give 0.6 and 0.8). FIRE.22 points to it; G-SPEED.5 and
+  its decisions row extended. SPEED.17 unchanged. Code: change needed unless it already snapshots:
+  before a task's events are applied, take the speed (or the starting prediction) of every topic the
+  direct event and its flow will need from the accuracy state after the answers are counted, then
+  create the missing records; add the SPEED.12 order test (both read orders equal).
   R1 spec reviewer's reading of Q15-Q18 (to check against the sources, not to copy): Q15 follows from XP.10 and
   CONT.47 (all assessments and multisteps can be blown off and extend or end runs; see R1.9);
   Q16: the statement is right and the test text is wrong (Monday to Wednesday, pace 30); Q17
@@ -571,3 +615,5 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-02 Q14 answered: a diagnostic picks from the last KP by LES.24's rule (never-asked first, then oldest shown, seeded among those allowed), not uniformly from the bank; PLACE.13, LES.26, CONT.12 updated, G-PLACE.7 extended (sources silent on repeat diagnostics; book p. 313, 464, 445-446, jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures); I5.45 filed (diagnostic question picker)
 - 2026-12-02 I5.9 pure `xp` module (xp.h/.cpp, 28 tests named by XP.3-32): nominal XP, bands, rushed and blown-off, penalty runs and ramp with full penalty, diagnostic and fact-drill XP, day/clock XP by local day, daily goal setting (XP.24), pace, completion estimate, progress, weekly leagues and settlement; no runtime change, goldens unchanged; runtime-level XP.12/18/21/33 and XP.27 display left to I5.14-I5.17; Q15-Q18 filed. b982cbf
 - 2026-12-02 R1 review (recurring 24h job): code and spec reviewed; no dangling ids, 271 of 447 ids still unbuilt (the queue). Filed R1.1-R1.12 and Q19; R1.2 done (I5.10 narrowed to the first diagnostic, replay and PLACE.31-38 left to I5.39). R1.1 done in 92da2b3: one `reachedTopics` W-reach helper in graph.h for flow and speed, one `DUE_MEMORY` in schedule.h, shared `tests/core/method_support.h`, `bin/golden` keeps the old file if a run fails; no value changes (golden unchanged), bin/ci green.
+- 2026-12-02 Q15-Q18 answered (xp): every assessment and multistep can be blown off and extends or ends runs ("graded task"; practice test failed below 0.8; unanswered timed-out questions never rushed; skip checks outside runs); XP.25 test fixed (Mon-Wed pace 30); no finished task gives today alone, pace 0; league membership is decided when used (opt in/out mid-week), G-XP.6/12/15 extended. Code: I5.46 filed; Day encoding left to I5.15.
+- 2026-12-02 Q19 answered (speed): all speeds one task's events read come from one state (accuracies after its answers), lazily created records never feed each other (SPEED.12 sentence and test, FIRE.22, G-SPEED.5 extended; sources silent, Q12 rule extended). Code: I5.47 filed.

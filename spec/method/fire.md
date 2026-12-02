@@ -122,7 +122,7 @@ with `q` the source event's quality. [book p. 366, 368; jm:individualized-spaced
 
 **FIRE.22** The receiver then updates its schedule with that raw credit exactly as for any event
 (REP.15 to REP.21), using the receiver's own state, timing and speed: its own early discount on a
-pass or a fail (REP.15, REP.16), its own `decay` on a fail, its own speed in REP.18, and `last` set to the event time. The
+pass or a fail (REP.15, REP.16), its own `decay` on a fail, its own speed in REP.18 (every speed of one flow read from the same state, SPEED.12), and `last` set to the event time. The
 source topic's timing and speed play no part at the receiver. [book p. 363, 373; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures; gap: G-FIRE.3]
 
 **FIRE.23** Implicit credit that arrives before the receiver is due is discounted by REP.15 like

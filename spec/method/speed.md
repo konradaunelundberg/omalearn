@@ -88,7 +88,12 @@ by SPEED.8. When one answer lands on several topics that have no record yet (the
 and topics it propagates to), every one of their predictions is taken from the state just before
 that answer: neighbour records and the overall accuracy as they stood, and none of the records
 created for the same answer. Only then does the answer move them all, so the order of creation
-does not matter and the answer counts once on each topic. [book p. 302, 371; gap: G-SPEED.5]
+does not matter and the answer counts once on each topic. The same holds for records created
+because a speed is needed: every speed read for the repetition events of one task, direct and
+implicit (SPEED.18, FIRE.22), is read from one state, the accuracies as they stand once that
+task's answers are counted. A record created by one of those reads predicts from that state, never
+from a record created by another read for the same task, so the order in which a flow asks for
+speeds does not change any result. [book p. 302, 371; gap: G-SPEED.5]
 
 **SPEED.13** The starting prediction is the mean accuracy (SPEED.6) over the topic's
 neighbourhood that already has accuracy records: its direct prerequisites, its key prerequisites,
@@ -242,7 +247,12 @@ answer creates several records (Q12). Default chosen: every prediction reads the
 answer (SPEED.12). Why: the book calls the starting value a prediction of how the topic will go,
 made from what is already known; reading neighbours or the overall accuracy after the answer has
 moved them would count that answer twice on the new topic (once in the prior, once directly), and
-the result would depend on an order the sources never give. (listed in decisions.md)
+the result would depend on an order the sources never give. The same applies when records are
+created because speeds are needed while one task's events, direct and implicit, are applied (Q19):
+default chosen: every speed of that task is read from the accuracies as they stand once its answers
+are counted (SPEED.18), and a record created by one read never feeds the prediction of another.
+Why: the same rule as for answers; a flow's credit should not depend on the order of its reads,
+which the sources never give. (listed in decisions.md)
 
 **G-SPEED.6** Topic difficulty (A1 audit: reversed; it had been set neutral for every topic).
 Sources: the accuracy of serious learners' assessment answers on the topic, pooled over many
@@ -328,6 +338,11 @@ times. (listed in decisions.md)
   same module, and a wrong practice answer on B, then B and A are both created at 0.8 (neither sees
   the other's record nor the overall accuracy after the answer), and both practice accuracies then
   become 0.72; creating them in either order gives the same result.
+- SPEED.12: given topics B and C with no record, in the same module and with no other neighbours
+  except P, a direct prerequisite of B with accuracy 0.6, and overall accuracy 0.8 once a task's
+  answers are counted, when that task's events (direct or implicit) need the speeds of both B and
+  C, then B is created at 0.6 and C at 0.8, whichever is read first (not C at 0.6 after B, nor B
+  at 0.7 after C).
 - SPEED.13: given neighbours with accuracies 0.6 and 1.0 and a same-module topic without a record,
   then the prediction is 0.8; with no neighbour records and an overall accuracy of 0.7 (SPEED.27),
   it is 0.7; with no counted answer at all, 0.8.
