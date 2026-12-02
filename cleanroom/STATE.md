@@ -670,6 +670,19 @@ by changing the spec and ticking the question.
   row extended. Code: yes, in `buildMenu` the skipped pulled lessons go before the fill when the
   stretch ends, carried by I5.14 (note added).
 
+- [ ] Q32 (from I5.15) PLACE.5, PLACE.4: a version-1 record enrolled without a placement test
+  (the learner skipped it) has no diagnostic answers. Replay now leaves the first diagnostic owed
+  (PLACE.5), so a learner with only v1 lessons and reviews is offered it again. Should a v1
+  learner who already has scheduled topics still owe it, or count as having done it?
+- [ ] Q33 (from I5.15) QUIZ.9, QUIZ.27, QUIZ.29: replay takes every version-1 quiz as an
+  original quiz (never a retake). Built: a failing v1 quiz earns a retake by QUIZ.27, and the
+  next v1 quiz takes its place and drops it (QUIZ.29). Is earning a retake from an old quiz
+  intended, or should a v1 quiz earn none?
+- [ ] Q34 (from I5.15) REV.1, REP.12: a version-1 review can land on a topic that has no
+  schedule under the rebuilt schedules (the v1 result differed from the new rules earlier).
+  Built: its answers count for speed and its recorded XP stays, nothing else. Should it instead
+  give the topic a schedule (as a lesson pass would), or be dropped entirely?
+
 ## Owner
 
 Nothing here needs the owner. The A1 fidelity audit of all twelve areas is complete (the sources

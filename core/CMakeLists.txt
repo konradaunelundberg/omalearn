@@ -27,6 +27,7 @@ add_library(omalearn_core STATIC
   src/runtime/check.cpp
   src/runtime/placement.cpp
   src/runtime/record.cpp
+  src/runtime/replay.cpp
   src/runtime/runtime.cpp
   src/runtime/screens.cpp
   src/runtime/tasks.cpp

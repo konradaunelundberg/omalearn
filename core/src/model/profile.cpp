@@ -4,7 +4,9 @@
 
 #include <algorithm>
 #include <stdexcept>
+#include <tuple>
 #include <type_traits>
+#include <utility>
 
 namespace omalearn {
 namespace {
@@ -52,6 +54,31 @@ void earnXp(Profile &s, const FinishedTask &task, Day at)
     countQuizXp(s.quiz, task.kind, xp.award);
 }
 
+/** Keeps a version-1 task's recorded XP award (XP.22) and counts it on the quiz clocks (QUIZ.6, QUIZ.8). */
+void keepXp(Profile &s, TaskKind kind, int award, Day at)
+{
+    s.xp.push_back({at, award, kind == TaskKind::Lesson});
+    countQuizXp(s.quiz, kind, award);
+}
+
+/** Right answers and questions over a recorded task's answers, which must not be empty (REP.12). */
+std::pair<int, int> recordedCounts(const std::vector<TaskAnswer> &answers)
+{
+    if (answers.empty())
+        throw std::invalid_argument("apply: a recorded task needs its answers");
+    int correct = 0;
+    for (const TaskAnswer &a : answers)
+        correct += a.correct ? 1 : 0;
+    return {correct, int(answers.size())};
+}
+
+/** Ends the open task when a finished task is on its kind and topic. */
+void closeTask(Profile &s, TaskKind kind, int topic)
+{
+    if (s.task && s.task->kind == kind && s.task->topic == topic)
+        s.task.reset();
+}
+
 /** Takes the finished or started task off the kept menu (SEL.22). */
 void takeOffMenu(Menu &menu, const std::vector<Offer> &offers, std::optional<int> topic)
 {
@@ -84,7 +111,7 @@ void syncSchedules(Profile &s, Day at)
 }
 
 /** Ends the open quiz at `end` (QUIZ.22, QUIZ.23) and applies what its answers feed (QUIZ.26-34). */
-void endQuiz(Profile &s, Day end)
+void endQuiz(Profile &s, Day end, std::optional<int> recordedXp = std::nullopt)
 {
     const ProfileCourse &c = *s.course;
     const OpenQuiz &open = *s.quiz.open;
@@ -107,8 +134,12 @@ void endQuiz(Profile &s, Day end)
         addRemedialReview(s.remediation, t, false); // QUIZ.26, REV.27, REM.13
     s.quizSeconds.clear();
 
-    FinishedTask task{TaskKind::Quiz, nominal, result.passed, answers, unanswered};
-    earnXp(s, task, end);
+    if (recordedXp) {
+        keepXp(s, TaskKind::Quiz, *recordedXp, end);
+    } else {
+        FinishedTask task{TaskKind::Quiz, nominal, result.passed, answers, unanswered};
+        earnXp(s, task, end);
+    }
     s.reviewsSinceLesson = reviewsSinceLesson(s.reviewsSinceLesson, TaskKind::Quiz);
     syncSchedules(s, end);
 }
@@ -134,7 +165,16 @@ void finishLessonEvent(Profile &s, const LessonFinished &e)
     checkTopic(s, e.topic);
     const ProfileCourse &c = *s.course;
     const int kpCount = int(c.graph.topics[Index(e.topic)].knowledgePoints.size());
-    const LessonAttempt attempt = replayLessonAttempt(kpCount, e.answers);
+    LessonAttempt attempt;
+    if (e.recorded) {
+        // A version-1 attempt keeps its recorded pass or fail and the KP it stopped at (its reach,
+        // LES.19); q is still right answers over questions (REP.12).
+        std::tie(attempt.correct, attempt.asked) = recordedCounts(e.answers);
+        attempt.verdict = e.recorded->passed ? RunVerdict::Pass : RunVerdict::Fail;
+        attempt.kp = e.recorded->passed ? kpCount - 1 : std::clamp(e.recorded->stuckAt, 0, kpCount - 1);
+    } else {
+        attempt = replayLessonAttempt(kpCount, e.answers);
+    }
     if (attempt.verdict == RunVerdict::Continue)
         throw std::invalid_argument("apply: the lesson attempt has not ended"); // LES.22
     const bool passed = attempt.verdict == RunVerdict::Pass;
@@ -152,8 +192,12 @@ void finishLessonEvent(Profile &s, const LessonFinished &e)
             conditionalOutcome(c.graph, s.schedules, s.conditional, key, false);
     }
 
-    earnXp(s, {TaskKind::Lesson, lessonNominalXp(kpCount), passed, e.answers, 0}, e.at);
+    if (e.recorded)
+        keepXp(s, TaskKind::Lesson, e.recorded->xp, e.at);
+    else
+        earnXp(s, {TaskKind::Lesson, lessonNominalXp(kpCount), passed, e.answers, 0}, e.at);
     s.reviewsSinceLesson = reviewsSinceLesson(s.reviewsSinceLesson, TaskKind::Lesson);
+    closeTask(s, TaskKind::Lesson, e.topic);
     takeOffMenu(s.menu, {Offer::Lesson, Offer::ReturnedLesson, Offer::RemedialLesson}, e.topic);
     syncSchedules(s, e.at);
 }
@@ -161,10 +205,27 @@ void finishLessonEvent(Profile &s, const LessonFinished &e)
 void finishReviewEvent(Profile &s, const ReviewFinished &e)
 {
     checkTopic(s, e.topic);
-    if (!s.schedules[Index(e.topic)])
-        throw std::invalid_argument("apply: a review needs a schedule"); // REV.1
     const ProfileCourse &c = *s.course;
-    const ReviewRun run = replayReview(e.answers);
+    if (!s.schedules[Index(e.topic)]) {
+        if (!e.recorded)
+            throw std::invalid_argument("apply: a review needs a schedule"); // REV.1
+        // A version-1 review on a topic the rebuilt schedules do not hold: nothing to review,
+        // so only its answers (for speed) and its recorded award stay.
+        recordedCounts(e.answers);
+        countAnswers(s, e.topic, TaskKind::Review, e.answers);
+        keepXp(s, TaskKind::Review, e.recorded->xp, e.at);
+        s.reviewsSinceLesson = reviewsSinceLesson(s.reviewsSinceLesson, TaskKind::Review);
+        closeTask(s, TaskKind::Review, e.topic);
+        return;
+    }
+    ReviewRun run;
+    if (e.recorded) {
+        // A version-1 review keeps its recorded pass or fail; q from its answers (REV.19).
+        std::tie(run.correct, run.asked) = recordedCounts(e.answers);
+        run.verdict = e.recorded->passed ? RunVerdict::Pass : RunVerdict::Fail;
+    } else {
+        run = replayReview(e.answers);
+    }
     if (run.verdict == RunVerdict::Continue)
         throw std::invalid_argument("apply: the review has not ended"); // REV.22
     const bool passed = run.verdict == RunVerdict::Pass;
@@ -184,8 +245,12 @@ void finishReviewEvent(Profile &s, const ReviewFinished &e)
     }
     remedialReviewDone(s.quiz, {0, e.topic});
 
-    earnXp(s, {TaskKind::Review, REVIEW_NOMINAL_XP, passed, e.answers, 0}, e.at);
+    if (e.recorded)
+        keepXp(s, TaskKind::Review, e.recorded->xp, e.at);
+    else
+        earnXp(s, {TaskKind::Review, REVIEW_NOMINAL_XP, passed, e.answers, 0}, e.at);
     s.reviewsSinceLesson = reviewsSinceLesson(s.reviewsSinceLesson, TaskKind::Review);
+    closeTask(s, TaskKind::Review, e.topic);
     takeOffMenu(s.menu, {Offer::Review, Offer::RemedialReview}, e.topic);
     syncSchedules(s, e.at);
 }
@@ -269,6 +334,44 @@ void answerQuizEvent(Profile &s, const QuizAnswered &e)
         endQuiz(s, *quizEnd(open, e.at)); // QUIZ.22: every question answered
 }
 
+void startTask(Profile &s, const TaskStarted &e)
+{
+    checkTopic(s, e.topic);
+    if (e.kind != TaskKind::Lesson && e.kind != TaskKind::Review)
+        throw std::invalid_argument("apply: only a lesson or a review is started this way");
+    s.task = OpenTask{e.kind, e.topic, e.at, {}}; // LES.22, REV.22: resumed from its answers
+    if (e.kind == TaskKind::Lesson)
+        takeOffMenu(s.menu, {Offer::Lesson, Offer::ReturnedLesson, Offer::RemedialLesson}, e.topic); // SEL.22
+    else
+        takeOffMenu(s.menu, {Offer::Review, Offer::RemedialReview}, e.topic);
+}
+
+void recordedQuiz(Profile &s, const RecordedQuiz &e)
+{
+    if (s.quiz.open)
+        return; // QUIZ.51: one quiz at a time
+    if (e.answers.empty()) {
+        keepXp(s, TaskKind::Quiz, e.xp, e.at); // nothing asked: only its award stays
+        return;
+    }
+    OpenQuiz quiz;
+    quiz.start = e.answers.front().at;
+    quiz.secondsPerQuestion = s.quiz.secondsPerQuestion;
+    s.quizSeconds.clear();
+    for (const RecordedQuizAnswer &a : e.answers) {
+        checkTopic(s, a.topic);
+        quiz.topics.push_back({0, a.topic});
+        quiz.answers.push_back({a.correct, a.at});
+        s.quizSeconds.push_back(a.seconds);
+    }
+    // An original quiz (QUIZ.9): the waiting one if one waits; a pending retake goes (QUIZ.29).
+    s.quiz.waitingXp.reset();
+    s.quiz.retake.reset();
+    s.quiz.open = std::move(quiz);
+    endQuiz(s, e.at, e.xp);
+    takeOffMenu(s.menu, {Offer::Quiz, Offer::Retake}, std::nullopt);
+}
+
 /** The selection's view of the learner (SEL.3, SEL.25). */
 MenuState menuState(const Profile &s)
 {
@@ -332,6 +435,16 @@ Profile apply(Profile state, const ProfileEvent &event)
                     finishLessonEvent(state, e);
                 else if constexpr (std::is_same_v<E, ReviewFinished>)
                     finishReviewEvent(state, e);
+                else if constexpr (std::is_same_v<E, TaskStarted>)
+                    startTask(state, e);
+                else if constexpr (std::is_same_v<E, TaskAnswered>) {
+                    if (state.task)
+                        state.task->answers.push_back(e.answer);
+                } else if constexpr (std::is_same_v<E, DiagnosticEnded>) {
+                    if (state.diagnostic)
+                        endDiagnostic(state, e.at);
+                } else if constexpr (std::is_same_v<E, RecordedQuiz>)
+                    recordedQuiz(state, e);
                 else if constexpr (std::is_same_v<E, DiagnosticStarted>)
                     startDiagnostic(state, e.at);
                 else if constexpr (std::is_same_v<E, DiagnosticAnswered>)

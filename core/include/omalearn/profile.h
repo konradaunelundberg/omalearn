@@ -53,6 +53,16 @@ struct OpenDiagnostic
     std::vector<DiagnosticAnswer> answers;
 };
 
+/** A lesson attempt or review started and not yet finished, with its answers so far (LES.22, REV.22). */
+struct OpenTask
+{
+    /** `TaskKind::Lesson` or `TaskKind::Review`. */
+    TaskKind kind = TaskKind::Lesson;
+    int topic = 0;
+    Day start = 0;
+    std::vector<TaskAnswer> answers;
+};
+
 /** One learner's state on the enrolled course. Every vector by topic is indexed like the graph's topics. */
 struct Profile
 {
@@ -84,6 +94,8 @@ struct Profile
     std::optional<OpenDiagnostic> diagnostic;
     /** The menu last worked out, less the tasks finished or started since (SEL.22). */
     Menu menu;
+    /** The lesson attempt or review in progress, if any (LES.22, REV.22). */
+    std::optional<OpenTask> task;
 };
 
 /** A new learner on `course`: nothing learned, so a first diagnostic is owed (PLACE.5, SPEED.27). */
@@ -99,12 +111,27 @@ struct QuestionAsked
     QuestionId question;
 };
 
+/**
+ * What a version-1 record stored about a finished lesson or review, kept on replay in place of
+ * replaying its answers by the task's rules (spec/record-format.md, "Replaying a version-1
+ * record"): its pass or fail, the KP (index from 0) a failed lesson stopped at, and its XP award.
+ * q still comes from the answers (REP.12).
+ */
+struct RecordedResult
+{
+    bool passed = false;
+    int stuckAt = 0;
+    int xp = 0;
+};
+
 /** A lesson attempt on `topic` ended; `at` is its last answer (LES.16, LES.18, REM.5). */
 struct LessonFinished
 {
     int topic = 0;
     std::vector<TaskAnswer> answers;
     Day at = 0;
+    /** Only from a version-1 record. */
+    std::optional<RecordedResult> recorded = std::nullopt;
 };
 
 /** A review on `topic`, of any kind, ended; `at` is its last answer (REV.19). */
@@ -112,6 +139,27 @@ struct ReviewFinished
 {
     int topic = 0;
     std::vector<TaskAnswer> answers;
+    Day at = 0;
+    /** Only from a version-1 record; its `stuckAt` is not read. */
+    std::optional<RecordedResult> recorded = std::nullopt;
+};
+
+/**
+ * A lesson attempt or review on `topic` is started (LES.22, REV.22): it becomes the open task,
+ * replacing any other, and leaves the kept menu (SEL.22). `kind` is `TaskKind::Lesson` or
+ * `TaskKind::Review`.
+ */
+struct TaskStarted
+{
+    TaskKind kind = TaskKind::Lesson;
+    int topic = 0;
+    Day at = 0;
+};
+
+/** The open lesson attempt or review got an answer (LES.22, REV.22); nothing when none is open. */
+struct TaskAnswered
+{
+    TaskAnswer answer;
     Day at = 0;
 };
 
@@ -125,6 +173,15 @@ struct DiagnosticStarted
 struct DiagnosticAnswered
 {
     DiagnosticAnswer answer;
+    Day at = 0;
+};
+
+/**
+ * A version-1 record's `placed`: the open diagnostic ends now, as at PLACE.12, with the answers
+ * given so far. Nothing when none is open.
+ */
+struct DiagnosticEnded
+{
     Day at = 0;
 };
 
@@ -144,22 +201,53 @@ struct QuizAnswered
     Day at = 0;
 };
 
+/** The open quiz is over by `at` (QUIZ.22, QUIZ.23); the engine is asked about the learner then. */
+struct QuizEnded
+{
+    Day at = 0;
+};
+
+/** One answer of a version-1 quiz: the question's topic, right or wrong, its time in seconds and when it was given. */
+struct RecordedQuizAnswer
+{
+    int topic = 0;
+    bool correct = false;
+    double seconds = 0;
+    Day at = 0;
+};
+
+/**
+ * A quiz from a version-1 record, kept as it ran: an original quiz (QUIZ.9) on the topics it
+ * asked, ended at `at` with these answers and its recorded XP award. It is taken as the waiting
+ * quiz if one waits, and drops a pending retake as a new quiz would (QUIZ.29).
+ */
+struct RecordedQuiz
+{
+    std::vector<RecordedQuizAnswer> answers;
+    int xp = 0;
+    Day at = 0;
+};
+
 /** The menu is worked out at `at` (SEL.3); the engine is asked about the learner then (QUIZ.23). */
 struct MenuAsked
 {
     Day at = 0;
 };
 
-using ProfileEvent = std::variant<QuestionAsked, LessonFinished, ReviewFinished, DiagnosticStarted, DiagnosticAnswered,
-                                  QuizStarted, QuizAnswered, MenuAsked>;
+using ProfileEvent =
+    std::variant<QuestionAsked, LessonFinished, ReviewFinished, TaskStarted, TaskAnswered, DiagnosticStarted,
+                 DiagnosticAnswered, DiagnosticEnded, QuizStarted, QuizAnswered, QuizEnded, RecordedQuiz, MenuAsked>;
 
 /**
  * The learner's state after `event`. Before and after every timed event, an open quiz past its
  * limit ends as of the limit (QUIZ.23), a due quiz is added (QUIZ.6, QUIZ.7) and a quiz or retake
  * with nothing to ask leaves the menu (QUIZ.52). An event that does not apply (no quiz to start
- * or answer, no diagnostic owed or open) changes nothing else. Throws std::invalid_argument for a
- * topic outside the graph, a lesson or review run that has not ended or goes on past its end, and
- * a review on a topic without a schedule (REV.1).
+ * or answer, no diagnostic owed or open) changes nothing else. A finished lesson or review ends
+ * the open task when it is on the same kind and topic. Throws std::invalid_argument for a topic
+ * outside the graph, a lesson or review run that has not ended or goes on past its end, a review
+ * on a topic without a schedule (REV.1), a recorded lesson or review without answers, and a task
+ * started that is neither a lesson nor a review. A recorded (version-1) review on a topic without
+ * a schedule under the rebuilt schedules keeps only its XP and its answers' effect on speed.
  */
 Profile apply(Profile state, const ProfileEvent &event);
 

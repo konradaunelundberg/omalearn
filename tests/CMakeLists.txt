@@ -17,7 +17,9 @@ add_executable(core_tests
   core/method_remediation_tests.cpp
   core/method_quiz_tests.cpp
   core/method_menu_tests.cpp
-  core/method_profile_tests.cpp)
+  core/method_profile_tests.cpp
+  core/method_record_tests.cpp
+  core/record_tests.cpp)
 target_link_libraries(core_tests PRIVATE omalearn::core)
 target_include_directories(core_tests PRIVATE third_party ${CMAKE_SOURCE_DIR}/core/src)
 target_compile_definitions(core_tests PRIVATE

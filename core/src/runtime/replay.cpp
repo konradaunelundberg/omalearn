@@ -1,0 +1,199 @@
+// The record read into the learner reducer. Formats: spec/record-format.md.
+#include "omalearn/record.h"
+
+#include <stdexcept>
+#include <utility>
+
+namespace omalearn {
+
+using json = nlohmann::json;
+
+QuestionId questionId(const std::string &topic, const std::string &item) { return topic + "/" + item; }
+
+RecordReader::RecordReader(std::shared_ptr<const ProfileCourse> course_, std::string courseId_)
+    : course(std::move(course_)), courseId(std::move(courseId_)), state(newProfile(course))
+{
+}
+
+void RecordReader::read(const std::string &line)
+{
+    ++lines;
+    if (line.find_first_not_of(" \t\r\n") == std::string::npos)
+        return; // blank lines are skipped anywhere
+    try {
+        const json e = json::parse(line);
+        if (format == 0) {
+            if (!e.is_object() || e.value("record", "") != "omalearn" || !e.contains("version"))
+                throw std::runtime_error("the record has no header");
+            const int version = e.at("version");
+            if (version < 1 || version > RECORD_FORMAT_VERSION)
+                throw std::runtime_error("the record is version " + std::to_string(version) +
+                                         ", which this version cannot read");
+            format = version;
+            return;
+        }
+        event(e);
+    } catch (const std::exception &error) {
+        throw std::runtime_error("record line " + std::to_string(lines) + ": " + error.what());
+    }
+}
+
+int RecordReader::topic(const json &id) const
+{
+    const std::string name = id.get<std::string>();
+    if (const std::optional<int> t = course->graph.find(name))
+        return *t;
+    throw std::runtime_error("the record names topic \"" + name + "\", which the course does not have");
+}
+
+void RecordReader::event(const json &e)
+{
+    const std::string type = e.at("type");
+    const Day at = e.at("at");
+    if (type == "enrolled") {
+        if (e.at("course") != courseId)
+            throw std::runtime_error("the record is for course \"" + e["course"].get<std::string>() + "\", not \"" +
+                                     courseId + "\"");
+        state = newProfile(course);
+        enrolled = true;
+        v1Answers.clear();
+        v1Finished = false;
+        // Version 1: a placement test started with enrolling; it is the first diagnostic.
+        if (format == 1 && e.value("placement", false))
+            apply(DiagnosticStarted{at});
+        return;
+    }
+    if (!enrolled)
+        throw std::runtime_error("the record has \"" + type + "\" before enrolling");
+    if (format == 1)
+        eventV1(type, e, at);
+    else
+        eventV2(type, e, at);
+}
+
+void RecordReader::eventV2(const std::string &type, const json &e, Day at)
+{
+    if (type == "asked") {
+        apply(QuestionAsked{questionId(e.at("topic"), e.at("item"))}); // LES.26
+    } else if (type == "started") {
+        const std::string task = e.at("task");
+        if (task == "quiz")
+            apply(QuizStarted{e.value("retake", false), at, e.value("seed", std::uint32_t(0))});
+        else if (task == "lesson" || task == "review")
+            apply(TaskStarted{task == "lesson" ? TaskKind::Lesson : TaskKind::Review, topic(e.at("topic")), at});
+    } else if (type == "answered") {
+        const TaskAnswer answer{e.at("correct"), e.value("seconds", 0.0)};
+        if (e.at("task") == "quiz")
+            apply(QuizAnswered{answer.correct, answer.seconds, at});
+        else
+            apply(TaskAnswered{answer, at});
+    } else if (type == "finished") {
+        const json &outcome = e.at("outcome");
+        const std::string kind = outcome.at("kind");
+        if (kind == "quiz") {
+            apply(QuizEnded{at}); // QUIZ.22, QUIZ.23: the reducer ends and grades it
+            return;
+        }
+        // The pass or fail, q and reach come from the task's answers (LES.16-19, REV.16-19).
+        const int t = topic(outcome.at("topic"));
+        const TaskKind k = kind == "lesson" ? TaskKind::Lesson : TaskKind::Review;
+        std::vector<TaskAnswer> answers;
+        if (state.task && state.task->kind == k && state.task->topic == t)
+            answers = state.task->answers;
+        if (k == TaskKind::Lesson)
+            apply(LessonFinished{t, std::move(answers), at});
+        else
+            apply(ReviewFinished{t, std::move(answers), at});
+    } else if (type == "diagnostic-started") {
+        apply(DiagnosticStarted{at}); // PLACE.5; a supplemental one (PLACE.31) is not read yet
+    } else if (type == "placement-answered") {
+        if (e.contains("item"))
+            apply(QuestionAsked{questionId(e.at("topic"), e.at("item"))}); // LES.26
+        const bool dontKnow = e.value("dontKnow", false) || e.value("response", "") == "declined";
+        apply(DiagnosticAnswered{{topic(e.at("topic")), e.value("response", "") == "correct", e.value("seconds", 0.0),
+                                  dontKnow},
+                                 at}); // PLACE.14-16
+    } else if (type == "menu") {
+        apply(MenuAsked{at}); // SEL.22, SEL.26: the menu as offered then
+    }
+    // `placed` and other types are for reading: what they say is derived on replay.
+}
+
+std::vector<TaskAnswer> RecordReader::takeV1Answers(const std::string &task, int t)
+{
+    std::vector<TaskAnswer> out;
+    std::erase_if(v1Answers, [&](const V1Answer &a) {
+        if (a.task != task || a.topic != t)
+            return false;
+        out.push_back(a.answer);
+        return true;
+    });
+    return out;
+}
+
+void RecordReader::eventV1(const std::string &type, const json &e, Day at)
+{
+    if (type == "placement-answered") {
+        // Weight 1 (seconds 0 is within PLACE.16's limit); "declined" is "I don't know" (PLACE.14).
+        if (e.contains("item"))
+            apply(QuestionAsked{questionId(e.at("topic"), e.at("item"))}); // LES.26
+        const std::string response = e.at("response");
+        apply(DiagnosticAnswered{{topic(e.at("topic")), response == "correct", 0, response == "declined"}, at});
+    } else if (type == "placed") {
+        apply(DiagnosticEnded{at});
+    } else if (type == "answered") {
+        // Every question of a task comes before its `finished` events; the next task's first
+        // answer drops what a task left over (a contrast review's partner questions).
+        if (v1Finished) {
+            v1Answers.clear();
+            v1Finished = false;
+        }
+        const std::string task = e.value("task", "");
+        const int t = topic(e.at("topic"));
+        if (e.contains("item"))
+            apply(QuestionAsked{questionId(e.at("topic"), e.at("item"))}); // LES.26
+        v1Answers.push_back({task, t, {e.at("correct"), e.value("seconds", 0.0)}, at});
+    } else if (type == "finished") {
+        v1Finished = true;
+        const json &outcome = e.at("outcome");
+        const std::string kind = outcome.at("kind");
+        const int xp = e.value("xp", 0); // XP.22: old awards stay in the total
+        if (kind == "quiz") {
+            // An original quiz; answer times from its `answered` events when they match.
+            std::vector<V1Answer> asked;
+            for (const V1Answer &a : v1Answers)
+                if (a.task == "quiz")
+                    asked.push_back(a);
+            std::erase_if(v1Answers, [](const V1Answer &a) { return a.task == "quiz"; });
+            RecordedQuiz quiz{{}, xp, at};
+            const json &answers = outcome.at("answers");
+            for (std::size_t i = 0; i < answers.size(); i++) {
+                const bool matched = asked.size() == answers.size();
+                quiz.answers.push_back({topic(answers[i].at("topic")), answers[i].at("correct"),
+                                        matched ? asked[i].answer.seconds : 0, matched ? asked[i].at : at});
+            }
+            apply(quiz);
+            return;
+        }
+        const int t = topic(outcome.at("topic"));
+        RecordedResult recorded{outcome.at("passed"), outcome.value("stuckAt", 0), xp};
+        if (kind == "lesson")
+            apply(LessonFinished{t, takeV1Answers("lesson", t), at, recorded});
+        else
+            apply(ReviewFinished{t, takeV1Answers("review", t), at, recorded});
+    }
+    // Other types are for reading.
+}
+
+Profile replayRecord(std::shared_ptr<const ProfileCourse> course, const std::string &courseId,
+                     const std::vector<std::string> &lines)
+{
+    RecordReader reader(std::move(course), courseId);
+    for (const std::string &line : lines)
+        reader.read(line);
+    if (reader.version() == 0)
+        throw std::runtime_error("the record has no header");
+    return reader.profile();
+}
+
+} // namespace omalearn

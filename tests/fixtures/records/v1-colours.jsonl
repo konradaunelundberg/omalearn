@@ -1,0 +1,77 @@
+{"record":"omalearn","version":1}
+{"at":100.0,"contentVersion":"b0a9dbf6bd5b76f4c801642cb015126624088f25543cfa78f784bd902b93e438","course":"test.colours","level":0.0,"placement":true,"seed":5.0,"type":"enrolled"}
+{"at":100.00023148148148,"guess":0.3333333333333333,"item":"m3","pace":1.0,"response":"correct","topic":"mixing","type":"placement-answered"}
+{"at":100.00046296296296,"guess":0.0,"item":"m2","pace":1.0,"response":"declined","topic":"mixing","type":"placement-answered"}
+{"at":100.00069444444443,"guess":0.0,"item":"s3","pace":1.0,"response":"declined","topic":"secondaries","type":"placement-answered"}
+{"at":100.00092592592591,"guess":0.0,"item":"s2","pace":1.0,"response":"declined","topic":"secondaries","type":"placement-answered"}
+{"at":100.00115740740739,"guess":0.3333333333333333,"item":"p1","pace":1.0,"response":"declined","topic":"primaries","type":"placement-answered"}
+{"at":100.00138888888887,"guess":0.0,"item":"p2","pace":1.0,"response":"declined","topic":"primaries","type":"placement-answered"}
+{"at":100.00138888888887,"type":"placed"}
+{"at":101.20162037037035,"confidence":"sure","correct":true,"item":"p1","predicted":0.3333333333333333,"response":"Red","seconds":19.99999999970896,"task":"lesson","topic":"primaries","type":"answered"}
+{"at":101.20185185185183,"confidence":"sure","correct":false,"item":"p2","predicted":0.03,"response":"no idea","seconds":19.99999999970896,"task":"lesson","topic":"primaries","type":"answered"}
+{"at":101.2020833333333,"confidence":"sure","correct":true,"item":"p3","predicted":0.03,"response":"3","seconds":19.99999999970896,"task":"lesson","topic":"primaries","type":"answered"}
+{"at":101.20231481481478,"confidence":"sure","correct":true,"item":"p4","predicted":0.3333333333333333,"response":"Purple","seconds":19.99999999970896,"task":"lesson","topic":"primaries","type":"answered"}
+{"at":101.20231481481478,"outcome":{"grade":3,"guess":0.16666666666666666,"kind":"lesson","passed":true,"sureMisses":["primaries"],"topic":"primaries"},"type":"finished","xp":3}
+{"at":102.40254629629626,"confidence":"sure","correct":true,"item":"p1","predicted":0.8493213439603529,"response":"Red","seconds":19.99999999970896,"task":"review","topic":"primaries","type":"answered"}
+{"at":102.40277777777774,"confidence":"sure","correct":false,"item":"p2","predicted":0.8221836971458056,"response":"no idea","seconds":19.99999999970896,"task":"review","topic":"primaries","type":"answered"}
+{"at":102.40300925925922,"confidence":"sure","correct":true,"item":"p3","predicted":0.8221740369173425,"response":"3","seconds":19.99999999970896,"task":"review","topic":"primaries","type":"answered"}
+{"at":102.4032407407407,"confidence":"sure","correct":true,"item":"p4","predicted":0.8493024676518608,"response":"Purple","seconds":19.99999999970896,"task":"review","topic":"primaries","type":"answered"}
+{"at":102.4032407407407,"outcome":{"grade":2,"guess":0.16666666666666666,"kind":"review","passed":true,"sureMisses":["primaries"],"topic":"primaries"},"type":"finished","xp":4}
+{"at":103.60347222222218,"confidence":"sure","correct":true,"item":"p1","predicted":0.8731336804734171,"response":"Red","seconds":19.99999999970896,"task":"review","topic":"primaries","type":"answered"}
+{"at":103.60370370370366,"confidence":"sure","correct":false,"item":"p4","predicted":0.87312924949804,"response":"Yellow","seconds":19.99999999970896,"task":"review","topic":"primaries","type":"answered"}
+{"at":103.60393518518514,"confidence":"sure","correct":true,"item":"p3","predicted":0.8587386920229887,"response":"3","seconds":19.99999999970896,"task":"review","topic":"primaries","type":"answered"}
+{"at":103.60416666666661,"confidence":"sure","correct":true,"item":"p2","predicted":0.8587318892842394,"response":"yellow","seconds":19.99999999970896,"task":"review","topic":"primaries","type":"answered"}
+{"at":103.60416666666661,"outcome":{"grade":2,"guess":0.16666666666666666,"kind":"review","passed":true,"sureMisses":["primaries"],"topic":"primaries"},"type":"finished","xp":4}
+{"at":104.8043981481481,"confidence":"sure","correct":true,"item":"p4","predicted":0.8811877290848562,"response":"Purple","seconds":19.99999999970896,"task":"review","topic":"primaries","type":"answered"}
+{"at":104.80462962962957,"confidence":"sure","correct":false,"item":"p2","predicted":0.8711123416373938,"response":"no idea","seconds":19.99999999970896,"task":"review","topic":"primaries","type":"answered"}
+{"at":104.80486111111105,"confidence":"sure","correct":true,"item":"p1","predicted":0.8811808385870543,"response":"Red","seconds":19.99999999970896,"task":"review","topic":"primaries","type":"answered"}
+{"at":104.80509259259253,"confidence":"sure","correct":true,"item":"p3","predicted":0.8711017627631782,"response":"3","seconds":19.99999999970896,"task":"review","topic":"primaries","type":"answered"}
+{"at":104.80509259259253,"outcome":{"grade":2,"guess":0.16666666666666666,"kind":"review","passed":true,"sureMisses":["primaries"],"topic":"primaries"},"type":"finished","xp":4}
+{"at":107.80532407407401,"confidence":"sure","correct":true,"item":"s1","predicted":0.3333333333333333,"response":"Green","seconds":19.99999999970896,"task":"lesson","topic":"secondaries","type":"answered"}
+{"at":107.80555555555549,"confidence":"sure","correct":false,"item":"s2","predicted":0.03,"response":"no idea","seconds":19.99999999970896,"task":"lesson","topic":"secondaries","type":"answered"}
+{"at":107.80578703703696,"confidence":"sure","correct":true,"item":"s3","predicted":0.03,"response":"3","seconds":19.99999999970896,"task":"lesson","topic":"secondaries","type":"answered"}
+{"at":107.80601851851844,"confidence":"sure","correct":true,"item":"s1","predicted":0.3333333333333333,"response":"Green","seconds":19.99999999970896,"task":"lesson","topic":"secondaries","type":"answered"}
+{"at":107.80601851851844,"outcome":{"grade":3,"guess":0.16666666666666666,"kind":"lesson","passed":true,"sureMisses":["secondaries"],"topic":"secondaries"},"type":"finished","xp":5}
+{"at":110.80624999999992,"confidence":"sure","correct":true,"item":"s2","predicted":0.7505256651955746,"response":"purple","seconds":19.99999999970896,"task":"review","topic":"secondaries","type":"answered"}
+{"at":110.8064814814814,"confidence":"sure","correct":false,"item":"p4","predicted":0.845936776825992,"response":"Blue","seconds":19.99999999970896,"task":"review","topic":"primaries","type":"answered"}
+{"at":110.80671296296288,"confidence":"sure","correct":true,"item":"s1","predicted":0.8026297920520686,"response":"Green","seconds":19.99999999970896,"task":"review","topic":"secondaries","type":"answered"}
+{"at":110.80694444444435,"confidence":"sure","correct":true,"item":"p3","predicted":0.8169904959788358,"response":"3","seconds":19.99999999970896,"task":"review","topic":"primaries","type":"answered"}
+{"at":110.80717592592583,"confidence":"sure","correct":true,"item":"s3","predicted":0.7504905202399411,"response":"3","seconds":19.99999999970896,"task":"review","topic":"secondaries","type":"answered"}
+{"at":110.80740740740731,"confidence":"sure","correct":true,"item":"p1","predicted":0.8459282371283647,"response":"Red","seconds":19.99999999970896,"task":"review","topic":"primaries","type":"answered"}
+{"at":110.80763888888879,"confidence":"sure","correct":true,"item":"p2","predicted":0.8169806628296168,"response":"yellow","seconds":19.99999999970896,"task":"review","topic":"primaries","type":"answered"}
+{"at":110.80763888888879,"outcome":{"grade":3,"guess":0.1111111111111111,"kind":"review","passed":true,"topic":"secondaries"},"type":"finished","xp":4}
+{"at":110.80763888888879,"outcome":{"grade":2,"guess":0.16666666666666666,"kind":"review","passed":true,"sureMisses":["primaries"],"topic":"primaries"},"type":"finished","xp":4}
+{"at":113.80787037037027,"confidence":"sure","correct":true,"item":"p1","predicted":0.8856020066976855,"response":"Red","seconds":19.99999999970896,"task":"review","topic":"primaries","type":"answered"}
+{"at":113.80810185185175,"confidence":"sure","correct":false,"item":"p4","predicted":0.8856009143231158,"response":"Blue","seconds":19.99999999970896,"task":"review","topic":"primaries","type":"answered"}
+{"at":113.80833333333322,"confidence":"sure","correct":true,"item":"p2","predicted":0.8778914913478499,"response":"yellow","seconds":19.99999999970896,"task":"review","topic":"primaries","type":"answered"}
+{"at":113.8085648148147,"confidence":"sure","correct":true,"item":"p3","predicted":0.8778898142382333,"response":"3","seconds":19.99999999970896,"task":"review","topic":"primaries","type":"answered"}
+{"at":113.8085648148147,"outcome":{"grade":2,"guess":0.16666666666666666,"kind":"review","passed":true,"sureMisses":["primaries"],"topic":"primaries"},"type":"finished","xp":4}
+{"at":116.80902777777766,"confidence":"sure","correct":true,"item":"m1","predicted":0.03,"rating":"good","response":"Mix red and yellow.","seconds":19.99999999970896,"selfRating":"good","task":"lesson","topic":"mixing","type":"answered"}
+{"at":116.80949074074061,"confidence":"sure","correct":true,"item":"m2","predicted":0.03,"rating":"good","response":"something","seconds":19.99999999970896,"selfRating":"good","task":"lesson","topic":"mixing","type":"answered"}
+{"at":116.80949074074061,"outcome":{"grade":3,"kind":"lesson","passed":true,"topic":"mixing"},"type":"finished","xp":5}
+{"at":119.80995370370357,"confidence":"sure","correct":true,"item":"m1","predicted":0.7505168787959499,"rating":"good","response":"Mix red and yellow.","seconds":19.99999999970896,"selfRating":"good","task":"review","topic":"mixing","type":"answered"}
+{"at":119.81018518518505,"confidence":"sure","correct":false,"item":"p2","predicted":0.8694580354741522,"response":"no idea","seconds":19.99999999970896,"task":"review","topic":"primaries","type":"answered"}
+{"at":119.810648148148,"confidence":"sure","correct":true,"item":"m2","predicted":0.7504905202399411,"rating":"good","response":"Mix yellow and blue.","seconds":19.99999999970896,"selfRating":"good","task":"review","topic":"mixing","type":"answered"}
+{"at":119.81087962962948,"confidence":"sure","correct":true,"item":"p4","predicted":0.8801041853080129,"response":"Purple","seconds":19.99999999970896,"task":"review","topic":"primaries","type":"answered"}
+{"at":119.81111111111096,"confidence":"sure","correct":true,"item":"m3","predicted":0.8026069012599466,"response":"Orange","seconds":19.99999999970896,"task":"review","topic":"mixing","type":"answered"}
+{"at":119.81134259259244,"confidence":"sure","correct":true,"item":"p3","predicted":0.8694514309236184,"response":"3","seconds":19.99999999970896,"task":"review","topic":"primaries","type":"answered"}
+{"at":119.81157407407392,"confidence":"sure","correct":true,"item":"p1","predicted":0.8801016042274215,"response":"Red","seconds":19.99999999970896,"task":"review","topic":"primaries","type":"answered"}
+{"at":119.81157407407392,"outcome":{"grade":3,"guess":0.1111111111111111,"kind":"review","passed":true,"topic":"mixing"},"type":"finished","xp":4}
+{"at":119.81157407407392,"outcome":{"grade":2,"guess":0.16666666666666666,"kind":"review","passed":true,"sureMisses":["primaries"],"topic":"primaries"},"type":"finished","xp":4}
+{"at":122.8118055555554,"confidence":"sure","correct":true,"item":"p2","predicted":0.8864313443189196,"response":"yellow","seconds":19.99999999970896,"task":"review","topic":"primaries","type":"answered"}
+{"at":122.81203703703687,"confidence":"sure","correct":false,"item":"p4","predicted":0.8911615060636657,"response":"Blue","seconds":19.99999999970896,"task":"review","topic":"primaries","type":"answered"}
+{"at":122.81226851851835,"confidence":"sure","correct":true,"item":"p3","predicted":0.8864292801836977,"response":"3","seconds":19.99999999970896,"task":"review","topic":"primaries","type":"answered"}
+{"at":122.81249999999983,"confidence":"sure","correct":true,"item":"p1","predicted":0.891160161609394,"response":"Red","seconds":19.99999999970896,"task":"review","topic":"primaries","type":"answered"}
+{"at":122.81249999999983,"outcome":{"grade":2,"guess":0.16666666666666666,"kind":"review","passed":true,"sureMisses":["primaries"],"topic":"primaries"},"type":"finished","xp":4}
+{"at":125.81273148148131,"confidence":"sure","correct":true,"item":"p3","predicted":0.8876778229728824,"response":"3","seconds":19.99999999970896,"task":"review","topic":"primaries","type":"answered"}
+{"at":125.81319444444426,"confidence":"sure","correct":true,"item":"m2","predicted":0.809563364672426,"rating":"good","response":"something","seconds":19.99999999970896,"selfRating":"good","task":"review","topic":"mixing","type":"answered"}
+{"at":125.81342592592574,"confidence":"sure","correct":true,"item":"p2","predicted":0.8876750109889247,"response":"yellow","seconds":19.99999999970896,"task":"review","topic":"primaries","type":"answered"}
+{"at":125.81365740740722,"confidence":"sure","correct":true,"item":"m3","predicted":0.8410907839386059,"response":"Orange","seconds":19.99999999970896,"task":"review","topic":"mixing","type":"answered"}
+{"at":125.8138888888887,"confidence":"sure","correct":true,"item":"p1","predicted":0.8919710083428072,"response":"Red","seconds":19.99999999970896,"task":"review","topic":"primaries","type":"answered"}
+{"at":125.81435185185165,"confidence":"sure","correct":true,"item":"m1","predicted":0.8095475208523201,"rating":"good","response":"Mix red and yellow.","seconds":19.99999999970896,"selfRating":"good","task":"review","topic":"mixing","type":"answered"}
+{"at":125.81435185185165,"outcome":{"grade":3,"guess":0.1111111111111111,"kind":"review","passed":true,"topic":"primaries"},"type":"finished","xp":4}
+{"at":125.81435185185165,"outcome":{"grade":3,"guess":0.1111111111111111,"kind":"review","passed":true,"topic":"mixing"},"type":"finished","xp":4}
+{"at":128.81458333333313,"confidence":"sure","correct":true,"item":"m3","predicted":0.8898055704100902,"response":"Orange","seconds":19.99999999970896,"task":"quiz","topic":"mixing","type":"answered"}
+{"at":128.8148148148146,"confidence":"sure","correct":false,"item":"p1","predicted":0.8930616492495036,"response":"Green","seconds":19.99999999970896,"task":"quiz","topic":"primaries","type":"answered"}
+{"at":128.8150462962961,"confidence":"sure","correct":true,"item":"s3","predicted":0.8555625323402039,"response":"3","seconds":19.99999999970896,"task":"quiz","topic":"secondaries","type":"answered"}
+{"at":128.8150462962961,"outcome":{"answers":[{"correct":true,"guess":0.3333333333333333,"topic":"mixing"},{"correct":false,"guess":0.3333333333333333,"topic":"primaries"},{"correct":true,"topic":"secondaries"}],"kind":"quiz"},"type":"finished","xp":4}

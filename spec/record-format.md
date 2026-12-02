@@ -1,4 +1,4 @@
-# Record format, version 1
+# Record format, version 2
 
 A learner's **record** is everything they did in one course, as JSON Lines: one JSON object per
 line, UTF-8, appended in order and never rewritten. The learner's state is rebuilt by replaying
@@ -7,6 +7,10 @@ lives beside it in `active.json` (see `spec/screens.md`), which may be lost at n
 task in progress.
 
 The runtime produces the lines (`Runtime::takeEvents`); front ends append them as given.
+
+Version 2 is the record of the teaching method in `spec/method/`; it is read into the learner
+reducer (`omalearn/profile.h`) by `omalearn/record.h`, which also reads version 1 (below). Until
+the runtime moves to the reducer it still writes and replays version 1 with the old engine.
 
 ## Where the files live
 
@@ -29,73 +33,133 @@ The web version keeps the same things, per course id, in the browser's IndexedDB
 
 ## Header
 
-Line 1 is `{"record":"omalearn","version":1}`. A reader refuses a record without it, or with
-a `version` higher than its own. Within a version, fields and event types are only added, never
-changed; readers ignore fields and event types they do not know. A change that old readers
-would get wrong is a new version.
+Line 1 is `{"record":"omalearn","version":2}` (version 1 records keep `"version":1`). A reader
+refuses a record without it, or with a `version` higher than its own. Within a version, fields
+and event types are only added, never changed; readers ignore fields and event types they do
+not know, and give a field missing from an event its default. A change that old readers would
+get wrong is a new version. Version 2 stays open for such added optional fields until the
+method's later parts are all in (no version 3 per addition).
 
-## Events
+## Events (version 2)
 
 Every event has `type` and `at` (the time, in days, as given to the runtime). Topics and items
-are named by their ids in the course.
+are named by their ids in the course. A question's identity in the question history (LES.26) is
+`<topic id>/<item id>`.
+
+The record holds what the learner did and what they were offered; everything the method works
+out from it is derived on replay and not stored: schedules and when each topic's current
+schedule began (REP.5; the 24 hours of QUIZ.10 read it), diagnostic balances, placed and
+conditional marks (PLACE.21), accuracies, waiting lessons and remedial reviews, quiz counters,
+the time per question, penalty runs, and each task's pass or fail, reach and q (REP.12).
 
 ### `enrolled`
 
 The first event. `course` (course id), `contentVersion` (of the pack at the time), `seed`
-(number: all of the learner's randomness follows from it), `placement` (boolean: a placement
-test follows), `level` (number, with `placement`: the starting guess of the learner's level).
-Replaying into a course with another id fails.
+(number: all of the learner's randomness follows from it). A learner who has learned nothing in
+the course owes a first diagnostic (PLACE.5). Replaying into a course with another id fails.
 
-### `placement-answered`
+### `menu`
 
-`topic`, `item`, `response` (`correct`, `incorrect` or `declined`), `guess` (the chance of a
-right answer by luck), `pace` (always 1 and not read: answer speed is not used; kept so
-records keep one shape).
+`tasks`: the menu as offered, whenever what is offered changes (SEL.22, SEL.26). Replay works the
+menu out again at `at`, so a replayed menu does not depend on when front ends asked for it.
+`tasks` is for reading.
 
-### `placed`
+### `started`
 
-The placement test ended; the learner starts from what it found.
+A task begins. `task` (`lesson`, `review` or `quiz`); `topic` for a lesson or review;
+`remedial` (boolean, reviews; for reading); for a quiz `retake` (boolean) and `seed` (number: it
+draws the quiz's topics, QUIZ.14, QUIZ.27). With the `asked` and `answered` events after it, a
+task that has no `finished` yet is rebuilt on replay, ready to resume (LES.22, REV.22, QUIZ.18,
+QUIZ.23); a later `started` replaces an unfinished lesson or review.
+
+### `asked`
+
+A question is shown. `task` (`lesson`, `review`, `quiz`), `topic`, `item`. These are the
+question history (LES.26).
 
 ### `answered`
 
-A question in a lesson, review or quiz. `task` (`lesson`, `review`, `quiz`), `topic`, `item`,
-`correct` (as it counted), `seconds` (from showing the question), `response` (text), and when
-present: `confidence` (`sure`, `unsure`, `guessing`), `misconception` (the feedback given; older records only, no longer written, CONT.40),
-`selfRating` and `rating` (selfrated: the learner's and the one that counted), `secondOpinion`
-and `kept` (a second opinion was given; whether the learner kept their own rating), and
-`predicted` (number in (0, 1)): the engine's chance that the answer would be right, worked out
-when the answer counted (docs/models/calibration.md). Records from before it was logged lack it.
-
-Replay uses it for calibration only (the learner's confidence, and the engine's prediction on
-review and quiz answers): what the models learn comes from `finished`.
+A question in a lesson, review or quiz is answered. `task`, `topic`, `item`, `correct`,
+`seconds` (from showing the question; XP.13), `response` (text). A lesson's or review's answers
+go to its open task; a quiz's to the open quiz (QUIZ.19).
 
 ### `finished`
 
-A task ended. `xp` (integer) and `outcome`:
+A task ended. `xp` (the award), `nominal` (XP.4), `band` (`bonus`, `full`, `most`, `little`,
+`zero`, `penalty`; XP.10) and `blownOff` (boolean; XP.17), and `outcome`:
 
-- lesson: `{kind: "lesson", topic, passed, grade}` when passed, `{…, passed: false, stuckAt}`
-  (knowledge point index) when not;
-- review: `{kind: "review", topic, passed, grade?, mixedWith?, mixedPassed?, mixedGuess?}`:
-  in a contrast review, `passed` judges the topic's own questions and `mixedPassed` the
-  partner's (by the review's miss limit), with `mixedGuess` their mean guess chance;
-- quiz: `{kind: "quiz", answers: [{topic, correct, guess?, unsure?}]}`; `unsure: true` when
-  the learner said `unsure` or `guessing` (a right answer then counts as hard).
+- lesson: `{kind: "lesson", topic, passed, reach}` (reach: LES.19, 0 when passed);
+- review: `{kind: "review", topic, passed, remedial?}`;
+- quiz: `{kind: "quiz", answers: [{topic, correct}], retake?, timeUp}`.
 
-A mixed review (spec/screens.md) ends with one `finished` event per topic, each an ordinary
-review outcome with a review's `xp`, in the task's topic order.
+All of these are for reading: replay decides the lesson or review from its `answered` events
+(LES.11-19, REV.13-19) and its award by XP.3, and ends a quiz itself, at its last answer or at
+its time limit (QUIZ.22, QUIZ.23).
 
-Lessons and reviews carry `sureMisses` (topic ids) when a question was answered wrongly while
-the learner was `sure`: each is owed a short re-test (docs/models/selection.md, "Follow-ups").
-Absent: none.
+### `diagnostic-started`
 
-Lessons and reviews also carry `guess` when above 0: the mean chance of a lucky right answer
-over the topic's questions (spec/course-format.md, "Item"). Absent fields read as 0 (guess) or
-as before they were kept (`mixedPassed`: see docs/models/selection.md).
+The owed first diagnostic begins (PLACE.4, PLACE.5); `supplemental` (boolean) for a supplemental
+one (PLACE.31), not read yet. A paused diagnostic (PLACE.33) is rebuilt from it and the answers
+after it.
+
+### `placement-answered`
+
+A diagnostic question is answered. `topic`, `item`, `response` (`correct` or `incorrect`),
+`seconds` (PLACE.16) and `dontKnow` (boolean: "I don't know", PLACE.14, with `response`
+`incorrect`). The question is also in the question history (LES.26).
+
+### `placed`
+
+The diagnostic ended (PLACE.12). For reading: replay ends it by the same rule.
+
+## Version 1
+
+Version 1 was written by the old engine. Its events, as read now:
+
+- `enrolled`: as above, plus `placement` (boolean: a placement test follows) and `level`.
+- `placement-answered`: `topic`, `item`, `response` (`correct`, `incorrect` or `declined`),
+  `guess`, `pace`.
+- `placed`: the placement test ended.
+- `answered`: `task`, `topic`, `item`, `correct` (as it counted), `seconds`, `response`, and in
+  some records `confidence`, `misconception`, `selfRating`, `rating`, `secondOpinion`, `kept`,
+  `predicted`, none of which the reducer reads (the old engine reads `confidence` and
+  `predicted` for calibration).
+- `finished`: `xp` and `outcome`: lesson `{kind: "lesson", topic, passed, grade?, stuckAt?}`
+  (`stuckAt`: the index, from 0, of the knowledge point a failed lesson stopped at); review
+  `{kind: "review", topic, passed, ...}`, one per topic of a mixed review; quiz
+  `{kind: "quiz", answers: [{topic, correct, ...}]}`. Their other fields (`grade`, `guess`,
+  `sureMisses`, `mixedWith`, `mixedPassed`, `mixedGuess`, a quiz answer's `guess` and `unsure`)
+  only the old engine reads. The old engine also refuses `placement-answered` outside its
+  placement test and `finished` before `placed`.
+
+Replaying a version-1 record:
+
+- `enrolled` with `placement` starts the first diagnostic. Without it the diagnostic stays owed
+  (PLACE.5).
+- `placement-answered` is a diagnostic answer of weight 1 (as if answered at once, PLACE.16);
+  `declined` is "I don't know" (PLACE.14). Its question goes into the question history.
+- `placed` ends the diagnostic there, crediting from the answers so far (PLACE.21, PLACE.22).
+- `answered` puts its question into the question history (LES.26) and gives its task an answer,
+  right or wrong as it counted, with its seconds; the answers count for speed when the task's
+  `finished` is applied. Answers left over when the next task starts (a contrast review's
+  partner questions) are dropped.
+- A lesson's or review's `finished` keeps its recorded pass or fail, with q from that task's
+  answers on that topic (REP.12); a failed lesson's `stuckAt` gives its reach (LES.19:
+  `stuckAt` + 1). A review on a topic that has no schedule under the rebuilt schedules counts
+  only its answers (for speed) and its XP.
+- A quiz's `finished` is an original quiz (QUIZ.9) on the topics it asked, in order, answered as
+  recorded at the times of its `answered` events (at the `finished` time when they do not match),
+  graded and applied by the quiz rules (QUIZ.21-34). It takes the place of a waiting quiz and
+  drops a pending retake (QUIZ.29). It is never a retake.
+- Every `xp` stays in the total as recorded (XP.22) and counts on the quiz clocks (QUIZ.6,
+  QUIZ.8); no penalty run follows from a version-1 task.
+- There is no menu history and no unfinished task: a version-1 `active.json` is dropped.
+  Schedules are rebuilt under the new rules, which is intended.
 
 ## Replay
 
 Blank lines are skipped anywhere, also before the header. Events apply in order. Before
-`enrolled` only the header may appear; `placement-answered` is
-valid only between `enrolled` with a placement and `placed`; `finished` only after the learner
-is placed. A topic id the course does not have fails the replay: the course changed in a way
-the record cannot follow.
+`enrolled` only the header may appear. A topic id the course does not have fails the replay:
+the course changed in a way the record cannot follow. An event that does not apply to the
+learner as rebuilt (a quiz answer with no quiz open, a diagnostic answer with none open) changes
+nothing.

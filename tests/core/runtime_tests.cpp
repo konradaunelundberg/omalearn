@@ -834,3 +834,19 @@ TEST_CASE("runtime: a mixed review shuffles due topics and credits each on its o
     Runtime third(l.pack);
     CHECK(third.replay(l.record, l.now) == l.rt.status(l.now));
 }
+
+TEST_CASE("runtime: a version-1 record from the fixture course keeps replaying")
+{
+    // tests/fixtures/records/v1-colours.jsonl, as the runtime wrote it; the reducer reads it too
+    // (method_record_tests.cpp).
+    std::vector<std::string> lines;
+    std::istringstream in(fixture::read(std::filesystem::path(FIXTURE_DIR).parent_path() / "records" / "v1-colours.jsonl"));
+    for (std::string line; std::getline(in, line);)
+        lines.push_back(line);
+    REQUIRE(lines.front() == R"({"record":"omalearn","version":1})");
+    Runtime rt(fixture::pack());
+    const json status = rt.replay(lines, 130);
+    CHECK(status["enrolled"] == true);
+    CHECK(status["placing"] == false);
+    CHECK(status["xp"]["total"] == 61); // the sum of the record's xp
+}
