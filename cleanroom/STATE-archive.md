@@ -385,3 +385,9 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 I5.9 pure `xp` module (xp.h/.cpp, 28 tests named by XP.3-32): nominal XP, bands, rushed and blown-off, penalty runs and ramp with full penalty, diagnostic and fact-drill XP, day/clock XP by local day, daily goal setting (XP.24), pace, completion estimate, progress, weekly leagues and settlement; no runtime change, goldens unchanged; runtime-level XP.12/18/21/33 and XP.27 display left to I5.14-I5.17; Q15-Q18 filed. b982cbf
+
+## Archived 2026-12-02 03:49
+
+### Log
+
+- 2026-12-02 R1 review (recurring 24h job): code and spec reviewed; no dangling ids, 271 of 447 ids still unbuilt (the queue). Filed R1.1-R1.12 and Q19; R1.2 done (I5.10 narrowed to the first diagnostic, replay and PLACE.31-38 left to I5.39). R1.1 done in 92da2b3: one `reachedTopics` W-reach helper in graph.h for flow and speed, one `DUE_MEMORY` in schedule.h, shared `tests/core/method_support.h`, `bin/golden` keeps the old file if a run fails; no value changes (golden unchanged), bin/ci green.
