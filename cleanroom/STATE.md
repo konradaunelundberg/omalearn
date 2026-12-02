@@ -638,6 +638,19 @@ by changing the spec and ticking the question.
   Answer: yes, built reading confirmed. Sources silent (book p. 293 gives one retake, nothing on
   its life span); one rule for an offered and a pending retake is the simplest. QUIZ.29 now says
   so; QUIZ.29 test extended; G-QUIZ.10 and its row extended. Code: none.
+- [ ] Q29 (from I5.13) SEL.14, SEL.22, SEL.26: does an added review (a remedial review) count as
+  already knocking out its topics when covering lessons are chosen? SEL.14 says "not yet knocked
+  out by lessons already chosen", SEL.22 makes kept tasks (reviews too) count there, and SEL.26
+  names only SEL.15 and SEL.16. Built: yes, like a kept review, so no covering lesson is chosen
+  only for a topic a remedial review already does; the other reading is a one-line change in
+  `buildMenu`.
+- [ ] Q30 (from I5.13) SEL.18, SEL.22, SEL.24: three readings to confirm. (a) SEL.22 keeps a
+  non-covering lesson only outside a review stretch, but the stretch depends on the backlog, which
+  depends on the lessons kept. Built: judged on the backlog after added and still-valid kept
+  lessons, before new covering lessons; SEL.18's fill is judged after them. (b) A kept review
+  "knocks out at least one backlog topic": built as one not already covered by an added review or
+  an earlier kept review, so two reviews never stand for one topic. (c) SEL.24's "lesson on the
+  menu" includes returned and remedial lessons (added tasks). Built: yes.
 
 ## Owner
 
