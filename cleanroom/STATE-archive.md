@@ -820,3 +820,18 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 Q42 answered (content): answers a record already holds on items no longer served (self-graded, several-right) stand on replay: question history, task answers, speed, recorded outcome and XP (G-CONT.26); CONT.38 and its test line, decisions.md, record-format.md changed; no record change; code: no.
+
+## Archived 2026-12-02 11:23
+
+### Phase 5: Implementation (I; filled in by I4.1)
+
+- [x] **I5.20** Simulation (Owner request): a seeded whole-course run through the runtime
+  with simulated learners at several accuracies (around 0.8 especially). Report: review load
+  per lesson and storms from implicit penalties (REP.20, FIRE.9), from harsh quiz misses
+  (QUIZ.33, REV.27, REP.14), and from the post-diagnostic backlog (PLACE.22); how often
+  FIRE.18 flips at speed near 1; and lesson pass rates against LES.25 and FIRE.27. Files: a
+  test or `tools/` script, and findings as a question to the spec if a yardstick fails.
+
+### Log
+
+- 2026-12-02 I5.17 (I, ac96317): screens 2 in core and CLI: stepped items in the uniform pick, shown part by part everywhere (CONT.12, CONT.27; Q10 interim rule and note gone); `multiple` and several-right guess chance gone (CONT.24, CONT.38); `dontKnow` refused on `question`/`quiz-question` (Q41; LES.9, REV.9, QUIZ.19); review `reference` screen via `openLesson` (REV.10, LES.27); menu `xp`, `remedial`; summary `band`, `blownOff`, quiz `right`/share `score`/QUIZ.24 `passed`; `status(now, utcOffset)` with goal 40, today, pace, completion, progress (XP.22, XP.24-27); CLI to match; goldens unchanged. Front-end leftovers moved to I5.18. Q43 filed (stepped parts reveal right/wrong in quizzes and the diagnostic).

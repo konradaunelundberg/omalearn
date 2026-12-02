@@ -58,12 +58,6 @@ modules beside the old ones, with no runtime change, so goldens stay put. I5.14 
 switch the record, the runtime and the front ends over to them. I5.19 removes the old models,
 and I5.20 is the simulation.
 
-- [x] **I5.20** Simulation (Owner request): a seeded whole-course run through the runtime
-  with simulated learners at several accuracies (around 0.8 especially). Report: review load
-  per lesson and storms from implicit penalties (REP.20, FIRE.9), from harsh quiz misses
-  (QUIZ.33, REV.27, REP.14), and from the post-diagnostic backlog (PLACE.22); how often
-  FIRE.18 flips at speed near 1; and lesson pass rates against LES.25 and FIRE.27. Files: a
-  test or `tools/` script, and findings as a question to the spec if a yardstick fails.
 - [ ] **I5.37a** Gravity and pulled lessons (A1 audit, R1.6; SEL.14, SEL.17, SEL.18, SEL.22,
   SEL.25, SEL.27, SEL.28, G-SEL.11): record format 2 holds per course gravity marks (at most 5,
   refused beyond, kept across course switches); v1 records keep loading. Inputs: add/remove a
@@ -999,7 +993,6 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 
 ## Log
 
-- 2026-12-02 I5.17 (I, ac96317): screens 2 in core and CLI: stepped items in the uniform pick, shown part by part everywhere (CONT.12, CONT.27; Q10 interim rule and note gone); `multiple` and several-right guess chance gone (CONT.24, CONT.38); `dontKnow` refused on `question`/`quiz-question` (Q41; LES.9, REV.9, QUIZ.19); review `reference` screen via `openLesson` (REV.10, LES.27); menu `xp`, `remedial`; summary `band`, `blownOff`, quiz `right`/share `score`/QUIZ.24 `passed`; `status(now, utcOffset)` with goal 40, today, pace, completion, progress (XP.22, XP.24-27); CLI to match; goldens unchanged. Front-end leftovers moved to I5.18. Q43 filed (stepped parts reveal right/wrong in quizzes and the diagnostic).
 - 2026-12-02 Q43 answered (content): stepped questions stay in quizzes, course exams and the diagnostic and unfold as CONT.27 (next part after a right one, end at the first wrong); no part marked and no solution until the quiz ends (none in the diagnostic); "I don't know" on a diagnostic part ends it wrong (G-CONT.27); CONT.27, QUIZ.20, PLACE.13, decisions.md, screens.md changed; no record change; code: core none (I5.17 already does this), front-end marks to I5.18.
 - 2026-12-02 I5.18 (I, 674f8f2): desktop and web on screens 2: selfrate, confidence, ratings and second opinion removed (Runtime::secondOpinion, claude/opinion.*, SelfrateCard.qml); "Don't know" only in the diagnostic (Q41); stepped parts unmarked on quiz/placement questions (Q43, CONT.27); openLesson and reference back (REV.10); quiz deadline sends `{answer:""}` (QUIZ.23, screens.md); summary band/blownOff, menu goal/pace/progress/completion with UTC offset (XP.10, XP.17, XP.22, XP.24-27); `begin({kind:"start"})` throws (Q35); calibration/prediction gone from status and CLI (Q38); new web screens tests; leftovers queued as I5.18a and in I5.19.
 - 2026-12-02 I5.19 (I, 8c3005b): old models removed (belief, calibration, credit, engine, ladder, learner incl. mixWith, mastery, memory, planner; 22 files, -24404 lines incl. golden); graph's old credit reach and 0.05 cutoff gone too (FIRE.7: no cutoff); `CourseDef` moved to course.h; rng and valid graph cases moved from engine_tests.cpp (deleted) to method_rng/graph/golden tests; Q42 replay test (CONT.38, G-CONT.26) added; goldens: only snapshots of removed code dropped, every kept value identical
