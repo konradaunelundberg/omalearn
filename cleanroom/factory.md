@@ -15,17 +15,39 @@ settings below; everything in this file is also handed to every factory session.
     effort:
     job_timeout_minutes: 120
     pause_between_jobs_seconds: 60
+    push_every_hours: 1
+    review_every_hours: 1
+    review_budget_usd: 3
+    review_model:
 
 `state` is `running` or `paused`. Empty `model` and `effort` mean the account default.
+Between jobs the supervisor itself (no session) removes merged agent worktrees, moves finished
+tasks and old log lines from `cleanroom/STATE.md` to `cleanroom/STATE-archive.md`, pushes `main`
+to GitHub every `push_every_hours` (only if `tools/cleanroom/check` passes and no source copy is
+tracked), and every `review_every_hours` runs a small independent review of the new commits
+(spec statements checked against their cited passages, a code commit against its statements;
+capped at `review_budget_usd`), which files defects under "Review findings" in `STATE.md`.
 
 ## Mission
 
 Finish the clean-room rewrite: the method spec from the sources, then an engine built from it,
-then keep making the codebase better. When the queue in `cleanroom/STATE.md` is empty, the job
-is to add the next most valuable tasks to it (and do the first one): open questions, spec
-statements without tests, decisions worth revisiting, code that does not yet follow the spec,
-simplifications.
+then keep making the system better. Order of work: "Review findings" in `cleanroom/STATE.md`,
+then questions, then the queue. `cleanroom/STATE-archive.md` holds finished work: read it only
+when you need the history.
 
+**There is always work, but never busywork.** When the queue is empty, add the next most
+valuable tasks and do the first. Every new task must name the concrete gain: which spec
+statements it makes true or tests, which defect it fixes, which behavior a learner gets, or what
+it removes (code, concepts, steps) without losing behavior. Look for work in this order:
+
+1. The spec disagrees with the sources (re-read sources and areas the spec covers thinly).
+2. Spec statements not yet built or not yet tested.
+3. Bugs: simulate learners through the engine and check the outcomes against the spec.
+4. Simplifications that remove code or concepts and keep every tested behavior.
+5. Tools that make lesson writing faster or more reliable, tested on mock courses.
+
+Not allowed as tasks: renames, reformatting, rewording docs, refactors with no measurable gain,
+docs about docs, re-checking what a passing check already checks.
 ## Limits
 
 - **No course production yet.** Do not write real course content (topics, lessons or items for
@@ -56,19 +78,6 @@ This is a clean room of Math Academy's method as the sources describe it, not ou
   setting exists but not its range), build what they describe and fill only the missing detail.
 - When a later reading of the sources contradicts a gap choice, the sources win: change the
   spec, the code and `spec/method/decisions.md`, and say so in the log.
-
-## Priority (do before the queue, then delete nothing here: the owner removes it)
-
-- **A1 Fidelity audit.** Earlier jobs filled gaps by dropping or narrowing sourced behavior
-  (for example: multistep tasks dropped, CONT.35; the daily XP goal fixed at 40 with no setting
-  although the sources let it be changed, XP.24; per-wrong-answer feedback dropped, CONT.40).
-  Go through every row of `spec/method/decisions.md` and every `gap:` in `spec/method/`,
-  re-check each against the sources, and fix every one that violates "Fidelity": restore the
-  sourced behavior in the spec, and add implementation tasks for it. Split the audit over as
-  many jobs as needed (by area), tracking progress as task A1 at the top of
-  `cleanroom/STATE.md`. Replace the method questions under "Owner" in `cleanroom/STATE.md` with
-  the audit's outcome; the course-content note (dividing-fractions has 8 items per KP) stays as
-  a note for when course work opens.
 
 ## Recurring jobs
 

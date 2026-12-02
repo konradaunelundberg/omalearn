@@ -89,7 +89,7 @@ End your final message with one line: `FACTORY: <done|blocked|idle> <one-sentenc
 
 def build_prompt(state, kind, instr, cfg_text):
     what = (f"the recurring job: {instr}" if kind == "recurring" else
-            "the next open task in cleanroom/STATE.md (questions first); if none is open, add the "
+            "the next open task in cleanroom/STATE.md (review findings first, then questions); if none is open, add the "
             "next most valuable tasks per the mission and do the first one.")
     dirty = git("status", "--porcelain", "--untracked-files=no")
     repair = ""
@@ -173,8 +173,14 @@ def loop(once=False):
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
     log(event="start", pid=os.getpid())
     limit_waits = 0
+    me = os.path.abspath(__file__); mtime = os.path.getmtime(me)
     while True:
+        if not once and os.path.getmtime(me) != mtime:
+            log(event="reload"); os.execv(me, [me, "run"])
         cfg_text, settings, recurring = config()
+        if settings.get("state") != "paused" and not git("status", "--porcelain", "--untracked-files=no"):
+            between_jobs(settings)
+            cfg_text, settings, recurring = config()
         if settings.get("state") == "paused":
             if once:
                 print("paused"); return
@@ -213,6 +219,164 @@ def loop(once=False):
                 notify(f"{state['failures']} failed jobs in a row; see bin/factory log")
             if once: return
             sleep(min(300 * 2 ** (state["failures"] - 1), 3600), "failure backoff")
+
+# ---- between jobs: worktree cleanup, STATE archive, push, review --------------------------------
+
+def run(*cmd, **kw):
+    return subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, **kw)
+
+def cleanup_worktrees():
+    """Remove agent worktrees whose branch is merged into main. Runs only between jobs."""
+    merged = set(b.strip(" *+") for b in git("branch", "--merged", "main").splitlines())
+    removed, kept = [], []
+    blocks = git("worktree", "list", "--porcelain").split("\n\n")
+    for b in blocks:
+        path = re.search(r"^worktree (.+)$", b, re.M)
+        br = re.search(r"^branch refs/heads/(.+)$", b, re.M)
+        if not path or "/.claude/worktrees/" not in path.group(1):
+            continue
+        name = br.group(1) if br else None
+        if name is None or name in merged:
+            run("git", "worktree", "remove", "--force", "--force", path.group(1))
+            if name: run("git", "branch", "-d", name)
+            removed.append(os.path.basename(path.group(1)))
+        else:
+            kept.append(name)
+    for name in merged:   # branches of worktrees already gone
+        if name.startswith("worktree-agent-"):
+            run("git", "branch", "-d", name)
+    run("git", "worktree", "prune")
+    if removed or kept:
+        log(event="cleanup", removed=len(removed), unmerged_kept=kept)
+
+ARCHIVE_KEEP_LOG = 20
+
+def archive_state():
+    """Move finished tasks and old log lines from STATE.md to STATE-archive.md (which jobs do not read)."""
+    path = os.path.join(ROOT, "cleanroom", "STATE.md")
+    apath = os.path.join(ROOT, "cleanroom", "STATE-archive.md")
+    lines = open(path).read().split("\n")
+    keep, moved, section, i = [], {}, "", 0
+    while i < len(lines):
+        l = lines[i]
+        if l.startswith("## "):
+            section = l[3:]
+        if l.startswith("- [x] **"):
+            j = i + 1
+            while j < len(lines) and lines[j].startswith("  ") and not lines[j].lstrip().startswith("- "):
+                j += 1
+            moved.setdefault(section, []).extend(lines[i:j]); i = j; continue
+        keep.append(l); i += 1
+    try:
+        start = keep.index("## Log") + 1
+    except ValueError:
+        start = None
+    if start is not None:
+        entries = [k for k in range(start, len(keep)) if keep[k].startswith("- ")]
+        old = entries[:-ARCHIVE_KEEP_LOG]
+        if old:
+            moved.setdefault("Log", []).extend(keep[k] for k in old)
+            keep = [l for k, l in enumerate(keep) if k not in set(old)]
+    if not moved:
+        return
+    if not os.path.exists(apath):
+        open(apath, "w").write("# Clean-room state: archive\n\nFinished tasks and old log lines moved out of "
+                               "`STATE.md` by `bin/factory`. Read only when you need the history.\n")
+    with open(apath, "a") as a:
+        a.write(f"\n## Archived {now():%Y-%m-%d %H:%M}\n")
+        for sec, ls in moved.items():
+            a.write(f"\n### {sec}\n\n" + "\n".join(ls) + "\n")
+    open(path, "w").write("\n".join(keep))
+    run("git", "add", "cleanroom/STATE.md", "cleanroom/STATE-archive.md")
+    run("git", "commit", "-q", "-m", "Factory: archive finished tasks and old log lines",
+        "cleanroom/STATE.md", "cleanroom/STATE-archive.md")
+    log(event="archive", tasks=sum(1 for ls in moved.values() for l in ls if l.startswith("- [x]")),
+        log_lines=len(moved.get("Log", [])))
+
+def push_if_due(state, settings):
+    hours = float(settings.get("push_every_hours") or 0)
+    if not hours or time.time() - state.get("last_push", 0) < hours * 3600:
+        return
+    state["last_push"] = time.time(); save_state(state)
+    if git("rev-list", "--count", "origin/main..main") in ("", "0"):
+        return
+    leaked = git("ls-files", "reference", "cleanroom/notes")
+    check = run(os.path.join(ROOT, "tools", "cleanroom", "check"))
+    if leaked or check.returncode != 0 or git("rev-parse", "--abbrev-ref", "HEAD") != "main":
+        log(event="push", ok=False, why="tracked sources" if leaked else "check failed or not on main",
+            tail=(check.stdout + check.stderr)[-300:])
+        notify("push skipped: see bin/factory log"); return
+    p = run("git", "push", "origin", "main", timeout=300)
+    log(event="push", ok=p.returncode == 0, tail=(p.stdout + p.stderr).strip()[-300:])
+    if p.returncode != 0:
+        notify("push failed: see bin/factory log")
+
+REVIEW_PROMPT = """You are the OmaLearn clean-room reviewer: a fresh pair of eyes on the factory's recent
+work. No human is watching; never ask questions. Keep your reading small: only what is named here.
+
+Commits to review: {base}..{head}.
+
+1. `git log --stat {base}..{head}`, then `git diff {base}..{head} -- spec/method`. If that diff is
+   long, pick the (at most 6) most consequential new or changed statements and gap choices.
+2. For each, open only the cited passages (book: the page-marker note in cleanroom/sources.md says
+   how to find a page in reference/math-academy-way/; posts: reference/justinmath/<slug>.md; read
+   around the cited spot, not whole files). Judge against "Fidelity" in cleanroom/factory.md: does
+   it say what the source says; does it drop or narrow sourced behavior; is a gap filled where the
+   sources do speak, or filled with invention?
+3. Pick 1-2 code commits in the range, if any: does the code do what its cited statements say?
+   (Read the diff and those statements only.)
+4. Fix nothing yourself. For each real defect add a task at the top of the "## Review findings"
+   section of cleanroom/STATE.md (create it right after the intro if missing):
+   `- [ ] **R{tag}.<n>** (S|I) <defect; statement id; source cite; what to change>`.
+   Real defects only: no style or wording nits. Commit only cleanroom/STATE.md
+   ("Review: {base}..{head}, <n> findings"); if nothing is wrong, commit nothing. Never push.
+
+End with one line: `REVIEW: <n> findings. <one sentence>`."""
+
+def review_if_due(state, settings):
+    hours = float(settings.get("review_every_hours") or 0)
+    head = git("rev-parse", "--short", "HEAD")
+    if not hours or time.time() - state.get("last_review", 0) < hours * 3600:
+        return
+    base = state.get("review_base") or git("rev-list", "-1", "--before=1 hour ago", "HEAD")[:7] or head
+    if base == head or git("rev-list", "--count", f"{base}..{head}") == "0":
+        return
+    cmd = ["claude", "-p", REVIEW_PROMPT.format(base=base, head=head, tag=now().strftime("%Y%m%d-%H")),
+           "--permission-mode", "auto", "--output-format", "json", "--name", "factory-review",
+           "--max-budget-usd", str(settings.get("review_budget_usd") or 3)]
+    if settings.get("review_model"):
+        cmd += ["--model", settings["review_model"]]
+    log(event="review", range=f"{base}..{head}")
+    started = time.time()
+    try:
+        p = run(*cmd, timeout=1800, env={**os.environ, "OMALEARN_FACTORY": "1"})
+        out = p.stdout
+    except subprocess.TimeoutExpired:
+        out = ""
+    try:
+        res = json.loads(out.strip().splitlines()[-1])
+    except (ValueError, IndexError):
+        res = {}
+    text = res.get("result", "") or out[-500:]
+    outcome, wait = classify({"text": text, "error": bool(res.get("is_error")) or not res,
+                              "summary": "x" if "REVIEW:" in text else ""})
+    summary = (re.findall(r"REVIEW:\s*(.+)", text) or [""])[-1]
+    log(event="review-result", outcome=outcome, minutes=round((time.time() - started) / 60, 1),
+        cost=res.get("total_cost_usd"), summary=summary[:300])
+    if outcome == "ok" or "REVIEW:" in text:
+        state["last_review"] = time.time(); state["review_base"] = head; save_state(state)
+    elif outcome == "limit":
+        sleep(wait or 1800, "usage limit (review)")
+
+def between_jobs(settings):
+    for step in (cleanup_worktrees, archive_state):
+        try: step()
+        except Exception as e: log(event="maintenance-error", step=step.__name__, error=repr(e)[:300])
+    state = load_state()
+    try: review_if_due(state, settings)
+    except Exception as e: log(event="maintenance-error", step="review", error=repr(e)[:300])
+    try: push_if_due(load_state(), settings)
+    except Exception as e: log(event="maintenance-error", step="push", error=repr(e)[:300])
 
 def status():
     _, settings, recurring = config()
