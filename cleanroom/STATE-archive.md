@@ -1026,3 +1026,9 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 job 89: Q54 answered (promotion starts no diagnostic; credit is the shared topics,
+
+## Archived 2026-12-02 17:44
+
+### Log
+
+- 2026-12-02 job 90: I5.35 (I, 664ccab, 59e6005): reference mode for learned topics from menu,

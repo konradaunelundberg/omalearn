@@ -1194,7 +1194,6 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 ## Log
 
   GRAPH.2; PLACE.5, GRAPH.37 widened, test lines to I5.39a). Code: no.
-- 2026-12-02 job 90: I5.35 (I, 664ccab, 59e6005): reference mode for learned topics from menu,
   lesson, review and multistep, refused in quizzes and diagnostics (LES.27, G-LES.10, REV.10,
   CONT.44); lesson screens list direct and key prerequisites (GRAPH.15); look-back and worked
   example as unrecorded asides (LES.9); feedback stays until proceed (LES.8); `flag` input and record
