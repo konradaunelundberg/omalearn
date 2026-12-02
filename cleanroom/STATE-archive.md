@@ -766,3 +766,9 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 Q39 answered (placement): a paused skip check counts a shown, unanswered question as asked and picks a new one on resume, as the diagnostic does (Q37; book p. 447, p. 443; G-PLACE.1, G-FACT.11); PLACE.41, PLACE.46, G-PLACE.25 and its decisions row updated; code in I5.43. Q40 filed (XP for a question shown but unanswered at a pause).
+
+## Archived 2026-12-02 09:54
+
+### Log
+
+- 2026-12-02 Q40 answered (xp): diagnostic and skip-check XP count questions answered ("I don't know" included); a question shown and left unanswered at a pause counts as asked (LES.26) but earns no XP (book p. 309, p. 312-313, p. 435; G-XP.2, G-XP.16); XP.8, XP.34, PLACE.33, PLACE.46, record-format `asked` note, decisions rows updated; code in I5.16b and I5.43.
