@@ -645,6 +645,101 @@ TEST_CASE("SEL.24: related lessons are kept apart")
     }
 }
 
+TEST_CASE("SEL.24, G-SEL.10: closeness orders lessons, never bars them")
+{
+    const std::vector<TopicDef> defs = {modTopic("A1", "a"), modTopic("A2", "a"), modTopic("A3", "a"),
+                                        modTopic("B1", "b"), modTopic("B0", "b")};
+    SUBCASE("G-SEL.10: close lessons are still offered when no other candidate is left")
+    {
+        Learner l({modTopic("A1", "a"), modTopic("A2", "a"), modTopic("A3", "a")});
+        CHECK(l.menu(NOW).lessons == std::vector<MenuTask>{l.lesson("A1"), l.lesson("A2"), l.lesson("A3")});
+    }
+    SUBCASE("SEL.24: less than 3 days; a lesson passed exactly 3 days ago no longer makes mates close")
+    {
+        Learner l(defs);
+        l.passed("B0", NOW - 2.99);
+        CHECK(l.menu(NOW).lessons == std::vector<MenuTask>{l.lesson("A1"), l.lesson("A2"), l.lesson("A3")});
+        l.s.lessonPassedAt[std::size_t(l.at("B0"))] = NOW - 3;
+        CHECK(l.menu(NOW).lessons == std::vector<MenuTask>{l.lesson("A1"), l.lesson("B1"), l.lesson("A2")});
+    }
+    SUBCASE("SEL.24: a topic learned without a passed lesson (placed) does not make mates close")
+    {
+        Learner l(defs);
+        l.learn("B0", 5, 1, NOW - 1);
+        CHECK(l.menu(NOW).lessons == std::vector<MenuTask>{l.lesson("A1"), l.lesson("B1"), l.lesson("A2")});
+    }
+    SUBCASE("SEL.24: a lesson passed in the session spaces its mates on later menus, for 3 days")
+    {
+        Learner l(defs);
+        l.learn("B0", 5, 1, NOW - 10);
+        REQUIRE(l.menu(NOW).lessons == std::vector<MenuTask>{l.lesson("A1"), l.lesson("B1"), l.lesson("A2")});
+        l.finish(l.lesson("A1"), NOW);
+        l.s.reviewsSinceLesson = REVIEW_STRETCH; // a due A1 must not start a review stretch here
+        CHECK(l.menu(NOW + 1).lessons == std::vector<MenuTask>{l.lesson("B1"), l.lesson("A2"), l.lesson("A3")});
+        CHECK(l.menu(NOW + 3).lessons == std::vector<MenuTask>{l.lesson("A2"), l.lesson("B1"), l.lesson("A3")});
+    }
+    SUBCASE("SEL.24: topics without a module are each a module of their own, so not close to each other")
+    {
+        Learner l({modTopic("A1", "a"), modTopic("A2", "a"), topic("N1"), topic("N2")});
+        CHECK(l.menu(NOW).lessons == std::vector<MenuTask>{l.lesson("A1"), l.lesson("N1"), l.lesson("N2")});
+    }
+    SUBCASE("SEL.24: a confusion mark with a lesson passed within 3 days makes the candidate close")
+    {
+        TopicDef x = modTopic("C1", "x");
+        x.interferesWith = {"Y"};
+        Learner l({x, modTopic("C2", "z"), modTopic("C3", "w"), modTopic("C4", "v"), modTopic("Y", "y")});
+        l.passed("Y", NOW - 1);
+        CHECK(l.menu(NOW).lessons == std::vector<MenuTask>{l.lesson("C2"), l.lesson("C3"), l.lesson("C4")});
+    }
+    SUBCASE("SEL.24: a review on the menu does not make a lesson close; reviews are chosen without the rule")
+    {
+        Learner l(defs);
+        l.due("B0", NOW);
+        l.s.reviewsSinceLesson = REVIEW_STRETCH; // no review stretch
+        const Menu m = l.menu(NOW);
+        CHECK(m.reviews == std::vector<MenuTask>{l.review("B0")});
+        CHECK(m.lessons == std::vector<MenuTask>{l.lesson("A1"), l.lesson("B1"), l.lesson("A2")});
+    }
+    SUBCASE("SEL.24: a kept lesson counts for the closeness of the fill")
+    {
+        Learner l({modTopic("A1", "a"), modTopic("A2", "a"), modTopic("B1", "b")});
+        l.previous.lessons = {l.lesson("A2")};
+        CHECK(l.menu(NOW).lessons == std::vector<MenuTask>{l.lesson("A2"), l.lesson("B1"), l.lesson("A1")});
+    }
+    SUBCASE("SEL.24, SEL.28: pulled lessons take close ones last")
+    {
+        Learner l({modTopic("p1", "a"), modTopic("p2", "a"), modTopic("q1", "b"),
+                   modTopic("T", "t", {bare("p1"), bare("p2"), bare("q1")})});
+        l.s.gravity = {l.at("T")};
+        CHECK(l.menu(NOW).lessons == std::vector<MenuTask>{l.lesson("p1"), l.lesson("q1"), l.lesson("p2")});
+    }
+    SUBCASE("SEL.24, SEL.28: in a review stretch, the pulled lessons that knock out a due topic, close last")
+    {
+        Learner l({topic("D"), modTopic("p1", "a", {w("D", 1)}), modTopic("p2", "a", {w("D", 1)}),
+                   modTopic("q1", "b", {w("D", 1)}), modTopic("T", "t", {bare("p1"), bare("p2"), bare("q1")})});
+        l.due("D", NOW);
+        l.s.reviewsSinceLesson = 0;
+        l.s.gravity = {l.at("T")};
+        CHECK(l.menu(NOW).lessons == std::vector<MenuTask>{l.lesson("p1"), l.lesson("q1"), l.lesson("p2")});
+    }
+    SUBCASE("SEL.24, SEL.28: pulled lessons skipped for the stretch come back after the covering lesson, close last")
+    {
+        Learner l({topic("D"), modTopic("L", "c", {w("D", 1)}), modTopic("p1", "a"), modTopic("p2", "a"),
+                   modTopic("q1", "b"), modTopic("T", "t", {bare("p1"), bare("p2"), bare("q1")})});
+        l.due("D", NOW);
+        l.s.reviewsSinceLesson = 0;
+        l.s.gravity = {l.at("T")};
+        CHECK(l.menu(NOW).lessons == std::vector<MenuTask>{l.lesson("L"), l.lesson("p1"), l.lesson("q1")});
+    }
+    SUBCASE("SEL.24: a remedial lesson added by remediation counts for closeness")
+    {
+        Learner l({modTopic("A0", "a"), modTopic("A1", "a"), modTopic("B1", "b")});
+        l.learn("A0", 5, 1, NOW - 10); // placed long ago: only the remedial lesson makes A1 close
+        const std::vector<MenuTask> added = {{Offer::RemedialLesson, 0, l.at("A0")}};
+        CHECK(l.menu(NOW, added).lessons == std::vector<MenuTask>{l.lesson("B1"), l.lesson("A1")});
+    }
+}
+
 TEST_CASE("SEL.26: added tasks come first, keep their order and count as on the menu")
 {
     SUBCASE("a remedial review on P, and 3 other backlog topics")
