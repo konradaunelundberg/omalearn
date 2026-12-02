@@ -1,7 +1,8 @@
 # Glossary
 
-One short definition per term, with the statement that defines it. The areas use these terms in
-these senses; where an area's own term list repeats one, the statement named here rules.
+One short definition per term, with the statements that define or use it. This is the only place
+terms are defined: the areas use them in these senses and do not repeat them. Where a definition
+and a statement seem to differ, the statement rules.
 
 ## Graph and content
 
@@ -14,20 +15,26 @@ these senses; where an area's own term list repeats one, the statement named her
 - **asked question**: a question shown to the learner in any task; one history for all areas
   (LES.26).
 - **multiple choice / free response / select question / stepped question**: the four answer
-  formats (CONT.22 to CONT.28, CONT.42).
+  formats (CONT.22 to CONT.28, CONT.42); a select question shows all its drop-down blanks at once
+  (the sources' "static select"), a stepped question shows each part only after the previous one
+  was answered right (the sources' "dynamic select").
 - **wrong-answer note**: an authored note for one foreseen wrong answer, shown with the solution
   after that answer is graded (CONT.41).
 - **multistep task**: a context worked through in ordered questions, each linked to a different
   learned topic; offered every 100 XP when one can be taken (CONT.30, CONT.35 to CONT.47). A
   required one counts toward completion and must be passed (CONT.49 to CONT.52).
 - **direct prerequisite**: a topic that must be learned before another is ready (GRAPH.8).
-- **post-requisite**: a topic that has the given topic as a direct prerequisite (GRAPH.8).
-- **ancestor / descendant**: reachable backwards / forwards through direct prerequisites (GRAPH.9).
+- **post-requisite**: a topic that has the given topic as a direct prerequisite (GRAPH.11,
+  GRAPH.13).
+- **ancestor / descendant**: reachable backwards / forwards through direct prerequisites, in one or
+  more links; paths through key prerequisite links add no topic, since every key prerequisite is
+  itself an ancestor (GRAPH.9, GRAPH.17).
 - **distance**: the fewest direct prerequisite links on a downward chain from a topic to one of its
   descendants; topics neither of which is the other's ancestor have none (GRAPH.13).
 - **key prerequisite**: a topic listed on one KP as the earlier knowledge that KP uses; the target of
   remediation (GRAPH.15 to GRAPH.20).
-- **explicit weight** w(A, B): an encompassing weight set in the graph (GRAPH.22, GRAPH.23).
+- **explicit weight** w(A, B): an encompassing weight set in the graph, from 0 to 1: how much of
+  the simpler topic B a problem of the advanced topic A exercises (GRAPH.22, GRAPH.23).
 - **effective weight** W(A, B): the weight flow and placement actually use, explicit or derived
   (FIRE.6).
 - **encompass**: A encompasses B when W(A, B) > 0 (GRAPH.22, FIRE.6).
@@ -42,7 +49,7 @@ these senses; where an area's own term list repeats one, the statement named her
 - **baseline / full mastery**: a passed lesson versus a topic far into its repetitions; the
   profile view shades the progress between them from `reps` (REP.25, REP.27).
 - **course**: a set of topics drawn from the graph (GRAPH.2). **Enrolled course**: the one course
-  the learner is taking now (selection terms; SEL.5).
+  the learner is taking now (SEL.5).
 - **hole**: a topic missing from a course on a prerequisite path between two of its topics
   (GRAPH.31).
 - **module / leaf topic**: a part of the graph's topics (each course topic named in one, any other
@@ -74,9 +81,10 @@ these senses; where an area's own term list repeats one, the statement named her
   questions; changes nothing (LES.27).
 - **flag**: a learner's note to the authors on content that could be explained better; never
   evidence about the learner (LES.28).
-- **failed KP**: the KP a failed attempt failed at (remediation terms; LES.19).
+- **failed KP**: the KP a failed attempt failed at; its position is the attempt's reach (LES.19).
 - **pause**: the 24 hours a failed lesson is not offered (REM.4, REM.5).
-- **waiting lesson**: a lesson whose latest finished attempt failed (remediation terms; REM.4).
+- **waiting lesson**: a lesson with at least one finished attempt, the latest of which failed
+  (REM.7, REM.15, REM.17).
 - **plateau**: a failed attempt whose previous finished attempt also failed, at a reach no higher
   than that attempt's (REM.9).
 - **returned lesson**: a waiting lesson put back on the menu (REM.7, REM.15).
@@ -94,8 +102,11 @@ these senses; where an area's own term list repeats one, the statement named her
 - **memory**: estimated recall now, from 0 to 1; halves every interval (REP.9, REP.20).
 - **last**: the time of the latest repetition event (REP.4, REP.21).
 - **interval**: the ideal wait in days, a function of `reps` (REP.8).
-- **day**: 24 hours of real time; times are arguments (repetition terms). Wherever a rule says a
-  day, it means 24 hours; a **local day** is the calendar day for XP display (XP.24, XP.25).
+- **day**: 24 hours of real time; the days between two times are real-valued, and times are
+  arguments (REP.8, REP.9). Wherever a rule says a day, it means 24 hours, except where it says local day.
+- **local day / week**: a calendar day in the learner's own time zone; a week is Monday to Sunday
+  in local days. Day XP, the daily goal, pace and week XP for leagues are counted in them (XP.22,
+  XP.24, XP.25, XP.31).
 - **due**: current memory at or below 0.5 (REP.10).
 - **repetition event**: one update of a schedule, with a time, pass or fail, and quality (REP.12,
   REP.13).
@@ -117,16 +128,20 @@ these senses; where an area's own term list repeats one, the statement named her
 ## Selection, reviews, quizzes
 
 - **task**: one unit of work the learner can start: lesson, review, quiz, retake, course exam,
-  practice test, multistep, fact drill or diagnostic (selection terms; XP terms).
-- **menu**: the tasks offered now; not a queue (SEL.2, SEL.4).
+  practice test, multistep, skip check, fact drill or diagnostic (SEL.1, XP.4).
+- **graded task**: a lesson attempt, a review, an assessment or a multistep: the tasks whose award
+  is set by quality bands and penalties (XP.10, XP.14); diagnostics, skip checks and fact drills
+  are not (XP.8, XP.34, FACT.22).
+- **finished**: a task that has ended with an outcome under its area's rules (LES.16, LES.18,
+  REV.16, REV.17, QUIZ.22, QUIZ.23, PLACE.12); an unfinished task is not finished.
+- **menu**: the tasks offered now (the method's "dashboard"); not a queue (SEL.2, SEL.4).
 - **added task**: a task from another area that sits outside the places (SEL.26).
-- **due set**: topics due now (selection terms; REP.10).
+- **due set**: topics due now (REP.10).
 - **predicted outcome**: the state if a task were passed (SEL.10).
 - **gain**: the total rise a task's predicted outcome gives (SEL.12).
 - **covering lesson**: a menu lesson that knocks out a due topic (SEL.14).
 - **backlog**: due topics no menu lesson knocks out (SEL.15).
-- **review stretch**: a backlog spell with fewer than 3 reviews since the last lesson (selection
-  terms; SEL.19).
+- **review stretch**: a backlog spell with fewer than 3 reviews since the last lesson (SEL.19).
 - **gravity mark / pulled lesson**: a learner's mark on a course topic, at most 5 per course, and a
   lesson candidate on the way to an unlearned marked topic, offered first (SEL.27, SEL.28).
 - **close lesson**: a candidate sharing a module or a confusion mark with a lesson on the menu or
@@ -143,7 +158,9 @@ these senses; where an area's own term list repeats one, the statement named her
 - **remedial review**: a review served after a plateau (REM.11) or a missed question of a quiz or
   other assessment (REV.27); put on the menu at once, never held by REV.23's wait (REM.13).
 - **answer sequence**: a review's answers in order; the outcome depends on it (REV.15 to REV.17).
-- **quiz / original quiz**: a timed mixed test; an original one is served when due (QUIZ.6, QUIZ.13).
+- **quiz / original quiz**: a timed task of several questions, each on a different learned topic,
+  with no teaching, hints or reference material; an original one is served when due (QUIZ.6,
+  QUIZ.13).
 - **retake**: a second quiz on the same topics with new questions (QUIZ.27).
 - **eligible topic**: a topic that may be on a quiz (QUIZ.10).
 - **score**: share of a quiz's questions right (QUIZ.21).
@@ -194,6 +211,8 @@ these senses; where an area's own term list repeats one, the statement named her
 - **topic difficulty**: a topic's pooled assessment accuracy over many learners, given with the
   course pack (SPEED.15).
 - **overall accuracy**: the learner's accuracy over all topics together (SPEED.27).
+- **alpha**: the step of the recency-weighted accuracy average, 0.1 (SPEED.8).
+- **odds** of an accuracy `a`: `a` / (1 − `a`); odds(0.8) = 4 (SPEED.14, SPEED.16).
 - **learning efficiency**: progress per unit of work; shown as a percentage (SPEED.23, SPEED.26).
 
 ## XP
@@ -203,11 +222,14 @@ these senses; where an area's own term list repeats one, the statement named her
   XP.8).
 - **award**: the XP a finished task gives; negative for a penalty (XP.3, XP.11).
 - **band**: the performance level that sets the award (XP.10, XP.11).
-- **rushed answer**: a wrong answer under 15 seconds (XP.13).
+- **answer time**: for one question, the time from its being shown to the answer being given, as
+  the app records it (XP.13).
+- **rushed answer**: a wrong answer with an answer time under 15 seconds (XP.13).
 - **blown-off task**: a failed task not seriously attempted (XP.14).
 - **run**: consecutive blown-off tasks (XP.15).
 - **ramp**: the softer penalties for a newcomer's first blown-off tasks (XP.16).
 - **daily goal**: the XP the learner aims for each local day; a setting, 40 until set (XP.24).
+- **tier**: a learner's level in the weekly leagues, 1 being the lowest (XP.30).
 - **league**: for one week, the learners of one tier who take part; tiers move up and down on the
   week's XP (XP.29 to XP.32).
 - **pace**: XP per weekday over 28 local days (XP.25).

@@ -10,16 +10,7 @@ prerequisite, key prerequisite, module) are `graph`. Other ways the method adapt
 (extra questions inside a lesson, the same-day depth hold, quiz difficulty) belong to `lessons`,
 `selection` and `quizzes`; pace and the completion estimate are `xp`.
 
-Terms used here:
-
-- **speed**: the learner's learning speed on one topic, a positive real number; 1 is baseline.
-- **accuracy record**: the per-learner, per-topic state that speed is computed from (SPEED.6).
-- **assessment answer**: an answer given in a quiz or another assessment (QUIZ.51). **Practice answer**: an answer given in a
-  lesson or a review (remedial reviews included).
-- **alpha**: the step of the recency-weighted average, 0.1 (SPEED.8).
-- **odds** of an accuracy `a`: `a` / (1 − `a`); odds(0.8) = 4.
-- **topic difficulty**: the pooled assessment accuracy of a topic over many learners (SPEED.15).
-- **overall accuracy**: the learner's accuracy over all topics together (SPEED.27).
+Every term is defined once, in `glossary.md`.
 
 ## Statements
 

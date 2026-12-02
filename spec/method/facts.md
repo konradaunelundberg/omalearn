@@ -15,15 +15,7 @@ and gives a concrete design for it. The SAT preparation course's rapid-fire prob
 described as live (2026-02), with no rules. The method builds both as described; this differs
 from streaks (XP.28), for which the sources give no rules at all.
 
-Terms used here:
-
-- **Fact**: a prompt with one short answer, meant to be recalled from memory (FACT.2).
-- **Fact set**: a small, ordered group of facts belonging to one topic (FACT.4).
-- **Drill**: one fact-practice task; an introducing drill or a review drill (FACT.11, FACT.12).
-- **Asking**: one showing of a fact in a drill, with its own clock (FACT.15).
-- **Miss**: an asking answered wrong or not answered within its time limit (FACT.15).
-- **Fact schedule**: a fact's own `reps`, `memory` and `last` (FACT.10).
-- **New fact**: an eligible fact with no fact schedule yet (FACT.10).
+Every term is defined once, in `glossary.md`.
 
 ## Statements
 

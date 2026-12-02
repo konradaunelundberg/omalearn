@@ -12,20 +12,7 @@ learning speed is `speed`; the XP a quiz is worth is `xp`; the review period bef
 `selection` (SEL.31). Reporting of results to parents or authors, and the supervision of an exam
 sitting, are outside the engine.
 
-Terms used here:
-
-- **Quiz**: a timed task of several questions, each on a different learned topic, asked without
-  teaching, hints or reference material.
-- **Original quiz**: a quiz served because one became due (QUIZ.6); as opposed to a retake.
-- **Retake**: a second quiz on the same topics as an original quiz, with new questions (QUIZ.27).
-- **Eligible topic**: a topic that may appear on a quiz (QUIZ.10).
-- **Score**: the fraction of a quiz's questions answered correctly (QUIZ.21).
-- **Time per question**: the learner's current time allowance for one quiz question (QUIZ.17);
-  a quiz's time limit is this allowance times its number of questions.
-- **XP**: the work measure of the `xp` area; about one minute of focused work per XP.
-- **Course exam**: a midterm or a final exam of one course for one learner (QUIZ.39).
-- **Practice test**: a timed test that imitates an outside exam, in a course marked for it (QUIZ.47).
-- **Assessment**: a quiz, a retake, a course exam or its retake, or a practice test (QUIZ.51).
+Every term is defined once, in `glossary.md`.
 
 ## Statements
 

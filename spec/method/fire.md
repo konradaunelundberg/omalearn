@@ -10,15 +10,7 @@ is; what a schedule does with the event is `repetition.md` (REP.12 to REP.22); t
 themselves are `graph.md` (GRAPH.22 to GRAPH.29); the learner's speed on a topic is the `speed`
 area; whether a review is still offered after its topic was knocked out is `selection`.
 
-Terms used here:
-
-- **source event**: an explicit repetition event (REP.12, REP.13) on a topic, from a lesson,
-  review or quiz.
-- **implicit event**: a repetition event that FIRe sends to another topic because of a source
-  event.
-- **explicit weight** w(A, B): an encompassing weight set in the graph (GRAPH.22, GRAPH.23).
-- **effective weight** W(A, B): the weight the flow uses, explicit or derived (FIRE.6).
-- **receiver**: a topic that gets an implicit event.
+Every term is defined once, in `glossary.md`.
 
 ## Statements
 

@@ -10,30 +10,7 @@ schedule moves and when a topic is due is `repetition.md`; how much implicit cre
 to other topics is `fire.md`; what a review task asks is `reviews.md`; quizzes, remedial reviews
 and the return of a failed lesson come from `quizzes.md` and `remediation.md`.
 
-Terms used here:
-
-- **task**: one unit of work the learner can start: a lesson on a topic, a review on a topic, or
-  a task added by another area (a quiz, a remedial review, a review after a quiz).
-- **menu**: the set of tasks currently offered to the learner (the method's "dashboard").
-- **due set**: the topics that are due at the current time (REP.10).
-- **knock out**: a task knocks out a due topic when passing the task would leave that topic no
-  longer due, whether the credit is the topic's own or implicit (SEL.11).
-- **covering lesson**: a lesson on the menu that knocks out at least one due topic.
-- **backlog**: due topics that no lesson on the menu knocks out (SEL.15).
-- **review stretch**: a time with a backlog during which the learner has finished fewer than 3
-  reviews since their last lesson attempt (SEL.18).
-- **enrolled course**: the one course the learner is currently taking.
-- **gravity mark**: a learner's mark on a topic of a course that pulls lessons towards it (SEL.27).
-- **pulled lesson**: a lesson candidate on the way to an unlearned gravity topic (SEL.28).
-- **test-prep mode**: a per-course mode the learner switches on to keep a finished course fresh
-  with early reviews instead of moving on (SEL.29).
-- **early review**: a review offered on a topic that is not due (SEL.30).
-- **review period**: the reviews-only phase between the end of a course's lessons and its final
-  exam (SEL.31).
-- **close lesson**: a lesson candidate of the same module as, or marked as interfering with, a
-  lesson on the menu or one recently passed (SEL.24).
-
-Every term is defined once in `glossary.md`.
+Every term is defined once, in `glossary.md`.
 
 ## Statements
 

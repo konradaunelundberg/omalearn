@@ -32,6 +32,11 @@ Rules: our own words only (`tools/cleanroom/check` enforces it); one behaviour p
 numbers exact when the sources give them; statement ids never reused once published.
 Prefixes: GRAPH, LES, REP, FIRE, SEL, REV, QUIZ, PLACE, SPEED, REM, XP, CONT, FACT.
 
+Statements are ordered by subject, under `###` headings, not by id. A statement added later takes
+the next free id and sits with its subject, so ids may appear out of numeric order (in
+`content.md`, CONT.42 sits among the answer formats, before CONT.29). Terms are
+defined once, in `glossary.md`; an area file does not repeat them.
+
 A statement retired after publication keeps its id and reads "(retired: see X)". Cross-references
 between areas cite statement ids rather than restating a rule.
 

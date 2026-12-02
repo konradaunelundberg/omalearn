@@ -8,13 +8,7 @@ next attempt, remedial reviews on key prerequisites, escalation) is the `remedia
 where a lesson's topic sits in the graph and when a lesson is chosen are `graph` and `selection`;
 XP for a lesson is `xp`; how lessons and questions are written is `content`.
 
-Terms used here:
-
-- **Lesson**: the task that first teaches one topic.
-- **Knowledge point (KP)**: one step of a lesson: a worked example followed by practice questions
-  of the same kind.
-- **Attempt**: one run through a lesson, from its start until it is passed or failed.
-- **Reach** of a failed attempt: the position (1, 2, ...) of the KP at which it failed.
+Every term is defined once, in `glossary.md`.
 
 ## Statements
 

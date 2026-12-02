@@ -12,22 +12,7 @@ topic, foundations, mastery floor) are `graph.md`; the schedule a placed topic g
 `repetition.md`; effective encompassing weights are `fire.md` (FIRE.6); which task is offered when
 is `selection.md`.
 
-Terms used here:
-
-- **diagnostic**: one run of the exam for one learner on one course. There are three kinds: a
-  **first** diagnostic (PLACE.5), a **refresher** the learner asks for (PLACE.36) and a
-  **supplemental** one after the graph changes (PLACE.31).
-- **clean slate**: wiping a learner's profile so that a first diagnostic starts over (PLACE.38).
-- **scope**: the topics a diagnostic can give evidence about (PLACE.4).
-- **pool**: the topics of a course a diagnostic may ask about directly (PLACE.6).
-- **balance**: a real number per scope topic during a diagnostic; its sign says known (positive)
-  or not known (zero or below), its size how sure the evidence is (PLACE.15).
-- **answer weight**: how much one answer moves balances (PLACE.16).
-- **span** of a pool topic: the scope topics whose balance an answer on it can move (PLACE.9).
-- **placed** / **conditionally placed**: a topic credited by a diagnostic with a balance of at
-  least 1 / above 0 but below 1 (PLACE.21).
-- **skip check**: the two-question test on a topic's last knowledge point that a learner takes
-  instead of its lesson after choosing "I already know this" (PLACE.40, PLACE.41).
+Every term is defined once, in `glossary.md`.
 
 The "I already know this" choice on lessons (PLACE.40 to PLACE.47) belongs here too: the sources
 describe it as a quick way to go on adjusting the profile after the diagnostic.

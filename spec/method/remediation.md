@@ -12,17 +12,7 @@ misuse, and the content report authors use to repair content. How a lesson attem
 `placement` (PLACE.28–PLACE.30); penalties flowing to other topics are `fire`; learning speed is
 `speed`; which other tasks are offered is `selection`.
 
-Terms used here:
-
-- **waiting lesson**: a topic whose lesson has had at least one finished attempt, the latest of
-  which failed. Attempts left unfinished (LES.22) are not finished attempts.
-- **failed KP**: the knowledge point at which a failed attempt failed; its position is the
-  attempt's reach (LES.19).
-- **plateau**: a failed attempt whose previous finished attempt of the same lesson also failed
-  and which did not reach further than it (REM.9).
-- **returned lesson**: a waiting lesson put back on the menu by this area (REM.7).
-- **remedial lesson**: the lesson of a key prerequisite put on the menu by this area because a
-  waiting lesson depends on it (REM.17).
+Every term is defined once, in `glossary.md`.
 
 ## Statements
 

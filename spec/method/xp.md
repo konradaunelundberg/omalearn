@@ -9,28 +9,7 @@ date, course progress and the weekly leagues. Pass and fail of each task are own
 `reviews`, `quizzes`, `placement`); what happens after a failure is `remediation`; the XP
 clocks that make a quiz or a practice test due are `quizzes` (QUIZ.6, QUIZ.8, QUIZ.48); the share of lessons is `selection`.
 
-Terms used here:
-
-- **Task**: a lesson attempt, a review (scheduled or remedial, including a review after a quiz),
-  a quiz (original or retake), another assessment (a course exam, its retake or a practice test;
-  QUIZ.51), a multistep (CONT.47), a diagnostic, a skip check (PLACE.40) or a fact drill
-  (FACT.22).
-- **Graded task**: a lesson attempt, a review, an assessment (QUIZ.51) or a multistep: the tasks
-  whose award is set by quality bands and penalties (XP.10, XP.14). Diagnostics, skip checks and
-  fact drills are not graded tasks (XP.8, XP.34, FACT.22).
-- **Finished**: a task has ended with an outcome under its area's rules: a lesson attempt passed
-  or failed (LES.16, LES.18), a review passed or failed (REV.16, REV.17), a quiz ended (QUIZ.22,
-  QUIZ.23), a diagnostic ended (PLACE.12). An unfinished task (LES.22, REV.22, PLACE.33) is not.
-- **Nominal XP**: the XP a task is worth when done well, fixed before the learner starts it.
-- **Award**: the XP a finished task actually gives; negative for a penalty.
-- **Answer time**: for one question, the time from the question being shown to the answer being
-  given, as the app records it.
-- **Rushed answer**: a wrong answer with an answer time under 15 seconds (XP.13).
-- **Blown-off task**: a finished task that counts as not seriously attempted (XP.14).
-- **Local day**: a calendar day in the learner's own time zone.
-- **Week**: Monday to Sunday, in local days.
-- **Tier**: a learner's level in the weekly leagues, 1 being the lowest (XP.30).
-- **League**: for one week, the learners of one tier who take part (XP.30).
+Every term is defined once, in `glossary.md`.
 
 ## Statements
 
@@ -58,7 +37,7 @@ speed or past results, the topic's measured difficulty, or how long the task end
 
 **XP.5** A lesson attempt's nominal XP is 4 per knowledge point of the lesson (LES.3): 12 for a
 3-KP lesson, 16 for a 4-KP lesson. A re-attempt has the same nominal XP as the first attempt.
-[book p. 49; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures; gap: G-XP.1]
+[book p. 49; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures; gap: G-XP.1; gap: G-XP.5]
 
 **XP.6** A review's nominal XP is 4, the same for a scheduled review, a remedial review, a
 review after a quiz and an early review (REV.3, REV.4, REV.27). [jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures; gap: G-XP.1]
@@ -67,7 +46,7 @@ review after a quiz and an early review (REV.3, REV.4, REV.27). [jm:individualiz
 rounded up: 15 for a 10-question quiz (QUIZ.14), 8 for 5 questions. A retake (QUIZ.27) is worth
 the same as an original quiz of the same length. It does not change when the time per question
 is recalibrated (QUIZ.25). Course exams, their retakes and practice tests are priced the same way,
-1.5 per question asked: a 14-question midterm is worth 21. [book p. 223; book p. 467; gap: G-XP.1]
+1.5 per question asked: a 14-question midterm is worth 21. [book p. 223; book p. 467; gap: G-XP.1; gap: G-XP.5]
 
 **XP.8** A diagnostic gives 1 XP per question asked, an "I don't know" answer (PLACE.14)
 included, awarded in one amount when the diagnostic ends. Quality bands (XP.10) and penalties

@@ -10,20 +10,7 @@ and quizzes is `reviews` (REV) and `quizzes` (QUIZ); the diagnostic is `placemen
 prerequisite and key-prerequisite links are `graph` (GRAPH). Those rules are cited here, not
 repeated. This area writes no real course material.
 
-Terms used here:
-
-- **Bank**: the set of questions that belongs to one knowledge point (LES.4).
-- **Multiple choice**: a question answered by picking one option from a list shown with it.
-- **Free response**: a question answered by typing: a number, an expression, or a short answer
-  with no value (CONT.26).
-- **Select question**: a question whose text holds one or more drop-down blanks, all shown and
-  answered together (the sources' "static select").
-- **Stepped question**: a question made of ordered parts, where each part is shown only after the
-  previous part was answered right (the sources' "dynamic select").
-- **Wrong-answer note**: a short authored note for one foreseen wrong answer, shown with the
-  solution when that answer is given (CONT.41).
-- **Multistep task**: a task built around one context and split into many questions, each linked
-  to a different, already learned topic (CONT.30).
+Every term is defined once, in `glossary.md`.
 
 ## Statements
 

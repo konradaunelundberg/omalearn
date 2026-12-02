@@ -10,16 +10,7 @@ through encompassings is the `fire` area; the learning speed is the `speed` area
 decision and quality of a review, quiz or lesson are the `reviews`, `quizzes` and `lessons`
 areas; choosing which due topic to review is `selection`.
 
-Terms used here:
-
-- **schedule**: the repetition state of one topic for one learner (REP.4).
-- **repetition event**: one update of a schedule, carrying a pass or fail and a quality (REP.9).
-- **reps**: how many successful, well-timed repetitions the learner has built up on the topic; a
-  real number, not a count of events.
-- **memory**: the model's estimate of how well the learner still recalls the topic right now.
-- **interval**: the ideal number of days to wait from the current repetition to the next.
-- **days**: real-valued days between two times (time is an argument to the engine, never read
-  from a clock).
+Every term is defined once, in `glossary.md`.
 
 ## Statements
 

@@ -9,25 +9,7 @@ core topics). How credit moves along the
 encompassing weights is in `fire.md` and `repetition.md`; how a lesson is passed is in
 `lessons.md`; remediation, placement and learning speed use the graph as defined here.
 
-Terms used below:
-
-- **topic**: the unit of the graph; one topic has exactly one lesson.
-- **knowledge point** (KP): one ordered stage of a lesson: a worked example and practice
-  questions like it.
-- **direct prerequisite**: a topic-to-topic link saying the first must be learned before the
-  second is started. The second is a **post-requisite** of the first.
-- **ancestor** / **descendant**: reachable backwards / forwards through direct prerequisite links
-  (any number of steps, at least one). The book also counts paths through key prerequisite links;
-  since every key prerequisite is itself an ancestor (GRAPH.17), those paths add no topic.
-- **key prerequisite**: a topic linked to one knowledge point, being the earlier knowledge that
-  knowledge point uses most directly.
-- **encompassing weight**: a number from 0 to 1 on an ordered pair (advanced topic, simpler topic):
-  how much of the simpler topic a problem of the advanced topic exercises.
-- **learned**: a topic counts as learned for the graph when the learner has passed its lesson, a
-  diagnostic placed or conditionally placed it (PLACE.21), or it lies on the mastery floor of the
-  learner's course (GRAPH.12).
-
-Every term is defined once in `glossary.md`.
+Every term is defined once, in `glossary.md`.
 
 ## Statements
 

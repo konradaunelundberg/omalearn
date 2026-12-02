@@ -9,18 +9,7 @@ out implicitly is `selection` and `fire`; how a result moves the topic's schedul
 (after missed quiz questions); credit for other topics is `fire`; learning speed is `speed`; XP
 is `xp`.
 
-Terms used here:
-
-- **Review**: a task that tests one already-learned topic with a few questions and no teaching.
-- **Scheduled review**: a review served because its topic is due (or nearly due) and could not be
-  covered by other work.
-- **Remedial review**: a review served as a response to a failure elsewhere (a plateau on a lesson,
-  REM.9, or a missed quiz question), whether or not its topic is due.
-- **Early review**: a review served on a topic that is not yet due to keep a course fully fresh,
-  in test-prep mode or a course's review period (SEL.30).
-
-Every term is defined once in `glossary.md`.
-- **Answer sequence**: the review's answers in the order given, each right (✔) or wrong (✖).
+Every term is defined once, in `glossary.md`.
 
 ## Statements
 
