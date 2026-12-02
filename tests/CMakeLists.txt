@@ -19,12 +19,14 @@ add_executable(core_tests
   core/method_menu_tests.cpp
   core/method_profile_tests.cpp
   core/method_record_tests.cpp
+  core/method_multistep_tests.cpp
   core/record_tests.cpp)
 target_link_libraries(core_tests PRIVATE omalearn::core)
 target_include_directories(core_tests PRIVATE third_party ${CMAKE_SOURCE_DIR}/core/src)
 target_compile_definitions(core_tests PRIVATE
   GOLDEN_DIR="${CMAKE_CURRENT_SOURCE_DIR}/golden"
-  FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/course")
+  FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/course"
+  MULTISTEP_FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/multistep")
 add_test(NAME core COMMAND core_tests)
 
 add_executable(cli_tests cli/cli_tests.cpp)

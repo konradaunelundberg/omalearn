@@ -17,7 +17,8 @@ void to_json(json &j, const Active &a)
          {"itemTopic", a.itemTopic}, {"order", a.order},    {"shownAt", a.shownAt},     {"answered", a.answered},
          {"kps", a.kps},            {"quizLog", a.quizLog}, {"questions", a.questions}, {"deadline", a.deadline},
          {"timeUp", a.timeUp},      {"passed", a.passed},   {"xp", a.xp},               {"finished", a.finished},
-         {"part", a.part},          {"partResponses", a.partResponses}, {"band", a.band}, {"blownOff", a.blownOff}};
+         {"part", a.part},          {"partResponses", a.partResponses}, {"band", a.band}, {"blownOff", a.blownOff},
+         {"multistep", a.multistep}};
     if (a.pending)
         j["pending"] = *a.pending;
 }
@@ -48,6 +49,7 @@ void from_json(const json &j, Active &a)
     a.partResponses = j.value("partResponses", std::vector<std::string>());
     a.band = j.value("band", "");
     a.blownOff = j.value("blownOff", false);
+    a.multistep = j.value("multistep", 0); // added with multisteps
     if (j.contains("pending"))
         a.pending = j["pending"].get<Pending>();
 }
@@ -131,6 +133,47 @@ void Runtime::State::rebuildActive(Day now)
     const std::string task = started.value("task", "");
     const Profile &p = learner();
     Active a;
+    if (task == "multistep") {
+        // CONT.44: the multistep under way, on its context until its first question is shown.
+        const auto &run = p.multisteps.current;
+        if (!run || !run->started)
+            return;
+        a.kind = ActiveKind::Multistep;
+        a.multistep = run->multistep;
+        a.questions = int(multistepJson(run->multistep)["questions"].size());
+        a.answered = int(run->answers.size());
+        const json *last = nullptr;
+        for (const json &e : openEvents) {
+            if (e["type"] == "answered")
+                a.quizLog.push_back({{"topic", indexOf(e["topic"])}, {"item", e["item"]}, {"response", e.value("response", "")},
+                                     {"correct", e["correct"]}, {"seconds", e.value("seconds", 0.0)}});
+            if (e["type"] == "asked" || e["type"] == "answered")
+                last = &e;
+        }
+        active = a;
+        if (!last) {
+            active->stage = Stage::MultistepContext;
+            return;
+        }
+        const int asked = (*last)["type"] == "asked" ? a.answered : a.answered - 1;
+        const json &q = multistepJson(a.multistep)["questions"][size_t(asked)];
+        active->topic = indexOf(q["topic"]);
+        show(q, active->topic, asked, (*last)["at"]);
+        if ((*last)["type"] == "asked") {
+            active->stage = Stage::Question;
+            return;
+        }
+        Pending done;
+        done.correct = (*last)["correct"];
+        done.response = (*last).value("response", "");
+        done.seconds = (*last).value("seconds", 0.0);
+        if ((*last).contains("misconception") && (*last)["misconception"].is_string() && !done.correct)
+            done.note = (*last)["misconception"];
+        done.committed = true;
+        active->pending = done;
+        active->stage = Stage::Feedback;
+        return;
+    }
     if (task == "quiz") {
         if (!p.quiz.open)
             return;
@@ -209,7 +252,7 @@ void Runtime::State::rebuildActive(Day now)
 bool Runtime::State::fitsRecord(const Active &a) const
 {
     const Profile &p = learner();
-    if (!a.item.empty() && !served(itemJson(a.itemTopic, a.item)))
+    if (!a.item.empty() && a.kind != ActiveKind::Multistep && !served(itemJson(a.itemTopic, a.item)))
         return false; // CONT.38: a save on an item no longer served
     if (a.finished || a.stage == Stage::Placed)
         return !active; // a summary: nothing open in the record
@@ -218,6 +261,9 @@ bool Runtime::State::fitsRecord(const Active &a) const
         return p.diagnostic && a.answered == int(p.diagnostic->answers.size());
     case ActiveKind::Quiz:
         return p.quiz.open && a.answered == int(p.quiz.open->answers.size());
+    case ActiveKind::Multistep:
+        return p.multisteps.current && p.multisteps.current->started && p.multisteps.current->multistep == a.multistep &&
+               a.answered == int(p.multisteps.current->answers.size());
     case ActiveKind::Lesson:
     case ActiveKind::Review:
         return p.task && (p.task->kind == TaskKind::Lesson) == (a.kind == ActiveKind::Lesson) && p.task->topic == a.topic &&

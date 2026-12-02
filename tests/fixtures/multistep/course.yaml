@@ -1,0 +1,29 @@
+# A tiny made-up course for the multistep tests (CONT.30-31, CONT.35, CONT.43-52): five
+# topics, an optional multistep on three of them and a required one on all five. Every question
+# says its own answer. Not teaching material.
+format: 2
+id: test.multistep
+version: 1.0.0
+title: Typing numbers in steps (test course)
+language: en
+authors: [OmaLearn tests]
+licence: CC0-1.0
+topics: [ones, twos, threes, fours, fives]
+multisteps:
+  - id: warmup
+    title: A warm-up in three steps
+    context: A made-up context shared by the three questions.
+    questions:
+      - {topic: ones, id: q1, kind: number, prompt: Type 21., value: 21, solution: The answer is 21.}
+      - {topic: twos, id: q2, kind: number, prompt: Type 22., value: 22, solution: The answer is 22.}
+      - {topic: threes, id: q3, kind: choice, prompt: Pick Yes., options: [No, 'Yes', Maybe], correct: 1, solution: Yes is right.}
+  - id: final
+    title: The whole course in five steps
+    required: true
+    context: A made-up context shared by the five questions.
+    questions:
+      - {topic: ones, id: q1, kind: number, prompt: Type 31., value: 31, solution: The answer is 31.}
+      - {topic: twos, id: q2, kind: number, prompt: Type 32., value: 32, solution: The answer is 32.}
+      - {topic: threes, id: q3, kind: number, prompt: Type 33., value: 33, solution: The answer is 33.}
+      - {topic: fours, id: q4, kind: number, prompt: Type 34., value: 34, solution: The answer is 34., misconceptions: [{match: 43, feedback: The digits are swapped.}]}
+      - {topic: fives, id: q5, kind: number, prompt: Type 35., value: 35, solution: The answer is 35.}

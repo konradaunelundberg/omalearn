@@ -56,6 +56,17 @@ json Runtime::State::menuJson(const Profile &p, Day now) const
             tasks.push_back(j);
             continue;
         }
+        if (t.offer == Offer::Multistep) {
+            // CONT.43, SEL.26: the one multistep on the menu, waiting or under way; XP.7: its nominal XP.
+            const json &ms = multistepJson(t.topic);
+            const int questions = int(ms["questions"].size());
+            json j = {{"kind", "multistep"}, {"id", ms["id"]}, {"title", ms.value("title", "")},
+                      {"questions", questions}, {"xp", quizNominalXp(questions)}, {"required", ms.value("required", false)}};
+            if (p.multisteps.current && p.multisteps.current->started)
+                j["answered"] = p.multisteps.current->answers.size(); // CONT.44: under way
+            tasks.push_back(j);
+            continue;
+        }
         const bool lesson = isLessonOffer(t.offer);
         json j = {{"kind", lesson ? "lesson" : "review"}, {"topic", idOf(t.topic)}, {"topicTitle", titleOf(t.topic)},
                   {"title", titleOf(t.topic)},
@@ -110,6 +121,7 @@ json Runtime::State::begin(const json &request, Day now)
         const bool match = kind == "quiz" ? (t.offer == Offer::Quiz || t.offer == Offer::Retake)
                          : kind == "lesson" ? isLessonOffer(t.offer) && idOf(t.topic) == request.value("topic", "")
                          : kind == "review" ? isReviewOffer(t.offer) && idOf(t.topic) == request.value("topic", "")
+                         : kind == "multistep" ? t.offer == Offer::Multistep
                                             : false;
         if (match && !chosen)
             chosen = t;
@@ -129,6 +141,20 @@ json Runtime::State::begin(const json &request, Day now)
         active->answered = int(learner().task->answers.size());
         active->point = lessonPoint();
         active->stage = Stage::LessonIntro;
+        return screen(now);
+    }
+    if (kind == "multistep") {
+        const MultistepRun &run = *learner().multisteps.current;
+        if (run.started) {
+            rebuildActive(now); // CONT.44: one under way goes on where it stopped
+            return screen(now);
+        }
+        // CONT.44: begun on its context, then every question in order.
+        emit({{"type", "started"}, {"task", "multistep"}, {"multistep", multistepJson(run.multistep)["id"]}}, now);
+        active->kind = ActiveKind::Multistep;
+        active->multistep = run.multistep;
+        active->questions = int(multistepJson(run.multistep)["questions"].size());
+        active->stage = Stage::MultistepContext;
         return screen(now);
     }
     if (kind == "review") {
@@ -228,8 +254,8 @@ json Runtime::State::answer(const json &input, Day now)
         return example(active->point, now);
     }
     if (input.value("openLesson", false)) {
-        if (active->kind != ActiveKind::Review)
-            throw misuse("only a review opens its lesson for reference");
+        if (active->kind != ActiveKind::Review && active->kind != ActiveKind::Multistep)
+            throw misuse("only a review or a multistep opens a lesson for reference");
         return reference(now); // REV.10
     }
     // LES.9, REV.9, QUIZ.19: only the diagnostic has "I don't know"; nothing is marked.
@@ -270,8 +296,19 @@ json Runtime::State::commit(Day now)
                      {"response", p.response}};
     if (!p.note.empty())
         answered["misconception"] = p.note; // CONT.41: the note shown, for reading
+    if (active->kind == ActiveKind::Multistep)
+        answered["multistep"] = multistepJson(active->multistep)["id"];
     emit(answered, now);
     ++active->answered;
+    if (active->kind == ActiveKind::Multistep) {
+        active->quizLog.push_back({{"topic", active->itemTopic}, {"item", active->item}, {"response", p.response},
+                                   {"correct", p.correct}, {"seconds", p.seconds}});
+        if (!p.note.empty())
+            active->quizLog.back()["misconception"] = p.note;
+        if (!learner().multisteps.current)
+            finishMultistepRun(before, now); // CONT.45: ended and applied at its last answer
+        return screen(now);
+    }
     if (active->kind == ActiveKind::Quiz) {
         active->quizLog.push_back({{"topic", active->itemTopic}, {"item", active->item}, {"response", p.response},
                                    {"correct", p.correct}, {"seconds", p.seconds}});
@@ -357,6 +394,52 @@ void Runtime::State::finishQuiz(const PenaltyState &before, Day now)
     active->item.clear();
 }
 
+/**
+ * Records the end of the multistep (CONT.45-47, CONT.52), which the reducer ended at its last
+ * answer: its result for reading, and its XP as a quiz's (CONT.47).
+ */
+void Runtime::State::finishMultistepRun(const PenaltyState &before, Day now)
+{
+    std::vector<TaskAnswer> answers;
+    json logged = json::array();
+    int right = 0;
+    for (const json &q : active->quizLog) {
+        logged.push_back({{"topic", idOf(q["topic"])}, {"item", q["item"]}, {"correct", q["correct"]}});
+        answers.push_back({q["correct"], q.value("seconds", 0.0)});
+        right += q["correct"].get<bool>() ? 1 : 0;
+    }
+    const int questions = active->questions;
+    const bool passed = multistepPassed(right, questions); // CONT.46
+    PenaltyState penalty = before;
+    const TaskXp xp = settleTaskXp(penalty, {TaskKind::Multistep, quizNominalXp(questions), passed, answers, 0});
+    const json &ms = multistepJson(active->multistep);
+    json outcome = {{"kind", "multistep"}, {"multistep", ms["id"]}, {"passed", passed}, {"right", right},
+                    {"questions", questions}, {"required", ms.value("required", false)}, {"answers", logged}};
+    json e = {{"type", "finished"}, {"xp", xp.award}, {"nominal", xp.nominal}, {"blownOff", xp.blownOff}, {"outcome", outcome}};
+    if (xp.band)
+        e["band"] = XP_BANDS[size_t(*xp.band)];
+    emit(e, now);
+    active->finished = true;
+    active->passed = passed;
+    active->xp = learner().xp.empty() ? 0 : learner().xp.back().award;
+    active->band = xp.band ? XP_BANDS[size_t(*xp.band)] : "";
+    active->blownOff = xp.blownOff;
+}
+
+/** Puts the multistep's next question in front of the learner (CONT.44), and records it. */
+json Runtime::State::multistepQuestion(Day now)
+{
+    const json &q = multistepJson(active->multistep)["questions"][size_t(active->answered)];
+    const int topic = indexOf(q["topic"]);
+    active->topic = topic; // the lesson it opens for reference (REV.10)
+    show(q, topic, active->answered, now);
+    emit({{"type", "asked"}, {"task", "multistep"}, {"multistep", multistepJson(active->multistep)["id"]},
+          {"topic", idOf(topic)}, {"item", active->item}},
+         now);
+    active->stage = Stage::Question;
+    return screen(now);
+}
+
 /** The quiz's time is up (QUIZ.23): the questions not answered count as wrong. */
 json Runtime::State::quizTimeUp(Day now)
 {
@@ -390,6 +473,8 @@ json Runtime::State::proceed(Day now)
         return screen(now);
     }
     // LES.2: each KP's worked example comes before its questions.
+    if (stage == Stage::MultistepContext)
+        return multistepQuestion(now); // CONT.44: from its context to its first question
     if (stage == Stage::LessonIntro) {
         const int point = lessonPoint();
         return hasExample(point) ? example(point, now) : question(now);
@@ -404,6 +489,8 @@ json Runtime::State::proceed(Day now)
         active->item.clear();
         return screen(now);
     }
+    if (active->kind == ActiveKind::Multistep)
+        return multistepQuestion(now);
     if (active->kind == ActiveKind::Lesson) {
         const int next = lessonPoint();
         if (next != active->point && hasExample(next))

@@ -548,6 +548,67 @@ void checkTopic(Checker &c, const json &t, TopicRefs &refs, int format, bool inC
 }
 
 /** Parses one YAML file, reporting a syntax error as an issue. */
+/** A multistep's question count outside this range is an authoring warning (CONT.30, CONT.31). */
+constexpr size_t MULTISTEP_MIN_QUESTIONS = 8;
+constexpr size_t MULTISTEP_MAX_QUESTIONS = 13;
+
+/**
+ * The course's multisteps (CONT.30, CONT.31, CONT.49): each an id, a title, a context and its
+ * ordered questions, each a question of any kind linked to a topic of the graph, a different
+ * topic for every question. Checked as format 2 whatever the package's format.
+ */
+void checkMultisteps(Checker &c, const json &list, const std::set<std::string> &known, bool comma)
+{
+    if (!list.is_array()) {
+        c.error("multisteps", "expected a list");
+        return;
+    }
+    std::set<std::string> ids;
+    for (size_t m = 0; m < list.size(); ++m) {
+        const json &ms = list[m];
+        const std::string w = at("multisteps", m);
+        if (!c.object(ms, w, {{"id", Type::String, true}, {"title", Type::String, true}, {"context", Type::String, true},
+                              {"required", Type::Bool, false}, {"questions", Type::Other, true}}))
+            continue;
+        if (c.str(ms, "id")) {
+            const std::string id = ms["id"];
+            if (id.empty() || id.find('/') != std::string::npos)
+                c.error(at(w, "id"), "bad multistep id \"" + id + "\"");
+            else if (!ids.insert(id).second)
+                c.error(at(w, "id"), "duplicate multistep id \"" + id + "\"");
+        }
+        if (!ms.contains("questions"))
+            continue;
+        const json &questions = ms["questions"];
+        if (!questions.is_array() || questions.empty()) {
+            c.error(at(w, "questions"), "a multistep has at least one question (CONT.31)");
+            continue;
+        }
+        if (questions.size() < MULTISTEP_MIN_QUESTIONS || questions.size() > MULTISTEP_MAX_QUESTIONS)
+            c.warn(at(w, "questions"), std::to_string(questions.size()) + " questions: a multistep usually has 8 to 13 (CONT.30)");
+        std::set<std::string> itemIds, linked;
+        for (size_t q = 0; q < questions.size(); ++q) {
+            const std::string qw = at(at(w, "questions"), q);
+            if (!questions[q].is_object()) {
+                c.error(qw, "expected a mapping");
+                continue;
+            }
+            json item = questions[q];
+            if (!item.contains("topic") || !item["topic"].is_string()) {
+                c.error(at(qw, "topic"), item.contains("topic") ? "expected text" : "missing");
+            } else {
+                const std::string topic = item["topic"];
+                if (!known.count(topic))
+                    c.error(at(qw, "topic"), "unknown topic id \"" + topic + "\" (CONT.31)");
+                else if (!linked.insert(topic).second)
+                    c.error(at(qw, "topic"), "topic \"" + topic + "\" is linked to two questions; each question has its own (CONT.31)");
+            }
+            item.erase("topic");
+            checkItem(c, item, qw, &itemIds, 2, comma);
+        }
+    }
+}
+
 std::optional<json> readYaml(Checker &c, const PackageFiles &files, const std::string &path)
 {
     c.file = path;
@@ -584,7 +645,8 @@ std::vector<Issue> validate(const PackageFiles &files)
                                {"title", Type::String, true},     {"description", Type::String, false},
                                {"language", Type::String, true},  {"translationOf", Type::String, false},
                                {"authors", Type::StringList, true}, {"licence", Type::String, true},
-                               {"topics", Type::StringList, true}, {"masteryFloor", Type::StringList, false}})) {
+                               {"topics", Type::StringList, true}, {"masteryFloor", Type::StringList, false},
+                               {"multisteps", Type::Other, false}})) {
         if (course->contains("format") && course->at("format").is_number()) {
             const json &f = course->at("format");
             if (f == json(1) || f == json(2))
@@ -637,6 +699,12 @@ std::vector<Issue> validate(const PackageFiles &files)
             else
                 floor.push_back(id);
         }
+
+    // CONT.30, CONT.31: the course's multisteps, linked to topics of the graph.
+    if (course->is_object() && course->contains("multisteps")) {
+        const json lang = course->value("language", json());
+        checkMultisteps(c, course->at("multisteps"), known, lang.is_string() && detail::decimalComma(lang.get<std::string>()));
+    }
 
     // Topics, and then the graph they form.
     std::vector<TopicDef> defs;

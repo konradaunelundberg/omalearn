@@ -1,0 +1,30 @@
+title: Typing fives
+prerequisites: []
+module: typing
+lessonMinutes: 2
+knowledgePoints:
+  - id: k0
+    title: Point 1
+    example: {problem: Type 1., steps: [{text: Press the 1 key.}], answer: '1'}
+    items:
+      - {id: k0i0, kind: number, prompt: Type 41., value: 41, solution: The answer is 41.}
+      - {id: k0i1, kind: number, prompt: Type 42., value: 42, solution: The answer is 42.}
+  - id: k1
+    title: Point 2
+    example: {problem: Type 1., steps: [{text: Press the 1 key.}], answer: '1'}
+    items:
+      - {id: k1i0, kind: number, prompt: Type 44., value: 44, solution: The answer is 44.}
+      - {id: k1i1, kind: number, prompt: Type 45., value: 45, solution: The answer is 45.}
+  - id: k2
+    title: Point 3
+    example: {problem: Type 1., steps: [{text: Press the 1 key.}], answer: '1'}
+    items:
+      - {id: k2i0, kind: number, prompt: Type 47., value: 47, solution: The answer is 47.}
+      - {id: k2i1, kind: number, prompt: Type 48., value: 48, solution: The answer is 48.}
+  - id: k3
+    title: Point 4
+    example: {problem: Type 1., steps: [{text: Press the 1 key.}], answer: '1'}
+    items:
+      - {id: k3i0, kind: number, prompt: Type 50., value: 50, solution: The answer is 50.}
+      - {id: k3i1, kind: number, prompt: Type 51., value: 51, solution: The answer is 51.}
+provenance: {draftedBy: human, sources: [], reviewedBy: [tests]}

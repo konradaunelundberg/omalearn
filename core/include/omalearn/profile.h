@@ -12,6 +12,7 @@
 #include "omalearn/flow.h"
 #include "omalearn/graph.h"
 #include "omalearn/menu.h"
+#include "omalearn/multistep.h"
 #include "omalearn/placement.h"
 #include "omalearn/quiz.h"
 #include "omalearn/remediation.h"
@@ -39,10 +40,13 @@ struct ProfileCourse
     std::vector<int> topics;
     /** The mastery floor (GRAPH.33); it and every ancestor of it are on the floor. */
     std::vector<int> masteryFloor;
+    /** The course's multisteps in course order (CONT.30, CONT.35); empty when it has none. */
+    std::vector<MultistepDef> multisteps;
 };
 
 /** Builds the course the reducer reads, with its effective weights. */
-std::shared_ptr<const ProfileCourse> profileCourse(Graph graph, std::vector<int> topics, std::vector<int> masteryFloor);
+std::shared_ptr<const ProfileCourse> profileCourse(Graph graph, std::vector<int> topics, std::vector<int> masteryFloor,
+                                                   std::vector<MultistepDef> multisteps = {});
 
 /** A first diagnostic in progress (PLACE.4-12, PLACE.33): its scope, its pool and the answers so far. */
 struct OpenDiagnostic
@@ -96,6 +100,8 @@ struct Profile
     Menu menu;
     /** The lesson attempt or review in progress, if any (LES.22, REV.22). */
     std::optional<OpenTask> task;
+    /** Multisteps: the clock, the one on the menu with its answers, and those done (CONT.35, CONT.43-52). */
+    MultistepState multisteps;
     /** The daily goal the learner set, if any (XP.24): nothing until first set. */
     std::optional<int> dailyGoal;
     /** Taking part in leagues, and the tier (XP.29, XP.30). */
@@ -234,6 +240,23 @@ struct RecordedQuiz
     Day at = 0;
 };
 
+/** The multistep on the menu is begun (CONT.44); nothing when none is on the menu. */
+struct MultistepStarted
+{
+    Day at = 0;
+};
+
+/**
+ * The multistep under way got its next answer (CONT.44); its last answer ends it (CONT.45-47,
+ * CONT.52). Nothing when none is under way.
+ */
+struct MultistepAnswered
+{
+    bool correct = false;
+    double seconds = 0;
+    Day at = 0;
+};
+
 /** The menu is worked out at `at` (SEL.3); the engine is asked about the learner then (QUIZ.23). */
 struct MenuAsked
 {
@@ -268,8 +291,8 @@ struct LeagueSettled
 
 using ProfileEvent =
     std::variant<QuestionAsked, LessonFinished, ReviewFinished, TaskStarted, TaskAnswered, DiagnosticStarted,
-                 DiagnosticAnswered, DiagnosticEnded, QuizStarted, QuizAnswered, QuizEnded, RecordedQuiz, MenuAsked, GoalSet,
-                 LeaguesChosen, LeagueSettled>;
+                 DiagnosticAnswered, DiagnosticEnded, QuizStarted, QuizAnswered, QuizEnded, RecordedQuiz,
+                 MultistepStarted, MultistepAnswered, MenuAsked, GoalSet, LeaguesChosen, LeagueSettled>;
 
 /**
  * The learner's state after `event`. Before and after every timed event, an open quiz past its
@@ -289,6 +312,9 @@ std::optional<int> nextDiagnosticQuestion(const Profile &state);
 
 /** The topics credited: those with a schedule (GRAPH.12, without the floor). */
 std::vector<bool> creditedTopics(const Profile &state);
+
+/** The topics learned for graph purposes (GRAPH.12): credited, or on the mastery floor. */
+std::vector<bool> learnedNow(const Profile &state);
 
 /** The XP total (XP.22). */
 int totalXp(const Profile &state);

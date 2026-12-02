@@ -226,6 +226,17 @@ json buildPack(const PackageFiles &files)
         topics.push_back(normalTopic(id, parseYaml(files.at("topics/" + id + ".yaml")), format));
     embedMedia(topics, files);
     pack["topics"] = topics;
+    // CONT.30, CONT.49: multisteps in course order, their questions' defaults and `required`
+    // written out. A package without them has no `multisteps` in its pack.
+    if (pack.contains("multisteps")) {
+        for (json &ms : pack["multisteps"]) {
+            if (!ms.contains("required"))
+                ms["required"] = false;
+            for (json &q : ms["questions"])
+                q = normalItem(q, 2);
+        }
+        embedMedia(pack["multisteps"], files);
+    }
     pack["format"] = format;
     // nlohmann::json keeps object keys sorted, so dump() is canonical.
     pack["contentVersion"] = sha256(pack.dump());
@@ -297,6 +308,30 @@ LoadedCourse loadPack(const json &pack)
         for (const json &t : pack["topics"])
             if (!under[size_t(*loaded.graph.find(t["id"]))])
                 loaded.course.topics.push_back(t["id"]);
+    }
+
+    // CONT.31: a multistep with no question, a question linked to a topic not in the graph, or two
+    // linked to one topic does not load, in any format (multisteps came after format 1).
+    if (pack.contains("multisteps")) {
+        if (!pack["multisteps"].is_array())
+            throw packError("multisteps is not a list");
+        for (const json &ms : pack["multisteps"]) {
+            const json questions = ms.is_object() ? ms.value("questions", json()) : json();
+            const std::string id = ms.is_object() ? ms.value("id", "") : "";
+            if (id.empty() || !questions.is_array() || questions.empty())
+                throw packError("a multistep has no id or no question (CONT.31)");
+            std::vector<std::string> linked;
+            for (const json &q : questions) {
+                const json topic = q.is_object() ? q.value("topic", json()) : json();
+                if (!topic.is_string() || !loaded.graph.find(topic.get<std::string>()))
+                    throw packError("multistep \"" + id + "\" links a question to a topic not in the graph (CONT.31)");
+                if (std::find(linked.begin(), linked.end(), topic.get<std::string>()) != linked.end())
+                    throw packError("multistep \"" + id + "\" links two questions to " + topic.dump() + " (CONT.31)");
+                if (!q.contains("id") || !q.contains("kind") || !q.contains("solution"))
+                    throw packError("multistep \"" + id + "\" has a question without an id, kind or solution (CONT.31)");
+                linked.push_back(topic);
+            }
+        }
     }
 
     // Errors in format 2, load warnings in format 1 (CONT.36, CONT.39), then the content rules.

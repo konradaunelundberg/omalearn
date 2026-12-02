@@ -95,6 +95,9 @@ void RecordReader::event(const json &e)
 void RecordReader::eventV2(const std::string &type, const json &e, Day at)
 {
     if (type == "asked") {
+        // CONT.30: a multistep's questions are its own, not a topic's items, so not in the history.
+        if (e.value("task", "") == "multistep")
+            return;
         // LES.26, PLACE.33: every question shown is in the history, a diagnostic one too, even
         // when it was left unanswered at a pause; that earns nothing (XP.8).
         const QuestionId question = questionId(e.at("topic"), e.at("item"));
@@ -105,12 +108,16 @@ void RecordReader::eventV2(const std::string &type, const json &e, Day at)
         const std::string task = e.at("task");
         if (task == "quiz")
             apply(QuizStarted{e.value("retake", false), at, e.value("seed", std::uint32_t(0))});
+        else if (task == "multistep")
+            apply(MultistepStarted{at}); // CONT.44: the multistep on the menu
         else if (task == "lesson" || task == "review")
             apply(TaskStarted{task == "lesson" ? TaskKind::Lesson : TaskKind::Review, topic(e.at("topic")), at});
     } else if (type == "answered") {
         const TaskAnswer answer{e.at("correct"), e.value("seconds", 0.0)};
         if (e.at("task") == "quiz")
             apply(QuizAnswered{answer.correct, answer.seconds, at});
+        else if (e.at("task") == "multistep")
+            apply(MultistepAnswered{answer.correct, answer.seconds, at}); // CONT.44-47: the last one ends it
         else
             apply(TaskAnswered{answer, at});
     } else if (type == "finished") {
@@ -120,6 +127,8 @@ void RecordReader::eventV2(const std::string &type, const json &e, Day at)
             apply(QuizEnded{at}); // QUIZ.22, QUIZ.23: the reducer ends and grades it
             return;
         }
+        if (kind == "multistep")
+            return; // for reading: the reducer ended it at its last answer (CONT.44)
         // The pass or fail, q and reach come from the task's answers (LES.16-19, REV.16-19).
         const int t = topic(outcome.at("topic"));
         const TaskKind k = kind == "lesson" ? TaskKind::Lesson : TaskKind::Review;

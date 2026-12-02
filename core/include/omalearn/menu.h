@@ -48,9 +48,11 @@ enum class Offer {
     Quiz,
     /** The offered retake (QUIZ.28). */
     Retake,
+    /** The multistep on the menu (CONT.35, CONT.43); `topic` is its index in the course's list. It knocks out nothing (CONT.46). */
+    Multistep,
 };
 
-/** One menu entry. `graph` and `topic` say which topic it is on; a quiz or retake has none (both 0). */
+/** One menu entry. `graph` and `topic` say which topic it is on; a quiz or retake has none (both 0), a multistep its index. */
 struct MenuTask
 {
     Offer offer = Offer::Lesson;

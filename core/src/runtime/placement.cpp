@@ -41,7 +41,7 @@ std::vector<int> Runtime::State::orderOf(const json &item, int topic, int part) 
         return order;
     const int count = int(shown["options"].size());
     if (shown.value("shuffle", true)) {
-        const QuestionId id = questionId(idOf(topic), item["id"]);
+        const QuestionId id = shownId(item, topic);
         return optionOrder(stepped ? id + "#" + std::to_string(part) : id, count);
     }
     for (int i = 0; i < count; ++i)
@@ -61,7 +61,7 @@ std::vector<std::vector<int>> Runtime::State::blankOrdersOf(const json &item, in
     std::vector<std::vector<int>> orders;
     if (shown["kind"] != "select")
         return orders;
-    const QuestionId id = questionId(idOf(topic), item["id"]) + (stepped ? "#" + std::to_string(part) : "");
+    const QuestionId id = shownId(item, topic) + (stepped ? "#" + std::to_string(part) : "");
     for (size_t k = 0; k < shown["blanks"].size(); ++k)
         orders.push_back(optionOrder(id + "@" + std::to_string(k), int(shown["blanks"][k]["options"].size())));
     return orders;
@@ -88,7 +88,7 @@ void Runtime::State::show(const json &item, int topic, int point, Day now)
  */
 Runtime::State::Reading Runtime::State::readAnswer(const json &input, Checked &out)
 {
-    const json &item = itemJson(active->itemTopic, active->item);
+    const json &item = shownItem();
     const json answer = input.value("answer", json());
     if (item["kind"] != "stepped") {
         out = checkAnswer(item, answer, active->order, comma, blankOrdersOf(item, active->itemTopic, 0));

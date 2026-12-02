@@ -53,7 +53,9 @@ The record holds what the learner did and what they were offered; everything the
 out from it is derived on replay and not stored: schedules and when each topic's current
 schedule began (REP.5; the 24 hours of QUIZ.10 read it), diagnostic balances, placed and
 conditional marks (PLACE.21), accuracies, waiting lessons and remedial reviews, quiz counters,
-the time per question, penalty runs, and each task's pass or fail, reach and q (REP.12).
+the time per question, penalty runs, and each task's pass or fail, reach and q (REP.12). So is
+the multistep clock and which multistep is on the menu (CONT.35, CONT.43, CONT.51): replay adds
+it at the same events.
 
 ### `enrolled`
 
@@ -73,7 +75,9 @@ for reading.
 
 ### `started`
 
-A task begins. `task` (`lesson`, `review` or `quiz`); `topic` for a lesson or review;
+A task begins. `task` (`lesson`, `review`, `quiz` or `multistep`); `topic` for a lesson or review;
+`multistep` (its id) for a multistep, written once, when the multistep on the menu is begun
+(CONT.44); one resumed after a restart is not started again;
 `remedial` (boolean, reviews; for reading); for a quiz `retake` (boolean) and `seed` (number: it
 draws the quiz's topics, QUIZ.14, QUIZ.27). With the `asked` and `answered` events after it, a
 task that has no `finished` yet is rebuilt on replay, ready to resume (LES.22, REV.22, QUIZ.18,
@@ -81,19 +85,23 @@ QUIZ.23); a later `started` replaces an unfinished lesson or review.
 
 ### `asked`
 
-A question is shown. `task` (`lesson`, `review`, `quiz`, `diagnostic`), `topic`, `item`. These
-are the question history (LES.26). A diagnostic question shown and paused unanswered stays in the
+A question is shown. `task` (`lesson`, `review`, `quiz`, `diagnostic`, `multistep`), `topic`,
+`item`. These are the question history (LES.26), except a multistep's: its questions are its own
+(CONT.30), and its `asked` events carry `multistep` (its id), `topic` (the question's linked topic)
+and `item` (the question's id within the multistep), and are not in the history. A diagnostic question shown and paused unanswered stays in the
 history and is not reopened: the resumed diagnostic picks again (PLACE.33). Records written before
 diagnostic questions had `asked` events still count each answered one through `placement-answered`.
 An `asked` event earns no XP: a diagnostic's award counts its `placement-answered` events (XP.8).
 
 ### `answered`
 
-A question in a lesson, review or quiz is answered. `task`, `topic`, `item`, `correct`,
+A question in a lesson, review, quiz or multistep is answered. `task`, `topic`, `item`, `correct`,
 `seconds` (from showing the question; XP.13), `response` (text), and for a wrong answer that
 matched a note, `misconception` (the note shown, CONT.41; for reading, and for showing it again
 after a restart; one in a version-1 record is not read). A lesson's or review's answers
-go to its open task; a quiz's to the open quiz (QUIZ.19).
+go to its open task; a quiz's to the open quiz (QUIZ.19); a multistep's (with `multistep`, its
+id) to the multistep under way, and its last answer ends it: replay applies its answers then
+(CONT.45-47, CONT.52).
 
 ### `finished`
 
@@ -102,11 +110,12 @@ A task ended. `xp` (the award), `nominal` (XP.4), `band` (`bonus`, `full`, `most
 
 - lesson: `{kind: "lesson", topic, passed, reach}` (reach: LES.19, 0 when passed);
 - review: `{kind: "review", topic, passed, remedial?}`;
-- quiz: `{kind: "quiz", answers: [{topic, correct}], retake?, timeUp}`.
+- quiz: `{kind: "quiz", answers: [{topic, correct}], retake?, timeUp}`;
+- multistep: `{kind: "multistep", multistep, passed, right, questions, required, answers: [{topic, item, correct}]}`.
 
 All of these are for reading: replay decides the lesson or review from its `answered` events
 (LES.11-19, REV.13-19) and its award by XP.3, and ends a quiz itself, at its last answer or at
-its time limit (QUIZ.22, QUIZ.23).
+its time limit (QUIZ.22, QUIZ.23), and a multistep at its last answer.
 
 ### `diagnostic-started`
 

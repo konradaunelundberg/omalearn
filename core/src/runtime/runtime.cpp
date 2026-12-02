@@ -33,7 +33,16 @@ Runtime::State::State(const json &pack, const json &learner) : course(loadPack(p
     taught.assign(size_t(graph().size()), false);
     for (int t : topics)
         taught[size_t(t)] = !floor[size_t(t)];
-    method = profileCourse(course.graph, topics, floorTopics);
+    // CONT.30, CONT.35: the course's multisteps, in course order, as the engine reads them.
+    std::vector<MultistepDef> multisteps;
+    for (const json &ms : course.pack.value("multisteps", json::array())) {
+        MultistepDef def;
+        def.required = ms.value("required", false); // CONT.49
+        for (const json &q : ms["questions"])
+            def.topics.push_back(*graph().find(q["topic"]));
+        multisteps.push_back(def);
+    }
+    method = profileCourse(course.graph, topics, floorTopics, multisteps);
     reader.emplace(method, course.course.id);
     tally.failedLesson.assign(size_t(graph().size()), false);
     comma = detail::decimalComma(pack.value("language", "en"));
@@ -55,6 +64,24 @@ const json &Runtime::State::itemJson(int topic, const std::string &id) const
             if (item["id"] == id)
                 return item;
     throw std::runtime_error("no item \"" + id + "\" in topic \"" + idOf(topic) + "\"");
+}
+
+const json &Runtime::State::multistepJson(int m) const { return course.pack["multisteps"][size_t(m)]; }
+
+const json &Runtime::State::shownItem() const
+{
+    if (active->kind == detail::ActiveKind::Multistep)
+        return multistepJson(active->multistep)["questions"][size_t(active->point)];
+    return itemJson(active->itemTopic, active->item);
+}
+
+QuestionId Runtime::State::shownId(const json &item, int topic) const
+{
+    // CONT.25: a multistep question's identity is its own, under its multistep's id.
+    if (active && active->kind == detail::ActiveKind::Multistep)
+        return "multistep:" + multistepJson(active->multistep)["id"].get<std::string>() + "/" +
+               item["id"].get<std::string>();
+    return questionId(idOf(topic), item["id"]);
 }
 
 int Runtime::State::pointOf(int topic, const std::string &id) const

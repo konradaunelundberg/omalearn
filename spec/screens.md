@@ -91,13 +91,24 @@ course's notation (or a JSON number). A version-1 list of indices is read as bef
 - `quiz`: `minutes` (its time limit), `questions` (count), `xp` (nominal, XP.7); a retake has
   `retake: true` (QUIZ.27). Its topics are drawn when it begins (QUIZ.14); there is no practice
   quiz.
+- `multistep`: `id`, `questions` (count), `xp` (nominal, as a quiz's: CONT.47, XP.7),
+  `required` (boolean, CONT.49), and `answered` (count) once it is under way (CONT.44). At most
+  one is on the menu, and it stays until it is finished (CONT.43); it is an added task that
+  takes the place of no lesson or review (SEL.26). Beginning it shows `multistep-context`, or,
+  when it is under way, where it stopped. `title` is the multistep's, in the course language.
 
 `title` is a ready-made label in English (or the topic's title, in the course language). Front
 ends build their own label, in the learner's language, from `kind` and the parameters, and fall
 back to `title` for a kind they do not know. The `task` on screens works the same way: `kind`
-plus `title` (the topic's), `point`/`points` or `question`/`questions`.
+plus `title` (the topic's), `point`/`points` or `question`/`questions`. A multistep's `task` has
+`id`, `title` (the multistep's), `required`, `question` (from 1) and `questions`.
 
 Input: `begin(task)`. An empty list means nothing is to be done now.
+
+### `multistep-context`
+
+A multistep begun (CONT.44): `title`, `context` (Markdown, the shared situation). `proceed()`
+goes to its first question.
 
 ### `placement-question`
 
@@ -122,13 +133,15 @@ on request.
 
 ### `question`
 
-A lesson or review question: `item`; lessons also `canShowExample`. Inputs:
+A lesson, review or multistep question: `item`; lessons also `canShowExample`; multisteps also
+`context` (shown beside every question, CONT.44). Inputs:
 
 - `{answer}`; a `confidence` sent with it, as version-1 front ends did, is ignored (LES.7: only
   right or wrong counts);
 - `{showExample: true}` (lessons, when `canShowExample`): the knowledge point's `example`, a
   look back at it (LES.9);
-- `{openLesson: true}` (reviews): the `reference` screen, the topic's lesson to read (REV.10).
+- `{openLesson: true}` (reviews, and multisteps on the question's linked topic): the
+  `reference` screen, the topic's lesson to read (REV.10).
   Opening it records nothing and changes nothing: the question stays open, its clock running;
 - `{dontKnow: true}` is not an answer here: it gets `issue` and the same screen, nothing marked
   (LES.9, REV.9: only the diagnostic has "I don't know", PLACE.14).
@@ -157,7 +170,7 @@ is; the questions not answered count as wrong. So a front end whose clock reache
 
 ### `feedback`
 
-Shown after every lesson and review answer:
+Shown after every lesson, review and multistep answer:
 
 | field | type | |
 |---|---|---|
@@ -179,8 +192,10 @@ or `penalty`, XP.10) and `blownOff` (boolean: the task was blown off,
 XP.14, XP.17). Quizzes also: `right` (count of right answers), `score` (the share right, 0 to
 1, QUIZ.21), `timeUp` (boolean), `questions`: list of `{topic, prompt, response, expected,
 solution, correct, misconception?}` (`misconception` as on `feedback`: the notes come with the
-solutions at the end, CONT.41, QUIZ.20); a quiz is `passed` when its score is at least 80% (QUIZ.24). `proceed()`
-goes to the menu.
+solutions at the end, CONT.41, QUIZ.20); a quiz is `passed` when its score is at least 80% (QUIZ.24).
+Multisteps have `right`, `score` and `questions` as a quiz has, and `required`; one is `passed`
+at 80% too (CONT.46). An optional multistep is done either way; a required one not passed comes
+back later as a fresh run (CONT.52). `proceed()` goes to the menu.
 
 ## Other calls
 
@@ -194,8 +209,12 @@ goes to the menu.
   one; `goalMet` whether `today` reaches it: XP.22, XP.24), `league` (below), `pace` (XP per
   weekday, XP.25),
   `completion` (the local day number, counted from 1970-01-01, the course should be done on at
-  that pace, or null without an estimate: XP.26), `progress` (the share of the course's topics
-  learned, 0 to 1: XP.27), `tasks` (done), `learned`, `taught`, `due` (reviews due), `topics`:
+  that pace, or null without an estimate, the required multisteps not passed counted in: XP.26),
+  `progress` (the share of the course's topics learned and required multisteps passed, 0 to 1:
+  XP.27), `complete` (every course topic learned and every required multistep passed: GRAPH.37,
+  CONT.49), `multisteps`: list of `{id, title, required, state, runs}` in course order, `state`
+  one of `waiting`, `offered` (on the menu), `done` (an optional one finished) and `passed` (a
+  required one), `runs` the runs finished; `tasks` (done), `learned`, `taught`, `due` (reviews due), `topics`:
   list of `{id, title, state, retrievability?, dueAt?}` (REP.9, REP.10), `state` as in [Topic
   states](#topic-states). Version 1 also gave `calibration` and `prediction`, read from the
   confidences and predictions of version-1 records; the method neither asks for nor reports
@@ -220,7 +239,8 @@ goes to the menu.
   `state` as in [Topic states](#topic-states).
 - `active()`: the open task as an opaque object with `contentVersion`, or null. Front ends keep
   it in `active.json` and hand it to `resume(active, now)` after `replay`. The record alone
-  rebuilds an unfinished lesson, review or quiz (LES.22, REV.22, QUIZ.18) at its last question;
+  rebuilds an unfinished lesson, review, quiz or multistep (LES.22, REV.22, QUIZ.18, CONT.44) at
+  its last question;
   the saved task only adds where on screen it was, and one that does not fit the record (other
   course content, an older save, another task, an item no longer served) is dropped. A stepped
   question part-way through is kept by the save; without one it starts again from its first

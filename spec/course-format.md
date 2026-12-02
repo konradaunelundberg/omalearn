@@ -47,6 +47,23 @@ voice) is in [`lesson-style.md`](lesson-style.md).
 | `licence` | SPDX id | yes | e.g. `CC-BY-4.0` |
 | `topics` | list of topic ids | yes | The course's own topics; order is the suggested teaching order. Other topic files are outside the course (format 1: every topic file is listed here) |
 | `masteryFloor` | list of topic ids | no | Topics outside the course that every learner of it is taken to have learned, with everything they rest on (GRAPH.33). None of them, and nothing they rest on, may be in `topics` (format 1: they are listed in `topics` too, and the course is `topics` less the floor and all it rests on) |
+| `multisteps` | list of multisteps | no | The course's multistep tasks, in the order they are offered (CONT.30, CONT.35). See below |
+
+### Multistep
+
+One longer task built on a shared context (CONT.30): a run of questions, each linked to one topic
+of the graph, answered in order (CONT.44).
+
+| Field | Type | Required | Meaning |
+|---|---|---|---|
+| `id` | string | yes | Unique among the course's multisteps |
+| `title` | string | yes | |
+| `context` | Markdown | yes | The shared situation, shown before the first question and beside every question |
+| `required` | bool | no, default false | A required multistep must be passed for the course to be complete (CONT.49) |
+| `questions` | list of items, ≥1 | yes | Each an item as in a topic (format-2 rules, `id` unique within the multistep) with one more field, `topic`: the topic id it is linked to. No two questions link to the same topic (CONT.30, CONT.31). Usually 8 to 13 questions |
+
+A multistep is offered once its linked topics are all learned (CONT.35, CONT.50); its answers are
+practice on their linked topics (CONT.45).
 
 ## `topics/<id>.yaml`
 
@@ -137,7 +154,9 @@ point with no item that can be asked, duplicate ids. In format 2 also: a knowled
 its worked example, an item without a solution or with a blank one (CONT.31), a choice with other
 than one right option (CONT.24), a `number` value that is neither a number nor a fraction, a note
 whose `match` is a right answer (CONT.41), and the format-1 fields and kinds below (`selfrated`,
-`shuffle`, `tolerance`, `relTolerance`; CONT.36).
+`shuffle`, `tolerance`, `relTolerance`; CONT.36). In any format, a multistep without questions,
+a multistep question whose `topic` is not in the graph, or two questions of one multistep linked
+to the same topic (CONT.31); its questions follow the format-2 item rules.
 
 The graph rules (errors in format 2, warnings in format 1):
 
@@ -152,7 +171,7 @@ An invalid graph is refused whole, with every problem listed (GRAPH.30). Loading
 the same rules: a format-2 pack that breaks one does not load, and a format-1 pack loads with
 them as load warnings.
 
-Warnings: topics of the course unreachable from the masteryFloor, items without a solution
+Warnings: a multistep with fewer than 8 or more than 13 questions (CONT.30), topics of the course unreachable from the masteryFloor, items without a solution
 (format 1), `provenance.reviewedBy` empty while `draftedBy: ai`, and the style warning for a
 bank of fewer than 10 items that can be asked (CONT.13).
 
@@ -160,7 +179,8 @@ Loading a pack applies the content rules too (CONT.36): a format-2 pack with a k
 without its example does not load; a format-1 pack loads with a load warning naming each
 knowledge point without an example (CONT.37), each item without a solution (CONT.37), each item
 that is never asked (CONT.38). A knowledge point with no
-item that can be asked does not load in any format.
+item that can be asked does not load in any format, nor does a multistep without questions, with
+a question linked to a topic not in the graph or two linked to one topic (CONT.31).
 
 ## The pack
 
@@ -168,7 +188,9 @@ item that can be asked does not load in any format.
 topics in `course.yaml` order, then the topics outside the course ordered by id. A format-2 pack
 also has `courseTopics`, the course's topic ids as `course.yaml` lists them. Defaults are written
 out (`level`, `lessonMinutes`, `core`, `keyPrerequisites`, item fields), except that a format-2
-prerequisite without `weight` stays without one. A front end that reads a package folder over the
+prerequisite without `weight` stays without one. A course with multisteps has `multisteps` as
+`course.yaml` lists them, with `required` and their questions' item fields written out and media
+embedded; a course without them has no `multisteps`, so its content version is unchanged. A front end that reads a package folder over the
 web fetches the listed topics and then, in format 2, the topic files that they and the floor link
 to through `prerequisites`, `encompasses` and `keyPrerequisites`.
 

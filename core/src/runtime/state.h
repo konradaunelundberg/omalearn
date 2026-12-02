@@ -45,17 +45,18 @@ constexpr double MASTERED_DAYS = 30;
 // spec/record-format.md).
 
 /** What the open task is. */
-enum class ActiveKind { Placement, Lesson, Review, Quiz };
+enum class ActiveKind { Placement, Lesson, Review, Quiz, Multistep };
 /**
  * The screen the open task is on. There is no `selfrate` screen: no self-rated item is served
  * (CONT.38), and a save on one does not read, so it is dropped. `Reference` is a review's topic
  * opened for reading (REV.10), over the question it goes back to.
  */
-enum class Stage { PlacementQuestion, Placed, LessonIntro, Example, Question, Feedback, Summary, Reference };
+enum class Stage { PlacementQuestion, Placed, LessonIntro, Example, Question, Feedback, Summary, Reference, MultistepContext };
 
-constexpr const char *ACTIVE_KINDS[] = {"placement", "lesson", "review", "quiz"};
+constexpr const char *ACTIVE_KINDS[] = {"placement", "lesson", "review", "quiz", "multistep"};
 constexpr const char *STAGES[] = {"placement-question", "placed", "lesson-intro", "example",
-                                  "question",           "feedback", "summary",     "reference"};
+                                  "question",           "feedback", "summary",     "reference",
+                                  "multistep-context"};
 /** XP bands (XP.10), in `XpBand` order. */
 constexpr const char *XP_BANDS[] = {"bonus", "full", "most", "little", "zero", "penalty"};
 
@@ -109,8 +110,10 @@ struct Active
     bool remedial = false;
     bool retake = false;
     Stage stage = Stage::PlacementQuestion;
-    /** The KP on screen (index from 0). */
+    /** The KP on screen (index from 0); in a multistep, its question on screen (index from 0). */
     int point = 0;
+    /** Multisteps: which one, an index into the course's list (CONT.30). */
+    int multistep = 0;
     std::string item;
     int itemTopic = 0;
     /** The order the options on screen are shown in (CONT.25): the item's, or its current part's. */
@@ -123,7 +126,7 @@ struct Active
     int answered = 0;
     /** Reviews: the KP of each question asked so far (REV.8). */
     std::vector<int> kps;
-    /** Quizzes: `{topic, item, response, correct, seconds}` per question, for the summary. */
+    /** Quizzes and multisteps: `{topic, item, response, correct, seconds}` per question, for the summary. */
     json quizLog = json::array();
     int questions = 0;
     Day deadline = 0;
@@ -191,6 +194,12 @@ struct Runtime::State
     const json &itemJson(int topic, const std::string &id) const;
     /** The KP (index from 0) of item `id` of `topic`. */
     int pointOf(int topic, const std::string &id) const;
+    /** Multistep `m` of the pack (CONT.30). */
+    const json &multistepJson(int m) const;
+    /** The question on screen: a multistep's own, or a topic's item. */
+    const json &shownItem() const;
+    /** The identity of the question on screen, which its option orders come from (CONT.25). */
+    QuestionId shownId(const json &item, int topic) const;
     Rng rng(const std::string &key) const { return Rng(toUint32(seed)).fork(key); }
     bool learned(int topic) const { return learner().schedules[size_t(topic)].has_value(); }
 
@@ -231,6 +240,8 @@ struct Runtime::State
     void finishQuiz(const PenaltyState &before, Day now);
     json quizTimeUp(Day now);
     json proceed(Day now);
+    json multistepQuestion(Day now);
+    void finishMultistepRun(const PenaltyState &before, Day now);
 
     // Screens and status (screens.cpp)
     static json withIssue(json screen, const std::string &issue)

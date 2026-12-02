@@ -1,0 +1,30 @@
+title: Typing fours
+prerequisites: []
+module: typing
+lessonMinutes: 2
+knowledgePoints:
+  - id: k0
+    title: Point 1
+    example: {problem: Type 1., steps: [{text: Press the 1 key.}], answer: '1'}
+    items:
+      - {id: k0i0, kind: number, prompt: Type 31., value: 31, solution: The answer is 31.}
+      - {id: k0i1, kind: number, prompt: Type 32., value: 32, solution: The answer is 32.}
+  - id: k1
+    title: Point 2
+    example: {problem: Type 1., steps: [{text: Press the 1 key.}], answer: '1'}
+    items:
+      - {id: k1i0, kind: number, prompt: Type 34., value: 34, solution: The answer is 34.}
+      - {id: k1i1, kind: number, prompt: Type 35., value: 35, solution: The answer is 35.}
+  - id: k2
+    title: Point 3
+    example: {problem: Type 1., steps: [{text: Press the 1 key.}], answer: '1'}
+    items:
+      - {id: k2i0, kind: number, prompt: Type 37., value: 37, solution: The answer is 37.}
+      - {id: k2i1, kind: number, prompt: Type 38., value: 38, solution: The answer is 38.}
+  - id: k3
+    title: Point 4
+    example: {problem: Type 1., steps: [{text: Press the 1 key.}], answer: '1'}
+    items:
+      - {id: k3i0, kind: number, prompt: Type 40., value: 40, solution: The answer is 40.}
+      - {id: k3i1, kind: number, prompt: Type 41., value: 41, solution: The answer is 41.}
+provenance: {draftedBy: human, sources: [], reviewedBy: [tests]}

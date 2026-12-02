@@ -806,6 +806,13 @@ by changing the spec and ticking the question.
   `stepped`. CONT.40 (two sentences) and its test line, CONT.36 (range now CONT.37 to CONT.40),
   G-CONT.16 and its row, `spec/course-format.md` ("Format 1": kinds sentence, note bullet) changed.
   No pack change. Code: yes, new I5.48 (the load warning).
+- [ ] Q47 (from I5.32) CONT.51, SEL.23: "when selection offers nothing" is read as: the menu, as
+  worked out, has no selected lesson and no selected review (SEL.23's own outcome); added tasks
+  (a waiting quiz or retake, a returned or remedial lesson, the owed diagnostic) do not stop the
+  required multistep being added at once. Should any added task hold it back instead?
+- [ ] Q48 (from I5.32) CONT.44, CONT.45: a multistep's answers are counted for speed (SPEED.7)
+  when it ends, just before its events are applied, as a quiz's are; nothing of an unfinished
+  multistep counts. Confirm, or should each answer count for speed as it is given?
 
 ## Owner
 

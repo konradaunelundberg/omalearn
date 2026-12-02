@@ -52,6 +52,7 @@ void earnXp(Profile &s, const FinishedTask &task, Day at)
     const TaskXp xp = settleTaskXp(s.penalty, task);
     s.xp.push_back({at, xp.award, task.kind == TaskKind::Lesson});
     countQuizXp(s.quiz, task.kind, xp.award);
+    countMultistepXp(s.multisteps, xp.award); // CONT.35, XP.23
 }
 
 /** Keeps a version-1 task's recorded XP award (XP.22) and counts it on the quiz clocks (QUIZ.6, QUIZ.8). */
@@ -59,6 +60,7 @@ void keepXp(Profile &s, TaskKind kind, int award, Day at)
 {
     s.xp.push_back({at, award, kind == TaskKind::Lesson});
     countQuizXp(s.quiz, kind, award);
+    countMultistepXp(s.multisteps, award); // CONT.35, XP.23
 }
 
 /** Right answers and questions over a recorded task's answers, which must not be empty (REP.12). */
@@ -158,6 +160,7 @@ void settle(Profile &s, Day now)
     if (isQuizDue(s.quiz, int(eligibleTopics(graphs, now).size())))
         addQuiz(s.quiz);
     withdrawUnaskable(s.quiz, graphs, now);
+    addDueMultistep(s.course->multisteps, s.multisteps, learnedNow(s)); // CONT.35, CONT.43
 }
 
 void finishLessonEvent(Profile &s, const LessonFinished &e)
@@ -372,6 +375,43 @@ void recordedQuiz(Profile &s, const RecordedQuiz &e)
     takeOffMenu(s.menu, {Offer::Quiz, Offer::Retake}, std::nullopt);
 }
 
+void startMultistepEvent(Profile &s)
+{
+    startMultistep(s.multisteps); // CONT.44: it stays on the menu until finished (CONT.43)
+}
+
+/**
+ * Ends the multistep under way at its last answer `at` (CONT.45-47, CONT.52): its answers counted
+ * for speed, then their events in answer order with flow and conditional credit, then its XP. It
+ * creates no remedial review and leaves SEL.19's count alone.
+ */
+void endMultistep(Profile &s, Day at)
+{
+    const ProfileCourse &c = *s.course;
+    const MultistepRun run = *s.multisteps.current;
+    const MultistepDef &def = c.multisteps[Index(run.multistep)];
+    countMultistepAnswers(c.graph, c.weights, s.speed, def, run.answers); // SPEED.7, SPEED.18
+    const MultistepResult result =
+        applyMultistepEvents(c.graph, c.weights, s.schedules, s.conditional, def, run.answers, speedOf(s));
+    finishMultistep(c.multisteps, s.multisteps, result.passed);
+    std::vector<TaskAnswer> answers;
+    for (const MultistepAnswer &a : run.answers)
+        answers.push_back({a.correct, a.seconds});
+    // CONT.47: priced and banded as a quiz, pass and fail as CONT.46 says.
+    earnXp(s, {TaskKind::Multistep, quizNominalXp(int(def.topics.size())), result.passed, answers, 0}, at);
+    s.reviewsSinceLesson = reviewsSinceLesson(s.reviewsSinceLesson, TaskKind::Multistep); // SEL.19, CONT.52
+    takeOffMenu(s.menu, {Offer::Multistep}, std::nullopt);
+    syncSchedules(s, at);
+}
+
+void answerMultistepEvent(Profile &s, const MultistepAnswered &e)
+{
+    if (!answerMultistep(s.course->multisteps, s.multisteps, {e.correct, e.seconds, e.at}))
+        return;
+    if (multistepComplete(s.course->multisteps, s.multisteps))
+        endMultistep(s, e.at); // CONT.45: applied when it is finished
+}
+
 /** The selection's view of the learner (SEL.3, SEL.25). */
 MenuState menuState(const Profile &s)
 {
@@ -392,18 +432,32 @@ void workOutMenu(Profile &s, Day at)
 {
     const MenuState m = menuState(s);
     const std::vector<MenuTask> added = addedTasks(m, s.quiz, eligibleTopics(quizGraphs(s), at), at);
-    s.menu = buildMenu(m, added, quizOnly(s.quiz), s.menu, at); // SEL.3, SEL.22, SEL.26, QUIZ.8
+    // CONT.35, CONT.43, SEL.26: the multistep on the menu is an added task; it knocks out nothing.
+    const auto withMultistep = [&] {
+        std::vector<MenuTask> out = added;
+        if (s.multisteps.current)
+            out.push_back({Offer::Multistep, 0, s.multisteps.current->multistep});
+        return out;
+    };
+    const Menu previous = s.menu;
+    s.menu = buildMenu(m, withMultistep(), quizOnly(s.quiz), previous, at); // SEL.3, SEL.22, SEL.26, QUIZ.8
+    // CONT.51, SEL.23: when selection offers nothing, a required multistep that can be taken comes at once.
+    if (s.menu.lessons.empty() && s.menu.reviews.empty() &&
+        addRequiredWhenIdle(s.course->multisteps, s.multisteps, learnedNow(s)))
+        s.menu = buildMenu(m, withMultistep(), quizOnly(s.quiz), previous, at);
 }
 
 } // namespace
 
-std::shared_ptr<const ProfileCourse> profileCourse(Graph graph, std::vector<int> topics, std::vector<int> masteryFloor)
+std::shared_ptr<const ProfileCourse> profileCourse(Graph graph, std::vector<int> topics, std::vector<int> masteryFloor,
+                                                   std::vector<MultistepDef> multisteps)
 {
     auto course = std::make_shared<ProfileCourse>();
     course->weights = effectiveWeights(graph);
     course->graph = std::move(graph);
     course->topics = std::move(topics);
     course->masteryFloor = std::move(masteryFloor);
+    course->multisteps = std::move(multisteps);
     return course;
 }
 
@@ -418,6 +472,7 @@ Profile newProfile(std::shared_ptr<const ProfileCourse> course)
     s.conditional.assign(n, false);
     s.lessonPassedAt.assign(n, std::nullopt);
     s.reviewFailedAt.assign(n, std::nullopt);
+    s.multisteps = newMultistepState(int(s.course->multisteps.size()));
     return s;
 }
 
@@ -469,6 +524,10 @@ Profile apply(Profile state, const ProfileEvent &event)
                     startQuizEvent(state, e);
                 else if constexpr (std::is_same_v<E, QuizAnswered>)
                     answerQuizEvent(state, e);
+                else if constexpr (std::is_same_v<E, MultistepStarted>)
+                    startMultistepEvent(state);
+                else if constexpr (std::is_same_v<E, MultistepAnswered>)
+                    answerMultistepEvent(state, e);
                 settle(state, e.at);
                 if constexpr (std::is_same_v<E, MenuAsked>)
                     workOutMenu(state, e.at);
@@ -493,6 +552,11 @@ std::vector<bool> creditedTopics(const Profile &state)
     for (Index t = 0; t < out.size(); t++)
         out[t] = state.schedules[t].has_value();
     return out;
+}
+
+std::vector<bool> learnedNow(const Profile &state)
+{
+    return learnedTopics(state.course->graph, creditedTopics(state), state.course->masteryFloor);
 }
 
 int totalXp(const Profile &state) { return xpTotal(state.xp); }

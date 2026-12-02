@@ -493,7 +493,7 @@ int study(const std::string &dataDir, const std::string &course)
             std::cout << "\n";
             for (size_t i = 0; i < tasks.size(); ++i) {
                 std::cout << "  " << i + 1 << ". " << text(tasks[i], "kind") << (tasks[i].value("remedial", false) ? " (again)" : "")
-                          << ": " << text(tasks[i], "title");
+                          << (tasks[i].value("required", false) ? " (required)" : "") << ": " << text(tasks[i], "title");
                 if (tasks[i].contains("xp"))
                     std::cout << " (" << tasks[i]["xp"] << " XP)";
                 std::cout << "\n";
@@ -514,8 +514,10 @@ int study(const std::string &dataDir, const std::string &course)
                 std::cout << "\nPlacement question " << screen["number"] << " (? if you don't know, stop to finish)";
             else if (kind == "quiz-question")
                 std::cout << "\nQuiz question " << screen["task"]["question"] << " of " << screen["task"]["questions"];
+            else if (screen["task"]["kind"] == "multistep")
+                std::cout << "\nStep " << screen["task"]["question"] << " of " << screen["task"]["questions"];
             showItem(item);
-            const bool review = kind == "question" && screen["task"]["kind"] == "review";
+            const bool review = kind == "question" && (screen["task"]["kind"] == "review" || screen["task"]["kind"] == "multistep");
             const char *prompt = screen.value("canShowExample", false) ? "> (ex for the example) "
                                  : review                              ? "> (ref to read the lesson) "
                                                                        : "> ";
@@ -550,6 +552,10 @@ int study(const std::string &dataDir, const std::string &course)
                 std::cout << text(screen, "solution") << "\n";
             if (!text(screen, "misconception").empty())
                 std::cout << "Note: " << text(screen, "misconception") << "\n";
+            if (!proceed())
+                return 0;
+        } else if (kind == "multistep-context") {
+            std::cout << "\n== " << text(screen, "title") << " ==\n" << text(screen, "context") << "\n";
             if (!proceed())
                 return 0;
         } else if (kind == "lesson-intro") {
@@ -617,6 +623,8 @@ int status(const std::string &dataDir, const std::string &course, bool asJson)
     if (st["completion"].is_number())
         std::cout << ", done around " << dateOf(st["completion"].get<long long>());
     std::cout << ".\n";
+    if (st.value("complete", false))
+        std::cout << "The course is complete.\n"; // GRAPH.37
     // XP.29-31: the league's tier and this week's leaderboard.
     const json &league = st["league"];
     if (!league["takingPart"].get<bool>()) {
@@ -629,6 +637,9 @@ int status(const std::string &dataDir, const std::string &course, bool asJson)
     }
     for (const json &t : st["topics"])
         std::cout << "  " << text(t, "state") << "\t" << text(t, "title") << "\n";
+    for (const json &m : st.value("multisteps", json::array()))
+        std::cout << "  " << text(m, "state") << "\t" << text(m, "title") << (m.value("required", false) ? " (required)" : "")
+                  << "\n";
     return 0;
 }
 

@@ -10,6 +10,7 @@ add_library(omalearn_core STATIC
   src/model/placement.cpp
   src/model/remediation.cpp
   src/model/quiz.cpp
+  src/model/multistep.cpp
   src/model/menu.cpp
   src/model/profile.cpp
   src/course/yaml.cpp

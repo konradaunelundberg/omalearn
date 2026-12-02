@@ -74,6 +74,14 @@ json Runtime::State::taskScreen() const
         j["point"] = active->point;
         j["points"] = points(active->topic);
     }
+    if (active->kind == ActiveKind::Multistep) {
+        const json &ms = multistepJson(active->multistep);
+        j["id"] = ms["id"];
+        j["title"] = ms.value("title", "");
+        j["required"] = ms.value("required", false);
+        j["question"] = std::min(active->answered + 1, active->questions);
+        j["questions"] = active->questions;
+    }
     if (active->kind == ActiveKind::Quiz) {
         j["question"] = std::min(active->answered + 1, active->questions);
         j["questions"] = active->questions;
@@ -118,14 +126,21 @@ json Runtime::State::screen(Day now) const
         s["explanation"] = kp.value("explanation", "");
         if (kp.contains("example"))
             s["example"] = kp["example"];
+    } else if (stage == Stage::MultistepContext) {
+        // CONT.44: the shared context, before the first question.
+        const json &ms = multistepJson(active->multistep);
+        s["title"] = ms.value("title", "");
+        s["context"] = ms.value("context", "");
     } else if (stage == Stage::Question) {
-        const json &item = itemJson(active->itemTopic, active->item);
+        const json &item = shownItem();
         s["kind"] = active->kind == ActiveKind::Quiz ? "quiz-question" : "question";
         s["item"] = itemScreen(item);
         if (active->kind == ActiveKind::Lesson)
             s["canShowExample"] = hasExample(active->point);
+        if (active->kind == ActiveKind::Multistep)
+            s["context"] = multistepJson(active->multistep).value("context", ""); // CONT.44: shared by every question
     } else if (stage == Stage::Feedback) {
-        const json &item = itemJson(active->itemTopic, active->item);
+        const json &item = shownItem();
         const Pending &p = *active->pending;
         s["item"] = itemScreen(item);
         s["correct"] = p.correct;
@@ -172,6 +187,25 @@ json Runtime::State::screen(Day now) const
             s["score"] = active->questions > 0 ? double(right) / active->questions : 0.0; // QUIZ.21
             s["timeUp"] = active->timeUp;
         }
+        if (active->kind == ActiveKind::Multistep) {
+            // CONT.46: right of questions against the 80 percent bar, each question with its solution.
+            const json &ms = multistepJson(active->multistep);
+            int right = 0;
+            s["questions"] = json::array();
+            for (size_t i = 0; i < active->quizLog.size(); ++i) {
+                const json &q = active->quizLog[i];
+                const json &item = ms["questions"][i];
+                right += q["correct"].get<bool>() ? 1 : 0;
+                json row = {{"topic", idOf(q["topic"])}, {"response", q["response"]}, {"correct", q["correct"]},
+                            {"prompt", item["prompt"]}, {"expected", expectedText(item, comma)}, {"solution", item["solution"]}};
+                if (!q.value("misconception", "").empty())
+                    row["misconception"] = q["misconception"];
+                s["questions"].push_back(row);
+            }
+            s["right"] = right;
+            s["score"] = active->questions > 0 ? double(right) / active->questions : 0.0;
+            s["required"] = ms.value("required", false);
+        }
     }
     return s;
 }
@@ -207,6 +241,7 @@ json Runtime::State::status(Day now, Day utcOffset, const json &others) const
     s["league"] = leagueJson(now, utcOffset, others); // XP.29-31
     s["pace"] = pace(p.xp, now, utcOffset).perWeekday; // XP.25
     s["tasks"] = p.xp.size();
+    const std::vector<MultistepDef> &defs = method->multisteps;
     int learnedCount = 0, taughtCount = 0, due = 0;
     std::vector<int> unlearnedKps;
     s["topics"] = json::array();
@@ -230,12 +265,24 @@ json Runtime::State::status(Day now, Day utcOffset, const json &others) const
     s["learned"] = learnedCount;
     s["taught"] = taughtCount;
     s["due"] = due;
-    // XP.27: the share of the course's topics learned. XP.26: the local day the course should be
-    // done at the current pace, or null without an estimate. Required multisteps are not built,
-    // so they add nothing to either.
-    s["progress"] = courseProgress(learnedCount, taughtCount);
-    const std::optional<long long> done = completionDay(p.xp, now, utcOffset, remainingNominalXp(unlearnedKps, {}));
+    // XP.27: the share of the course's topics learned and required multisteps passed. XP.26: the
+    // local day the course should be done at the current pace, or null without an estimate, the
+    // required multisteps not yet passed counted in. GRAPH.37, CONT.49: complete.
+    s["progress"] = courseProgress(learnedCount, taughtCount, passedRequiredMultisteps(defs, p.multisteps),
+                                   requiredMultisteps(defs));
+    const std::optional<long long> done =
+        completionDay(p.xp, now, utcOffset, remainingNominalXp(unlearnedKps, unpassedRequiredQuestions(defs, p.multisteps)));
     s["completion"] = done ? json(*done) : json(nullptr);
+    s["complete"] = courseComplete(learnedCount, taughtCount, defs, p.multisteps);
+    s["multisteps"] = json::array();
+    for (size_t m = 0; m < defs.size(); ++m) {
+        const json &ms = multistepJson(int(m));
+        const bool isDone = m < p.multisteps.done.size() && p.multisteps.done[m];
+        const bool onMenu = p.multisteps.current && p.multisteps.current->multistep == int(m);
+        const std::string state = isDone ? (defs[m].required ? "passed" : "done") : onMenu ? "offered" : "waiting";
+        s["multisteps"].push_back({{"id", ms["id"]}, {"title", ms.value("title", "")}, {"required", defs[m].required},
+                                   {"state", state}, {"runs", m < p.multisteps.runs.size() ? p.multisteps.runs[m] : 0}});
+    }
     return s;
 }
 
