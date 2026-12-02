@@ -22,7 +22,7 @@ area file, and every gap has one decisions row. Not yet named in `tests/` or `co
 ids, which is the queue still to build (SEL, REM, QUIZ, PLACE, FACT almost wholly). Q items and
 A1 still come first; these go before the next I5 task they name, otherwise in this order.
 
-- [ ] **R1.4** (I) Golden snapshots for the new pure modules (`schedule`, `flow`, `speed`, `xp`,
+- [x] **R1.4** (I) Golden snapshots for the new pure modules (`schedule`, `flow`, `speed`, `xp`,
   `taskrun`): seeded tables in a new `tests/core/method_golden_tests.cpp`, cases named `golden*`
   so `bin/golden` picks them up; one `bin/golden` that only adds keys. The old-model goldens go
   with I5.19, leaving the new engine otherwise unsnapshotted. After R1.1.
@@ -601,3 +601,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-02 Q19 answered (speed): all speeds one task's events read come from one state (accuracies after its answers), lazily created records never feed each other (SPEED.12 sentence and test, FIRE.22, G-SPEED.5 extended; sources silent, Q12 rule extended). Code: I5.47 filed.
 - 2026-12-02 R1.10, R1.12 (spec, 3e24ffb): G-XP.5 cited by XP.5 and XP.7 (re-checked: sources still silent on re-attempt XP); glossary is now the one place terms are defined (13 area term lists replaced by a pointer; graded task, finished, answer time, tier, alpha, odds, week moved in; post-requisite cites GRAPH.11/13, waiting lesson REM.7/15/17, local day/week covers XP.22-31); README says statements are ordered by subject. No rule changes. Note for R1.9: "week" is defined only in the glossary, and its "task" entry lists skip check.
 - 2026-12-02 R1.3 (tools, ad7821e): `tools/cleanroom/check` now also fails on undefined cited ids (range ends included) in spec/, STATE.md, core/, tests/, apps/; uncited or unretired gaps; gaps without exactly one decisions row; statements without a test line; method TEST_CASEs naming no id; source citations in code. All pass; info lines list ids not yet named in tests per area (e.g. SEL 31/31, REM 30/30, FACT 24/24 unbuilt).
+- 2026-12-02 R1.4 (tests, 0bcb6d7): golden snapshots for the pure modules in `tests/core/method_golden_tests.cpp` (schedule, flow, speed, xp, taskrun; seeded tables, cases name their REP/FIRE/SPEED/XP/LES/REV ids); shared `golden.h/.cpp` helper moved out of engine_tests so both files write one engine.json; bin/golden added 5 keys, no existing value changed.
