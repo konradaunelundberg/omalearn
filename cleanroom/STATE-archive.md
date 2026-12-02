@@ -319,3 +319,18 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 I5.6 pure `speed` module (speed.h/.cpp, 27 tests named by SPEED.1-22, SPEED.27): assessment and practice accuracies (mean = topic accuracy), answer sources per SPEED.7, step 0.1 x W flow to neighbours, neighbourhood prior with overall-accuracy fallback, speed = odds(a)/odds(0.8) x difficulty slowdown within 0.5..2; no runtime change, goldens unchanged; Q12 filed (record creation order). c78bd88
+
+## Archived 2026-12-02 03:07
+
+### Phase 5: Implementation (I; filled in by I4.1)
+
+- [x] **I5.11** Remediation (REM.4-23): waiting lessons, pause and return, plateau detection,
+  remedial reviews and lessons, and credit loss from a failed remedial review. A1 audit: a
+  remedial review goes on the menu the moment it is created, even within 24 hours of the topic's
+  own failed review; REV.23's wait holds only scheduled and early reviews (REM.13, REV.23,
+  G-REM.8). Pure state and transitions. Files: new `core/include/omalearn/remediation.h`,
+  `core/src/model/remediation.cpp`, tests. Depends on I5.5 and I5.8.
+
+### Log
+
+- 2026-12-02 Q12 answered: records created by one answer all predict from the state before it, then the answer moves them all (SPEED.12 sentence and test, G-SPEED.5 extended, decisions row; sources silent, book p. 302, 371 call the start a prediction from what is known); confirms I5.6, no code change
