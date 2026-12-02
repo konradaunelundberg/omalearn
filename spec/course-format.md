@@ -85,7 +85,7 @@ CONT.18, CONT.31). Every kind is checked by rule (CONT.22).
 | `kind` | Extra fields | Checked by |
 |---|---|---|
 | `choice` | `options: [Markdown]` (at least 2), `correct: index` (one right option) | The chosen option is the right one. Options are shown in one fixed order per item, drawn from the item's identity rather than the session (CONT.24, CONT.25) |
-| `select` | `blanks: [{options: [text] (at least 2), correct: index, misconceptions?}]` (at least 1); the prompt marks each blank once, where it belongs, as `[[1]]` to `[[n]]` | Drop-down blanks inside the text, answered at once and graded as one: right only if every blank holds its right option. Each blank's options have their own fixed order (CONT.42, CONT.25) |
+| `select` | `blanks: [{options: [Markdown] (at least 2), correct: index, misconceptions?}]` (at least 1); the prompt marks each blank once, where it belongs, as `[[1]]` to `[[n]]` (counted from 1 in the order of `blanks`), in text or inside TeX math such as an equation, a system or a matrix entry | Drop-down blanks inside the text, answered at once and graded as one: right only if every blank holds its right option. Each blank's options have their own fixed order (CONT.42, CONT.25) |
 | `text` | `accept: [string]`, `caseSensitive: bool` (default true), `normalize: [whitespace, punctuation, diacritics]` (default `[whitespace]`) | Exact match against any accepted answer once spacing and the way an operator sign is typed are set aside, and whatever else the author sets aside with `caseSensitive: false` or `normalize` (CONT.26, CONT.48) |
 | `number` | `value: number or "a/b"` (a fraction of whole numbers, for a value no decimal writes), `unit: string` | The same value exactly, written in the course language's notation (`,` or `.`) as a decimal or a fraction: for `0.5`, `0.5`, `1/2` and `2/4` are right and `0.51` is not (CONT.26) |
 | `expression` | `value: string` (the expected expression), `forms: [string]` (optional) | The same value as `value` at fixed sample points of its variables (single letters), at the points where `value` has one; with `forms`, the answer must also be written as one of them, compared with spacing and the way an operator sign is typed set aside (`·` `×` `*` or a left-out multiplication sign, `−` or `-`); order, brackets and case count, and a sign between two numbers is not left out (CONT.26). Expressions use `+ - * / ^`, `·` `×` `÷` `−`, `²` `³`, brackets, `sqrt(…)` or `√`, `π`, numbers in the course notation and implicit products (`2x`, `x(x+1)`). Each form must have the value of `value` |
@@ -97,7 +97,8 @@ shown, after grading and beside the solution, when the answer is wrong and match
 choice or blank matches by option (`match`: an option index other than `correct`); the typed
 kinds by value, compared as the answer is (`text` a string, `number` a number or `"a/b"`,
 `expression` an expression). A note on a right answer is an error. A stepped question has its
-notes on its parts; a select question's notes for its wrong blanks are shown together. In a quiz
+notes on its parts; a select question's notes for its wrong blanks are all shown together, in
+blank order. In a quiz
 the notes come with the solutions at its end.
 
 An `expression` item is shown like a `text` item, its answer typed. A `stepped` item is shown
@@ -174,7 +175,9 @@ to through `prerequisites`, `encompasses` and `keyPrerequisites`.
 ## Format 1
 
 A package without `format` keeps checking, building and loading as before, and its pack is
-unchanged (`format: 1`, the same `contentVersion`). It differs from format 2 in this:
+unchanged (`format: 1`, the same `contentVersion`). Every item kind and field of format 2 may be
+used in it too (`expression`, `stepped`, `select`, `forms`, notes on blanks). It differs from
+format 2 in this:
 
 - `topics` lists every topic file, floor topics included; a topic file not listed is an error.
   The course is `topics` less the floor and everything the floor rests on.
@@ -193,7 +196,9 @@ unchanged (`format: 1`, the same `contentVersion`). It differs from format 2 in 
 - `text` items default to `caseSensitive: false` (CONT.48).
 - `selfrated` items (`answer: Markdown`, `rubric: [string]`, graded by the learner) load but are
   never asked (CONT.21, CONT.38), with a load warning.
-- `misconceptions` are wrong-answer notes as above and load without a warning (CONT.40, CONT.41);
-  a note on a right answer is not an error, and notes on a stepped or select question itself
+- `misconceptions` are wrong-answer notes as above and load without a warning (CONT.40, CONT.41).
+  A note whose `match` is graded right by these format-1 rules (within `tolerance` or
+  `relTolerance`, or an accepted `text` answer under its case setting) is not an error: it is
+  never shown, with a warning naming the item. Notes on a stepped or select question itself
   (rather than its parts or blanks) are never shown, with a warning. An item without a solution
   shows, after grading, right or wrong, the right answer and a matching note (CONT.37).

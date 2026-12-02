@@ -279,6 +279,11 @@ and I5.20 is the simulation.
   records created by those reads never feed each other's start. Snapshot the needed speeds before
   applying the events, then create missing records; add the SPEED.12 order test (B 0.6, C 0.8 in
   either read order).
+- [ ] **I5.48** Select and note follow-ups (Q44-Q46; CONT.36, CONT.40, CONT.41, CONT.42): a blank
+  marker `[[n]]` inside TeX math (`$…$`, `$$…$$`) shows its drop-down in place in desktop and web,
+  and blank options render as Markdown with math; a format-1 note whose `match` the format-1 rules
+  grade right loads with a warning naming the item; add the CONT.40, CONT.41 (select notes in blank
+  order) and CONT.42 (math blank and options) test lines as tests.
 
 ## Phase 6: Sweep (I)
 
@@ -770,13 +775,37 @@ by changing the spec and ticking the question.
   Code: core no (I5.17 already does it); I5.18 (front ends render stepped parts in a quiz and the
   diagnostic with no right/wrong marks) (note added).
 
-- [ ] Q44 (from I5.31) CONT.42: the spec does not say how a blank is marked in a select prompt;
+- [x] Q44 (from I5.31) CONT.42: the spec does not say how a blank is marked in a select prompt;
   the code uses `[[n]]`, counted from 1 (`spec/course-format.md`). Confirm or give the marking.
-- [ ] Q45 (from I5.31) CONT.41: when several blanks of a select question are wrong and have notes,
+  Answer: `[[n]]` confirmed, counted from 1 in the order of `blanks`. The marking is a file detail
+  the sources do not touch (no gap); what they do say (podcast 7-1, 34:00-35:46) is that blanks
+  sit in the flow of the text or inside typeset mathematics (a system with its brace, matrix
+  entries) and that an option may itself be mathematics. So a marker may stand inside TeX math,
+  and blank options are Markdown with TeX math, like choice options (were plain text). CONT.42
+  (one clause) and its test line, `spec/course-format.md` (`select` row) and `spec/screens.md`
+  (`prompt`, `blanks`) changed. Old packs load as before (plain text is valid Markdown).
+  Code: yes, new I5.48 (markers inside `$…$`/`$$…$$`, options rendered as Markdown with math).
+- [x] Q45 (from I5.31) CONT.41: when several blanks of a select question are wrong and have notes,
   the code shows all their notes, joined by a blank line. All, or only the first?
-- [ ] Q46 (from I5.31) CONT.41, CONT.48: in format 1 a note whose match is a right answer is
+  Answer: all, in blank order. Sources silent on several notes; the feedback they ask for says, for
+  a problem answered wrong, what to do differently
+  (jm:the-biggest-lever-you-can-pull-to-make-learning-fun-is-to-not-overwhelm-the-learner), and
+  each wrong blank is its own foreseen slip, so showing only the first would leave the others
+  without it. CONT.41 (one sentence) and its test line, G-CONT.5 and its row,
+  `spec/course-format.md` and `spec/screens.md` (`misconception`: in blank order) changed.
+  Code: no (I5.31 shows them all, joined by a blank line); I5.48 adds the CONT.41 select test.
+- [x] Q46 (from I5.31) CONT.41, CONT.48: in format 1 a note whose match is a right answer is
   allowed (never shown, no error; format 2 refuses it), and select questions are accepted in
   format 1 too. Intended?
+  Answer: (a) not an error, yes, but a warning. A note is for a wrong answer (CONT.41) and such a
+  note can never show; format-1 breaks load as warnings naming the item (CONT.36), as notes on a
+  stepped or select question itself already do. Format 1 cannot refuse it: its tolerance and case
+  leeway (CONT.48) make some notes right that the author meant for wrong answers. (b) yes: format 1
+  is a package without `format` and differs only where listed; every kind and field of format 2
+  (`expression`, `stepped`, `select`) may be used in it, as I5.4 already did for `expression` and
+  `stepped`. CONT.40 (two sentences) and its test line, CONT.36 (range now CONT.37 to CONT.40),
+  G-CONT.16 and its row, `spec/course-format.md` ("Format 1": kinds sentence, note bullet) changed.
+  No pack change. Code: yes, new I5.48 (the load warning).
 
 ## Owner
 

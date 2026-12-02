@@ -124,7 +124,9 @@ typed answer equal to a given value by the rule of CONT.26. A note says briefly 
 points to and what to do differently. When a graded answer matches a note, the note is shown with
 the solution (CONT.18); a wrong answer that matches no note gets the solution alone. A note is
 never shown before the answer is graded, so it gives nothing away (CONT.19); in a quiz it comes
-with the solutions at the end (QUIZ.20). In a stepped question, notes belong to its parts. Notes
+with the solutions at the end (QUIZ.20). In a stepped question, notes belong to its parts. In a
+select question, notes belong to its blanks, and every wrong blank whose answer matches a note
+gets that note: all of them are shown together, in the order of the blanks. Notes
 are optional. [jm:the-biggest-lever-you-can-pull-to-make-learning-fun-is-to-not-overwhelm-the-learner;
 book p. 466; book pp. 299–300; gap: G-CONT.5]
 
@@ -185,7 +187,8 @@ own. [jm:math-academy-podcast-7-part-1]
 
 **CONT.42** A select question's text holds one or more blanks, each a drop-down list of options
 with one right option, placed inside the text where the missing piece belongs (in a sentence, an
-equation, a system or a matrix). All blanks are shown together and answered at once. The question
+equation, a system or a matrix); an option may be words or mathematics. All blanks are shown
+together and answered at once. The question
 is graded as one: right when every blank holds its right option, wrong otherwise, and it then
 gets its one solution like any other. [jm:math-academy-podcast-7-part-1; gap: G-CONT.17]
 
@@ -312,7 +315,7 @@ jm:what-is-the-limiting-factor-to-producing-more-courses-more-quickly; gap: G-CO
 ### Older course packs (format 1)
 
 **CONT.36** A pack in the older course format 1 keeps loading when it breaks the rules listed in
-CONT.37 to CONT.39: each such break is a load warning naming the item, not an error, and is handled
+CONT.37 to CONT.40: each such break is a load warning naming the item, not an error, and is handled
 as those statements say. Every other rule of CONT.31 still fails the load, including a KP left with
 no question that can be served. A pack in any later format is held to CONT.18, CONT.21, CONT.24,
 CONT.25, CONT.26, CONT.31 and GRAPH.16 in full. Format-1 items that later formats do not allow but
@@ -339,7 +342,11 @@ readiness of REM.15 hold. [book p. 467; gap: G-CONT.15]
 
 **CONT.40** In a format-1 pack, a note written for a particular wrong answer (a misconception
 message) is a wrong-answer note (CONT.41): after a graded answer it matches, it is shown with the
-question's solution, or with the right answer where CONT.37 applies. It loads without a warning.
+question's solution, or with the right answer where CONT.37 applies. It loads without a warning,
+unless its answer is itself graded right by the format-1 rules (for instance within the author's
+tolerance, or differing from an accepted answer only in letter case, CONT.48): such a note can
+never match a wrong answer, so it is never shown, and the pack loads with a warning naming the
+item (CONT.36), not an error. A pack in a later format refuses a note on a right answer.
 [jm:the-biggest-lever-you-can-pull-to-make-learning-fun-is-to-not-overwhelm-the-learner;
 book p. 466; gap: G-CONT.16]
 
@@ -383,7 +390,12 @@ bar is help before the answer (book pp. 299–300). No source says how a wrong a
 tied to the answer. Default chosen: one solution per question, the same for every answer, plus
 optional authored notes, each for one foreseen wrong answer, shown with the solution after grading
 (CONT.41). Why: the closest reading of the "if not, what to do differently" clause that stays within
-fixed, pre-written content. (listed in decisions.md)
+fixed, pre-written content. No source says what a select question with several wrong blanks shows.
+Default chosen: every wrong blank whose answer has a note gets it, all shown together in blank
+order. Why: the clause asks, for each problem answered wrong, what to do differently; each wrong
+blank is its own foreseen slip, so withholding a note leaves that slip without it, and notes are
+brief and come after grading, beside the solution that is shown anyway. A stepped question ends at
+its first wrong part, so it shows at most one note. (listed in decisions.md)
 
 **G-CONT.6** How many options a multiple-choice question has. Sources give no number. Default
 chosen: any count from 2 up, exactly one right. Why: no source fixes a count; one right option is
@@ -487,7 +499,10 @@ author did not make, and remediation in the sources always goes to the KP's own 
 
 **G-CONT.16** Per-answer misconception notes in format-1 packs. Sources: as G-CONT.5. Default
 chosen: they are wrong-answer notes (CONT.41) and are shown after a matching graded answer, with the
-solution. Why: they are what CONT.41 describes, already authored. (listed in decisions.md)
+solution. A note whose answer the format-1 rules grade right (an author's tolerance, letter case
+set aside, CONT.48) can never be shown: it loads with a warning, not an error. Why: they are what
+CONT.41 describes, already authored; a note is for a wrong answer (CONT.41), and format-1 breaks
+are warnings so old packs keep loading (CONT.36). (listed in decisions.md)
 
 **G-CONT.17** How a select question with several blanks is graded. Sources: static and dynamic
 select questions with drop-downs set inside text and equations (jm:math-academy-podcast-7-part-1);
@@ -666,13 +681,18 @@ task with no answers at all. Nothing new is added. (listed in decisions.md)
   KP2; then no remedial review is created, and T's lesson returns 24 hours after the last failure
   while T is ready.
 - CONT.40: a format-1 question with a note for wrong option B loads with no warning; answered B,
-  it shows the solution and the note; answered C, the solution alone.
+  it shows the solution and the note; answered C, the solution alone. A format-1 number question
+  expecting 3.14 with tolerance 0.01 and a note on 3.15 loads with a warning naming the item;
+  answered 3.15, it is right and no note is shown. The same note in a format-2 pack fails the load.
 - CONT.41: a multiple-choice question with a note on option B: answered B, the note is shown with
   the solution after grading, never before; answered right, no note; a free-response question with
   a note on value 4: answered 8/2, the note is shown; in a quiz the note appears only in the
-  results at the end; a stepped question shows the note of the part answered wrong.
+  results at the end; a stepped question shows the note of the part answered wrong; a select
+  question with notes on blanks 1 and 3, answered wrong in all three blanks with the noted
+  options, shows the notes of blanks 1 and 3, in that order, with its one solution.
 - CONT.42: a select question with 3 blanks answered right, right, wrong is one wrong answer and
-  shows its one solution; all three right is one right answer; all blanks are on one screen.
+  shows its one solution; all three right is one right answer; all blanks are on one screen; a
+  blank inside an equation whose options are expressions shows them as mathematics.
 - CONT.43: with a multistep waiting, the menu still offers its lessons and reviews; after another
   200 XP no second multistep is added; once it is finished, the next takable one is added at once,
   since more than 100 XP have been earned since the first was added.

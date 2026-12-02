@@ -48,9 +48,9 @@ Questions show an `item`:
 |---|---|---|
 | `id` | text | the item's id in the course |
 | `kind` | `choice` \| `select` \| `text` \| `number` \| `expression` \| `stepped` | never `selfrated`: such items are not served (CONT.38) |
-| `prompt` | text | a select one marks its blanks `[[1]]` to `[[n]]`, where each drop-down goes |
+| `prompt` | text | a select one marks its blanks `[[1]]` to `[[n]]`, where each drop-down goes, in text or inside TeX math (an equation, a system, a matrix entry) |
 | `options` | list of text | choice: in the order shown, one fixed order per item (CONT.25) |
-| `blanks` | list of `{options}` | select: each blank's options, in the order shown (CONT.42, CONT.25) |
+| `blanks` | list of `{options}` | select: each blank's options (text, so words or mathematics, CONT.42), in the order shown (CONT.25) |
 | `decimalMark` | `.` \| `,` | number: the course language's notation |
 | `unit` | text | number, if the item has one |
 
@@ -166,7 +166,7 @@ Shown after every lesson and review answer:
 | `response` | text | the learner's answer as text; a stepped one's parts joined with `; ` |
 | `expected` | text | the correct answer, in the course's notation; a stepped one's parts joined with `; ` |
 | `solution` | text | the full solution (CONT.18); empty for a format-1 item without one (CONT.37) |
-| `misconception` | text | only for a wrong answer that matches a note: the note, shown beside the solution (CONT.41); a select one's notes joined by a blank line |
+| `misconception` | text | only for a wrong answer that matches a note: the note, shown beside the solution (CONT.41); a select one's notes, one per wrong blank that has one, in blank order, joined by a blank line |
 
 A response is `; `-joined for a select question too (one option per blank). The answer counted
 when it was given; `proceed()` moves on. There is no `{keep}` input, and no `selfRating`,
