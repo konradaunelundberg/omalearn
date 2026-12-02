@@ -55,15 +55,6 @@ modules beside the old ones, with no runtime change, so goldens stay put. I5.14 
 switch the record, the runtime and the front ends over to them. I5.19 removes the old models,
 and I5.20 is the simulation.
 
-- [x] **I5.12** Quizzes (QUIZ.6-38, REV.27): the due rule, the quiz-only menu, topic draw,
-  clock and expiry, scoring, time-per-question adaptation, remedial reviews and retakes, and
-  per-answer events with conditional loss (QUIZ.33). A1 audit: eligible topics come from every
-  graph the learner has learned in, skipping a graph whose pack is missing (QUIZ.10, G-QUIZ.6);
-  the draw spreads across modules (QUIZ.37: each pick uniform among topics of the least-used
-  modules, modules of different graphs distinct); confusion marks play no part (QUIZ.38); XP
-  earned in any assessment does not count toward the 100 XP clock (QUIZ.6). Pure. Files: new
-  `core/include/omalearn/quiz.h`, `core/src/model/quiz.cpp`, tests. Depends on I5.7, I5.9
-  and I5.10.
 - [ ] **I5.13** Selection (SEL.1-26): candidates, predicted outcome, knock-outs, gain,
   covering lessons, greedy reviews, ranking, the reviews-since-lesson counter, the sticky
   menu, and added tasks. Pure, over the learner state. Implicit knock-outs need W = 1 (SEL.10,
@@ -640,7 +631,6 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 
 ## Log
 
-- 2026-12-02 Q13 answered: implicit penalties to a not-yet-due topic take its early discount (REP.16, FIRE.22; book p. 373 discounts any early rawDelta); FIRE.9 sentence added and example corrected (≈ −0.293, reps ≈ 2.707, memory ≈ 0.414); no gap change; I5.44 filed to pin the FIRE.9 test
 - 2026-12-02 I5.8 pure `taskrun` module (taskrun.h/.cpp, 32 tests named by LES.10-26, REV.6-19, QUIZ.15, PLACE.13, CONT.12, CONT.25): lesson attempt replay with reach, further progress and the pass event (q = right/asked), review pass/fail machine and event, one shared question history with never-asked-first then oldest-shown picking, review/quiz/diagnostic KP choice, per-question option order; no runtime change, goldens unchanged; Q14 filed (diagnostic question draw) (58dbead)
 - 2026-12-02 Q14 answered: a diagnostic picks from the last KP by LES.24's rule (never-asked first, then oldest shown, seeded among those allowed), not uniformly from the bank; PLACE.13, LES.26, CONT.12 updated, G-PLACE.7 extended (sources silent on repeat diagnostics; book p. 313, 464, 445-446, jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures); I5.45 filed (diagnostic question picker)
 - 2026-12-02 I5.9 pure `xp` module (xp.h/.cpp, 28 tests named by XP.3-32): nominal XP, bands, rushed and blown-off, penalty runs and ramp with full penalty, diagnostic and fact-drill XP, day/clock XP by local day, daily goal setting (XP.24), pace, completion estimate, progress, weekly leagues and settlement; no runtime change, goldens unchanged; runtime-level XP.12/18/21/33 and XP.27 display left to I5.14-I5.17; Q15-Q18 filed. b982cbf

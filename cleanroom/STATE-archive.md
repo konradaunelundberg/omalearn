@@ -340,3 +340,21 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 I5.7 pure `flow` module (flow.h/.cpp, 27 tests named by FIRE.1-26, FIRE.28): applySourceEvent applies the source event then implicit credit/penalty through W, passes through unscheduled topics, speed < 1 blocks credit not penalties, partial credit caps a due topic's memory at 0.5, knock-outs reported; FIRE.27 left to I5.20; goldens unchanged; Q13 filed (FIRE.9 example vs early-fail discount) (bcc81a0)
+
+## Archived 2026-12-02 03:24
+
+### Phase 5: Implementation (I; filled in by I4.1)
+
+- [x] **I5.12** Quizzes (QUIZ.6-38, REV.27): the due rule, the quiz-only menu, topic draw,
+  clock and expiry, scoring, time-per-question adaptation, remedial reviews and retakes, and
+  per-answer events with conditional loss (QUIZ.33). A1 audit: eligible topics come from every
+  graph the learner has learned in, skipping a graph whose pack is missing (QUIZ.10, G-QUIZ.6);
+  the draw spreads across modules (QUIZ.37: each pick uniform among topics of the least-used
+  modules, modules of different graphs distinct); confusion marks play no part (QUIZ.38); XP
+  earned in any assessment does not count toward the 100 XP clock (QUIZ.6). Pure. Files: new
+  `core/include/omalearn/quiz.h`, `core/src/model/quiz.cpp`, tests. Depends on I5.7, I5.9
+  and I5.10.
+
+### Log
+
+- 2026-12-02 Q13 answered: implicit penalties to a not-yet-due topic take its early discount (REP.16, FIRE.22; book p. 373 discounts any early rawDelta); FIRE.9 sentence added and example corrected (≈ −0.293, reps ≈ 2.707, memory ≈ 0.414); no gap change; I5.44 filed to pin the FIRE.9 test
