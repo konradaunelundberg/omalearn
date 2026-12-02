@@ -58,23 +58,6 @@ modules beside the old ones, with no runtime change, so goldens stay put. I5.14 
 switch the record, the runtime and the front ends over to them. I5.19 removes the old models,
 and I5.20 is the simulation.
 
-- [x] **I5.38a** Course exams and review period (A1 audit, R1.6; QUIZ.39-46, QUIZ.51, SEL.1,
-  SEL.31, REV.27, REP.13, SPEED.7, FIRE.10, XP.7, XP.10, XP.27, GRAPH.37, G-QUIZ.15-17,
-  G-SEL.14): the record holds per learner and course the final-exam switch (off), midterm markers
-  (progress values, k/(N+1) for N evenly spaced), spent markers, the optional start window, the
-  review-period start with which course topics have had a passed event since, pending retakes and
-  final passed; v1 records keep loading. Inputs: change the exam settings (learner, or directing
-  parent/teacher as XP.24), start/answer/finish an assessment. Midterm due when progress first
-  reaches a marker (one at a time, markers passed meanwhile spent); review period (SEL.31: reviews
-  only, early reviews) while the final is on and the course is complete, final due once every
-  course topic has a passed event since the period began (QUIZ.41); exam = one question per module
-  holding an eligible topic, never fewer than a quiz, drawn by QUIZ.37, time = current time per
-  question x count; pass at 0.9, misses become remedial reviews, no time recalibration; one
-  optional midterm retake (gone when the next midterm is due), final retaken until passed; passing
-  the final ends the period, completes the course and allows promotion (GRAPH.37). One assessment
-  open at a time; answers are QUIZ.31-35 events; 1.5 XP per question. Screens
-  (`spec/screens.md`), `spec/record-format.md`, both i18n folders, tests. Depends on I5.12, I5.34,
-  I5.36, I5.37b.
 - [ ] **I5.38b** Practice tests (A1 audit, R1.6; QUIZ.47-51, XP.10, XP.23, G-QUIZ.18):
   course-pack mark with full question count, time limit and score table
   (`spec/course-format.md`, QUIZ.47); the record holds practice-test XP since the last one and the
@@ -1021,7 +1004,6 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 
 ## Log
 
-- 2026-12-02 I5.30 (I, d44d0d9): daily goal and leagues: record events `goal`, `leagues`, `league-settled` (optional; old records load as goal 40, taking part, tier 1); `set({goal}|{leagues})` and `settle(others)` inputs; `status` gives `xp.goalMet` and `league {takingPart, tier, weekXp, leaderboard}`; other league members are passed in by the front end as `[{name, weekXp}]` (contract choice in record-format.md; none yet, so a league of one never moves, XP.32); CLI `goal`/`leagues`, desktop and web goal field and league block, nb strings; tests name XP.24, XP.29-33. Rebased over I5.18a (nb.json conflict merged); bin/ci, web tests, check green.
 - 2026-12-02 I5.31 (I, 0dc52cd, 19ecd44): select questions with inline drop-down blanks `[[n]]` (also as stepped parts), wrong-answer notes in both formats (by option or by value; feedback, quiz summary, `answered.misconception`), fixed option order per item/blank from its identity, form matching ignoring spacing and operator-sign typing, format-2 `text` case-sensitive, format-1 tolerances kept and refused in format 2; new fixture `tests/fixtures/select`, desktop `selectWithNotes`, web test; no golden change. Q44-Q46 filed. Left: no select item in `tests/fixtures/course` (would move goldens), no CLI end-to-end select test; desktop `placementLessonSummary` flaked once (`triedD`), passed on rerun.
 - 2026-12-02 R20261202-08.1 (I, 66e4e01): on an expression question with `forms`, a wrong-answer note matches only an answer of its value written as the note (`written` rule; CONT.26, CONT.41); new content test, two old CONT.41 test answers rewritten to the note's writing; bin/ci passes (agent saw the desktop Qt test fail 2 of 5 runs, not reproduced, case unknown).
 - 2026-12-02 Q44-Q46 (S, 28d388b): `[[n]]` kept (counted from 1, may sit inside TeX math), blank options now Markdown with math (CONT.42); all notes of wrong blanks shown in blank order (G-CONT.5); format-1 note on a right answer loads with a warning, never shown, format 2 refuses (CONT.40, G-CONT.16); every format-2 kind allowed in format 1. New I5.48 for the code. check green.

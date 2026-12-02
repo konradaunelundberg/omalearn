@@ -892,3 +892,29 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 I5.18a (I, 63b754e): desktop: 26 missing nb.json strings added and `everyStringIsTranslated` test (tr/qsTr vs nb.json, plurals); `draft.md` asks for format 2 items only (no selfrated, CONT.21/CONT.38), fake-claude's first draft is refused and retried; `Study::now()` with a test-only clock skew (QML quiz timer uses it), new `tests/fixtures/steps` (5 topics, one stepped item); tests `steppedQuestionAndReference` (CONT.27, REV.10) and `quizTimesOut` (QUIZ.6, QUIZ.22, QUIZ.23); flaky `placementLessonSummary` fixed. Not done: open menu does not refresh by itself as time passes.
+
+## Archived 2026-12-02 12:37
+
+### Phase 5: Implementation (I; filled in by I4.1)
+
+- [x] **I5.38a** Course exams and review period (A1 audit, R1.6; QUIZ.39-46, QUIZ.51, SEL.1,
+  SEL.31, REV.27, REP.13, SPEED.7, FIRE.10, XP.7, XP.10, XP.27, GRAPH.37, G-QUIZ.15-17,
+  G-SEL.14): the record holds per learner and course the final-exam switch (off), midterm markers
+  (progress values, k/(N+1) for N evenly spaced), spent markers, the optional start window, the
+  review-period start with which course topics have had a passed event since, pending retakes and
+  final passed; v1 records keep loading. Inputs: change the exam settings (learner, or directing
+  parent/teacher as XP.24), start/answer/finish an assessment. Midterm due when progress first
+  reaches a marker (one at a time, markers passed meanwhile spent); review period (SEL.31: reviews
+  only, early reviews) while the final is on and the course is complete, final due once every
+  course topic has a passed event since the period began (QUIZ.41); exam = one question per module
+  holding an eligible topic, never fewer than a quiz, drawn by QUIZ.37, time = current time per
+  question x count; pass at 0.9, misses become remedial reviews, no time recalibration; one
+  optional midterm retake (gone when the next midterm is due), final retaken until passed; passing
+  the final ends the period, completes the course and allows promotion (GRAPH.37). One assessment
+  open at a time; answers are QUIZ.31-35 events; 1.5 XP per question. Screens
+  (`spec/screens.md`), `spec/record-format.md`, both i18n folders, tests. Depends on I5.12, I5.34,
+  I5.36, I5.37b.
+
+### Log
+
+- 2026-12-02 I5.30 (I, d44d0d9): daily goal and leagues: record events `goal`, `leagues`, `league-settled` (optional; old records load as goal 40, taking part, tier 1); `set({goal}|{leagues})` and `settle(others)` inputs; `status` gives `xp.goalMet` and `league {takingPart, tier, weekXp, leaderboard}`; other league members are passed in by the front end as `[{name, weekXp}]` (contract choice in record-format.md; none yet, so a league of one never moves, XP.32); CLI `goal`/`leagues`, desktop and web goal field and league block, nb strings; tests name XP.24, XP.29-33. Rebased over I5.18a (nb.json conflict merged); bin/ci, web tests, check green.
