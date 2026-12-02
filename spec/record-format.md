@@ -85,6 +85,7 @@ A question is shown. `task` (`lesson`, `review`, `quiz`, `diagnostic`), `topic`,
 are the question history (LES.26). A diagnostic question shown and paused unanswered stays in the
 history and is not reopened: the resumed diagnostic picks again (PLACE.33). Records written before
 diagnostic questions had `asked` events still count each answered one through `placement-answered`.
+An `asked` event earns no XP: a diagnostic's award counts its `placement-answered` events (XP.8).
 
 ### `answered`
 

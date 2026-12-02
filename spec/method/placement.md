@@ -219,7 +219,7 @@ learner is doing. [book p. 380; book p. 448–449; jm:the-math-academy-way-faq; 
 asked are kept. The learner is advised to finish it within one or two days, but no limit is
 enforced. A learner who switches to another course part way through leaves the diagnostic paused;
 it resumes when they come back to that course. A question shown and left unanswered at the pause
-counts as asked (LES.26) but gives no evidence; it is not held open, so on resuming the next
+counts as asked (LES.26) but gives no evidence and no XP (XP.8); it is not held open, so on resuming the next
 question is picked afresh by PLACE.11 and PLACE.13, and the history steers that pick to another
 question of the same knowledge point while the bank has one. [book p. 443; jm:the-math-academy-way-faq; jm:math-academy-podcast-5-part-1; gap: G-PLACE.1]
 
@@ -311,7 +311,7 @@ once and runs as any attempt does. [book p. 447; gap: G-PLACE.25]
 
 **PLACE.46** A skip check can be paused and resumed exactly like a diagnostic (PLACE.33): an
 answer given stands, and a question shown and left unanswered at the pause counts as asked (LES.26)
-but gives no answer; it is not held open, so on resuming the next question is picked afresh by
+but gives no answer and no XP (XP.34); it is not held open, so on resuming the next question is picked afresh by
 PLACE.41, which steers it to another question of the last knowledge point. While it is paused its
 lesson stays on the menu and resuming it is the only choice there. [book p. 447; book p. 443;
 gap: G-PLACE.25]

@@ -48,10 +48,12 @@ the same as an original quiz of the same length. It does not change when the tim
 is recalibrated (QUIZ.25). Course exams, their retakes and practice tests are priced the same way,
 1.5 per question asked: a 14-question midterm is worth 21. [book p. 223; book p. 467; gap: G-XP.1; gap: G-XP.5]
 
-**XP.8** A diagnostic gives 1 XP per question asked, an "I don't know" answer (PLACE.14)
-included, awarded in one amount when the diagnostic ends. Quality bands (XP.10) and penalties
-(XP.14) do not apply to it. A diagnostic paused part way (PLACE.33) gives nothing until it ends.
-[book p. 309; gap: G-XP.2]
+**XP.8** A diagnostic gives 1 XP per question answered, an "I don't know" answer (PLACE.14)
+counting as an answer, awarded in one amount when the diagnostic ends. A question shown and left
+unanswered at a pause counts as asked (LES.26, PLACE.33) but earns nothing, so pausing and
+resuming never adds XP. Quality bands (XP.10) and penalties (XP.14) do not apply to it. A
+diagnostic paused part way (PLACE.33) gives nothing until it ends.
+[book p. 309; book p. 312–313; book p. 435; gap: G-XP.2]
 
 ### Quality of work
 
@@ -215,8 +217,9 @@ already earned. [book p. 152–153; book p. 310; gap: G-XP.15]
 
 ### Skip checks
 
-**XP.34** A skip check (PLACE.40) gives 1 XP per question asked, in one amount when it ends, passed
-or failed; quality bands (XP.10) and penalties (XP.14) do not apply, as for a diagnostic (XP.8).
+**XP.34** A skip check (PLACE.40) gives 1 XP per question answered, in one amount when it ends,
+passed or failed; a question shown and left unanswered at a pause (PLACE.46) earns nothing.
+Quality bands (XP.10) and penalties (XP.14) do not apply, as for a diagnostic (XP.8).
 When a failed check leads into the lesson (PLACE.45), that lesson attempt is a task of its own,
 priced by XP.5. [book p. 447; book p. 309; gap: G-XP.16]
 
@@ -234,10 +237,15 @@ length. Course exams and practice tests take the quiz price per question,
 being built the same way; no source prices them.
 
 **G-XP.2** Whether the diagnostic earns XP. Sources are silent. Default chosen: 1 XP per question
-asked, "I don't know" included, no bands, no penalty, awarded at the end (XP.8). Why: the diagnostic
-is real work and XP counts work done on finished tasks (XP.1, XP.3), but paying more for right
-answers or for guesses than for an honest "I don't know" would push the learner away from what
-PLACE.14 asks.
+answered, "I don't know" included, no bands, no penalty, awarded at the end (XP.8); a question
+shown but left unanswered at a pause earns nothing. Why: the diagnostic is real work and XP
+counts work done on finished tasks (XP.1, XP.3), but paying more for right answers or for
+guesses than for an honest "I don't know" would push the learner away from what PLACE.14 asks.
+XP stands for minutes of focused work done (book p. 309, p. 388, p. 435), and an unanswered
+question is no work; the sources also shape every award so that no route earns XP without effort
+(book p. 312–313), which paying for questions merely shown would open, since each pause and
+resume shows a new one (PLACE.33). "Asked" for the question history (LES.26) is therefore wider
+than "answered" for XP.
 
 **G-XP.3** Where the bands lie. Sources name six bands with no thresholds; one missed question
 loses the bonus; the bar for any XP lies below the pass bar ("nearly passable" earns a little).
@@ -346,9 +354,10 @@ week's start; a learner who opts out late gives up promotion as well as demotion
 is a choice the sources accept.
 
 **G-XP.16** XP for a skip check. Sources: none for the check; a diagnostic gives about 1 XP per
-question (book p. 309). Default chosen: 1 XP per question asked, no bands or penalties. Why: the
-check is the diagnostic's kind of evidence on one topic (PLACE.44), so the diagnostic's own price
-is the figure the sources give closest to it. (listed in decisions.md)
+question (book p. 309). Default chosen: 1 XP per question answered, no bands or penalties; a
+question left unanswered at a pause earns nothing. Why: the check is the diagnostic's kind of
+evidence on one topic (PLACE.44), so the diagnostic's own price, answered questions only
+(G-XP.2), is the figure the sources give closest to it. (listed in decisions.md)
 
 ## Tests
 
@@ -369,6 +378,8 @@ is the figure the sources give closest to it. (listed in decisions.md)
   21 and a 44-question practice test 66.
 - XP.8: given a diagnostic of 12 questions with 4 "I don't know" answers and some fast wrong
   answers, when it ends, then exactly 12 XP is added; while paused after 6 questions, 0 is added.
+  Given a diagnostic paused twice, each time with a question shown and unanswered, that ends after
+  10 answers, then 10 XP is added, not 12, though all 12 questions count as asked.
 - XP.9: given the five non-penalty bands, then their awards are strictly decreasing from bonus
   to zero.
 - XP.10: given a 3-KP lesson passed with answers RR, RR, RR, then band bonus; RR, WRR, RR then
@@ -449,4 +460,5 @@ is the figure the sources give closest to it. (listed in decisions.md)
   then their awards, credit and menus are identical.
 - XP.34: a passed skip check gives 2 XP, a check failed on its first question 1 XP, a failed check
   with a rushed wrong answer still 1 XP and no penalty; the lesson attempt that follows a failed
-  check gives its own XP.5 award.
+  check gives its own XP.5 award. A check paused once with its first question unanswered, then
+  resumed and passed on two answers, gives 2 XP, not 3.

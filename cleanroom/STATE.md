@@ -61,7 +61,8 @@ and I5.20 is the simulation.
   Depends on I5.16a. Note from I5.16a: the diagnostic and quiz were already ported minimally onto the
   reducer there (the record is shared); check them fully against I5.10/I5.12 here. Q37: a shown
   diagnostic question writes `asked` (`task: "diagnostic"`), joins the question history on replay,
-  and a resumed diagnostic picks its next question afresh (PLACE.33). The old practice
+  and a resumed diagnostic picks its next question afresh (PLACE.33). Q40: the diagnostic's XP
+  counts answered questions (`placement-answered`), never `asked` ones (XP.8). The old practice
   quiz and mixed/contrast reviews are gone from the runtime (REV.1); practice tests come back in I5.38b.
 - [ ] **I5.16c** Serving (R1.6; CONT.38, Q6): from here the runtime serves no format-1 selfrated or
   multi-answer item (via `served()`); the core, desktop and web tests that drive selfrating are
@@ -298,7 +299,7 @@ and I5.20 is the simulation.
   no conditional mark), counts as learned, its lesson leaves the menu, a waiting lesson on it ends;
   it never holds a post-requisite back under SEL.7 and is no lesson pass for SEL.24. Failed:
   nothing changes (no credit, flow, failure, PLACE.28 or remediation) and a lesson attempt on the
-  topic starts at once. Pause/resume like a diagnostic (Q39: a question shown and unanswered at the pause counts as asked, the resumed check picks afresh; at most 2 answers, each question new to the check). Questions count
+  topic starts at once. Pause/resume like a diagnostic (Q39: a question shown and unanswered at the pause counts as asked, the resumed check picks afresh; at most 2 answers, each question new to the check; Q40: XP counts answered questions only, XP.34). Questions count
   as asked; answers stay out of accuracy (SPEED.7) and the review count (SEL.19); 1 XP per question
   asked at the end, no bands or penalties; task history kind "skip check". Record
   (`spec/record-format.md`, old records load): the unfinished check with its questions and
@@ -756,10 +757,19 @@ by changing the spec and ticking the question.
   change (the check's record and screens are still to be written in I5.43). Code: yes, in I5.43
   (note added).
 
-- [ ] Q40 (from the Q39 answer) XP.8, XP.34, LES.26: since Q37/Q39 a diagnostic or skip-check
+- [x] Q40 (from the Q39 answer) XP.8, XP.34, LES.26: since Q37/Q39 a diagnostic or skip-check
   question shown and left unanswered at a pause counts as asked, and XP.8/XP.34 give 1 XP per
   question asked, so pausing and resuming earns XP for questions never answered. Do the sources
   support XP for a question shown but not answered, or does "asked" for XP mean answered?
+  Answer: answered; a question only shown earns no XP (spec clarified). The sources never price
+  the diagnostic or the skip check (G-XP.2, G-XP.16 stay gaps), but they define XP as minutes of
+  focused work done (book p. 309, p. 388, p. 435) and shape every award so that no route earns XP
+  without effort (book p. 312–313); paying for a question merely shown would let each pause and
+  resume add XP. So "asked" stays wide for the question history (LES.26) while XP counts answers,
+  "I don't know" included. XP.8, XP.34 and their test lines, G-XP.2, G-XP.16 and their rows,
+  PLACE.33 and PLACE.46 wording ("no XP"), and `spec/record-format.md` `asked` (earns no XP; the
+  award counts `placement-answered`) changed; no format change, old records load as before.
+  Code: yes, in I5.16b (diagnostic) and I5.43 (skip check) (notes added).
 
 ## Owner
 
@@ -798,3 +808,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-02 I5.16a (I, b251018 + 9d31198): runtime on the reducer: every record replayed through `RecordReader`, runtime writes v2 (continued v1 gets a second header), menu from selection (placement only before enrolling, PLACE.5), lessons LES.2-26 (confidence accepted and ignored, LES.7), reviews REV.8-17, XP.3-14 on `finished`, resume from the record (LES.22, REV.22, QUIZ.18), `mastered` by REP.8, `belief` gone; diagnostic/quiz minimally ported (rest in I5.16b); Q32 built; quiz time-up summary bug fixed; mixed/contrast reviews and old practice quiz removed (REV.1; practice tests in I5.38b); runtime_tests rewritten (18 whole sessions), CLI/web tests updated, seed-dependent CLI check fixed on review; 414 core cases, goldens unchanged (golden does not drive Runtime); Q33/Q34 ticked; Q35-Q38 filed. The agent once ran desktop_tests outside ctest, which may have called a real `claude` binary once.
 - 2026-12-02 Q35-Q38 answered (I5.16a follow-ups): Q35 `start` is an old spelling of `placement`, never skips the diagnostic, refused in I5.18 (PLACE.5; screens.md); Q36 no `menu` event for a change an ending task makes, replay derives it (record-format clarified; code no); Q37 a shown diagnostic question counts as asked (`asked` with `task: "diagnostic"`) and a resumed diagnostic picks afresh (PLACE.33, PLACE.46 wording, G-PLACE.1, book p. 443, p. 378; code in I5.16b); Q38 calibration/prediction status kept until screens 2, dropped in I5.18 (LES.7; old records unaffected).
 - 2026-12-02 Q39 answered (placement): a paused skip check counts a shown, unanswered question as asked and picks a new one on resume, as the diagnostic does (Q37; book p. 447, p. 443; G-PLACE.1, G-FACT.11); PLACE.41, PLACE.46, G-PLACE.25 and its decisions row updated; code in I5.43. Q40 filed (XP for a question shown but unanswered at a pause).
+- 2026-12-02 Q40 answered (xp): diagnostic and skip-check XP count questions answered ("I don't know" included); a question shown and left unanswered at a pause counts as asked (LES.26) but earns no XP (book p. 309, p. 312-313, p. 435; G-XP.2, G-XP.16); XP.8, XP.34, PLACE.33, PLACE.46, record-format `asked` note, decisions rows updated; code in I5.16b and I5.43.
