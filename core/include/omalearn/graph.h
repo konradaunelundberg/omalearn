@@ -198,6 +198,13 @@ std::vector<bool> knowledgeFrontier(const Graph &graph, const std::vector<bool> 
  */
 std::optional<int> topicDistance(const Graph &graph, int a, int b);
 
+/**
+ * The fewest direct prerequisite links (GRAPH.13) from `topic` to each of its ancestors (`up`)
+ * or each of its descendants (not `up`), indexed like `Graph::topics`: 0 for the topic itself,
+ * -1 for a topic not reached that way.
+ */
+std::vector<int> linkDistances(const Graph &graph, int topic, bool up);
+
 /** The union of the key prerequisites of the topic's knowledge points (GRAPH.19). */
 std::vector<int> topicKeyPrerequisites(const Graph &graph, int topic);
 

@@ -564,6 +564,12 @@ by changing the spec and ticking the question.
   Q16: the statement is right and the test text is wrong (Monday to Wednesday, pace 30); Q17
   follows from XP.25 "at least 1" and XP.26 (today alone, pace 0, no estimate); Q18: XP.30's
   "each week" fixes members at the week's start, and mid-week opt-out/opt-in needs a small gap.
+- [ ] Q20 (from I5.10) PLACE.8, PLACE.11: what is "the course's topic order" over the pool
+  candidates, which include foundations outside the course? `course.yaml` orders only the course's
+  own topics (spec/course-format.md), and the pack lists the rest by id. Candidates: course order
+  then foundations in graph (topological) order; foundations first; or the graph's topological
+  order for all. `diagnosticPool` and `nextDiagnosticTopic` take the order from the caller (the
+  candidate list, and the pool in that order), so the answer only changes how I5.14 builds it.
 
 ## Owner
 

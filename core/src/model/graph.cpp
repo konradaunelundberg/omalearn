@@ -506,6 +506,26 @@ std::optional<int> topicDistance(const Graph &graph, int a, int b)
     return linksDown(graph, b, a);
 }
 
+std::vector<int> linkDistances(const Graph &graph, int topic, bool up)
+{
+    // GRAPH.13: breadth-first along one direction of the direct prerequisite links.
+    const LinkRows &next = up ? graph.prerequisites : graph.dependents;
+    std::vector<int> depth(graph.topics.size(), -1);
+    std::vector<int> layer{topic};
+    depth[std::size_t(topic)] = 0;
+    for (int d = 1; !layer.empty(); d++) {
+        std::vector<int> following;
+        for (const int t : layer)
+            for (const Link &link : next[std::size_t(t)])
+                if (depth[std::size_t(link.topic)] < 0) {
+                    depth[std::size_t(link.topic)] = d;
+                    following.push_back(link.topic);
+                }
+        layer = std::move(following);
+    }
+    return depth;
+}
+
 std::vector<int> topicKeyPrerequisites(const Graph &graph, int topic)
 {
     std::set<int> keys; // GRAPH.19
