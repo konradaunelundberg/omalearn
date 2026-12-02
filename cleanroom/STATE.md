@@ -55,7 +55,7 @@ modules beside the old ones, with no runtime change, so goldens stay put. I5.14 
 switch the record, the runtime and the front ends over to them. I5.19 removes the old models,
 and I5.20 is the simulation.
 
-- [ ] **I5.16a** Switch the runtime to the reducer, part 1 (R1.6): menu from I5.13, lesson and
+- [x] **I5.16a** Switch the runtime to the reducer, part 1 (R1.6): menu from I5.13, lesson and
   review flows from I5.8, XP from I5.9, resume from the record. Then rerun `bin/golden` and check
   every changed value against the cited statements. Files: `core/src/runtime/*.cpp`,
   `core/include/omalearn/runtime.h`, `core/include/omalearn/engine.h`,
@@ -67,7 +67,9 @@ and I5.20 is the simulation.
 - [ ] **I5.16b** Switch the runtime to the reducer, part 2 (R1.6): diagnostic and quiz flows from
   I5.10 and I5.12 on the reducer, version-1 screen shapes kept; rerun `bin/golden` and check every
   changed value; desktop and CLI tests that assert old diagnostic or quiz behaviour updated.
-  Depends on I5.16a.
+  Depends on I5.16a. Note from I5.16a: the diagnostic and quiz were already ported minimally onto the
+  reducer there (the record is shared); check them fully against I5.10/I5.12 here. The old practice
+  quiz and mixed/contrast reviews are gone from the runtime (REV.1); practice tests come back in I5.38b.
 - [ ] **I5.16c** Serving (R1.6; CONT.38, Q6): from here the runtime serves no format-1 selfrated or
   multi-answer item (via `served()`); the core, desktop and web tests that drive selfrating are
   changed with it. Depends on I5.16a.
@@ -79,7 +81,8 @@ and I5.20 is the simulation.
   `spec/course-format.md` (Q10). Old inputs stay accepted until I5.18, so
   `bin/ci` stays green. Files: `spec/screens.md`,
   `core/src/runtime/screens.cpp`, `apps/cli/main.cpp`, `tests/cli/`.
-- [ ] **I5.18** Front ends on screens 2: desktop QML (drop confidence, selfrate and the
+- [ ] **I5.18** (I5.16a leftovers: the CLI still asks "how sure?" (ignored); web `taskLabel` and i18n
+  still handle `start` and `mixWith`.) Front ends on screens 2: desktop QML (drop confidence, selfrate and the
   Claude second opinion; add the reference, stepped and expression items, and the XP goal
   and pace), web JS, and i18n strings. Files: `apps/desktop/`, `apps/web/`,
   `apps/desktop/i18n/`, `apps/web/public/i18n/`, `tests/desktop/`.
@@ -673,7 +676,7 @@ by changing the spec and ticking the question.
   v1 `enrolled` bullet changed; G-PLACE.1, its row and the PLACE.5 test line extended. Code: yes,
   replay clears the owed first diagnostic when a v1 course topic becomes learned, carried by I5.16a
   (note added).
-- [ ] Q33 (from I5.15) QUIZ.9, QUIZ.27, QUIZ.29: replay takes every version-1 quiz as an
+- [x] Q33 (from I5.15) QUIZ.9, QUIZ.27, QUIZ.29: replay takes every version-1 quiz as an
   original quiz (never a retake). Built: a failing v1 quiz earns a retake by QUIZ.27, and the
   next v1 quiz takes its place and drops it (QUIZ.29). Is earning a retake from an old quiz
   intended, or should a v1 quiz earn none?
@@ -682,7 +685,7 @@ by changing the spec and ticking the question.
   after its remedial reviews (book p. 293, 404), the v1 material was failed the same, and the
   retake is only an offer. Earning none would drop sourced behaviour. Record-format v1 quiz bullet,
   G-QUIZ.10, its row and the QUIZ.27 test line extended. Built: yes.
-- [ ] Q34 (from I5.15) REV.1, REP.12: a version-1 review can land on a topic that has no
+- [x] Q34 (from I5.15) REV.1, REP.12: a version-1 review can land on a topic that has no
   schedule under the rebuilt schedules (the v1 result differed from the new rules earlier).
   Built: its answers count for speed and its recorded XP stays, nothing else. Should it instead
   give the topic a schedule (as a lesson pass would), or be dropped entirely?
@@ -749,3 +752,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-02 I5.14b (I, 197b251): learner reducer `profile.h`/`profile.cpp`, pure `apply(Profile, ProfileEvent)` over the enrolled course (asked, lesson/review finished, diagnostic started/answered, quiz started/answered, menu asked); rule order SPEED.18, event+flow, PLACE.28-30/REM.16, remediation, XP, menu; quiz limit/due/withdraw around timed events; Q24 via schedule diff and new `dropRemedialReview` (REM.31); PLACE.6 pool order (Q20); 12 whole-session cases (the four named sessions, REM.13/16, REM.31); no runtime or golden change, no questions. Left to later tasks: cross-graph (I5.36), diagnostic menu offer (I5.16b), gravity (I5.37a), refresher/clean slate (I5.39), started events (I5.15), difficulty (I5.40).
 - 2026-12-02 I5.15 (I, 25407ec): record format 2 in `spec/record-format.md` (events `menu`, `started`, `asked`, `diagnostic-started`; optional fields default); `RecordReader`/`replayRecord` (`record.h`, `replay.cpp`) read v1 and v2 into the reducer; reducer gains open task (`TaskStarted`/`TaskAnswered`), `DiagnosticEnded`, `QuizEnded`, `RecordedQuiz`, v1 `RecordedResult` kept over replayed answers, `Profile::scheduledAt` (QUIZ.10); v1 fixture `tests/fixtures/records/v1-colours.jsonl`; 412 core cases, goldens unchanged; Q32-Q34 filed; supplemental `diagnostic-started` (PLACE.31) left to I5.39d, runtime switch to I5.16a.
 - 2026-12-02 Q32-Q34 answered (v1 replay): Q32 corrected, a v1 record without placement stops owing the first diagnostic for good once a course topic is learned (book p. 79, 214; G-PLACE.1; code in I5.16a); Q33 confirmed, a failing v1 quiz earns its retake (QUIZ.27-29); Q34 confirmed, a v1 review on an unscheduled topic gives no schedule but keeps its answers and XP (REV.1, REP.5, XP.22); record-format v1 bullets, G-QUIZ.10, G-REP.1 and rows extended.
+- 2026-12-02 I5.16a (I, b251018 + 9d31198): runtime on the reducer: every record replayed through `RecordReader`, runtime writes v2 (continued v1 gets a second header), menu from selection (placement only before enrolling, PLACE.5), lessons LES.2-26 (confidence accepted and ignored, LES.7), reviews REV.8-17, XP.3-14 on `finished`, resume from the record (LES.22, REV.22, QUIZ.18), `mastered` by REP.8, `belief` gone; diagnostic/quiz minimally ported (rest in I5.16b); Q32 built; quiz time-up summary bug fixed; mixed/contrast reviews and old practice quiz removed (REV.1; practice tests in I5.38b); runtime_tests rewritten (18 whole sessions), CLI/web tests updated, seed-dependent CLI check fixed on review; 414 core cases, goldens unchanged (golden does not drive Runtime); Q33/Q34 ticked; Q35-Q38 filed. The agent once ran desktop_tests outside ctest, which may have called a real `claude` binary once.
