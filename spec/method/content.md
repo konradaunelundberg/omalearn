@@ -307,13 +307,15 @@ needs or hints. [book pp. 304–305; jm:math-academy-podcast-4-part-2]
 quizzes and later topics that build on the topic; a gain seen only inside the lesson suggests the
 lesson primes the answers rather than teaching. [book p. 458; jm:the-math-academy-way-faq]
 
-**CONT.34** Formats and tools the sources describe only as plans, with no rules for them, are not
-part of the method here: no "I already know this" shortcut and no coding questions. Required
-multisteps (CONT.49) are part of the method, but their questions use the formats of CONT.22, never
-code. Timed fact practice, also described as being built but with a full design, is part of the
-method (`facts`, FACT.1 to FACT.24).
-[jm:the-future-of-proof-based-courses-on-math-academy; jm:the-future-of-math-facts-practice-on-math-academy;
-jm:what-is-the-limiting-factor-to-producing-more-courses-more-quickly; jm:math-academy-podcast-1]
+**CONT.34** No question asks for program code. The sources mention coding questions only as a
+new kind of item inside the projects of a machine-learning course that was still unreleased, its
+code editor and checker unfinished, and they never say what makes a code answer right. Every
+question therefore uses a format of CONT.22, required multisteps (CONT.49) included. Two other
+features the sources describe as being built do come with rules and are part of the method: the
+"I already know this" choice on lessons (PLACE.40 to PLACE.47) and timed fact practice (`facts`,
+FACT.1 to FACT.24). [jm:math-academy-podcast-1; jm:math-academy-podcast-7-part-1;
+jm:the-future-of-proof-based-courses-on-math-academy; jm:the-future-of-math-facts-practice-on-math-academy;
+jm:what-is-the-limiting-factor-to-producing-more-courses-more-quickly; gap: G-CONT.25]
 
 ### Older course packs (format 1)
 
@@ -558,6 +560,16 @@ times; no remedial review of its own. Why: a unit that must be passed has to com
 is, as a failed lesson does; the per-topic failed events (CONT.45) already drive the topics'
 reviews, so a further remedial step would be new. (Q11: added.) (listed in decisions.md)
 
+**G-CONT.25** Coding questions. Sources: the machine-learning course's projects include steps
+where the learner writes Python, checked in the browser by an editor and evaluation system that was
+still being finished (2025-10); the course waited on that coding interface in 2026-02; no later
+source mentions it. Nothing says how a code answer is judged right or wrong, what feedback it
+gets, how long it takes or how a course pack holds it. Default chosen: no coding questions; every
+question uses a CONT.22 format. Why: the only described use is one unreleased course's projects,
+and a format with no rule for its right-or-wrong result would have to be invented whole, which the
+method forbids. (A1.skip: re-checked; kept out; "I already know this" moved in, PLACE.40 to
+PLACE.47; listed in decisions.md)
+
 ## Tests
 
 - CONT.1: given a course pack, then every topic has one lesson with an introduction and at least one
@@ -630,8 +642,9 @@ reviews, so a further remedial step would be new. (Q11: added.) (listed in decis
   KP or a split, and does not make its questions easier than the topic needs.
 - CONT.33: authoring review: after a fix, review and quiz accuracy on the topic are compared with
   before, not only the lesson pass rate.
-- CONT.34: no task offers a "skip, I know this" choice or a coding question; a required multistep
-  asks no coding question; a pack with fact sets serves fact drills (FACT.14).
+- CONT.34: every question served, in required multisteps too, is in a CONT.22 format and none asks
+  for code; a lesson on the menu offers "I already know this" (PLACE.40); a pack with fact sets
+  serves fact drills (FACT.14).
 - CONT.35: a course with multisteps M1 then M2, M1 linked to an unlearned topic, M2 to learned
   ones: at 99 XP no multistep is on the menu; at 100 XP M2 is added as an added task; a course
   with no takable multistep never adds one, and adds M1 once its topics are all learned and 100 XP

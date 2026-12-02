@@ -70,8 +70,8 @@ as a review (GRAPH.33). [book p. 369; jm:the-math-academy-way-faq]
 
 **SEL.7** Learning goes across the graph rather than up a single path on one day: a frontier topic
 is not a lesson candidate while any of its direct prerequisites had its lesson most recently passed
-less than 24 hours earlier. A prerequisite counted as learned without a passed lesson (placement or
-the mastery floor) never holds a topic back. [jm:math-academy-podcast-7-part-2; jm:math-academy-podcast-6-part-3; gap: G-SEL.2]
+less than 24 hours earlier. A prerequisite counted as learned without a passed lesson (placement, a skip check
+(PLACE.47) or the mastery floor) never holds a topic back. [jm:math-academy-podcast-7-part-2; jm:math-academy-podcast-6-part-3; gap: G-SEL.2]
 
 **SEL.8** A review candidate is any topic that has a schedule (REP.4, REP.5), from any course the
 learner has taken, in the enrolled course's graph or another (REP.7), due or not yet due, except topics on the enrolled course's mastery
@@ -134,7 +134,7 @@ review stretch only covering lessons are offered. [book p. 314; book p. 406; boo
 **SEL.19** The count of reviews since the last lesson goes up by 1 for every finished review task
 of any kind (passed or failed, including remedial reviews and reviews after a quiz), goes back to
 0 whenever a lesson attempt is finished (passed or failed, returned and remedial lessons
-included), is not changed by quizzes, retakes or diagnostics, and carries over between sittings. [book p. 406; gap: G-SEL.7]
+included), is not changed by quizzes, retakes, diagnostics or skip checks (PLACE.47), and carries over between sittings. [book p. 406; gap: G-SEL.7]
 
 **SEL.20** So with a backlog, a learner who takes every lesson offered does a lesson at least once
 in every 4 tasks; with no backlog, lessons are not limited by this area. This follows from SEL.18

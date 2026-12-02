@@ -26,10 +26,11 @@ Terms used here:
 - **span** of a pool topic: the scope topics whose balance an answer on it can move (PLACE.9).
 - **placed** / **conditionally placed**: a topic credited by a diagnostic with a balance of at
   least 1 / above 0 but below 1 (PLACE.21).
+- **skip check**: the two-question test on a topic's last knowledge point that a learner takes
+  instead of its lesson after choosing "I already know this" (PLACE.40, PLACE.41).
 
-The planned "I already know this" button on lessons (book p. 447;
-jm:the-future-of-proof-based-courses-on-math-academy) is described as future work and is not part
-of the method.
+The "I already know this" choice on lessons (PLACE.40 to PLACE.47) belongs here too: the sources
+describe it as a quick way to go on adjusting the profile after the diagnostic.
 
 ## Statements
 
@@ -275,6 +276,56 @@ diagnostic has ended. The share of diagnostic questions answered right is not a 
 placement, gives no score and is used for nothing: since questions go where the diagnostic is least
 sure (PLACE.11), most learners get about half of them right. [book p. 443; jm:the-math-academy-way-faq]
 
+### "I already know this" on a lesson
+
+**PLACE.40** Every lesson the menu offers, whatever put it there (a new, pulled or covering lesson,
+or a returned or remedial one from `remediation`), offers two choices while no attempt of it
+is under way: start the lesson, or say "I already know this". The second starts a skip check on
+the lesson's topic in place of the lesson. It is offered again each time the topic's lesson is on
+the menu with no attempt under way, a re-attempt after a failed lesson included. Inside an attempt
+it is never offered (LES.9). [book p. 447; jm:the-math-academy-way-faq;
+jm:the-future-of-proof-based-courses-on-math-academy; gap: G-PLACE.21]
+
+**PLACE.41** A skip check asks at most 2 questions, one at a time, both from the topic's last
+knowledge point, the topic's hardest kind of problem and the same source as a diagnostic question
+(PLACE.13). Each is picked by CONT.12 among the questions LES.24's rule allows (never-asked ones
+first, LES.26), and the second differs from the first. The check shows no introduction, worked
+example or hint, has no "I don't know" answer (that answer is the diagnostic's alone, PLACE.14)
+and runs no clock. [jm:the-future-of-proof-based-courses-on-math-academy; book p. 447;
+jm:the-math-academy-way-faq; gap: G-PLACE.22]
+
+**PLACE.42** After each answer in a skip check the learner is told whether it was right and is
+shown the question's full solution, as after a lesson question (LES.8). [jm:the-biggest-lever-you-can-pull-to-make-learning-fun-is-to-not-overwhelm-the-learner;
+gap: G-PLACE.22]
+
+**PLACE.43** A skip check passes when both its answers are right. Its first wrong answer ends it at
+once as failed, so a wrong first answer means no second question.
+[jm:the-future-of-proof-based-courses-on-math-academy; gap: G-PLACE.23]
+
+**PLACE.44** A passed skip check credits the topic as placed, exactly as a diagnostic credit with
+balance 1 would (PLACE.21, PLACE.22): a schedule with `reps` = 1, `memory` = 1 and `last` = the time
+of the second answer, not scaled by the learner's speed, and no flow sent to other topics. It
+carries no conditional mark, so PLACE.28 never takes it back. The topic then counts as learned
+(PLACE.23): its lesson leaves the menu (SEL.22), its post-requisites can become lesson
+candidates, and if it was a waiting lesson (REM.4) it stops being one, as when its lesson is
+passed. [book p. 447; jm:the-math-academy-way-faq;
+jm:the-future-of-proof-based-courses-on-math-academy; gap: G-PLACE.24]
+
+**PLACE.45** A failed skip check leaves the learner's state as it was: no credit or schedule
+changes, no flow, no failure on any topic (so neither PLACE.28 nor any remediation rule is
+triggered), and it is not a lesson attempt. Instead, an attempt of the topic's lesson starts at
+once and runs as any attempt does. [book p. 447; gap: G-PLACE.25]
+
+**PLACE.46** A skip check can be paused and resumed like a diagnostic (PLACE.33): a question already
+shown stays the question asked, and an answer given stands. While it is paused its lesson stays on
+the menu and resuming it is the only choice there. [gap: G-PLACE.25]
+
+**PLACE.47** A skip check leaves these traces and no others: its questions count as asked (LES.26);
+its answers do not count toward accuracy (SPEED.7) and it does not change the count of reviews
+since the last lesson (SEL.19); when finished it enters the task history (REM.29) with its topic,
+outcome and XP (XP.34); a topic it credits is recorded as learned by a skip check. A topic so
+credited is no passed lesson for SEL.7 or SEL.24. [gap: G-PLACE.25]
+
 ## Gaps
 
 **G-PLACE.1** When a diagnostic runs. Sources: every new student takes one on joining; a learner
@@ -402,6 +453,40 @@ question history and content flags stay; then a first diagnostic. Why: the profi
 (GRAPH.3); effort already done and the record of asked questions are not knowledge. (A1 audit:
 added; listed in decisions.md)
 
+**G-PLACE.21** Where "I already know this" is offered. Sources: a button on lessons (2024), on any
+lesson the learner receives, to keep adjusting the profile after the diagnostic (book p. 447, FAQ
+2026). Default chosen: on every lesson task of the menu, of any kind, while no attempt of it is
+under way, re-attempts included; never inside an attempt. Why: "any lesson" is the sources' own
+scope; inside an attempt the lesson is already teaching, and an attempt offers no skip (LES.9).
+(A1.skip: added; listed in decisions.md)
+
+**G-PLACE.22** How a skip check asks. Sources: a couple of questions from the last knowledge point,
+credit if both are right (2024); a couple of advanced questions on the topic (2026, same rule
+reworded). Default chosen: exactly 2 questions from the last KP, picked as lesson questions are; no
+example, hint, "I don't know" or clock; per-answer feedback as in a lesson. Why: "both" fixes the
+count; the last KP is the hardest kind (LES.3) and the diagnostic's own source (PLACE.13);
+feedback after every problem is the method's rule outside timed tests; a learner unsure of the
+topic simply takes the lesson. (A1.skip: added; listed in decisions.md)
+
+**G-PLACE.23** Whether a skip check stops early. Sources: credit only when both are right. Default
+chosen: the first wrong answer ends it. Why: a second answer can no longer change the outcome, and
+the sources want the check fast. (A1.skip: added; listed in decisions.md)
+
+**G-PLACE.24** What the credit is. Sources: the learner "gets credit"; the check exists to fine-tune
+the profile after the diagnostic. Default chosen: the diagnostic's own credit at balance 1 (placed,
+not conditional, no flow). Why: the later source frames the check as diagnostic follow-up asking the
+diagnostic's kind of question; 1 is the smallest balance the diagnostic counts as placed, and
+diagnostic credit sends no flow (PLACE.22); no other form of credit is described. (A1.skip: added;
+listed in decisions.md)
+
+**G-PLACE.25** What follows a failed check, and the check as a task. Sources: none beyond the
+button and its rule. Default chosen: a failed check changes nothing and the lesson starts at once;
+pause and resume as a diagnostic; questions enter the asked history; answers do not count toward
+accuracy or the review count; task history entry; the credited topic's origin recorded. Why: the
+lesson is what the learner would otherwise have taken; no source gives a check any cost or effect
+beyond credit; diagnostic answers are treated the same way (SPEED.7, SEL.19). (A1.skip: added;
+listed in decisions.md)
+
 ## Tests
 
 - PLACE.1: given a fresh learner on a course, when the diagnostic finishes, then every lesson
@@ -503,3 +588,23 @@ added; listed in decisions.md)
   unchanged, and the next task is a first diagnostic on the course.
 - PLACE.39: given a diagnostic with 20 of 40 answers right that credits 30 of 100 course topics, then
   the reported placement is 30% and nothing reports 50%.
+- PLACE.40: given a menu with a new lesson L1 and a re-attempt lesson L2, then both offer "I already
+  know this"; once an attempt of L1 is started, no screen of it offers the choice.
+- PLACE.41: given a topic of 3 KPs whose KP3 bank holds q1..q10, q1 asked before, when a skip check
+  is chosen, then 2 questions are drawn from q2..q10, different from each other, with no worked
+  example shown and no "I don't know" or timer on the screen.
+- PLACE.42: after each skip-check answer, right or wrong, the screen says which and shows the
+  solution before going on.
+- PLACE.43: right then right: passed; wrong first: failed after 1 question; right then wrong: failed.
+- PLACE.44: a check passed at time t gives the topic a schedule (1, 1, t) with no conditional mark;
+  a parent topic's schedule is unchanged; a later failed review on the topic leaves it learned; the
+  lesson is gone from the menu and a post-requisite whose other prerequisites are learned becomes a
+  lesson candidate.
+- PLACE.45: a failed check leaves every schedule, mark and remediation state as before, and the next
+  screen is the first screen of a lesson attempt on the topic.
+- PLACE.46: a check paused after its first right answer resumes on its second question, the same
+  question if it was already shown; meanwhile the lesson's only choice is to resume.
+- PLACE.47: after a failed check, both questions shown count as asked, the topic's and overall
+  accuracies and the review count are unchanged, and the task history lists a failed skip check
+  with 1 XP; after a passed one the topic's origin reads "skip check" and a post-requisite is not
+  held back by SEL.7.

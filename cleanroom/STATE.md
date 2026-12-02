@@ -19,7 +19,7 @@ One area per job; tick each when audited.
   audit: the FAQ's automaticity paragraph (after its layering answer) plans automaticity
   interventions with flashcard-style practice for learners who recalculate facts instead of
   retrieving them; CONT.34 still says "no timed fact drills" and must be reconciled.
-- [ ] **A1.skip** (S) Found by A1.facts: CONT.34 still leaves out the "I already know this" choice as
+- [x] **A1.skip** (S) Found by A1.facts: CONT.34 still leaves out the "I already know this" choice as
   planned, but the sources give it a rule (a couple of questions from the topic's last KP; credit
   if both are right). Re-check it against the Fidelity rules and spec it if sourced (statements,
   gaps in decisions.md), then file its I task. Also re-check CONT.34's coding questions the same way.
@@ -409,6 +409,24 @@ and I5.20 is the simulation.
   askings and answer times. Screens (`spec/screens.md`): drill asking with countdown, right/wrong
   with the right answer after a miss; both i18n folders; tests for FACT.1-24 (small fact-set
   fixture). Depends on I5.5, I5.9, I5.13, I5.39, I5.41.
+- [ ] **I5.43** "I already know this" skip check (A1.skip; PLACE.40-47, XP.34, G-PLACE.21-25,
+  G-XP.16; CONT.34, LES.9, LES.26, REP.5, SEL.7, SEL.19, SPEED.7, REM.29, README contract needs
+  aligned). Core: every lesson task on the menu (new, pulled, covering, returned, remedial) with no
+  attempt under way offers "I already know this" beside starting it; never inside an attempt. The
+  check asks up to 2 different questions from the topic's last KP (CONT.12 pick, never-asked
+  first by LES.24/LES.26), no example, hint, "I don't know" or clock, with LES.8 feedback after
+  each; the first wrong answer ends it failed. Passed (both right): the topic gets diagnostic
+  credit at balance 1 (schedule reps 1, memory 1, last = second answer; no speed scaling, no flow,
+  no conditional mark), counts as learned, its lesson leaves the menu, a waiting lesson on it ends;
+  it never holds a post-requisite back under SEL.7 and is no lesson pass for SEL.24. Failed:
+  nothing changes (no credit, flow, failure, PLACE.28 or remediation) and a lesson attempt on the
+  topic starts at once. Pause/resume like a diagnostic (the shown question stays). Questions count
+  as asked; answers stay out of accuracy (SPEED.7) and the review count (SEL.19); 1 XP per question
+  asked at the end, no bands or penalties; task history kind "skip check". Record
+  (`spec/record-format.md`, old records load): the unfinished check with its questions and
+  answers, finished checks, a topic's origin "skip check". Screens (`spec/screens.md`): the choice
+  on a lesson, the check's question and feedback screens; both i18n folders. Tests: PLACE.40-47,
+  XP.34 cases. Depends on I5.8, I5.9, I5.11, I5.13, I5.39, I5.41.
 
 ## Phase 6: Sweep (I)
 
@@ -507,9 +525,10 @@ Nothing here needs the owner. The A1 fidelity audit of all twelve areas is compl
 decided every point): `spec/method/decisions.md` and the gap texts in each area file give the
 sourced reason for every gap kept, changed, reversed or restored, and the "A1 audit" lines in the
 Log below list what each area restored and which I tasks (I5.30-I5.41, plus widened ones) build
-it. A1.facts specced timed fact practice (`spec/method/facts.md`, I5.42). Left over: A1.skip (the
-"I already know this" choice CONT.34 still leaves out); the review-storm concern
-(REP.20, QUIZ.33, REV.27) and the steeper speed curve (SPEED.3) go to the I5.20 simulation.
+it. A1.facts specced timed fact practice (`spec/method/facts.md`, I5.42). A1.skip specced
+the "I already know this" skip check (PLACE.40-47, XP.34, I5.43). The review-storm concern
+(REP.20, QUIZ.33, REV.27), the steeper speed curve (SPEED.3) and lucky-guess skip passes
+(PLACE.40, PLACE.44: full credit, offered on re-attempts) go to the I5.20 simulation.
 
 Note for when course work opens:
 From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items" per KP (it has 8; LES.4, CONT.13).
@@ -552,3 +571,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-02 A1 audit speed: speed = odds(accuracy)/odds(0.8) within 0.5..2 (SPEED.3/14/16; G-SPEED.1, 7 changed; book p. 263 2x example); topic difficulty restored as an optional pooled figure in the pack (SPEED.15/17/21, G-SPEED.6 reversed); overall accuracy (SPEED.27, G-SPEED.13) and learning efficiency display (SPEED.26, G-SPEED.12) added; throttle loosening stays a plan only (SPEED.19, G-SPEED.11); G-SPEED.2-4/8-11 kept. I5.6 widened, I5.40 filed. Owner list: stale placement entry fixed.
 - 2026-12-02 A1 audit remediation: remedial reviews served at once, never held by REV.23's 24-hour wait (REM.13, G-REM.8 changed, REV.23/G-REV.5 aligned); task history for learners and adults to read the misuse signs (REM.29, G-REM.10) and authors' content report at topic/KP/question level (REM.30, G-REM.11) restored; G-REM.1-7 and 9 kept; glossary plateau wording fixed. I5.11 widened, I5.41 filed. A1 area audit complete (A1.facts remains); Owner section summarised.
 - 2026-12-02 A1.facts: timed fact practice specced as new area `facts` (FACT.1-24, G-FACT.1-14): per-topic fact sets, timed askings (5 s default), misses re-asked spaced until right, one schedule per fact under REP rules, review-before-introducing drills as one added task, 1 XP, no topic effects; SAT rapid-fire practice runs as fact drills (G-FACT.3); CONT.34 reconciled, LES.7, SEL.1, REM.29, PLACE.38, SPEED.7, XP.15, REP.13 aligned; 6 jm sources added; I5.42 and A1.skip filed.
+- 2026-12-02 A1.skip: "I already know this" skip check specced (PLACE.40-47, XP.34, G-PLACE.21-25, G-XP.16; book p. 447, FAQ, 2024-09 post): offered on every menu lesson, up to 2 last-KP questions, both right gives placed diagnostic credit at balance 1 with no flow, first wrong answer ends it and starts the lesson; CONT.34 reconciled; coding questions stay out (G-CONT.25: no source says how code answers are judged). LES.9, LES.26, REP.5, SEL.7, SEL.19, SPEED.7, REM.29 updated. I5.43 filed. A1 audit queue empty.

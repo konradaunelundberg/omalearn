@@ -63,6 +63,7 @@ jm:the-math-academy-way-faq; jm:the-core-of-a-super-efficient-learning-process]
 back at anything earlier in the attempt: the introduction, the worked example of the current KP and
 of earlier KPs, and the solutions of questions already answered. They can also open the topic's
 prerequisites in reference mode (LES.27). Looking back is not recorded and changes nothing (LES.7).
+The "I already know this" choice is made before an attempt starts, never inside one (PLACE.40).
 [jm:the-math-academy-way-faq; book p. 426; book p. 464]
 
 **LES.10** Within one attempt, a question already asked in that attempt is not asked again while
@@ -140,7 +141,7 @@ second attempt after the pause. These are checks on content and simulations, not
 enforces. [book p. 305; jm:the-math-academy-way-faq; jm:math-academy-podcast-4-part-2]
 
 **LES.26** A question counts as asked of a learner once it has been shown to them in any task:
-a lesson attempt, a review, a quiz (original or retake) or a diagnostic. LES.10, LES.24, REV.6,
+a lesson attempt, a review, a quiz (original or retake), a diagnostic or a skip check (PLACE.47). LES.10, LES.24, REV.6,
 REV.7 and QUIZ.15 all read this one history, so a question seen on the diagnostic is not served
 again in the lesson while its bank has others. [book p. 313; jm:the-math-academy-way-faq; gap: G-LES.9]
 

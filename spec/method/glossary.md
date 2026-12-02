@@ -176,6 +176,8 @@ these senses; where an area's own term list repeats one, the statement named her
 - **answer weight**: how far one answer moves balances (PLACE.16).
 - **span**: the scope topics one pool topic's answer can move (PLACE.9). Not the lesson "reach".
 - **placed / conditionally placed**: credited with balance at least 1 / between 0 and 1 (PLACE.21).
+- **skip check**: the two questions from a topic's last KP taken instead of its lesson after "I
+  already know this"; both right credits the topic as placed (PLACE.40 to PLACE.47).
 - **firm**: a conditional topic that has stopped being conditional (PLACE.30).
 - **lose credit**: a learned topic drops its schedule and is unlearned (PLACE.29, REM.16, PLACE.37,
   PLACE.38).

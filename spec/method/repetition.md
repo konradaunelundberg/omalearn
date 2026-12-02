@@ -42,7 +42,7 @@ waits, poor results shorten them. [book p. 264–267]
 recent repetition event on the topic). [book p. 251, 257–258, 363, 372–373; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures]
 
 **REP.5** A topic with no schedule gets one when its lesson is passed (REP.6) or when a diagnostic
-credits it (PLACE.22); until then it is never due for review. A failed lesson does not create one.
+credits it (PLACE.22) or a skip check does (PLACE.44); until then it is never due for review. A failed lesson does not create one.
 A schedule is deleted only when its topic loses credit (PLACE.29, REM.16, PLACE.37, PLACE.38), and a refresher's credit replaces it (PLACE.37); a later lesson pass then
 creates a fresh one by REP.6 (REM.19). [jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures; gap: G-REP.1]
 

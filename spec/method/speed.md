@@ -58,7 +58,7 @@ answers. [jm:math-academy-podcast-6-part-3; gap: G-SPEED.3]
 included), a multistep (practice answers, CONT.45) or a quiz (original or retake) or other assessment (a course
 exam, its retake or a practice test, QUIZ.51); a question of any of these left unanswered counts as
 a wrong assessment answer.
-Placement (diagnostic) answers and fact-drill answers (FACT.21) do not count, and worked examples
+Placement (diagnostic) answers, skip-check answers (PLACE.47) and fact-drill answers (FACT.21) do not count, and worked examples
 are not answers.
 [book p. 370; jm:math-academy-podcast-6-part-3; gap: G-SPEED.3]
 

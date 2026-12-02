@@ -223,6 +223,13 @@ league of one member settles with no move. [book p. 310; book p. 475; gap: G-XP.
 **XP.33** Leagues and leaderboards change no award and no teaching decision: they only rank XP
 already earned. [book p. 152–153; book p. 310; gap: G-XP.15]
 
+### Skip checks
+
+**XP.34** A skip check (PLACE.40) gives 1 XP per question asked, in one amount when it ends, passed
+or failed; quality bands (XP.10) and penalties (XP.14) do not apply, as for a diagnostic (XP.8).
+When a failed check leads into the lesson (PLACE.45), that lesson attempt is a task of its own,
+priced by XP.5. [book p. 447; book p. 309; gap: G-XP.16]
+
 ## Gaps
 
 **G-XP.1** XP per task type. Sources: every task has an XP value meaning its expected minutes for
@@ -338,6 +345,11 @@ rules out moving up on no work; net XP matches the learner's total (XP.22), so a
 costs rank as penalties are meant to; the local week follows the local day of every other XP
 count.
 
+**G-XP.16** XP for a skip check. Sources: none for the check; a diagnostic gives about 1 XP per
+question (book p. 309). Default chosen: 1 XP per question asked, no bands or penalties. Why: the
+check is the diagnostic's kind of evidence on one topic (PLACE.44), so the diagnostic's own price
+is the figure the sources give closest to it. (A1.skip: added; listed in decisions.md)
+
 ## Tests
 
 - XP.1: given any course, then no rule converts XP to time for a single task; a task's award is
@@ -424,3 +436,6 @@ count.
   move to tier 1.
 - XP.33: given two learners with identical answers, one opted out of leagues and one promoted,
   then their awards, credit and menus are identical.
+- XP.34: a passed skip check gives 2 XP, a check failed on its first question 1 XP, a failed check
+  with a rushed wrong answer still 1 XP and no penalty; the lesson attempt that follows a failed
+  check gives its own XP.5 award.

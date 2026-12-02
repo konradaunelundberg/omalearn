@@ -43,10 +43,11 @@ What the method needs from the record (`spec/record-format.md`) and the course p
 Record, per learner:
 
 - Per topic: the schedule (`reps`, `memory`, `last`; REP.4); a placed or conditional mark and
-  whether it is firm (PLACE.21, PLACE.30); how the topic became learned (lesson or diagnostic).
+  whether it is firm (PLACE.21, PLACE.30); how the topic became learned (lesson, diagnostic or
+  skip check, PLACE.47).
 - Lesson attempts: outcome, reach (LES.19), time of the last answer (REM.5); the time the lesson
-  was last passed (SEL.7). Unfinished lesson attempts, reviews and diagnostics, with their answers
-  so far (LES.22, REV.22, PLACE.33).
+  was last passed (SEL.7). Unfinished lesson attempts, reviews, diagnostics and skip checks, with
+  their answers so far (LES.22, REV.22, PLACE.33, PLACE.46).
 - One question history across every task: which questions were asked, when (LES.26).
 - Content flags: the item flagged, the learner's words, when (LES.28).
 - Reviews: time of the last failed review per topic (REV.23); outstanding remedial reviews and
