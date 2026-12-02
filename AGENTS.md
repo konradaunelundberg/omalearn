@@ -11,6 +11,7 @@ A human reviews everything that lands. Keep changes small, tested and easy to re
   are written).
 - `docs/ARCHITECTURE.md`, `docs/models/`: how it fits together, one page per model.
   `docs/problems/`: the open hard problems, one file each; decisions are made there first.
+- `studio/`: how courses are made (process, genres, course queue); `tools/course/`: the release gate.
 - `manual/`: for learners and authors. `tests/`: core, CLI and desktop tests, and `fixtures/course`
   (plus `fixtures/contrast` for confusable and encompassing topics).
 
@@ -22,6 +23,7 @@ bin/dev                # the desktop app on the test course, with a throwaway da
 bin/ci                 # builds and tests core, CLI and desktop (Qt offscreen); must pass
 apps/web/build         # the core as WebAssembly (sources ~/.local/share/emsdk if emcc is missing)
 apps/web/test/run      # the web tests, after apps/web/build
+tools/course/gate DIR  # the release gate a course must pass (model checks: tools/course/model-check)
 bin/golden             # rewrites tests/golden/engine.json from the current engine
 ```
 
