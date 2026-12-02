@@ -149,7 +149,7 @@ and I5.20 is the simulation.
   event sends flow, including multistep and retake answers (FIRE.10, A1 audit). Files: new
   `core/include/omalearn/flow.h`, `core/src/model/flow.cpp`, tests. Depends on I5.3, I5.5
   and I5.6.
-- [ ] **I5.8** Task run rules: the lesson KP and attempt machine (LES.11-19, reach, q), the
+- [x] **I5.8** Task run rules: the lesson KP and attempt machine (LES.11-19, reach, q), the
   review machine (REV.13-19), and the question picker over one shared history (LES.10,
   LES.24, LES.26, REV.6-8, QUIZ.15, PLACE.13, CONT.12, CONT.25). These are new functions
   beside `mastery.h`. Files: `core/include/omalearn/mastery.h` (new section) or a new
@@ -611,3 +611,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-02 Q12 answered: records created by one answer all predict from the state before it, then the answer moves them all (SPEED.12 sentence and test, G-SPEED.5 extended, decisions row; sources silent, book p. 302, 371 call the start a prediction from what is known); confirms I5.6, no code change
 - 2026-12-02 I5.7 pure `flow` module (flow.h/.cpp, 27 tests named by FIRE.1-26, FIRE.28): applySourceEvent applies the source event then implicit credit/penalty through W, passes through unscheduled topics, speed < 1 blocks credit not penalties, partial credit caps a due topic's memory at 0.5, knock-outs reported; FIRE.27 left to I5.20; goldens unchanged; Q13 filed (FIRE.9 example vs early-fail discount) (bcc81a0)
 - 2026-12-02 Q13 answered: implicit penalties to a not-yet-due topic take its early discount (REP.16, FIRE.22; book p. 373 discounts any early rawDelta); FIRE.9 sentence added and example corrected (≈ −0.293, reps ≈ 2.707, memory ≈ 0.414); no gap change; I5.44 filed to pin the FIRE.9 test
+- 2026-12-02 I5.8 pure `taskrun` module (taskrun.h/.cpp, 32 tests named by LES.10-26, REV.6-19, QUIZ.15, PLACE.13, CONT.12, CONT.25): lesson attempt replay with reach, further progress and the pass event (q = right/asked), review pass/fail machine and event, one shared question history with never-asked-first then oldest-shown picking, review/quiz/diagnostic KP choice, per-question option order; no runtime change, goldens unchanged; Q14 filed (diagnostic question draw) (58dbead)
