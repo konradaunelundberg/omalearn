@@ -8,6 +8,7 @@ add_library(omalearn_core STATIC
   src/model/taskrun.cpp
   src/model/xp.cpp
   src/model/placement.cpp
+  src/model/remediation.cpp
   src/model/ladder.cpp
   src/model/belief.cpp
   src/model/mastery.cpp
