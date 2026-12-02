@@ -979,3 +979,9 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 Q47-Q48 (S): Q47 confirmed, added tasks (waiting quiz, remedial lesson, owed diagnostic) do not hold back a required multistep when selection's own menu is empty (CONT.51, G-CONT.23); Q48 confirmed, a multistep's answers count for speed at its end, in order, before its events, and never as unanswered (CONT.45, G-CONT.18). Code: no; I5.32b widened with the two tests. check green.
+
+## Archived 2026-12-02 13:30
+
+### Log
+
+- 2026-12-02 I5.32b (I, 829f13f): web multistep screens (menu label/size, `multistep-context`, situation above questions with Open the lesson, step counter, required-not-passed summary note, nb strings); web and desktop tests drive optional failed, required failed (returns at question 1) and required passed runs on `tests/fixtures/multistep`; core tests for the widened CONT.51 (required multistep at once beside a waiting quiz) and CONT.45 (unfinished run moves no speed; finished, answers counted before events) lines. No golden change; bin/ci, web tests and check green.
