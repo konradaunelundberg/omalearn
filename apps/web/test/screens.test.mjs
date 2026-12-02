@@ -60,7 +60,7 @@ const withClass = (view, cls) => all(view.node).filter((e) => e.classList.contai
 // --- A course with stepped and expression items -------------------------------------------
 
 const core = await loadCore();
-const { render } = await import('../public/js/screens.js');
+const { render, gravityMarks } = await import('../public/js/screens.js');
 setTable('en', JSON.parse(readFileSync(join(web, 'public', 'i18n', 'en.json'), 'utf8')));
 
 const pack = core.buildPack({
@@ -581,4 +581,33 @@ test('the menu lists the courses of a package, chooses one and switches holistic
   // GRAPH.37: a summary after a promotion names the course the learner is in now.
   const summary = render({ kind: 'summary', passed: true, xp: 5, task: { kind: 'lesson', title: 'Twos' }, promoted: { id: 'test.sequence.three', title: 'Typing fours' } }, { now: () => 100, proceed() {} });
   assert.match(summary.node.textContent, /Course finished\. You are now in Typing fours\./);
+});
+
+test('the map marks topics of the course the learner is in to want them sooner, at most 5 (SEL.27)', async () => {
+  const sequence = core.buildPack(readPackage(sequenceFixture));
+  const { s } = await session(3, sequence);
+  const sent = [];
+  const app = { set: (input) => { sent.push(input); return s.set(input); } };
+  await s.set({ course: 'test.sequence.two' });
+  const panel = (picked) => ({ node: gravityMarks(s.status, s.graph(), picked, app) });
+  // SEL.27: a topic of the course, not learned, can be marked from the map.
+  let v = panel('threes');
+  assert.match(v.node.textContent, /up to 5/);
+  assert.equal(withClass(v, 'mark').length, 0);
+  withClass(v, 'pick')[0].click();
+  assert.deepEqual(sent.at(-1), { gravity: { topic: 'threes', on: true } });
+  await new Promise((r) => setImmediate(r));
+  assert.deepEqual(s.status.courses.find((c) => c.enrolled).gravity, ['threes']);
+  // The mark is listed with a way to take it off; the picked topic offers the same.
+  v = panel('threes');
+  assert.equal(withClass(v, 'mark')[0].attrs['data-topic'], 'threes');
+  assert.match(withClass(v, 'pick')[0].textContent, /Take the mark off/);
+  // A topic of another course cannot be marked here, and the core refuses it.
+  assert.equal(withClass(panel('zeros'), 'pick').length, 0);
+  assert.ok((await s.set({ gravity: { topic: 'zeros', on: true } })).issue);
+  withClass(panel(null), 'mark')[0].click();
+  assert.deepEqual(sent.at(-1), { gravity: { topic: 'threes', on: false } });
+  await new Promise((r) => setImmediate(r));
+  assert.deepEqual(s.status.courses.find((c) => c.enrolled).gravity, []);
+  s.close();
 });

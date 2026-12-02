@@ -244,6 +244,28 @@ TEST_CASE("cli: the courses of a package, enrol and holistic (GRAPH.37, GRAPH.38
     CHECK(record.find(R"("type":"holistic")") != std::string::npos);
 }
 
+TEST_CASE("cli: topics wanted sooner, at most 5 per course (SEL.27)")
+{
+    const fs::path data = WORK / "sooner";
+    fs::remove_all(data);
+    const std::string opts = " --data " + q(data);
+    const std::string package = q(fs::path(FIXTURE_DIR).parent_path() / "sequence");
+    CHECK(run("sooner threes on" + opts + " --course " + package).status != 0); // not enrolled yet
+    CHECK(run("enrol test.sequence.two" + opts).status == 0);
+    const Run on = run("sooner threes on" + opts);
+    CHECK(on.status == 0);
+    CHECK(on.out == "Wanted sooner (1 of 5): threes\n");
+    CHECK(run("status" + opts).out.find("not-started\tTyping threes (wanted sooner)\n") != std::string::npos);
+    // A topic of another course is refused; an unknown one too.
+    const Run other = run("sooner zeros on" + opts);
+    CHECK(other.status != 0);
+    CHECK(other.err.find("not one of the course's own") != std::string::npos);
+    CHECK(run("sooner nowhere on" + opts).status != 0);
+    CHECK(run("sooner threes off" + opts).out == "Wanted sooner (0 of 5):\n");
+    const std::string record = read(data / "study" / "test.sequence" / "record.jsonl");
+    CHECK(record.find(R"("type":"gravity")") != std::string::npos);
+}
+
 TEST_CASE("cli: the learner's other courses (REP.7, G-REP.11)")
 {
     const fs::path data = WORK / "graphs";

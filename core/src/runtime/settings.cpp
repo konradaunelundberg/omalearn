@@ -61,14 +61,17 @@ json Runtime::State::leagueJson(Day now, Day utcOffset, const json &others) cons
 json Runtime::State::set(const json &input, Day now, Day utcOffset)
 {
     if (!input.is_object() || input.size() != 1 ||
-        !(input.contains("goal") || input.contains("leagues") || input.contains("course") || input.contains("holistic")))
-        throw misuse("set takes {goal}, {leagues}, {course} or {holistic}");
+        !(input.contains("goal") || input.contains("leagues") || input.contains("course") || input.contains("holistic") ||
+          input.contains("gravity")))
+        throw misuse("set takes {goal}, {leagues}, {course}, {holistic} or {gravity}");
     if (input.contains("course"))
         return chooseCourse(input["course"], now, utcOffset);
     if (!enrolled)
         throw misuse("enrol first: begin the placement test");
     if (input.contains("holistic"))
         return setHolistic(input["holistic"], now, utcOffset);
+    if (input.contains("gravity"))
+        return setGravity(input["gravity"], now, utcOffset);
     const Profile &p = learner();
     if (input.contains("goal")) {
         // XP.24: a whole number of XP, 1 or more, holding at once; whoever sets it.
@@ -125,6 +128,34 @@ json Runtime::State::setHolistic(const json &on, Day now, Day utcOffset)
     if (on.get<bool>() != bool(p.holistic[size_t(p.enrolled)])) {
         emit({{"type", "holistic"}, {"course", def.id}, {"on", on}}, now);
         offerMenu(now); // GRAPH.40: the lesson candidates change
+    }
+    return status(now, utcOffset, nullptr);
+}
+
+json Runtime::State::setGravity(const json &mark, Day now, Day utcOffset)
+{
+    if (!mark.is_object() || !mark.contains("topic") || !mark["topic"].is_string() || !mark.contains("on") ||
+        !mark["on"].is_boolean())
+        throw misuse("gravity is {topic, on}: a topic id, and true (mark) or false (take the mark off)");
+    const std::string id = mark["topic"];
+    const std::optional<int> topic = graph().find(id);
+    if (!topic)
+        throw misuse("the course has no topic \"" + id + "\"");
+    const Profile &p = learner();
+    const bool on = mark["on"];
+    // SEL.27: on a topic of the course the learner is in, at most GRAVITY_MARKS of them; taken
+    // off at any time, also while a task is open.
+    switch (gravityChange(p, p.enrolled, *topic, on)) {
+    case GravityChange::NotInCourse:
+        return withIssue(status(now, utcOffset, nullptr), "This topic is not one of the course's own.");
+    case GravityChange::Full:
+        return withIssue(status(now, utcOffset, nullptr), "A course holds at most 5 marked topics. Take one off first.");
+    case GravityChange::Holds:
+        break;
+    case GravityChange::Changes:
+        emit({{"type", "gravity"}, {"course", enrolledDef().id}, {"topic", id}, {"on", on}}, now);
+        offerMenu(now); // SEL.28: the pulled lessons change
+        break;
     }
     return status(now, utcOffset, nullptr);
 }

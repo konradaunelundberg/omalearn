@@ -31,6 +31,8 @@ inline constexpr Day FAILED_REVIEW_WAIT_DAYS = 1;
 inline constexpr int REVIEW_STRETCH = 3;
 /** How recently a passed lesson makes related candidates close (SEL.24). */
 inline constexpr Day CLOSE_LESSON_DAYS = 3;
+/** The most gravity marks a course holds (SEL.27). */
+inline constexpr int GRAVITY_MARKS = 5;
 
 /** What a menu entry offers (SEL.1). */
 enum class Offer {

@@ -1191,7 +1191,8 @@ TEST_CASE("runtime: the package's courses in status; a promotion-only one cannot
     REQUIRE(s["courses"].size() == 3);
     CHECK(s["courses"][0] == json{{"id", "test.sequence"}, {"title", "Typing small numbers (test course)"}, {"enrolled", false},
                                   {"promotionOnly", false}, {"holisticAllowed", true}, {"holistic", false},
-                                  {"complete", false}, {"next", "test.sequence.two"}});
+                                  {"complete", false}, {"topics", {"zeros", "ones"}}, {"gravity", json::array()},
+                                  {"next", "test.sequence.two"}});
     CHECK(courseRow(s, "test.sequence.three")["promotionOnly"] == true);
     CHECK(courseRow(s, "test.sequence.three")["holisticAllowed"] == false);
     // GRAPH.38: refused with an issue, and nothing recorded.

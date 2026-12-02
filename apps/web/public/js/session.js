@@ -47,7 +47,7 @@ export class Session {
   proceed() { return this.call('proceed'); }
 
   /**
-   * A setting (spec/screens.md, `set`): {goal}, {leagues}, {course} or {holistic}; returns the
+   * A setting (spec/screens.md, `set`): {goal}, {leagues}, {course}, {holistic} or {gravity}; returns the
    * status, with `issue` if refused. Choosing a course can change the menu, so the screen is read again.
    */
   async set(input) {

@@ -155,5 +155,12 @@
  "from %1": "fra %1",
  "A learned topic darkens as its reviews take it towards mastery.": "Et lært emne blir mørkere etter hvert som repetisjonene fører det mot mestring.",
  "%1 · %2% of the way to mastery": "%1 · %2 % av veien til mestring",
- "Reviews from %1 are skipped until the course is added again.": "Repetisjoner fra %1 hoppes over til kurset legges til igjen."
+ "Reviews from %1 are skipped until the course is added again.": "Repetisjoner fra %1 hoppes over til kurset legges til igjen.",
+ "Want to reach a topic sooner? Pick one of this course you have not learned and mark it, up to 5: the lessons on the way to it come first.": "Vil du nå et emne raskere? Velg et emne i dette kurset som du ikke har lært, og merk det, opptil 5: leksjonene på veien dit kommer først.",
+ "Wanted sooner:": "Ønsket raskere:",
+ "%1 · take off": "%1 · fjern",
+ "Take the mark off %1": "Fjern merket fra %1",
+ "Want %1 sooner": "Ønsk %1 raskere",
+ "At most 5 topics can be wanted sooner. Take a mark off first.": "Høyst 5 emner kan ønskes raskere. Fjern et merke først.",
+ "Only a topic of this course can be wanted sooner.": "Bare et emne i dette kurset kan ønskes raskere."
 }

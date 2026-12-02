@@ -199,6 +199,16 @@ GRAPH.40). Each course has its own; a record without any has it off everywhere. 
 a course marked not to have it changes nothing. Switching it on in the course the learner is in,
 after that course's first diagnostic, runs the check of PLACE.31.
 
+### `gravity`
+
+The learner put a gravity mark on a topic of a course, or took it off (SEL.27): `course` (its id),
+`topic` (the topic's id) and `on` (boolean). Each course keeps its own marks, in the order they
+were put on, across moves to other courses; only the enrolled course's marks pull lessons
+(SEL.28). A mark on a topic that is not one of the course's own, or a sixth mark on a course, is
+refused: the event changes nothing, as does one that marks what is marked already or takes off
+what is not. A record without any has no marks. Version-1 records have none, and readers from
+before it skip it as an event type they do not know.
+
 ### `flag`
 
 The learner flagged content in a lesson as something that could be explained better (LES.28,

@@ -35,7 +35,8 @@ const char *const USAGE = R"(usage:
   omalearn leagues in|out            take part in the weekly leagues, or not
   omalearn enrol COURSE              study another course of the package (its id)
   omalearn holistic on|off           holistic mode in the course being studied
-options for status, study, goal, leagues, enrol and holistic:
+  omalearn sooner TOPIC on|off       want a topic of the course sooner (at most 5 marked), or not
+options for status, study, goal, leagues, enrol, holistic and sooner:
   --data DIR     the data folder (default ~/.local/share/omalearn); spec/record-format.md
   --course PACK  the course: a built pack or a package directory (kept in DIR/courses);
                  without it, the course studied last
@@ -740,6 +741,15 @@ void printCourses(const json &st)
     }
 }
 
+/** The gravity marks of the course the learner is in (SEL.27), as topic ids. */
+std::vector<std::string> enrolledMarks(const json &st)
+{
+    for (const json &c : st["courses"])
+        if (c["enrolled"].get<bool>())
+            return c.value("gravity", std::vector<std::string>{});
+    return {};
+}
+
 int status(const std::string &dataDir, const std::string &course, bool asJson)
 {
     Study s(dataDir, course);
@@ -778,10 +788,13 @@ int status(const std::string &dataDir, const std::string &course, bool asJson)
         std::cout << "\n";
     }
     printCourses(st);
+    const std::vector<std::string> marks = enrolledMarks(st);
     for (const json &t : st["topics"]) {
         std::cout << "  " << text(t, "state") << "\t" << text(t, "title");
         if (t.contains("progress"))
             std::cout << " (" << int(t["progress"].get<double>() * 100 + 0.5) << "%)";
+        if (std::find(marks.begin(), marks.end(), text(t, "id")) != marks.end())
+            std::cout << " (wanted sooner)"; // SEL.27
         std::cout << "\n";
     }
     for (const json &m : st.value("multisteps", json::array()))
@@ -808,7 +821,10 @@ int setting(const std::string &dataDir, const std::string &course, const json &i
     return 0;
 }
 
-/** Another course of the package (GRAPH.38), or holistic mode in this one (GRAPH.40); spec/screens.md, `set`. */
+/**
+ * Another course of the package (GRAPH.38), holistic mode in this one (GRAPH.40), or a gravity
+ * mark on one of its topics (SEL.27); spec/screens.md, `set`.
+ */
 int courseSetting(const std::string &dataDir, const std::string &course, const json &input)
 {
     Study s(dataDir, course);
@@ -816,11 +832,21 @@ int courseSetting(const std::string &dataDir, const std::string &course, const j
     try {
         st = s.runtime->set(input, today(), utcOffset());
     } catch (const std::invalid_argument &e) {
-        throw Failure{input.contains("course") ? e.what() : "start the course first: omalearn study"};
+        throw Failure{input.contains("course") || s.runtime->status(today(), utcOffset())["enrolled"].get<bool>()
+                          ? e.what()
+                          : "start the course first: omalearn study"};
     }
     s.save();
     if (st.contains("issue"))
         throw Failure{text(st, "issue")};
+    if (input.contains("gravity")) {
+        const std::vector<std::string> marks = enrolledMarks(st);
+        std::cout << "Wanted sooner (" << marks.size() << " of 5):";
+        for (const std::string &m : marks)
+            std::cout << " " << m;
+        std::cout << "\n";
+        return 0;
+    }
     for (const json &c : st["courses"])
         if (c["enrolled"].get<bool>())
             std::cout << "In " << text(c, "title") << (c["holistic"].get<bool>() ? ", holistic mode on" : "") << ".\n";
@@ -874,6 +900,8 @@ int run(std::vector<std::string> args)
         return courseSetting(dataDir, course, {{"course", rest[1]}});
     if (n == 2 && rest[0] == "holistic" && (rest[1] == "on" || rest[1] == "off"))
         return courseSetting(dataDir, course, {{"holistic", rest[1] == "on"}});
+    if (n == 3 && rest[0] == "sooner" && (rest[2] == "on" || rest[2] == "off"))
+        return courseSetting(dataDir, course, {{"gravity", {{"topic", rest[1]}, {"on", rest[2] == "on"}}}});
     std::cerr << USAGE;
     return 1;
 }

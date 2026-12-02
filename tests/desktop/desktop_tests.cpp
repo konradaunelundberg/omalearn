@@ -456,6 +456,22 @@ private slots:
         app.study().set({{"holistic", false}});
         QVERIFY(!enrolledIn()["holistic"].toBool());
 
+        // SEL.27: a gravity mark on a topic of the course, shown on the map with a way to take it
+        // off; one on a topic of another course is refused.
+        app.study().set({{"gravity", QVariantMap{{"topic", "threes"}, {"on", true}}}});
+        QVERIFY2(app.study().error().isEmpty(), qPrintable(app.study().error()));
+        QCOMPARE(enrolledIn()["gravity"].toStringList(), QStringList{"threes"});
+        app.study().set({{"gravity", QVariantMap{{"topic", "zeros"}, {"on", true}}}});
+        QCOMPARE(app.study().error(), QString("Only a topic of this course can be wanted sooner."));
+        app.study().clearError();
+        window->requestActivate();
+        key(Qt::Key_M);
+        QTest::qWait(100);
+        QVERIFY2(showing(app.window()->contentItem(), "gravityMark", "Typing threes"), "the mark is not shown on the map");
+        key(Qt::Key_Escape);
+        app.study().set({{"gravity", QVariantMap{{"topic", "threes"}, {"on", false}}}});
+        QVERIFY(enrolledIn()["gravity"].toStringList().isEmpty());
+
         // GRAPH.37: finishing the course moves the learner into the next one, and the summary says so.
         bool promoted = false;
         for (int i = 0; i < 400 && !promoted; ++i) {

@@ -149,6 +149,12 @@ struct Profile
     /** Holistic mode, by course: off until the learner switches it on (GRAPH.40). */
     std::vector<bool> holistic;
     /**
+     * Gravity marks, by course: topics of that course the learner wants sooner, in the order
+     * marked, at most GRAVITY_MARKS each. Kept when the learner moves to another course; only the
+     * enrolled course's pull (SEL.27, SEL.28).
+     */
+    std::vector<std::vector<int>> gravity;
+    /**
      * By course: its first diagnostic as left when the learner moved to another course, for each
      * course they were enrolled in before and are not now; `diagnosticDue` and `diagnostic` above
      * are the enrolled course's (PLACE.5, PLACE.33).
@@ -379,6 +385,18 @@ struct HolisticSet
     bool on = false;
 };
 
+/**
+ * The learner puts a gravity mark on `topic` of `course`, or takes it off (SEL.27). A mark is
+ * refused on a topic that is not one of the course's own, and beyond GRAVITY_MARKS on the course;
+ * one that already holds changes nothing.
+ */
+struct GravitySet
+{
+    int course = 0;
+    int topic = 0;
+    bool on = false;
+};
+
 // The learner's other graphs (REP.7): not in this graph's record, given by whoever holds them.
 
 /** The learner's other graphs as they stand now (REP.7, SEL.8); the menu reads them from here on. */
@@ -404,7 +422,7 @@ using ProfileEvent =
     std::variant<QuestionAsked, LessonFinished, ReviewFinished, TaskStarted, TaskAnswered, DiagnosticStarted,
                  DiagnosticAnswered, DiagnosticEnded, QuizStarted, QuizAnswered, QuizEnded, RecordedQuiz,
                  MultistepStarted, MultistepAnswered, MenuAsked, GoalSet, LeaguesChosen, LeagueSettled, CourseChosen,
-                 HolisticSet, OtherGraphsSeen, ReviewElsewhere>;
+                 HolisticSet, GravitySet, OtherGraphsSeen, ReviewElsewhere>;
 
 /**
  * The learner's state after `event`. Before and after every timed event, an open quiz past its
@@ -424,6 +442,18 @@ const GraphCourse &enrolledCourse(const Profile &state);
 
 /** The enrolled course's holistic topics while its holistic mode is on (GRAPH.40); empty when it is off. */
 std::vector<bool> activeHolisticTopics(const Profile &state);
+
+/** What a gravity mark would do (SEL.27). */
+enum class GravityChange
+{
+    Changes,     ///< it is put on or taken off
+    Holds,       ///< it is already so: nothing to record
+    NotInCourse, ///< refused: not a topic of the course
+    Full,        ///< refused: the course holds GRAVITY_MARKS already
+};
+
+/** What putting a gravity mark on `topic` of `course` (`on`), or taking it off, would do (SEL.27). */
+GravityChange gravityChange(const Profile &state, int course, int topic, bool on);
 
 /** The topic of the open diagnostic's next question (PLACE.11), or nothing when none is open. */
 std::optional<int> nextDiagnosticQuestion(const Profile &state);

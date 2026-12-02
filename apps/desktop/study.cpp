@@ -312,10 +312,14 @@ void Study::set(const QVariantMap &input)
         show(m_runtime->screen(now()));
         // What the core refused, in the interface language: XP.24, a goal that is not a whole
         // number of XP, 1 or more; GRAPH.38, a promotion-only course, or a course while a task is
-        // open; GRAPH.40, holistic mode in a course without it.
+        // open; GRAPH.40, holistic mode in a course without it; SEL.27, a sixth gravity mark or one
+        // on a topic of another course.
         if (status.contains("issue")) {
             const std::string issue = status["issue"];
-            if (input.contains("goal"))
+            if (input.contains("gravity"))
+                fail(issue.rfind("A course holds", 0) == 0 ? tr("At most 5 topics can be wanted sooner. Take a mark off first.")
+                                                           : tr("Only a topic of this course can be wanted sooner."));
+            else if (input.contains("goal"))
                 fail(tr("The daily goal is a whole number of XP, 1 or more."));
             else if (input.contains("holistic"))
                 fail(tr("This course has no holistic mode."));

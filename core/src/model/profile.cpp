@@ -451,6 +451,7 @@ MenuState menuState(const Profile &s)
     m.remediation = s.remediation;
     m.diagnosticPending = s.diagnosticDue; // PLACE.5
     m.reviewsSinceLesson = s.reviewsSinceLesson;
+    m.gravity = s.gravity[Index(s.enrolled)]; // SEL.27: only the enrolled course's marks pull
     return m;
 }
 
@@ -550,6 +551,17 @@ void setHolistic(Profile &s, const HolisticSet &e)
     s.supplementalDue[c] = supplementalNeeded(s.course->graph, s.course->weights, widened.scope, widened.pool, replayed);
 }
 
+void setGravity(Profile &s, const GravitySet &e)
+{
+    if (gravityChange(s, e.course, e.topic, e.on) != GravityChange::Changes)
+        return; // SEL.27: refused, or already so
+    std::vector<int> &marks = s.gravity[Index(e.course)];
+    if (e.on)
+        marks.push_back(e.topic);
+    else
+        std::erase(marks, e.topic);
+}
+
 } // namespace
 
 std::shared_ptr<const ProfileCourse> profileCourse(Graph graph, std::vector<int> topics, std::vector<int> masteryFloor,
@@ -588,6 +600,7 @@ Profile newProfile(std::shared_ptr<const ProfileCourse> course)
     s.multisteps = newMultistepState(int(s.course->multisteps.size()));
     const Index courses = s.course->courses.size();
     s.holistic.assign(courses, false); // GRAPH.40: off until switched on
+    s.gravity.assign(courses, {});     // SEL.27: no marks until the learner puts them on
     s.away.assign(courses, std::nullopt);
     s.diagnosedFrom.assign(courses, std::nullopt);
     s.supplementalDue.assign(courses, false);
@@ -629,6 +642,9 @@ Profile apply(Profile state, const ProfileEvent &event)
                 return;
             } else if constexpr (std::is_same_v<E, HolisticSet>) {
                 setHolistic(state, e);
+                return;
+            } else if constexpr (std::is_same_v<E, GravitySet>) {
+                setGravity(state, e); // SEL.27; the next menu worked out pulls by it (SEL.28)
                 return;
             } else if constexpr (std::is_same_v<E, OtherGraphsSeen>) {
                 state.others = e.graphs; // REP.7, SEL.8: read by the next menu worked out
@@ -687,6 +703,26 @@ std::optional<int> nextDiagnosticQuestion(const Profile &state)
 }
 
 const GraphCourse &enrolledCourse(const Profile &state) { return state.course->courses[Index(state.enrolled)]; }
+
+GravityChange gravityChange(const Profile &state, int course, int topic, bool on)
+{
+    if (course < 0 || Index(course) >= state.course->courses.size())
+        throw std::invalid_argument("apply: no such course");
+    if (topic < 0 || topic >= state.course->graph.size())
+        throw std::invalid_argument("apply: no such topic");
+    const std::vector<int> &marks = state.gravity[Index(course)];
+    const bool marked = std::find(marks.begin(), marks.end(), topic) != marks.end();
+    if (on == marked)
+        return GravityChange::Holds; // SEL.27: a mark may be taken off at any time
+    if (!on)
+        return GravityChange::Changes;
+    const std::vector<int> &own = state.course->courses[Index(course)].topics;
+    if (std::find(own.begin(), own.end(), topic) == own.end())
+        return GravityChange::NotInCourse; // SEL.27: marks go on the course's own topics
+    if (int(marks.size()) >= GRAVITY_MARKS)
+        return GravityChange::Full; // SEL.27: refused until one is taken off
+    return GravityChange::Changes;
+}
 
 std::vector<bool> activeHolisticTopics(const Profile &state)
 {

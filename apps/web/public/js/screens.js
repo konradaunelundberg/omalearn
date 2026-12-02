@@ -396,3 +396,28 @@ export function render(s, app) {
   }
   return onward('unknown', 'Continue', app, h('p', {}, t('This screen (%1) needs a newer OmaLearn.', s.kind)));
 }
+
+/**
+ * SEL.27: the gravity marks of the course the learner is in, each with a way to take it off, and
+ * for the topic picked on the map a way to mark it, when it is the course's own and not learned.
+ * The core keeps the marks and refuses a sixth; marked topics pull their lessons forward (SEL.28).
+ */
+export function gravityMarks(st, graph, picked, app) {
+  const current = st.enrolled ? (st.courses || []).find((c) => c.enrolled) : null;
+  if (!current) return null;
+  const marks = current.gravity || [];
+  const title = (id) => (graph.topics.find((x) => x.id === id) || { title: id }).title;
+  const topic = picked && graph.topics.find((x) => x.id === picked);
+  const markable = topic && (current.topics || []).includes(topic.id) && topic.state !== 'learned' && topic.state !== 'mastered';
+  const on = markable && marks.includes(topic.id);
+  return h('div', { class: 'gravity' },
+    h('p', { class: 'hint' }, t('Want to reach a topic sooner? Pick one of this course you have not learned and mark it, up to 5: the lessons on the way to it come first.')),
+    marks.length
+      ? h('p', { class: 'row marks' }, t('Wanted sooner:'), marks.flatMap((id) => [' ',
+          h('button', { type: 'button', class: 'mark', 'data-topic': id, onclick: () => app.set({ gravity: { topic: id, on: false } }) }, t('%1 · take off', title(id)))]))
+      : null,
+    markable
+      ? h('button', { type: 'button', class: 'pick', onclick: () => app.set({ gravity: { topic: topic.id, on: !on } }) },
+          on ? t('Take the mark off %1', topic.title) : t('Want %1 sooner', topic.title))
+      : null);
+}

@@ -3,7 +3,7 @@
 import { loadCore, today } from './core.js';
 import { Session } from './session.js';
 import * as store from './store.js';
-import { render } from './screens.js';
+import { render, gravityMarks } from './screens.js';
 import { drawGraph, STATES } from './graph.js';
 import { t, tn, useLanguage } from './i18n.js';
 import { fromInput, fromDrop, fromUrl, download } from './courses.js';
@@ -59,18 +59,23 @@ function settingIssue(input, issue) {
   if (!issue) return '';
   if ('goal' in input) return t('The daily goal is a whole number of XP, 1 or more.');
   if ('holistic' in input) return t('This course has no holistic mode.');
+  if ('gravity' in input) {
+    return issue.startsWith('A course holds')
+      ? t('At most 5 topics can be wanted sooner. Take a mark off first.')
+      : t('Only a topic of this course can be wanted sooner.');
+  }
   if (issue === 'Finish the open task first.') return t('Finish the open task first.');
   return t('This course is reached only by finishing the one before it.');
 }
 
-/** A setting: the daily goal, leagues, the course of the package, holistic mode. */
-async function setting(input) {
+/** A setting: the daily goal, leagues, the course of the package, holistic mode, gravity marks. */
+async function setting(input, then = showStudy) {
   if (busy || !session) return;
   busy = true;
   try {
     const st = await session.set(input);
     notice(settingIssue(input, st.issue));
-    showStudy();
+    then();
   } catch (e) {
     notice(e.message);
   } finally {
@@ -96,9 +101,13 @@ function showStudy() {
   show(render(session.screen, app), 'study');
 }
 
-function showMap() {
+function showMap(picked = null) {
   if (!session) return;
   const info = h('p', { class: 'hint' }, t('Select a topic to see where it stands.'));
+  const graph = session.graph();
+  // SEL.27: a mark set or taken off on the map shows the map again, the topic still picked.
+  const marking = { set: (input) => setting(input, () => showMap(picked)) };
+  const panel = h('div', {}, gravityMarks(session.status, graph, picked, marking));
   const topics = new Map((session.status.topics || []).map((x) => [x.id, x]));
   const pick = (topic) => {
     const st = topics.get(topic.id) || {};
@@ -108,9 +117,11 @@ function showMap() {
       parts.push(days <= 0 ? t('review due') : tn('review in %n day(s)', days));
     }
     info.textContent = parts.join(' · ');
+    picked = topic.id;
+    panel.replaceChildren(gravityMarks(session.status, graph, picked, marking) || '');
   };
   show({
-    node: h('section', { class: 'screen map' }, h('h1', {}, t('Topic map')), drawGraph(session.graph(), pick), info,
+    node: h('section', { class: 'screen map' }, h('h1', {}, t('Topic map')), drawGraph(graph, pick), info, panel,
       h('div', { class: 'actions' }, button(t('Back'), 'Esc', showStudy, 'primary'))),
     back: showStudy,
     primary: showStudy,

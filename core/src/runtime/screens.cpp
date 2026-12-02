@@ -245,6 +245,13 @@ json Runtime::State::coursesJson() const
                     {"holisticAllowed", def.holisticAllowed},   // GRAPH.40
                     {"holistic", bool(p.holistic[c])},
                     {"complete", enrolled && isCourseComplete(g, known) && multistepsPassed}}; // GRAPH.37
+        // SEL.27: the course's own topics, the ones a gravity mark may go on, and its marks.
+        row["topics"] = json::array();
+        for (int t : g.topics)
+            row["topics"].push_back(idOf(t));
+        row["gravity"] = json::array();
+        for (int t : p.gravity[c])
+            row["gravity"].push_back(idOf(t));
         if (!def.next.empty())
             row["next"] = def.next;
         out.push_back(row);

@@ -338,6 +338,7 @@ struct Runtime::State
     json set(const json &input, Day now, Day utcOffset);
     json chooseCourse(const json &id, Day now, Day utcOffset);
     json setHolistic(const json &on, Day now, Day utcOffset);
+    json setGravity(const json &mark, Day now, Day utcOffset);
     json coursesJson() const;
     json settle(const json &others, Day now, Day utcOffset);
 };
