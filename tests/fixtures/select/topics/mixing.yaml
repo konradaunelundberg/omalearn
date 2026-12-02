@@ -1,0 +1,21 @@
+title: Mixing two primaries
+module: colours
+prerequisites: []
+knowledgePoints:
+  - id: mix
+    title: Two primaries make a secondary
+    explanation: Red and yellow make orange, yellow and blue make green, red and blue make purple.
+    example:
+      problem: What do red and blue make?
+      steps:
+        - {text: Red and blue are the two primaries of purple.}
+      answer: Purple.
+    items:
+      - {id: x1, kind: select, prompt: "Red and [[1]] make [[2]].", solution: Red and yellow make orange.,
+         blanks: [{options: [yellow, blue], correct: 0, misconceptions: [{match: 1, feedback: Red and blue make purple.}]},
+                  {options: [orange, green], correct: 0}]}
+      - {id: x2, kind: select, prompt: "Yellow and [[1]] make green.", solution: Yellow and blue make green.,
+         blanks: [{options: [blue, red], correct: 0, misconceptions: [{match: 1, feedback: Yellow and red make orange.}]}]}
+      - {id: x3, kind: select, prompt: "Red and blue make [[1]].", solution: Red and blue make purple.,
+         blanks: [{options: [purple, orange], correct: 0, misconceptions: [{match: 1, feedback: Orange needs yellow.}]}]}
+provenance: {draftedBy: human, sources: [], reviewedBy: [tests]}

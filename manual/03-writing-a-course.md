@@ -77,13 +77,34 @@ both right, unless you list the `forms` it must be written in:
 - {id: f1, kind: expression, prompt: Factor $x^2+2x$., value: "x^2+2x", forms: ["x(x+2)"], solution: "Both terms have $x$: $x(x+2)$."}
 ```
 
+A listed form or accepted answer is compared with spaces and the way a sign is typed set aside
+(`x*(x+2)` and `x·(x+2)` match `x(x+2)`), but order, brackets and capital letters count; set
+`caseSensitive: false` on a `text` question to let case go.
+
+A `select` question has drop-down blanks inside its text, marked `[[1]]`, `[[2]]` and so on,
+each with its options and the right one; it is right only when every blank is:
+
+```yaml
+- {id: s4, kind: select, prompt: "Red and [[1]] make [[2]].", solution: Red and yellow make orange.,
+   blanks: [{options: [yellow, blue], correct: 0}, {options: [green, orange, purple], correct: 1}]}
+```
+
 A `stepped` question has `parts`, each a question of its own answered in turn; it is right
 only when every part is.
 
+Any question with one answer to check (a part of a stepped one, or a blank of a select one)
+can give a note for a likely wrong answer, shown beside the solution when the learner gives it:
+
+```yaml
+misconceptions: [{match: 2, feedback: Green is a secondary colour, made from yellow and blue.}]
+```
+
+`match` is a wrong option's index, or a wrong typed answer.
+
 In format 2 every knowledge point has a worked `example` with steps, as in `primaries.yaml`,
-and every question a full solution: the solution is the feedback for every answer. Format-1
-courses may still have `selfrated` questions, questions with several right options and
-`misconceptions`; they load with warnings, and those questions are not asked.
+and every question a full solution, shown after every answer. Format-1 courses may still have
+`selfrated` questions and questions with several right options; they load with warnings, and
+those questions are not asked.
 
 ## Text and pictures
 

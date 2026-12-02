@@ -198,9 +198,19 @@ void printItem(const json &item)
         std::cout << "    accept: " << item["accept"].dump() << "\n";
     else if (kind == "number")
         std::cout << "    value: " << item["value"].dump() << (item.contains("unit") ? " " + item["unit"].get<std::string>() : "") << "\n";
-    else
+    else if (kind == "select")
+        for (size_t b = 0; b < item["blanks"].size(); ++b) {
+            const json &blank = item["blanks"][b];
+            std::cout << "    [[" << b + 1 << "]]:";
+            for (size_t i = 0; i < blank["options"].size(); ++i)
+                std::cout << " " << (blank["correct"] == json(i) ? "*" : "") << blank["options"][i].get<std::string>();
+            std::cout << "\n";
+        }
+    else if (item.contains("answer"))
         std::cout << "    answer: " << item["answer"].get<std::string>() << "\n";
-    for (const json &m : item["misconceptions"])
+    else if (item.contains("value"))
+        std::cout << "    value: " << item["value"].get<std::string>() << "\n";
+    for (const json &m : item.value("misconceptions", json::array()))
         std::cout << "    misconception " << m["match"].dump() << ": " << m["feedback"].get<std::string>() << "\n";
     if (!item["solution"].get<std::string>().empty())
         std::cout << "    solution: " << item["solution"].get<std::string>() << "\n";
@@ -400,6 +410,16 @@ void showOptions(const json &part)
     if (part["kind"] == "choice")
         for (size_t i = 0; i < part["options"].size(); ++i)
             std::cout << "  " << i + 1 << ". " << part["options"][i].get<std::string>() << "\n";
+    if (part["kind"] == "select") {
+        for (size_t b = 0; b < part["blanks"].size(); ++b) {
+            std::cout << "  [[" << b + 1 << "]]:";
+            const json &options = part["blanks"][b]["options"];
+            for (size_t i = 0; i < options.size(); ++i)
+                std::cout << "  " << i + 1 << ". " << options[i].get<std::string>();
+            std::cout << "\n";
+        }
+        std::cout << "  (one option number per blank, separated by spaces)\n";
+    }
 }
 
 void showItem(const json &item)
@@ -422,6 +442,20 @@ void showItem(const json &item)
 /** The learner's typed answer as the runtime takes it: an option number becomes its index. */
 json answerOf(const json &item, const std::string &line)
 {
+    if (answering(item)["kind"] == "select") {
+        // One option number per blank; anything else goes as typed, for the runtime to refuse.
+        std::istringstream in(line);
+        json picks = json::array();
+        std::string word;
+        while (in >> word) {
+            try {
+                picks.push_back(std::stoi(word) - 1);
+            } catch (const std::exception &) {
+                return line;
+            }
+        }
+        return picks;
+    }
     if (answering(item)["kind"] != "choice")
         return line;
     try {
@@ -514,6 +548,8 @@ int study(const std::string &dataDir, const std::string &course)
                 std::cout << "Answer: " << text(screen, "expected") << "\n";
             if (!text(screen, "solution").empty())
                 std::cout << text(screen, "solution") << "\n";
+            if (!text(screen, "misconception").empty())
+                std::cout << "Note: " << text(screen, "misconception") << "\n";
             if (!proceed())
                 return 0;
         } else if (kind == "lesson-intro") {
@@ -547,9 +583,12 @@ int study(const std::string &dataDir, const std::string &course)
                 for (const json &r : screen["results"])
                     std::cout << "  " << (r["passed"].get<bool>() ? "passed" : "not passed") << ": " << text(r, "title") << "\n";
             if (screen.contains("questions"))
-                for (const json &q : screen["questions"])
+                for (const json &q : screen["questions"]) {
                     std::cout << "  " << (q["correct"].get<bool>() ? "right" : "wrong") << ": " << text(q, "prompt") << " "
                               << text(q, "expected") << "\n";
+                    if (!text(q, "misconception").empty())
+                        std::cout << "    Note: " << text(q, "misconception") << "\n";
+                }
             if (!proceed())
                 return 0;
         } else {

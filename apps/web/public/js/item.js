@@ -1,4 +1,5 @@
-// The answer area for one item (spec/screens.md, "Item"): choice options, or a field for text,
+// The answer area for one item (spec/screens.md, "Item"): choice options, drop-downs in a select
+// question's blanks, or a field for text,
 // number and expression answers; a stepped item shows its parts so far and the one to answer.
 import { h, kbd } from './dom.js';
 import { fill } from './text.js';
@@ -12,6 +13,7 @@ export function answerBox(item, onSubmit) {
   if (item.kind === 'stepped') return stepped(item, onSubmit);
   const prompt = fill(h('div', { class: 'prompt' }), item.prompt);
   if (item.kind === 'choice') return choices(item, prompt);
+  if (item.kind === 'select') return selects(item, prompt);
   // Text, number and expression answers are typed (an expression is shown like text).
   const field = h('input', {
     type: 'text',
@@ -61,6 +63,44 @@ function choices(item, prompt) {
     focus: () => {},
     lock: () => { locked = true; list.classList.add('locked'); },
     unlock: () => { locked = false; list.classList.remove('locked'); },
+  };
+}
+
+/**
+ * CONT.42: a drop-down in each blank of the prompt, all answered at once; the answer is the
+ * option index picked in each blank. Digits fill the blanks in turn.
+ */
+function selects(item, prompt) {
+  const plain = (o) => fill(h('span'), o, true).textContent;
+  const boxes = (item.blanks || []).map((b, k) =>
+    h('select', { class: 'blank', 'aria-label': t('Blank %1', k + 1) },
+      h('option', { value: '', disabled: true, selected: true }, `(${k + 1})`),
+      b.options.map((o, i) => h('option', { value: String(i) }, plain(o)))));
+  const placed = new Set();
+  for (const span of prompt.querySelectorAll('span.blank')) {
+    const box = boxes[Number(span.dataset.blank) - 1];
+    if (box && !placed.has(box)) {
+      span.replaceWith(box);
+      placed.add(box);
+    }
+  }
+  let next = 0;
+  for (const [k, box] of boxes.entries())
+    box.addEventListener('change', () => (next = (k + 1) % boxes.length));
+  const missing = boxes.filter((b) => !placed.has(b)); // a prompt without its marker (validation refuses one)
+  return {
+    node: h('div', { class: 'item select' }, prompt, missing.length ? h('p', {}, missing) : null),
+    value: () => (boxes.length && boxes.every((b) => b.value !== '') ? boxes.map((b) => Number(b.value)) : undefined),
+    digit: (n) => {
+      const box = boxes[next];
+      if (!box || box.disabled || n < 1 || n > item.blanks[next].options.length) return false;
+      box.value = String(n - 1);
+      next = (next + 1) % boxes.length;
+      return true;
+    },
+    focus: () => {},
+    lock: () => boxes.forEach((b) => (b.disabled = true)),
+    unlock: () => boxes.forEach((b) => (b.disabled = false)),
   };
 }
 

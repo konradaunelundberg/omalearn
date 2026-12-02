@@ -4,9 +4,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { loadCore, web } from './node.mjs';
+import { loadCore, readPackage, selectFixture, web } from './node.mjs';
 import { Session } from '../public/js/session.js';
 import { setTable } from '../public/js/i18n.js';
+import { html } from '../public/js/text.js';
 
 // --- A fake DOM, just enough for dom.js, text.js and screens.js ----------------------------
 
@@ -127,9 +128,9 @@ function memoryStore(seed) {
 }
 
 /** A session whose clock the test moves, and an app object as main.js gives the renderers. */
-async function session(seed) {
+async function session(seed, course = pack) {
   const box = { t: 100 };
-  const s = await Session.open(core, pack, memoryStore(seed), () => box.t, () => 0);
+  const s = await Session.open(core, course, memoryStore(seed), () => box.t, () => 0);
   const sent = [];
   const app = {
     now: () => box.t,
@@ -283,6 +284,44 @@ test('a review can open its lesson', async () => {
   assert.ok(button(v, 'Back to the question'));
   await s.proceed();
   assert.equal(s.screen.kind, 'question');
+  s.close();
+});
+
+test('a select question has a drop-down in each blank; a wrong answer shows its note (CONT.41, CONT.42)', async () => {
+  const selectPack = core.buildPack(readPackage(selectFixture));
+  const bank = new Map(selectPack.topics.flatMap((t) => t.knowledgePoints.flatMap((kp) => kp.items)).map((i) => [i.id, i]));
+  // The blanks show as their numbers wherever the prompt is text.
+  assert.match(html('Red and [[1]] make [[2]].', true), /<span class="blank" data-blank="1">\(1\)<\/span>.*data-blank="2"/);
+  const { s, sent, view, box } = await session(3, selectPack);
+  await s.begin(task(s, 'placement'));
+  while (s.screen.kind === 'placement-question') await s.answer({ dontKnow: true });
+  await s.proceed();
+  await s.begin(task(s, 'lesson'));
+  while (s.screen.kind !== 'question') await s.proceed();
+  const shown = s.screen.item;
+  assert.equal(shown.kind, 'select');
+  const item = bank.get(shown.id);
+  let v = view();
+  const boxes = all(v.node).filter((e) => e.tagName === 'SELECT');
+  assert.equal(boxes.length, item.blanks.length);
+  assert.equal(v.hints[0][0], '1-9');
+  // Nothing goes until every blank has an option; digits fill the blanks in turn.
+  v.primary();
+  assert.equal(sent.length, 0);
+  const wrong = item.blanks.map((b, k) => shown.blanks[k].options.findIndex((o) => o !== b.options[b.correct]));
+  for (const i of wrong) assert.ok(v.digit(i + 1));
+  v.primary();
+  assert.deepEqual(sent.at(-1), { answer: wrong });
+  box.t += 20 / 86400;
+  await s.answer({ answer: wrong });
+  assert.equal(s.screen.kind, 'feedback');
+  assert.equal(s.screen.correct, false);
+  assert.ok(s.screen.misconception);
+  v = view();
+  const [note] = withClass(v, 'misconception');
+  assert.ok(note, 'the note is shown');
+  assert.match(note.textContent, /About your answer/);
+  assert.ok(note.textContent.includes(s.screen.misconception));
   s.close();
 });
 

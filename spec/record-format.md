@@ -90,7 +90,9 @@ An `asked` event earns no XP: a diagnostic's award counts its `placement-answere
 ### `answered`
 
 A question in a lesson, review or quiz is answered. `task`, `topic`, `item`, `correct`,
-`seconds` (from showing the question; XP.13), `response` (text). A lesson's or review's answers
+`seconds` (from showing the question; XP.13), `response` (text), and for a wrong answer that
+matched a note, `misconception` (the note shown, CONT.41; for reading, and for showing it again
+after a restart; one in a version-1 record is not read). A lesson's or review's answers
 go to its open task; a quiz's to the open quiz (QUIZ.19).
 
 ### `finished`

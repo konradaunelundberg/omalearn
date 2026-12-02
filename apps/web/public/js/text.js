@@ -48,6 +48,7 @@ function typeset(el) {
 }
 
 const MATH = /\$\$([\s\S]+?)\$\$|\$((?:\\\$|[^$\n])+?)\$/g;
+const BLANK = /\[\[(\d+)\]\]/g;
 
 /** Markdown (and math) to HTML. */
 export function html(text, inline = false) {
@@ -56,8 +57,11 @@ export function html(text, inline = false) {
   const src = String(text).replace(MATH, (_, display, inl) => {
     tex.push({ display: display != null, tex: display ?? inl });
     return `\uE000${tex.length - 1}\uE001`;
-  });
+  }).replace(BLANK, '\uE002$1\uE003');
   let out = inline ? marked.parseInline(src) : marked.parse(src);
+  // A select question's blanks (CONT.42) show as their numbers; its answer box puts a
+  // drop-down in each.
+  out = out.replace(/\uE002(\d+)\uE003/g, '<span class="blank" data-blank="$1">($1)</span>');
   out = out.replace(/\uE000(\d+)\uE001/g, (_, i) => {
     const m = tex[i];
     return `<span class="tex${m.display ? ' display' : ''}" data-tex="${escape(m.tex)}">${escape(m.tex)}</span>`;

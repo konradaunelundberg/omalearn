@@ -70,6 +70,7 @@ Card {
                 wrapMode: Text.Wrap
             }
             Md { visible: !modelData.correct; source: modelData.solution || ""; font.pixelSize: 14 }
+            Md { visible: !!modelData.misconception; source: modelData.misconception || ""; font.pixelSize: 14; color: theme.muted } // CONT.41
         }
     }
     Button {

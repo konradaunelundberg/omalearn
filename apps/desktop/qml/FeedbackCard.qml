@@ -71,6 +71,14 @@ Card {
         Kicker { text: qsTr("Worked solution") }
         Md { source: card.screen.solution || "" }
     }
+    // CONT.41: a note on the wrong answer given, beside the solution.
+    Column {
+        width: parent.width
+        spacing: 8
+        visible: !!card.screen.misconception
+        Kicker { text: qsTr("About your answer") }
+        Md { objectName: "misconception"; source: card.screen.misconception || "" }
+    }
     Button {
         visible: card.live
         text: qsTr("Go on")

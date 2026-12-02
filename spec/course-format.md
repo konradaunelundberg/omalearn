@@ -79,17 +79,26 @@ voice) is in [`lesson-style.md`](lesson-style.md).
 ### Item
 
 Every item has `id` (unique within the topic), `kind`, `prompt` (Markdown) and `solution`
-(Markdown, required and not blank: the full solution, shown after every answer, right or wrong,
-and the only feedback an answer gets; CONT.18, CONT.31, CONT.40). Every kind is checked by rule
-(CONT.22).
+(Markdown, required and not blank: the full solution, shown after every answer, right or wrong;
+CONT.18, CONT.31). Every kind is checked by rule (CONT.22).
 
 | `kind` | Extra fields | Checked by |
 |---|---|---|
-| `choice` | `options: [Markdown]` (at least 2), `correct: index` (one right option) | The chosen option is the right one. Options are shown in a varying order (CONT.24, CONT.25) |
-| `text` | `accept: [string]`, `caseSensitive: bool` (default false), `normalize: [whitespace, punctuation, diacritics]` (default `[whitespace]`) | Normalised exact match against any accepted answer |
+| `choice` | `options: [Markdown]` (at least 2), `correct: index` (one right option) | The chosen option is the right one. Options are shown in one fixed order per item, drawn from the item's identity rather than the session (CONT.24, CONT.25) |
+| `select` | `blanks: [{options: [text] (at least 2), correct: index, misconceptions?}]` (at least 1); the prompt marks each blank once, where it belongs, as `[[1]]` to `[[n]]` | Drop-down blanks inside the text, answered at once and graded as one: right only if every blank holds its right option. Each blank's options have their own fixed order (CONT.42, CONT.25) |
+| `text` | `accept: [string]`, `caseSensitive: bool` (default true), `normalize: [whitespace, punctuation, diacritics]` (default `[whitespace]`) | Exact match against any accepted answer once spacing and the way an operator sign is typed are set aside, and whatever else the author sets aside with `caseSensitive: false` or `normalize` (CONT.26, CONT.48) |
 | `number` | `value: number or "a/b"` (a fraction of whole numbers, for a value no decimal writes), `unit: string` | The same value exactly, written in the course language's notation (`,` or `.`) as a decimal or a fraction: for `0.5`, `0.5`, `1/2` and `2/4` are right and `0.51` is not (CONT.26) |
-| `expression` | `value: string` (the expected expression), `forms: [string]` (optional) | The same value as `value` at fixed sample points of its variables (single letters), at the points where `value` has one; with `forms`, the answer must also be written as one of them, compared without spaces (CONT.26). Expressions use `+ - * / ^`, `·` `×` `÷` `−`, `²` `³`, brackets, `sqrt(…)` or `√`, `π`, numbers in the course notation and implicit products (`2x`, `x(x+1)`). Each form must have the value of `value` |
-| `stepped` | `parts: [item]` (at least 2), each a `choice`, `text`, `number` or `expression` item without `id` or `solution` | One question in parts answered in order: right only if every part is right, and it ends at the first wrong part (CONT.27) |
+| `expression` | `value: string` (the expected expression), `forms: [string]` (optional) | The same value as `value` at fixed sample points of its variables (single letters), at the points where `value` has one; with `forms`, the answer must also be written as one of them, compared with spacing and the way an operator sign is typed set aside (`·` `×` `*` or a left-out multiplication sign, `−` or `-`); order, brackets and case count, and a sign between two numbers is not left out (CONT.26). Expressions use `+ - * / ^`, `·` `×` `÷` `−`, `²` `³`, brackets, `sqrt(…)` or `√`, `π`, numbers in the course notation and implicit products (`2x`, `x(x+1)`). Each form must have the value of `value` |
+| `stepped` | `parts: [item]` (at least 2), each a `choice`, `select`, `text`, `number` or `expression` item without `id` or `solution` | One question in parts answered in order: right only if every part is right, and it ends at the first wrong part (CONT.27) |
+
+**Wrong-answer notes** (CONT.41). A `choice`, `text`, `number` or `expression` item or part, and
+each blank of a `select`, may list `misconceptions: [{match, feedback}]`: `feedback` (Markdown) is
+shown, after grading and beside the solution, when the answer is wrong and matches `match`. A
+choice or blank matches by option (`match`: an option index other than `correct`); the typed
+kinds by value, compared as the answer is (`text` a string, `number` a number or `"a/b"`,
+`expression` an expression). A note on a right answer is an error. A stepped question has its
+notes on its parts; a select question's notes for its wrong blanks are shown together. In a quiz
+the notes come with the solutions at its end.
 
 An `expression` item is shown like a `text` item, its answer typed. A `stepped` item is shown
 part by part (`spec/screens.md`, "Item") and is picked from its knowledge point's items like any
@@ -119,12 +128,15 @@ Errors: unknown fields, missing required fields, unknown topic ids, a `format` o
 a topic linking to itself, cycles (through `prerequisites` and `encompasses`), a topic linked
 twice, a weight out of range, a topic encompassing one that rests on it (GRAPH.29), a key
 prerequisite that is neither a prerequisite nor behind one (GRAPH.17), a choice item with fewer
-than 2 options or whose `correct` is out of range, a stepped item with fewer than 2 parts, an
-expression that does not read or a form without its value, a knowledge point with no item that
-can be asked, duplicate ids. In format 2 also: a knowledge point without its worked example, an
-item without a solution or with a blank one (CONT.31), a choice with other than one right
-option (CONT.24), a `number` value that is neither a number nor a fraction, and the format-1
-fields and kinds below (`selfrated`, `misconceptions`, `shuffle`, `tolerance`, `relTolerance`).
+than 2 options or whose `correct` is out of range, a select item without blanks, with a blank of
+fewer than 2 options or other than one right option, or whose prompt does not mark each blank
+once (CONT.42), a stepped item with fewer than 2 parts, an expression that does not read or a
+form without its value, a note whose `match` does not read as an answer of its kind, a knowledge
+point with no item that can be asked, duplicate ids. In format 2 also: a knowledge point without
+its worked example, an item without a solution or with a blank one (CONT.31), a choice with other
+than one right option (CONT.24), a `number` value that is neither a number nor a fraction, a note
+whose `match` is a right answer (CONT.41), and the format-1 fields and kinds below (`selfrated`,
+`shuffle`, `tolerance`, `relTolerance`; CONT.36).
 
 The graph rules (errors in format 2, warnings in format 1):
 
@@ -146,7 +158,7 @@ bank of fewer than 10 items that can be asked (CONT.13).
 Loading a pack applies the content rules too (CONT.36): a format-2 pack with a knowledge point
 without its example does not load; a format-1 pack loads with a load warning naming each
 knowledge point without an example (CONT.37), each item without a solution (CONT.37), each item
-that is never asked (CONT.38) and each misconception list (CONT.40). A knowledge point with no
+that is never asked (CONT.38). A knowledge point with no
 item that can be asked does not load in any format.
 
 ## The pack
@@ -177,8 +189,11 @@ unchanged (`format: 1`, the same `contentVersion`). It differs from format 2 in 
   with other than one right option is never asked (CONT.24, CONT.38), and the pack writes
   `correct` as a list.
 - `number` items may have `tolerance` (absolute, default 0) or `relTolerance`; an item with
-  either is right within it, one without is checked exactly (CONT.26).
+  either is right within it, one without is checked exactly (CONT.26, CONT.48).
+- `text` items default to `caseSensitive: false` (CONT.48).
 - `selfrated` items (`answer: Markdown`, `rubric: [string]`, graded by the learner) load but are
   never asked (CONT.21, CONT.38), with a load warning.
-- Items may list `misconceptions` (`{match, feedback}`); they load with a warning and the note is
-  never shown: the solution is the feedback for every answer (CONT.18, CONT.40).
+- `misconceptions` are wrong-answer notes as above and load without a warning (CONT.40, CONT.41);
+  a note on a right answer is not an error, and notes on a stepped or select question itself
+  (rather than its parts or blanks) are never shown, with a warning. An item without a solution
+  shows, after grading, right or wrong, the right answer and a matching note (CONT.37).

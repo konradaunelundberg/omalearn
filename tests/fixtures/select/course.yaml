@@ -1,0 +1,9 @@
+# A tiny made-up course for the tests of select questions and wrong-answer notes. Not teaching material.
+format: 2
+id: test.select
+version: 1.0.0
+title: Mixing colours (select test course)
+language: en
+authors: [OmaLearn tests]
+licence: CC0-1.0
+topics: [mixing]

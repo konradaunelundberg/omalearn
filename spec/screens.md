@@ -47,9 +47,10 @@ Questions show an `item`:
 | field | type | |
 |---|---|---|
 | `id` | text | the item's id in the course |
-| `kind` | `choice` \| `text` \| `number` \| `expression` \| `stepped` | never `selfrated`: such items are not served (CONT.38) |
-| `prompt` | text | |
-| `options` | list of text | choice: in the order shown (shuffled unless the course says not; CONT.25) |
+| `kind` | `choice` \| `select` \| `text` \| `number` \| `expression` \| `stepped` | never `selfrated`: such items are not served (CONT.38) |
+| `prompt` | text | a select one marks its blanks `[[1]]` to `[[n]]`, where each drop-down goes |
+| `options` | list of text | choice: in the order shown, one fixed order per item (CONT.25) |
+| `blanks` | list of `{options}` | select: each blank's options, in the order shown (CONT.42, CONT.25) |
 | `decimalMark` | `.` \| `,` | number: the course language's notation |
 | `unit` | text | number, if the item has one |
 
@@ -68,7 +69,8 @@ ends the question is open: the screen is the same kind again, with the next part
 recorded, and the whole question counts once, as right only if every part was (CONT.27).
 
 An **answer** is, by the kind of the item, or of the current part of a stepped one: choice, an
-integer index into `options` as shown; text and expression, a string; number, a string in the
+integer index into `options` as shown; select, a list with one index per blank, into that
+blank's `options` as shown; text and expression, a string; number, a string in the
 course's notation (or a JSON number). A version-1 list of indices is read as before.
 
 ## Kinds
@@ -163,10 +165,12 @@ Shown after every lesson and review answer:
 | `correct` | boolean | as it will count |
 | `response` | text | the learner's answer as text; a stepped one's parts joined with `; ` |
 | `expected` | text | the correct answer, in the course's notation; a stepped one's parts joined with `; ` |
-| `solution` | text | the full solution (CONT.40) |
+| `solution` | text | the full solution (CONT.18); empty for a format-1 item without one (CONT.37) |
+| `misconception` | text | only for a wrong answer that matches a note: the note, shown beside the solution (CONT.41); a select one's notes joined by a blank line |
 
-The answer counted when it was given; `proceed()` moves on. There is no `{keep}` input, and no
-`misconception`, `selfRating`, `rating`, `secondOpinion` or `canKeep` (CONT.38, CONT.40).
+A response is `; `-joined for a select question too (one option per blank). The answer counted
+when it was given; `proceed()` moves on. There is no `{keep}` input, and no `selfRating`,
+`rating`, `secondOpinion` or `canKeep` (CONT.38).
 
 ### `summary`
 
@@ -174,7 +178,8 @@ The answer counted when it was given; `proceed()` moves on. There is no `{keep}`
 or `penalty`, XP.10) and `blownOff` (boolean: the task was blown off,
 XP.14, XP.17). Quizzes also: `right` (count of right answers), `score` (the share right, 0 to
 1, QUIZ.21), `timeUp` (boolean), `questions`: list of `{topic, prompt, response, expected,
-solution, correct}`; a quiz is `passed` when its score is at least 80% (QUIZ.24). `proceed()`
+solution, correct, misconception?}` (`misconception` as on `feedback`: the notes come with the
+solutions at the end, CONT.41, QUIZ.20); a quiz is `passed` when its score is at least 80% (QUIZ.24). `proceed()`
 goes to the menu.
 
 ## Other calls

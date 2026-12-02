@@ -9,6 +9,7 @@
 #include <QRegularExpression>
 #include <QFile>
 #include <QGuiApplication>
+#include <QQuickItem>
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -63,6 +64,19 @@ QJsonObject table(const QString &language)
     if (!f.open(QIODevice::ReadOnly))
         return {};
     return QJsonDocument::fromJson(f.readAll()).object();
+}
+
+/** Whether an item named `name` is on screen, with `text`, anywhere under `item`. */
+bool showing(QQuickItem *item, const QString &name, const QString &text)
+{
+    if (!item || !item->isVisible())
+        return false;
+    if (item->objectName() == name && item->property("text").toString().contains(text))
+        return true;
+    for (QQuickItem *child : item->childItems())
+        if (showing(child, name, text))
+            return true;
+    return false;
 }
 
 } // namespace
@@ -385,6 +399,60 @@ private slots:
         QVERIFY2(lines.size() > 5, qPrintable(QString::number(lines.size())));
         QVERIFY(lines.first().contains("\"record\":\"omalearn\""));
         record.close();
+        window = nullptr;
+    }
+
+    /** CONT.42: select blanks filled by digits in turn; CONT.41: a wrong answer's note beside the solution. */
+    void selectWithNotes()
+    {
+        QTemporaryDir data;
+        App app({data.path(), SELECT_FIXTURE_DIR});
+        window = app.window();
+        QVERIFY(QTest::qWaitForWindowExposed(window));
+        QCOMPARE(app.study().courseId(), QString("test.select"));
+        // The right option of each blank, by item id.
+        const QHash<QString, QStringList> right{{"x1", {"yellow", "orange"}}, {"x2", {"blue"}}, {"x3", {"purple"}}};
+        bool missed = false, noted = false, done = false;
+        for (int step = 0; step < 100 && !done; ++step) {
+            const QVariantMap screen = app.study().screen();
+            const QString k = screen["kind"].toString();
+            const QVariantMap item = screen["item"].toMap();
+            if (k == "menu") {
+                key(Qt::Key_1);
+            } else if (k == "placement-question") {
+                key(Qt::Key_D);
+            } else if (k == "question") {
+                QCOMPARE(item["kind"].toString(), QString("select"));
+                const QVariantList blanks = item["blanks"].toList();
+                const QStringList answers = right.value(item["id"].toString());
+                QCOMPARE(blanks.size(), answers.size());
+                for (int b = 0; b < blanks.size(); ++b) {
+                    const QStringList options = blanks[b].toMap()["options"].toStringList();
+                    const int i = options.indexOf(answers[b]);
+                    QVERIFY(i >= 0);
+                    key(Qt::Key(Qt::Key_1 + (missed ? i : 1 - i))); // the first answer wrong in every blank
+                }
+                missed = true;
+                key(Qt::Key_Return);
+                QVERIFY2(kind(app) == "feedback", qPrintable(app.study().screen()["issue"].toString()));
+            } else if (k == "feedback") {
+                if (!screen["correct"].toBool()) {
+                    QVERIFY(!screen["misconception"].toString().isEmpty());
+                    QTest::qWait(100);
+                    QVERIFY2(showing(app.window()->contentItem(), "misconception", screen["misconception"].toString()), "the note is not shown");
+                    noted = true;
+                } else {
+                    QVERIFY(!screen.contains("misconception"));
+                }
+                key(Qt::Key_Return);
+            } else if (k == "summary") {
+                done = true;
+            } else {
+                key(Qt::Key_Return);
+            }
+        }
+        QVERIFY(noted);
+        QVERIFY(done);
         window = nullptr;
     }
 

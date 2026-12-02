@@ -51,7 +51,7 @@ function onward(cls, label, app, ...body) {
 function asking(s, app, { cls, extras = [], bar }) {
   const box = answerBox(s.item, () => next());
   const note = h('p', { class: 'hint wait', hidden: true });
-  const choosing = (s.item.kind === 'stepped' ? s.item.parts[s.item.part] : s.item).kind === 'choice';
+  const choosing = ['choice', 'select'].includes((s.item.kind === 'stepped' ? s.item.parts[s.item.part] : s.item).kind);
   function next() {
     const v = box.value();
     if (v === undefined) {
@@ -237,7 +237,9 @@ export const screens = {
       h('dl', { class: 'answers' },
         s.response != null ? [h('dt', {}, t('You said')), fill(h('dd'), s.response || '—', true)] : null,
         s.expected ? [h('dt', {}, t('Answer')), fill(h('dd'), s.expected, true)] : null),
-      h('div', { class: 'solution' }, h('h3', {}, t('Solution')), md(s.solution))),
+      h('div', { class: 'solution' }, h('h3', {}, t('Solution')), md(s.solution)),
+      // CONT.41: a note on the wrong answer given, beside the solution.
+      s.misconception ? h('div', { class: 'misconception' }, h('h3', {}, t('About your answer')), md(s.misconception)) : null),
 
   'summary': (s, app) => {
     const quiz = Array.isArray(s.questions);
@@ -256,7 +258,8 @@ export const screens = {
         h('li', { class: q.correct ? 'right' : 'wrong' },
           md(q.prompt, 'div', 'prompt small'),
           h('dl', { class: 'answers' }, h('dt', {}, t('You said')), fill(h('dd'), q.response || '—', true), h('dt', {}, t('Answer')), fill(h('dd'), q.expected || '', true)),
-          h('details', { open: !q.correct }, h('summary', {}, t('Solution')), md(q.solution))))) : null);
+          h('details', { open: !q.correct }, h('summary', {}, t('Solution')), md(q.solution),
+            q.misconception ? h('div', { class: 'misconception' }, md(q.misconception)) : null)))) : null); // CONT.41
   },
 };
 
