@@ -73,6 +73,9 @@ json Runtime::State::taskScreen() const
     if (active->kind == ActiveKind::Lesson) {
         j["point"] = active->point;
         j["points"] = points(active->topic);
+        j["prerequisites"] = json::array(); // LES.27, GRAPH.15
+        for (int t : lessonPrerequisites())
+            j["prerequisites"].push_back({{"topic", idOf(t)}, {"title", titleOf(t)}});
     }
     if (active->kind == ActiveKind::Multistep) {
         const json &ms = multistepJson(active->multistep);
@@ -92,6 +95,8 @@ json Runtime::State::taskScreen() const
 
 json Runtime::State::screen(Day now) const
 {
+    if (aside)
+        return asideScreen(now); // LES.9, LES.27
     if (!active)
         return {{"kind", "menu"}, {"tasks", menu(now)}};
     const Stage stage = active->stage;
@@ -151,18 +156,6 @@ json Runtime::State::screen(Day now) const
         s["solution"] = item["solution"]; // CONT.18: the one solution, whatever the answer
         if (!p.note.empty())
             s["misconception"] = p.note; // CONT.41, CONT.40: beside the solution (CONT.37: or the right answer)
-    } else if (stage == Stage::Reference) {
-        // REV.10, LES.27: the topic's lesson for reading: its introduction and every KP's worked example.
-        const json &t = topicJson(active->topic);
-        s["title"] = titleOf(active->topic);
-        s["intro"] = t.value("intro", "");
-        s["points"] = json::array();
-        for (const json &kp : t["knowledgePoints"]) {
-            json p = {{"title", kp["title"]}, {"explanation", kp.value("explanation", "")}};
-            if (kp.contains("example"))
-                p["example"] = kp["example"];
-            s["points"].push_back(p);
-        }
     } else if (stage == Stage::Summary) {
         s["passed"] = active->passed;
         s["xp"] = active->xp;
@@ -210,6 +203,22 @@ json Runtime::State::screen(Day now) const
             s["score"] = active->questions > 0 ? double(right) / active->questions : 0.0;
             s["required"] = ms.value("required", false);
         }
+    }
+    if (lessonOpen()) {
+        // LES.28: the content on screen a flag can name.
+        json flags = json::array();
+        if (stage == Stage::LessonIntro)
+            flags.push_back(flagOf(active->topic, "intro", ""));
+        if (stage == Stage::Example) {
+            json f = flagOf(active->topic, "example", pointJson(active->topic, active->point)["id"]);
+            f["title"] = pointJson(active->topic, active->point)["title"];
+            flags.push_back(f);
+        }
+        if (stage == Stage::Question || stage == Stage::Feedback)
+            flags.push_back(flagOf(active->itemTopic, "question", active->item));
+        if (stage == Stage::Feedback)
+            flags.push_back(flagOf(active->itemTopic, "solution", active->item));
+        s["flags"] = flags;
     }
     return s;
 }

@@ -16,6 +16,7 @@ Screens inside a task carry `task`:
 | `kind` | `lesson` \| `review` \| `quiz` | |
 | `topic`, `title` | text | lessons and reviews |
 | `point`, `points` | integer | lessons: knowledge point index (from 0) and count |
+| `prerequisites` | list of `{topic, title}` | lessons: the topic's direct prerequisites as it lists them, then the current knowledge point's key prerequisites not listed yet (GRAPH.15); each opens in reference mode, learned or not (LES.27) |
 | `question`, `questions`, `deadline` | integer, integer, day | quizzes: this question (from 1), how many, when time is up |
 
 Version 2 differs from version 1 in: menu tasks carry `xp`; remedial lessons are marked; the
@@ -24,7 +25,8 @@ is refused outside the diagnostic; the summary has the XP band and a quiz's scor
 `status` takes the learner's UTC offset and gives the daily goal, pace, completion, progress
 and the league, and no longer reports confidence or predictions; `set` and `settle` are added
 (the goal and leagues; added within version 2), and so are the courses of a package (`courses` in
-`status`, `set` `{course}` and `{holistic}`, `promoted`); there is no `secondOpinion` call and no `start`
+`status`, `set` `{course}` and `{holistic}`, `promoted`); reference mode, a lesson's prerequisites, look-back and flags
+(below; added within version 2); there is no `secondOpinion` call and no `start`
 task; menu lessons and reviews carry no `minutes`. The front ends speak version 2 since I5.18. A
 few old inputs are still read, as noted below.
 
@@ -39,7 +41,43 @@ few old inputs are still read, as noted below.
 
 A call that does not fit the screen (answering a screen that asks nothing, beginning a task
 while one is open, a task not on the menu, an input a screen does not list) throws
-`std::invalid_argument`.
+`std::invalid_argument`. The inputs of [Looking aside](#looking-aside) are listed on more screens
+than their kinds below say, the menu's included.
+
+## Looking aside
+
+Besides answering, the learner can look at teaching material beside the screen they are on. An
+**aside** (`reference`, `look-back`, or a lesson's `example` asked for) carries the `task` of the
+screen under it, if any; `proceed()` closes it and returns that screen as it was, a question
+still open with its clock running. Opening, changing or closing an aside records nothing and
+changes nothing (LES.9, LES.27, REV.10, CONT.44); it is not saved in `active()`, so a restart
+shows the screen under it. On an aside, `answer` takes only the inputs below; `begin` throws.
+
+- `{reference: "<topic id>"}`: the topic in reference mode (LES.27, G-LES.10), the
+  [`reference`](#reference) screen. Listed on the menu and on every screen of a lesson, review or
+  multistep (and their asides); not on the diagnostic's or a quiz's, where it throws (a
+  diagnostic paused on the menu, PLACE.33, does not close it). It opens a topic that is
+  learned (state `learned` or `mastered`, [Topic states](#topic-states)), and inside a lesson also
+  any topic in `task.prerequisites`. Any other topic, or an id the course does not have, gets
+  `issue` and the same screen.
+- `{openLesson: true}` (reviews, and multisteps on the question's linked topic): the same as
+  `{reference}` on the task's topic (REV.10, CONT.44), whatever its state.
+- `{showExample: true}` (lessons, when `canShowExample`): the current knowledge point's
+  `example` as an aside (LES.9).
+- `{lookBack: true}` (every lesson screen but its summary): the [`look-back`](#look-back) screen
+  (LES.9).
+- `{flag: {item, text}}` (every lesson screen but its summary, and asides over one): a flag on
+  content (LES.28, G-LES.11), recorded as a `flag` event (spec/record-format.md) and nothing
+  else. `item` is the `id` of one entry of the screen's `flags`; `text`, the learner's words, is
+  not empty. Returns the same screen; an `item` not on the screen or an empty `text` gets
+  `issue` and records nothing.
+
+Every lesson screen but the summary, and every aside over one, carries `flags`: the content on
+it a flag can name, each `{id, about, title?}`. `about` is `intro`, `example`, `question` or
+`solution`; `title` is a worked example's knowledge point title. Ids: `<topic>:intro`,
+`<topic>:example:<point id>`, `<topic>:question:<item id>`, `<topic>:solution:<item id>`.
+`lesson-intro` has the introduction, `example` its worked example, `question` the question,
+`feedback` the question and its solution, and `reference` and `look-back` everything they show.
 
 ## Item
 
@@ -104,7 +142,8 @@ back to `title` for a kind they do not know. The `task` on screens works the sam
 plus `title` (the topic's), `point`/`points` or `question`/`questions`. A multistep's `task` has
 `id`, `title` (the multistep's), `required`, `question` (from 1) and `questions`.
 
-Input: `begin(task)`. An empty list means nothing is to be done now.
+Input: `begin(task)`, or `{reference}` ([Looking aside](#looking-aside)) for a learned topic.
+An empty list means nothing is to be done now.
 
 ### `multistep-context`
 
@@ -131,7 +170,7 @@ menu.
 
 `title`, `explanation`, `example` (optional): `{problem, steps: [{goal?, text}], answer}`.
 `proceed()` goes to the question. Shown before each knowledge point's questions (LES.2), and
-on request.
+on request as an aside, when `proceed()` goes back to the same question.
 
 ### `question`
 
@@ -140,11 +179,10 @@ A lesson, review or multistep question: `item`; lessons also `canShowExample`; m
 
 - `{answer}`; a `confidence` sent with it, as version-1 front ends did, is ignored (LES.7: only
   right or wrong counts);
-- `{showExample: true}` (lessons, when `canShowExample`): the knowledge point's `example`, a
-  look back at it (LES.9);
-- `{openLesson: true}` (reviews, and multisteps on the question's linked topic): the
-  `reference` screen, the topic's lesson to read (REV.10).
-  Opening it records nothing and changes nothing: the question stays open, its clock running;
+- `{showExample: true}` (lessons, when `canShowExample`): the knowledge point's `example` as an
+  aside, a look back at it (LES.9);
+- `{openLesson: true}`, `{reference}`, `{lookBack}`, `{flag}`: see
+  [Looking aside](#looking-aside);
 - `{dontKnow: true}` is not an answer here: it gets `issue` and the same screen, nothing marked
   (LES.9, REV.9: only the diagnostic has "I don't know", PLACE.14).
 
@@ -152,9 +190,16 @@ The next screen is `feedback`, or the same question with a stepped item's next p
 
 ### `reference`
 
-A review's look at its topic's lesson (REV.10, LES.27): `title` (the topic's), `intro`,
-`points`: list of `{title, explanation, example?}`, `example` as on `example`. `proceed()` goes
-back to the same question.
+A topic's lesson for reading only (LES.27): `topic` (id), `title` (the topic's), `intro`,
+`points`: list of `{title, explanation, example?}`, `example` as on `example`. No question of the
+topic is shown. An aside: `proceed()` goes back to the screen under it.
+
+### `look-back`
+
+Inside a lesson, everything earlier in the attempt (LES.9): `intro`, `points` as on `reference`
+for the knowledge points from the first to the one on screen, and `answered`: the questions of
+this attempt answered so far, in order, each `{prompt, response, correct, expected, solution,
+misconception?}` as a quiz summary's. An aside: `proceed()` goes back to the screen under it.
 
 ### `selfrate`
 
@@ -184,7 +229,8 @@ Shown after every lesson, review and multistep answer:
 | `misconception` | text | only for a wrong answer that matches a note: the note, shown beside the solution (CONT.41); a select one's notes, one per wrong blank that has one, in blank order, joined by a blank line |
 
 A response is `; `-joined for a select question too (one option per blank). The answer counted
-when it was given; `proceed()` moves on. There is no `{keep}` input, and no `selfRating`,
+when it was given. The screen stays, however long, until the learner goes on with `proceed()`:
+nothing moves on by itself (LES.8, REV.11). There is no `{keep}` input, and no `selfRating`,
 `rating`, `secondOpinion` or `canKeep` (CONT.38).
 
 ### `summary`

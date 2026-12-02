@@ -179,6 +179,19 @@ GRAPH.40). Each course has its own; a record without any has it off everywhere. 
 a course marked not to have it changes nothing. Switching it on in the course the learner is in,
 after that course's first diagnostic, runs the check of PLACE.31.
 
+### `flag`
+
+The learner flagged content in a lesson as something that could be explained better (LES.28,
+G-LES.11): `item` (the content's id, as in `spec/screens.md`, "Looking aside":
+`<topic>:intro`, `<topic>:example:<point id>`, `<topic>:question:<item id>` or
+`<topic>:solution:<item id>`) and `text` (the learner's words). It is kept for the course's
+authors and is never evidence about the learner: replay reads it to no change at all (CONT.20),
+wherever it falls, also inside an open task. Version-1 records have none, and readers from
+before it skip it as an event type they do not know.
+
+Looking back, a worked example asked for again and reference mode are not recorded (LES.9,
+LES.27, REV.10).
+
 ## The other members of a league
 
 One record holds one learner, so it cannot say who else is in their league. The core does not

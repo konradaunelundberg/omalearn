@@ -90,6 +90,8 @@ void Runtime::State::offerMenu(Day now)
 
 json Runtime::State::begin(const json &request, Day now)
 {
+    if (aside)
+        throw misuse("go back from what is open first");
     if (active && !active->finished && active->stage != Stage::Placed)
         throw misuse("a task is open; finish it first");
     if (!request.is_object())
@@ -224,13 +226,6 @@ json Runtime::State::example(int point, Day now)
     return screen(now);
 }
 
-/** REV.10: the review's topic, opened for reading; nothing is recorded, and `proceed()` goes back to the question. */
-json Runtime::State::reference(Day now)
-{
-    active->stage = Stage::Reference;
-    return screen(now);
-}
-
 bool Runtime::State::hasExample(int point) const
 {
     const json &kp = pointJson(active->topic, point);
@@ -239,6 +234,10 @@ bool Runtime::State::hasExample(int point) const
 
 json Runtime::State::answer(const json &input, Day now)
 {
+    if (asksAside(input))
+        return lookAside(input, now); // LES.9, LES.27, LES.28
+    if (aside)
+        throw misuse("go back from what is open beside the task first");
     if (!active)
         throw misuse("no task is open");
     if (active->stage == Stage::PlacementQuestion)
@@ -247,17 +246,6 @@ json Runtime::State::answer(const json &input, Day now)
         return quizTimeUp(now); // QUIZ.23
     if (active->stage != Stage::Question)
         throw misuse("nothing to answer on this screen; proceed");
-    if (input.value("showExample", false)) {
-        // LES.9: looking back at the current KP's worked example, inside a lesson only.
-        if (active->kind != ActiveKind::Lesson || !hasExample(active->point))
-            throw misuse("this question has no example to show");
-        return example(active->point, now);
-    }
-    if (input.value("openLesson", false)) {
-        if (active->kind != ActiveKind::Review && active->kind != ActiveKind::Multistep)
-            throw misuse("only a review or a multistep opens a lesson for reference");
-        return reference(now); // REV.10
-    }
     // LES.9, REV.9, QUIZ.19: only the diagnostic has "I don't know"; nothing is marked.
     if (input.value("dontKnow", false))
         return withIssue(screen(now), "there is no \"I don't know\" here: give your best answer");
@@ -457,6 +445,10 @@ json Runtime::State::quizTimeUp(Day now)
 
 json Runtime::State::proceed(Day now)
 {
+    if (aside) {
+        aside.reset(); // back to the screen under it, as it was (LES.9, LES.27)
+        return screen(now);
+    }
     if (!active || active->stage == Stage::Summary || active->stage == Stage::Placed) {
         active.reset();
         offerMenu(now);
@@ -467,10 +459,6 @@ json Runtime::State::proceed(Day now)
         if (active->kind == ActiveKind::Quiz && now >= active->deadline)
             return quizTimeUp(now);
         throw misuse("answer the question first");
-    }
-    if (stage == Stage::Reference) {
-        active->stage = Stage::Question; // REV.10: back to the same question, its clock not reset
-        return screen(now);
     }
     // LES.2: each KP's worked example comes before its questions.
     if (stage == Stage::MultistepContext)

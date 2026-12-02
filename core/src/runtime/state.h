@@ -1,7 +1,8 @@
 // The runtime's state, shared by its parts: runtime.cpp (the public calls and course lookups),
 // record.cpp (the record and the saved open task), placement.cpp (showing items, and the
-// diagnostic), tasks.cpp (the menu, lessons, reviews and quizzes), screens.cpp (screens and
-// status) and settings.cpp (the daily goal and leagues).
+// diagnostic), tasks.cpp (the menu, lessons, reviews and quizzes), aside.cpp (reference mode,
+// look-back and flags), screens.cpp (screens and status) and settings.cpp (the daily goal and
+// leagues).
 //
 // The learner is the learner reducer's state (profile.h), read from the record by the record
 // reader (record.h). Every change to it goes through a record event: the live path emits the
@@ -48,15 +49,14 @@ constexpr double MASTERED_DAYS = 30;
 enum class ActiveKind { Placement, Lesson, Review, Quiz, Multistep };
 /**
  * The screen the open task is on. There is no `selfrate` screen: no self-rated item is served
- * (CONT.38), and a save on one does not read, so it is dropped. `Reference` is a review's topic
- * opened for reading (REV.10), over the question it goes back to.
+ * (CONT.38), and a save on one does not read, so it is dropped. Nor is there a `reference` stage:
+ * reference mode is an aside (below), never saved, and an older save on one is dropped too.
  */
-enum class Stage { PlacementQuestion, Placed, LessonIntro, Example, Question, Feedback, Summary, Reference, MultistepContext };
+enum class Stage { PlacementQuestion, Placed, LessonIntro, Example, Question, Feedback, Summary, MultistepContext };
 
 constexpr const char *ACTIVE_KINDS[] = {"placement", "lesson", "review", "quiz", "multistep"};
-constexpr const char *STAGES[] = {"placement-question", "placed", "lesson-intro", "example",
-                                  "question",           "feedback", "summary",     "reference",
-                                  "multistep-context"};
+constexpr const char *STAGES[] = {"placement-question", "placed", "lesson-intro", "example", "question",
+                                  "feedback",           "summary", "multistep-context"};
 /** XP bands (XP.10), in `XpBand` order. */
 constexpr const char *XP_BANDS[] = {"bonus", "full", "most", "little", "zero", "penalty"};
 
@@ -145,6 +145,20 @@ struct Active
 void to_json(json &j, const Active &a);
 void from_json(const json &j, Active &a);
 
+/**
+ * Teaching material looked at beside the screen under it (spec/screens.md, Looking aside): a
+ * topic in reference mode (LES.27, REV.10), a lesson's look-back (LES.9), or a KP's worked
+ * example asked for again (LES.9). It is neither recorded nor saved, and changes nothing.
+ */
+struct Aside
+{
+    enum class Kind { Reference, LookBack, Example };
+    Kind kind = Kind::Reference;
+    /** Reference: the topic shown. Example: the KP (index from 0) of the open lesson. */
+    int topic = 0;
+    int point = 0;
+};
+
 /** What `status()` reads of the record beside the learner: failed lessons. */
 struct Tally
 {
@@ -184,6 +198,10 @@ struct Runtime::State
 
     std::optional<Active> active;
     std::vector<std::string> pending;
+    /** What is open beside the screen, if anything; never saved (LES.9, LES.27). */
+    std::optional<detail::Aside> aside;
+    /** The `answered` events of the last lesson attempt started, for its look-back (LES.9). */
+    std::vector<json> attemptAnswers;
 
     State(const json &pack, const json &learner);
 
@@ -241,7 +259,6 @@ struct Runtime::State
     json question(Day now);
     void ask(int topic, int point, Rng &r, Day now);
     json example(int point, Day now);
-    json reference(Day now);
     bool hasExample(int point) const;
     json answer(const json &input, Day now);
     json commit(Day now);
@@ -251,6 +268,15 @@ struct Runtime::State
     json proceed(Day now);
     json multistepQuestion(Day now);
     void finishMultistepRun(const PenaltyState &before, Day now);
+
+    // Reference mode, look-back and flags (aside.cpp)
+    static bool asksAside(const json &input);
+    json lookAside(const json &input, Day now);
+    bool lessonOpen() const;
+    std::vector<int> lessonPrerequisites() const;
+    json asideScreen(Day now) const;
+    json pointsJson(int topic, int last, json &flags) const;
+    json flagOf(int topic, const std::string &about, const std::string &id) const;
 
     // Screens and status (screens.cpp)
     static json withIssue(json screen, const std::string &issue)

@@ -17,6 +17,7 @@ add_library(omalearn_core STATIC
   src/course/sha256.cpp
   src/course/validate.cpp
   src/course/pack.cpp
+  src/runtime/aside.cpp
   src/runtime/check.cpp
   src/runtime/placement.cpp
   src/runtime/record.cpp

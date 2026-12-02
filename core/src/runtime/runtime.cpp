@@ -134,6 +134,7 @@ json Runtime::resume(const json &saved, Day now)
 {
     // The record rebuilt the open task already (LES.22, REV.22, QUIZ.18); the save adds where on
     // screen it was. One that does not fit the record is dropped: the record has everything else.
+    m->aside.reset(); // LES.9, LES.27: an aside is not saved
     if (saved.is_object() && saved.value("contentVersion", json()) == m->course.pack["contentVersion"] &&
         saved.value("format", 0) == detail::ACTIVE_FORMAT) {
         try {

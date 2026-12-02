@@ -178,7 +178,8 @@ void RecordReader::eventV2(const std::string &type, const json &e, Day at)
         apply(LeagueSettled{e.at("week").get<long long>(), e.at("weekXp").get<int>(),
                             e.at("others").get<std::vector<int>>()}); // XP.32; `tier` is for reading
     }
-    // `placed` and other types are for reading: what they say is derived on replay.
+    // `placed` and other types are for reading: what they say is derived on replay. A `flag`
+    // is for the course's authors and never evidence about the learner (LES.28, CONT.20).
 }
 
 std::vector<TaskAnswer> RecordReader::takeV1Answers(const std::string &task, int t)

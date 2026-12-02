@@ -467,6 +467,68 @@ json answerOf(const json &item, const std::string &line)
     }
 }
 
+/**
+ * A typed line that looks aside (spec/screens.md, Looking aside), or null: `ref <topic>` reads a
+ * topic in reference mode (LES.27), and in a lesson `back` looks back (LES.9) and `flag <n> <words>`
+ * flags the screen's n-th piece of content (LES.28). Not offered in a quiz or the diagnostic.
+ */
+json asideOf(const json &screen, const std::string &line)
+{
+    const std::string kind = screen["kind"];
+    const std::string task = screen.contains("task") ? text(screen["task"], "kind") : "";
+    if (kind == "placement-question" || kind == "placed" || task == "quiz")
+        return nullptr;
+    if (line.rfind("ref ", 0) == 0) {
+        std::istringstream in(line.substr(4));
+        std::string topic;
+        in >> topic;
+        return {{"reference", topic}};
+    }
+    if (!screen.contains("flags"))
+        return nullptr;
+    if (line == "back")
+        return {{"lookBack", true}};
+    if (line.rfind("flag ", 0) == 0) {
+        std::istringstream in(line.substr(5));
+        size_t n = 0;
+        in >> n;
+        std::string words;
+        std::getline(in >> std::ws, words);
+        const json &flags = screen["flags"];
+        const json item = n >= 1 && n <= flags.size() ? flags[n - 1]["id"] : json("");
+        return {{"flag", {{"item", item}, {"text", words}}}}; // the runtime says what is wrong with it
+    }
+    return nullptr;
+}
+
+/** What can be looked at beside a lesson screen: its prerequisites, the look-back and flags. */
+void showAsides(const json &screen)
+{
+    if (!screen.contains("flags"))
+        return;
+    std::cout << "  (back looks back";
+    if (screen.contains("task") && screen["task"].contains("prerequisites") && !screen["task"]["prerequisites"].empty()) {
+        std::cout << "; ref <topic> reads a prerequisite:";
+        for (const json &p : screen["task"]["prerequisites"])
+            std::cout << " " << text(p, "topic");
+    }
+    std::cout << "; flag <n> <words> says what could be explained better:";
+    int n = 0;
+    for (const json &f : screen["flags"])
+        std::cout << " " << ++n << " " << text(f, "about") << (f.contains("title") ? " \"" + text(f, "title") + "\"" : "");
+    std::cout << ")\n";
+}
+
+/** The introduction and worked examples of a reference or look-back screen. */
+void showPoints(const json &screen)
+{
+    for (const json &p : screen["points"]) {
+        std::cout << "\n-- " << text(p, "title") << " --\n" << text(p, "explanation") << "\n";
+        if (p.contains("example"))
+            std::cout << "Example: " << text(p["example"], "problem") << "\n  Answer: " << text(p["example"], "answer") << "\n";
+    }
+}
+
 int study(const std::string &dataDir, const std::string &course)
 {
     Study s(dataDir, course);
@@ -481,9 +543,11 @@ int study(const std::string &dataDir, const std::string &course)
         if (screen.contains("issue"))
             std::cout << "! " << screen["issue"].get<std::string>() << "\n";
         auto proceed = [&] {
+            showAsides(screen);
             if (!ask("[enter] ", line) || line == "q")
                 return false;
-            screen = rt.proceed(today());
+            const json aside = asideOf(screen, line);
+            screen = aside.is_null() ? rt.proceed(today()) : rt.answer(aside, today());
             return true;
         };
         if (kind == "menu") {
@@ -500,8 +564,13 @@ int study(const std::string &dataDir, const std::string &course)
                     std::cout << " (" << tasks[i]["xp"] << " XP)";
                 std::cout << "\n";
             }
+            std::cout << "  (ref <topic> reads a topic you have learned)\n";
             if (!ask("> ", line) || line == "q")
                 return 0;
+            if (const json aside = asideOf(screen, line); !aside.is_null()) {
+                screen = rt.answer(aside, today()); // LES.27
+                continue;
+            }
             size_t pick = 0;
             try {
                 pick = size_t(std::stoul(line));
@@ -523,27 +592,34 @@ int study(const std::string &dataDir, const std::string &course)
             const char *prompt = screen.value("canShowExample", false) ? "> (ex for the example) "
                                  : review                              ? "> (ref to read the lesson) "
                                                                        : "> ";
+            showAsides(screen);
             if (!ask(prompt, line) || line == "q")
                 return 0;
-            json input;
-            if (kind == "placement-question" && line == "?")
-                input = {{"dontKnow", true}};
-            else if (kind == "placement-question" && line == "stop")
-                input = {{"stop", true}};
-            else if (line == "ex" && kind == "question")
-                input = {{"showExample", true}};
-            else if (line == "ref" && review)
-                input = {{"openLesson", true}};
-            else
-                input = {{"answer", answerOf(item, line)}};
+            json input = asideOf(screen, line); // LES.9, LES.27, LES.28: answers nothing
+            if (input.is_null()) {
+                if (kind == "placement-question" && line == "?")
+                    input = {{"dontKnow", true}};
+                else if (kind == "placement-question" && line == "stop")
+                    input = {{"stop", true}};
+                else if (line == "ex" && kind == "question")
+                    input = {{"showExample", true}};
+                else if (line == "ref" && review)
+                    input = {{"openLesson", true}};
+                else
+                    input = {{"answer", answerOf(item, line)}};
+            }
             screen = rt.answer(input, today());
         } else if (kind == "reference") {
-            std::cout << "\n== " << text(screen, "title") << " ==\n" << text(screen, "intro") << "\n";
-            for (const json &p : screen["points"]) {
-                std::cout << "\n-- " << text(p, "title") << " --\n" << text(p, "explanation") << "\n";
-                if (p.contains("example"))
-                    std::cout << "Example: " << text(p["example"], "problem") << "\n  Answer: " << text(p["example"], "answer") << "\n";
-            }
+            std::cout << "\n== " << text(screen, "title") << " (to read) ==\n" << text(screen, "intro") << "\n";
+            showPoints(screen);
+            if (!proceed())
+                return 0;
+        } else if (kind == "look-back") {
+            std::cout << "\n== Looking back ==\n" << text(screen, "intro") << "\n";
+            showPoints(screen);
+            for (const json &a : screen["answered"])
+                std::cout << "\n" << (a["correct"].get<bool>() ? "right" : "wrong") << ": " << text(a, "prompt") << "\n  "
+                          << text(a, "solution") << "\n";
             if (!proceed())
                 return 0;
         } else if (kind == "feedback") {

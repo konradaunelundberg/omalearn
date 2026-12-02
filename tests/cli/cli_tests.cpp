@@ -192,6 +192,24 @@ TEST_CASE("cli: study and status")
     CHECK(fs::exists(old / "courses" / "test.colours.json"));
 }
 
+TEST_CASE("cli: reference mode, look-back and flags in study (LES.9, LES.27, LES.28)")
+{
+    const fs::path data = WORK / "aside";
+    fs::remove_all(data);
+    const std::string opts = " --data " + q(data) + " --course " + COURSE;
+    // The placement test, then on the menu a topic not learned yet; in the lesson's introduction
+    // a look back and a flag on the introduction; then quit at the example.
+    const Run study = run("study" + opts, "1\n?\n\nref primaries\n1\nback\n\nflag 1 Too short.\n\nq\n");
+    CHECK(study.status == 0);
+    CHECK(study.out.find("! only a topic already learned can be read here") != std::string::npos);
+    CHECK(study.out.find("== Looking back ==") != std::string::npos);
+    CHECK(study.out.find("flag <n> <words>") != std::string::npos);
+    const std::string record = read(data / "study" / "test.colours" / "record.jsonl");
+    CHECK(record.find(R"("item":"primaries:intro")") != std::string::npos);
+    CHECK(record.find(R"("text":"Too short.")") != std::string::npos);
+    CHECK(record.find(R"("type":"flag")") != std::string::npos);
+}
+
 TEST_CASE("cli: usage errors")
 {
     const Run r = run("frobnicate");

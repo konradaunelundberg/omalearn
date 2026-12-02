@@ -21,6 +21,7 @@ add_executable(core_tests
   core/method_sequence_tests.cpp
   core/method_record_tests.cpp
   core/method_multistep_tests.cpp
+  core/method_reference_tests.cpp
   core/record_tests.cpp)
 target_link_libraries(core_tests PRIVATE omalearn::core)
 target_include_directories(core_tests PRIVATE third_party ${CMAKE_SOURCE_DIR}/core/src)

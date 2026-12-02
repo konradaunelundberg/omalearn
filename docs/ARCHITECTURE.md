@@ -29,7 +29,7 @@ laid out the same way every time, and the app finds what it needs where it expec
 | `core/include/omalearn/` | Public headers. Anything outside this folder is private to the core | |
 | `core/src/model/` | Pure models; the list and the clean-room status of each are under "Models" below | |
 | `core/src/course/` | Course format: YAML subset reader, validation, package → pack build (with media), pack loading | |
-| `core/src/runtime/` | `Runtime`: the session state machine (`state.h`; `runtime.cpp`, `placement.cpp`, `tasks.cpp`, `screens.cpp`), the record and its replay (`record.cpp`), answer checking (`check.cpp`) | |
+| `core/src/runtime/` | `Runtime`: the session state machine (`state.h`; `runtime.cpp`, `placement.cpp`, `tasks.cpp`, `aside.cpp`, `screens.cpp`), the record and its replay (`record.cpp`), answer checking (`check.cpp`) | |
 | `apps/cli/` | `omalearn` command-line tool: `course check/build/graph/preview`, `status`, `study` (text mode) | core |
 | `apps/desktop/` | Qt 6 Quick app; the Omarchy-style window. `qml/` the pages, `i18n/` the Norwegian interface | core, Qt 6 |
 | `apps/desktop/claude/` | Drafting a course from your material, through the Claude Code CLI. Appears when `claude` is on the PATH; nothing to configure | Qt 6 |

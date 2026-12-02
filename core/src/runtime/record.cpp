@@ -70,7 +70,9 @@ void Runtime::State::startRecord()
     tally = Tally();
     tally.failedLesson.assign(size_t(graph().size()), false);
     openEvents.clear();
+    attemptAnswers.clear();
     active.reset();
+    aside.reset();
     pending.clear();
 }
 
@@ -93,10 +95,14 @@ void Runtime::State::read(const std::string &line)
         openEvents.clear();
     } else if (type == "started") {
         openEvents = {e};
+        attemptAnswers.clear();
     } else if (type == "asked" || type == "answered") {
         // Only the open task's own questions; one that does not apply changes nothing (Replay).
-        if (!openEvents.empty() && e.value("task", "") == openEvents.front().value("task", ""))
+        if (!openEvents.empty() && e.value("task", "") == openEvents.front().value("task", "")) {
             openEvents.push_back(e);
+            if (type == "answered" && e.value("task", "") == "lesson")
+                attemptAnswers.push_back(e); // LES.9: what the attempt's look-back shows
+        }
         // LES.7: a version-1 `confidence` or `predicted` counts for nothing and is not read.
     } else if (type == "finished") {
         openEvents.clear();

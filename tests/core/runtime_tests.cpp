@@ -787,6 +787,11 @@ TEST_CASE("runtime: a quiz gives no feedback until it is over (QUIZ.6, QUIZ.19, 
     CHECK(l.screen["item"] == first);
     CHECK(l.screen["task"]["question"] == 1);
     CHECK(l.record.size() == lines);
+    // LES.27: no reference mode, look-back or flag during a quiz.
+    CHECK_THROWS_AS(l.rt.answer({{"reference", "t0"}}, l.now), std::invalid_argument);
+    CHECK_THROWS_AS(l.rt.answer({{"openLesson", true}}, l.now), std::invalid_argument);
+    CHECK_THROWS_AS(l.rt.answer({{"lookBack", true}}, l.now), std::invalid_argument);
+    CHECK(l.rt.screen(l.now)["kind"] == "quiz-question");
 
     l.questions = 0;
     l.finish({0});
@@ -1116,7 +1121,7 @@ void review(Learner &l, bool look)
         REQUIRE(l.screen["points"].size() == 1);
         CHECK(l.screen["points"][0]["title"] == "Name the primaries");
         CHECK(l.screen["points"][0]["example"]["answer"] == "No.");
-        CHECK(l.rt.active()["stage"] == "reference");
+        CHECK(l.rt.active()["stage"] == "question"); // an aside is not saved (LES.27)
         l.proceed();
         CHECK(l.screen == question); // back to the same question
     }
@@ -1134,7 +1139,7 @@ TEST_CASE("runtime: a review opens its lesson for reference, recording nothing (
     CHECK(looked.record == plain.record);
     CHECK(looked.rt.status(looked.now) == plain.rt.status(plain.now));
 
-    // Only a review opens it here: a lesson has its own look-back (LES.9).
+    // `openLesson` is a review's and a multistep's: a lesson lists its prerequisites (LES.27).
     Learner l;
     l.place();
     l.begin(l.task("lesson", "primaries"));
