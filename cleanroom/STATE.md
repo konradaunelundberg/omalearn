@@ -64,12 +64,13 @@ and I5.20 is the simulation.
   reference (REV.10), and the local UTC offset. Stepped items are shown part by part and join
   the uniform pick of their bank like any other question (CONT.12, CONT.27), dropping the interim
   rule that serves one only when its KP has nothing else, and its note in
-  `spec/course-format.md` (Q10). Old inputs stay accepted until I5.18, so
+  `spec/course-format.md` (Q10). Q41: `{dontKnow: true}` on `question` and `quiz-question` is
+  refused with `issue` (only the diagnostic takes it), with the tests that send it. Other old inputs stay accepted until I5.18, so
   `bin/ci` stays green. Files: `spec/screens.md`,
   `core/src/runtime/screens.cpp`, `apps/cli/main.cpp`, `tests/cli/`.
 - [ ] **I5.18** (I5.16a leftovers: the CLI still asks "how sure?" (ignored); web `taskLabel` and i18n
   still handle `start` and `mixWith`; I5.16b: desktop `MenuPage.qml` still labels `practice` and `mixWith`, which the runtime no longer sends. Q35: once no front end sends it, `begin({kind: "start"})`
-  throws. Q38: `status()` drops `calibration` and `prediction`, with their displays.) Front ends on screens 2: desktop QML (drop confidence, selfrate and the
+  throws. Q38: `status()` drops `calibration` and `prediction`, with their displays. Q41: no "I don't know" button outside the diagnostic.) Front ends on screens 2: desktop QML (drop confidence, selfrate and the
   Claude second opinion; add the reference, stepped and expression items, and the XP goal
   and pace), web JS, and i18n strings. Files: `apps/desktop/`, `apps/web/`,
   `apps/desktop/i18n/`, `apps/web/public/i18n/`, `tests/desktop/`.
@@ -762,11 +763,24 @@ by changing the spec and ticking the question.
   PLACE.33 and PLACE.46 wording ("no XP"), and `spec/record-format.md` `asked` (earns no XP; the
   award counts `placement-answered`) changed; no format change, old records load as before.
   Code: yes, in I5.16b (diagnostic) and I5.43 (skip check) (notes added).
-- [ ] Q41 (from I5.16b) QUIZ.19: `spec/screens.md` gives `quiz-question` the inputs "as for
+- [x] Q41 (from I5.16b) QUIZ.19: `spec/screens.md` gives `quiz-question` the inputs "as for
   `question`", which include `{dontKnow: true}`, and the runtime takes it in a quiz as a wrong
   answer; QUIZ.19 says a quiz has no "I don't know" answer. Should screens version 1 refuse
   `dontKnow` in a quiz now (an issue on the screen, as for an unreadable answer), or keep
   accepting it as wrong until screens version 2 (I5.17) drops it from the quiz inputs?
+  Answer: refuse it; no staging. The sources remove the "I don't know" button from quizzes on
+  purpose (book p. 464–465): offered, it is used to dodge work or to give up on questions the
+  learner could have answered, and the learner is told to give a best guess instead (book p. 427).
+  Taking `dontKnow` as a wrong answer is exactly that button, so keeping it until version 2 would
+  run the method's named failure meanwhile. The same passage removes it from every task but the
+  diagnostic, which LES.9 and REV.9 already say, so `question` refuses it too. A refused
+  `dontKnow` gets `issue` and the same screen, nothing marked; in a quiz the clock runs on
+  (QUIZ.18) and an unanswered question counts wrong only when the limit ends the quiz (QUIZ.22).
+  Not a gap. QUIZ.19 (one sentence: nothing stands in for an answer; cites book p. 427) and its
+  test line; `spec/screens.md` (`question`, `quiz-question`, the `issue` list) changed. No record
+  change: a quiz answer already recorded as wrong from an old `dontKnow` loads as before.
+  Code: yes, in I5.17 (core and CLI refuse it; tests that send it change with it) and I5.18
+  (front ends drop the button outside the diagnostic) (notes added).
 
 ## Owner
 
@@ -805,3 +819,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-02 Q39 answered (placement): a paused skip check counts a shown, unanswered question as asked and picks a new one on resume, as the diagnostic does (Q37; book p. 447, p. 443; G-PLACE.1, G-FACT.11); PLACE.41, PLACE.46, G-PLACE.25 and its decisions row updated; code in I5.43. Q40 filed (XP for a question shown but unanswered at a pause).
 - 2026-12-02 Q40 answered (xp): diagnostic and skip-check XP count questions answered ("I don't know" included); a question shown and left unanswered at a pause counts as asked (LES.26) but earns no XP (book p. 309, p. 312-313, p. 435; G-XP.2, G-XP.16); XP.8, XP.34, PLACE.33, PLACE.46, record-format `asked` note, decisions rows updated; code in I5.16b and I5.43.
 - 2026-12-02 I5.16b (I, e4b7f80): diagnostic on the reducer fully checked against I5.10/I5.12; a shown diagnostic question writes `asked` (task diagnostic) and joins the history on replay without double counting `placement-answered` (Q37, LES.26); a resumed diagnostic, with or without a save, picks afresh (PLACE.33); XP counts answers only, paused question earns none (Q40, XP.8; code already right, tests added); quiz flow QUIZ.9-23 audited, no change; no old practice/mixed/contrast path left in the core runtime; goldens unchanged (they do not drive the runtime); screens.md one sentence on resume; Q41 filed (dontKnow in a quiz); leftovers: selfrated fallback (I5.16c), desktop `practice`/`mixWith` labels (I5.18).
+- 2026-12-02 Q41 answered (quizzes): `dontKnow` is refused with `issue` on `quiz-question` and `question` now, nothing marked, no staging (book p. 464–465, p. 427; QUIZ.19, LES.9, REV.9); QUIZ.19 and its test line, screens.md changed; no record change; code in I5.17 (core, CLI) and I5.18 (front ends).

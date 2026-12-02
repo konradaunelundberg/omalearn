@@ -6,7 +6,8 @@ render the fields below and send back one of the **inputs** listed for that kind
 Markdown, as in the course (`spec/course-format.md`). Times are days, as passed in.
 
 Any screen may carry `issue` (text): the input could not be read (a choice not on the list, a
-number in the wrong notation, a self-rating that is not one of the four). Nothing was marked; show the same screen
+number in the wrong notation, a self-rating that is not one of the four, an "I don't know"
+outside the diagnostic). Nothing was marked; show the same screen
 again with the issue.
 
 Screens inside a task carry `task`:
@@ -101,7 +102,9 @@ A lesson or review question: `item`; lessons also `canShowExample`. Inputs:
 
 - `{answer}`; a `confidence` sent with it, as version-1 front ends do, is accepted and ignored
   (LES.7: only right or wrong counts);
-- `{dontKnow: true}` (counts as wrong);
+- `{dontKnow: true}` is not an answer here: it gets `issue` and the same screen, nothing marked
+  (LES.9, REV.9: only the diagnostic has "I don't know", PLACE.14). Version-1 front ends that still
+  offer the button keep loading and working; the learner then answers;
 - `{showExample: true}` (lessons, when `canShowExample`): the knowledge point's `example`.
 
 A selfrated item's answer is free text; the next screen is `selfrate`. Otherwise `feedback`.
@@ -114,8 +117,10 @@ In a quiz the next screen is the next question; otherwise `feedback`.
 
 ### `quiz-question`
 
-`item`, and `task.deadline`. Input as for `question`, without `showExample`. No feedback: the
-next screen is the next question or the `summary`. An answer after the deadline ends the quiz;
+`item`, and `task.deadline`. Input: `{answer}` as for `question`. There is no `showExample`, and
+`{dontKnow: true}` is refused as on `question` (QUIZ.19): `issue`, the same question, nothing marked,
+the clock still running (QUIZ.18). No feedback: the next screen is the next question or the
+`summary`. An answer after the deadline ends the quiz;
 the questions not answered count as wrong.
 
 ### `feedback`

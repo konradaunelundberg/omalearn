@@ -100,7 +100,9 @@ paused. Leaving the quiz does not stop it. [book p. 467; jm:the-math-academy-way
 
 **QUIZ.19** The quiz has no "skip" or "I don't know" answer. Questions come one at a time in the
 quiz's order; each needs an answer before the next is shown, and an answer once given is final.
-[book p. 464–465; jm:the-math-academy-way-faq; gap: G-QUIZ.8]
+Nothing stands in for an answer: a learner who is unsure gives a best guess (QUIZ.16), and a
+question left unanswered stays open until the time limit ends the quiz (QUIZ.22).
+[book p. 427, 464–465; jm:the-math-academy-way-faq; gap: G-QUIZ.8]
 
 **QUIZ.20** The learner is not told during the quiz whether an answer was right. When the quiz
 ends, they see every question's result and its worked solution. [book p. 291, 324; gap: G-QUIZ.8]
@@ -470,7 +472,8 @@ missed timed question; nothing in the sources forces, passes or retakes a practi
 - QUIZ.17: a 10-question quiz for a new learner has a 900-second limit; a 6-question quiz 540.
 - QUIZ.18: a quiz started at t and left alone ends at t + its limit, not later.
 - QUIZ.19: the screen offers no skip; the next question appears only after an answer; an earlier
-  answer cannot be changed.
+  answer cannot be changed; an attempt to answer "I don't know" marks nothing and leaves the same
+  question open.
 - QUIZ.20: no right/wrong is shown until the quiz ends; then each question shows its result and
   solution.
 - QUIZ.21: 7 right of 10 gives score 0.7, whatever the time taken per answer.
