@@ -304,14 +304,22 @@ TEST_CASE("CONT.40 format-1 misconception notes load with a warning and are drop
     CHECK(!c.correct);
 }
 
-TEST_CASE("CONT.27 a lesson does not serve a stepped item while its screens are missing")
+namespace {
+
+/** A stepped item: a number, then a choice, then a text part. */
+const std::string STEPPED = "      - {id: t, kind: stepped, prompt: P, solution: S, parts: ["
+                            "{kind: number, prompt: A, value: 2}, {kind: choice, prompt: B, options: [x, y, z], correct: 1},"
+                            " {kind: text, prompt: C, accept: [c]}]}\n";
+
+bool anyAnswered(const std::vector<std::string> &events)
 {
-    const json pack = buildPack(package(2, "      - {id: t, kind: stepped, prompt: P, solution: S, parts: ["
-                                           "{kind: number, prompt: A, value: 2}, {kind: text, prompt: B, accept: [b]}]}\n" +
-                                               SOLID));
-    Runtime rt(pack, {{"seed", 3}});
-    const double now = 100;
-    // PLACE.5: the first diagnostic comes first; "I don't know" throughout (PLACE.14).
+    return std::any_of(events.begin(), events.end(),
+                       [](const std::string &e) { return json::parse(e)["type"] == "answered"; });
+}
+
+/** The first lesson question, after the first diagnostic taken with "I don't know" throughout (PLACE.5, PLACE.14). */
+json firstLessonQuestion(Runtime &rt, double now)
+{
     for (json s = rt.begin({{"kind", "placement"}}, now); s["kind"] == "placement-question";)
         s = rt.answer({{"dontKnow", true}}, now);
     rt.proceed(now);
@@ -324,5 +332,103 @@ TEST_CASE("CONT.27 a lesson does not serve a stepped item while its screens are 
     for (int guard = 0; guard < 10 && screen["kind"] != "question"; ++guard)
         screen = rt.proceed(now);
     REQUIRE(screen["kind"] == "question");
-    CHECK(screen["item"]["id"] != "t");
+    rt.takeEvents();
+    return screen;
 }
+
+/** The index on screen of the option `text` in a choice part. */
+int optionIndex(const json &part, const std::string &text)
+{
+    for (size_t k = 0; k < part["options"].size(); ++k)
+        if (part["options"][k] == text)
+            return int(k);
+    FAIL("no option " << text);
+    return -1;
+}
+
+} // namespace
+
+TEST_CASE("CONT.12, CONT.27 a stepped item joins the uniform pick of its bank")
+{
+    const json pack = buildPack(package(2, STEPPED + SOLID));
+    int stepped = 0, other = 0;
+    for (int seed = 1; seed <= 40; ++seed) {
+        Runtime rt(pack, {{"seed", seed}});
+        const json screen = firstLessonQuestion(rt, 100);
+        (screen["item"]["id"] == "t" ? stepped : other) += 1;
+    }
+    CHECK(stepped > 0);
+    CHECK(other > stepped);
+}
+
+TEST_CASE("CONT.27 a stepped item is shown part by part, each after a right answer to the one before")
+{
+    const json pack = buildPack(package(2, STEPPED));
+    const double now = 100;
+
+    SUBCASE("all parts right")
+    {
+        Runtime rt(pack, {{"seed", 3}});
+        json s = firstLessonQuestion(rt, now);
+        REQUIRE(s["item"]["kind"] == "stepped");
+        CHECK(s["item"]["prompt"] == "P");
+        CHECK(s["item"]["part"] == 0);
+        REQUIRE(s["item"]["parts"].size() == 1);
+        CHECK(s["item"]["parts"][0]["kind"] == "number");
+        CHECK(s["item"]["parts"][0]["prompt"] == "A");
+
+        s = rt.answer({{"answer", "2"}}, now);
+        CHECK(s["kind"] == "question");
+        CHECK(s["item"]["part"] == 1);
+        REQUIRE(s["item"]["parts"].size() == 2);
+        CHECK(s["item"]["parts"][0]["response"] == "2");
+        CHECK(!s["item"]["parts"][0].contains("correct")); // not told until the question is over
+        CHECK(s["item"]["parts"][1]["options"].size() == 3);
+        CHECK(!anyAnswered(rt.takeEvents())); // the question is still open
+
+        s = rt.answer({{"answer", optionIndex(s["item"]["parts"][1], "y")}}, now);
+        CHECK(s["item"]["part"] == 2);
+        REQUIRE(s["item"]["parts"].size() == 3);
+        CHECK(s["item"]["parts"][2]["kind"] == "text");
+        CHECK(!anyAnswered(rt.takeEvents()));
+
+        s = rt.answer({{"answer", "c"}}, now);
+        CHECK(s["kind"] == "feedback");
+        CHECK(s["correct"] == true);
+        CHECK(s["response"] == "2; y; c");
+        for (const json &p : s["item"]["parts"])
+            CHECK(p["correct"] == true);
+        CHECK(anyAnswered(rt.takeEvents())); // one answer for the whole question
+    }
+
+    SUBCASE("a wrong part ends the question")
+    {
+        Runtime rt(pack, {{"seed", 3}});
+        json s = firstLessonQuestion(rt, now);
+        s = rt.answer({{"answer", "2"}}, now);
+        s = rt.answer({{"answer", optionIndex(s["item"]["parts"][1], "z")}}, now);
+        CHECK(s["kind"] == "feedback");
+        CHECK(s["correct"] == false);
+        REQUIRE(s["item"]["parts"].size() == 2); // the third part is never shown
+        CHECK(s["item"]["parts"][0]["correct"] == true);
+        CHECK(s["item"]["parts"][1]["correct"] == false);
+        CHECK(anyAnswered(rt.takeEvents()));
+    }
+
+    SUBCASE("in the diagnostic too")
+    {
+        Runtime rt(pack, {{"seed", 3}});
+        json s = rt.begin({{"kind", "placement"}}, now);
+        REQUIRE(s["kind"] == "placement-question");
+        REQUIRE(s["item"]["kind"] == "stepped");
+        const json number = s["number"];
+        s = rt.answer({{"answer", "2"}}, now);
+        CHECK(s["kind"] == "placement-question");
+        CHECK(s["number"] == number); // the same question, its next part
+        CHECK(s["item"]["part"] == 1);
+        const auto events = rt.takeEvents();
+        CHECK(std::none_of(events.begin(), events.end(),
+                           [](const std::string &e) { return json::parse(e)["type"] == "placement-answered"; }));
+    }
+}
+

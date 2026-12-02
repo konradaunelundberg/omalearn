@@ -31,10 +31,17 @@ public:
     Runtime(const Runtime &) = delete;
     Runtime &operator=(const Runtime &) = delete;
 
-    /** Rebuilds the learner from their whole record and returns `status(now)`. Throws std::runtime_error on a bad record. */
-    nlohmann::json replay(std::span<const std::string> recordLines, Day now);
-    /** Progress, XP, each topic's state and schedule, due reviews; version-1 calibration. */
-    nlohmann::json status(Day now) const;
+    /**
+     * Rebuilds the learner from their whole record and returns `status(now, utcOffset)`. Throws
+     * std::runtime_error on a bad record.
+     */
+    nlohmann::json replay(std::span<const std::string> recordLines, Day now, Day utcOffset = 0);
+    /**
+     * Progress, XP against the daily goal, pace and completion, each topic's state and schedule,
+     * due reviews; version-1 calibration. `utcOffset`: the learner's local time minus UTC, in
+     * days, which says where their local days begin (XP.22, XP.24-26).
+     */
+    nlohmann::json status(Day now, Day utcOffset = 0) const;
     /** The tasks on offer now, best first. */
     nlohmann::json menu(Day now) const;
     /** Starts a task from the menu; returns its first screen. */

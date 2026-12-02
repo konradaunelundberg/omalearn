@@ -29,6 +29,14 @@ const page = (cls, ...children) => h('section', { class: `screen ${cls}` }, ...c
 const actions = (...b) => h('div', { class: 'actions' }, ...b);
 
 /** A screen that asks nothing: Enter continues. */
+/** A knowledge point's worked example, or null without one. */
+function worked(ex) {
+  return ex ? h('div', { class: 'worked' },
+    h('h3', {}, t('Worked example')), md(ex.problem, 'div', 'md problem'),
+    h('ol', { class: 'steps' }, (ex.steps || []).map((st) => h('li', {}, st.goal ? fill(h('b', { class: 'goal' }), st.goal, true) : null, md(st.text)))),
+    h('div', { class: 'answer' }, h('span', { class: 'tag' }, t('Answer')), md(ex.answer))) : null;
+}
+
 function onward(cls, label, app, ...body) {
   return {
     node: page(cls, ...body, actions(button(t(label), 'Enter', () => app.proceed(), 'primary'))),
@@ -194,14 +202,13 @@ export const screens = {
     onward('intro', 'Start', app, taskBar(s, app), h('h1', {}, s.task?.title || ''), md(s.intro, 'div', 'md lead'),
       s.points?.length ? h('div', {}, h('h3', {}, t('In this lesson')), h('ol', { class: 'points' }, s.points.map((p) => fill(h('li'), p, true)))) : null),
 
-  'example': (s, app) => {
-    const ex = s.example;
-    return onward('example', 'Try one', app, taskBar(s, app), h('h2', {}, s.title || ''), md(s.explanation),
-      ex ? h('div', { class: 'worked' },
-        h('h3', {}, t('Worked example')), md(ex.problem, 'div', 'md problem'),
-        h('ol', { class: 'steps' }, (ex.steps || []).map((st) => h('li', {}, st.goal ? fill(h('b', { class: 'goal' }), st.goal, true) : null, md(st.text)))),
-        h('div', { class: 'answer' }, h('span', { class: 'tag' }, t('Answer')), md(ex.answer))) : null);
-  },
+  'example': (s, app) =>
+    onward('example', 'Try one', app, taskBar(s, app), h('h2', {}, s.title || ''), md(s.explanation), worked(s.example)),
+
+  // A review's look at its topic's lesson; proceeding goes back to the question.
+  'reference': (s, app) =>
+    onward('example', 'Continue', app, taskBar(s, app), h('h1', {}, s.title || ''), md(s.intro, 'div', 'md lead'),
+      ...(s.points || []).map((p) => h('div', {}, h('h2', {}, p.title || ''), md(p.explanation), worked(p.example)))),
 
   'question': (s, app) =>
     asking(s, app, {
@@ -258,7 +265,7 @@ export const screens = {
     if (quiz) head = s.timeUp ? t('Time is up') : t('Quiz done');
     return onward('summary', 'Continue', app, taskBar(s, app), h('h1', {}, head),
       h('p', { class: 'stats' },
-        quiz ? h('span', {}, h('b', {}, t('%1 of %2', s.score, s.questions.length)), ' ', t('right')) : null,
+        quiz ? h('span', {}, h('b', {}, t('%1 of %2', s.right, s.questions.length)), ' ', t('right')) : null,
         h('span', {}, h('b', {}, `+${s.xp ?? 0}`), ' XP')),
       !quiz && !s.passed ? h('p', { class: 'lead' }, t('This one comes back soon, with more help.')) : null,
       quiz ? h('ol', { class: 'results' }, s.questions.map((q) =>

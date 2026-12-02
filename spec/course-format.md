@@ -91,10 +91,9 @@ and the only feedback an answer gets; CONT.18, CONT.31, CONT.40). Every kind is 
 | `expression` | `value: string` (the expected expression), `forms: [string]` (optional) | The same value as `value` at fixed sample points of its variables (single letters), at the points where `value` has one; with `forms`, the answer must also be written as one of them, compared without spaces (CONT.26). Expressions use `+ - * / ^`, `·` `×` `÷` `−`, `²` `³`, brackets, `sqrt(…)` or `√`, `π`, numbers in the course notation and implicit products (`2x`, `x(x+1)`). Each form must have the value of `value` |
 | `stepped` | `parts: [item]` (at least 2), each a `choice`, `text`, `number` or `expression` item without `id` or `solution` | One question in parts answered in order: right only if every part is right, and it ends at the first wrong part (CONT.27) |
 
-An `expression` item is shown like a `text` item, its answer typed. Screens show the parts of a
-`stepped` item from screens version 2; until then the runtime checks parts but does not serve a
-stepped item while its knowledge point has another. Until the serving rules are rebuilt the
-runtime still serves the format-1 items that are never to be asked (below).
+An `expression` item is shown like a `text` item, its answer typed. A `stepped` item is shown
+part by part (`spec/screens.md`, "Item") and is picked from its knowledge point's items like any
+other (CONT.12, CONT.27).
 
 `choice` items count a guessing chance in the models: `1/len(options)`. The other kinds count
 none.
@@ -176,8 +175,7 @@ unchanged (`format: 1`, the same `contentVersion`). It differs from format 2 in 
   with load warnings when missing (CONT.37).
 - `choice` may list several right options (`correct: [indices]`) and `shuffle: false`. A choice
   with other than one right option is never asked (CONT.24, CONT.38), and the pack writes
-  `correct` as a list. The models count a guessing chance of `1/(2^n − n − 1)` for `n` options
-  when an item has several right options.
+  `correct` as a list.
 - `number` items may have `tolerance` (absolute, default 0) or `relTolerance`; an item with
   either is right within it, one without is checked exactly (CONT.26).
 - `selfrated` items (`answer: Markdown`, `rubric: [string]`, graded by the learner) load but are

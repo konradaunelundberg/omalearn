@@ -13,6 +13,7 @@
 #include <iostream>
 #include <memory>
 #include <cstdio>
+#include <ctime>
 #include <random>
 #include <sstream>
 #include <string>
@@ -108,6 +109,26 @@ double today()
 {
     using namespace std::chrono;
     return duration<double>(system_clock::now().time_since_epoch()).count() / 86400;
+}
+
+/** Local time minus UTC now, in days: where the learner's days begin (spec/screens.md, "status"). */
+double utcOffset()
+{
+    const std::time_t t = std::time(nullptr);
+    std::tm local{};
+    localtime_r(&t, &local);
+    return double(local.tm_gmtoff) / 86400;
+}
+
+/** A local day number (days since 1970-01-01) as YYYY-MM-DD. */
+std::string dateOf(long long day)
+{
+    const std::time_t t = std::time_t(day * 86400);
+    std::tm d{};
+    gmtime_r(&t, &d);
+    char out[16];
+    std::strftime(out, sizeof out, "%Y-%m-%d", &d);
+    return out;
 }
 
 // --- course ------------------------------------------------------------------------------
@@ -330,7 +351,7 @@ struct Study
                 lines.push_back(line);
         }
         try {
-            runtime->replay(lines, today());
+            runtime->replay(lines, today(), utcOffset());
         } catch (const std::exception &e) {
             throw Failure{record().string() + ": " + e.what()};
         }
@@ -367,32 +388,46 @@ bool ask(const std::string &prompt, std::string &line)
     return true;
 }
 
+/** What is answered now: the question, or the current part of a stepped one. */
+const json &answering(const json &item)
+{
+    return item["kind"] == "stepped" ? item["parts"][item["part"].get<size_t>()] : item;
+}
+
+void showOptions(const json &part)
+{
+    if (part["kind"] == "choice")
+        for (size_t i = 0; i < part["options"].size(); ++i)
+            std::cout << "  " << i + 1 << ". " << part["options"][i].get<std::string>() << "\n";
+}
+
 void showItem(const json &item)
 {
     std::cout << "\n" << text(item, "prompt") << "\n";
-    if (item["kind"] == "choice") {
-        for (size_t i = 0; i < item["options"].size(); ++i)
-            std::cout << "  " << i + 1 << ". " << item["options"][i].get<std::string>() << "\n";
-        if (item.value("multiple", false))
-            std::cout << "  (choose all that apply, like 1,3)\n";
+    if (item["kind"] != "stepped") {
+        showOptions(item);
+        return;
+    }
+    // A stepped question shows its parts so far, the earlier ones with the answers given.
+    for (const json &p : item["parts"]) {
+        std::cout << "- " << text(p, "prompt") << "\n";
+        if (p.contains("response"))
+            std::cout << "  " << text(p, "response") << "\n";
+        else
+            showOptions(p);
     }
 }
 
-/** The learner's typed answer as the runtime takes it: option numbers become indices. */
+/** The learner's typed answer as the runtime takes it: an option number becomes its index. */
 json answerOf(const json &item, const std::string &line)
 {
-    if (item["kind"] != "choice")
+    if (answering(item)["kind"] != "choice")
         return line;
-    json picks = json::array();
-    std::istringstream in(line);
-    for (std::string part; std::getline(in, part, ',');) {
-        try {
-            picks.push_back(std::stoi(part) - 1);
-        } catch (const std::exception &) {
-            return line;
-        }
+    try {
+        return std::stoi(line) - 1;
+    } catch (const std::exception &) {
+        return line;
     }
-    return item.value("multiple", false) ? picks : (picks.size() == 1 ? picks[0] : picks);
 }
 
 int study(const std::string &dataDir, const std::string &course)
@@ -422,9 +457,10 @@ int study(const std::string &dataDir, const std::string &course)
             }
             std::cout << "\n";
             for (size_t i = 0; i < tasks.size(); ++i) {
-                std::cout << "  " << i + 1 << ". " << text(tasks[i], "kind") << ": " << text(tasks[i], "title");
-                if (tasks[i].contains("minutes"))
-                    std::cout << " (" << int(tasks[i]["minutes"].get<double>() + 0.5) << " min)";
+                std::cout << "  " << i + 1 << ". " << text(tasks[i], "kind") << (tasks[i].value("remedial", false) ? " (again)" : "")
+                          << ": " << text(tasks[i], "title");
+                if (tasks[i].contains("xp"))
+                    std::cout << " (" << tasks[i]["xp"] << " XP)";
                 std::cout << "\n";
             }
             if (!ask("> ", line) || line == "q")
@@ -444,31 +480,37 @@ int study(const std::string &dataDir, const std::string &course)
             else if (kind == "quiz-question")
                 std::cout << "\nQuiz question " << screen["task"]["question"] << " of " << screen["task"]["questions"];
             showItem(item);
-            if (!ask(screen.value("canShowExample", false) ? "> (ex for the example) " : "> ", line) || line == "q")
+            const bool review = kind == "question" && screen["task"]["kind"] == "review";
+            const char *prompt = screen.value("canShowExample", false) ? "> (ex for the example) "
+                                 : review                              ? "> (ref to read the lesson) "
+                                                                       : "> ";
+            if (!ask(prompt, line) || line == "q")
                 return 0;
             json input;
-            if (line == "?")
+            if (kind == "placement-question" && line == "?")
                 input = {{"dontKnow", true}};
             else if (kind == "placement-question" && line == "stop")
                 input = {{"stop", true}};
             else if (line == "ex" && kind == "question")
                 input = {{"showExample", true}};
-            else {
+            else if (line == "ref" && review)
+                input = {{"openLesson", true}};
+            else
                 input = {{"answer", answerOf(item, line)}};
-                if (kind != "placement-question") {
-                    std::string c;
-                    if (!ask("how sure? (s)ure, (u)nsure, (g)uessing> ", c))
-                        return 0;
-                    input["confidence"] = c == "s" ? "sure" : c == "u" ? "unsure" : c == "g" ? "guessing" : c;
-                }
-            }
             screen = rt.answer(input, today());
+        } else if (kind == "reference") {
+            std::cout << "\n== " << text(screen, "title") << " ==\n" << text(screen, "intro") << "\n";
+            for (const json &p : screen["points"]) {
+                std::cout << "\n-- " << text(p, "title") << " --\n" << text(p, "explanation") << "\n";
+                if (p.contains("example"))
+                    std::cout << "Example: " << text(p["example"], "problem") << "\n  Answer: " << text(p["example"], "answer") << "\n";
+            }
+            if (!proceed())
+                return 0;
         } else if (kind == "feedback") {
             std::cout << (screen["correct"].get<bool>() ? "Right." : "Not right.") << "\n";
             if (!screen["correct"].get<bool>() && !text(screen, "expected").empty())
                 std::cout << "Answer: " << text(screen, "expected") << "\n";
-            if (screen.contains("misconception"))
-                std::cout << text(screen, "misconception") << "\n";
             if (!text(screen, "solution").empty())
                 std::cout << text(screen, "solution") << "\n";
             if (!proceed())
@@ -494,8 +536,10 @@ int study(const std::string &dataDir, const std::string &course)
                 return 0;
         } else if (kind == "summary") {
             std::cout << "\n" << (screen["passed"].get<bool>() ? "Done" : "Not passed this time") << ", +" << screen["xp"] << " XP";
-            if (screen.contains("score"))
-                std::cout << ", " << screen["score"] << " of " << screen["questions"].size()
+            if (screen.contains("band"))
+                std::cout << " (" << text(screen, "band") << ")";
+            if (screen.contains("right"))
+                std::cout << ", " << screen["right"] << " of " << screen["questions"].size() << " right"
                           << (screen.value("timeUp", false) ? " (time ran out)" : "");
             std::cout << "\n";
             if (screen.contains("results"))
@@ -516,7 +560,7 @@ int study(const std::string &dataDir, const std::string &course)
 int status(const std::string &dataDir, const std::string &course, bool asJson)
 {
     Study s(dataDir, course);
-    const json st = s.runtime->status(today());
+    const json st = s.runtime->status(today(), utcOffset());
     if (asJson) {
         std::cout << st.dump(2) << "\n";
         return 0;
@@ -527,7 +571,12 @@ int status(const std::string &dataDir, const std::string &course, bool asJson)
         return 0;
     }
     std::cout << "Learned " << st["learned"] << " of " << st["taught"] << " topics, " << st["due"] << " review(s) due. XP "
-              << st["xp"]["total"] << " (" << st["xp"]["today"] << " today).\n";
+              << st["xp"]["total"] << ", " << st["xp"]["today"] << " of " << st["xp"]["goal"] << " today.\n";
+    std::cout << int(st["progress"].get<double>() * 100 + 0.5) << "% of the course, "
+              << int(st["pace"].get<double>() + 0.5) << " XP a weekday";
+    if (st["completion"].is_number())
+        std::cout << ", done around " << dateOf(st["completion"].get<long long>());
+    std::cout << ".\n";
     for (const json &t : st["topics"])
         std::cout << "  " << text(t, "state") << "\t" << text(t, "title") << "\n";
     const json &sure = st["calibration"]["sure"];

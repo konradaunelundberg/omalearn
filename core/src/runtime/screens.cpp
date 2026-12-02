@@ -11,19 +11,43 @@ namespace omalearn {
 using json = nlohmann::json;
 using namespace detail;
 
+/** A question or one part of a stepped one: kind, prompt and what answering it needs. */
+json Runtime::State::partScreen(const json &part, const std::vector<int> &order) const
+{
+    json j = {{"kind", part["kind"]}, {"prompt", part.value("prompt", "")}};
+    if (part["kind"] == "choice") {
+        j["options"] = json::array();
+        for (int i : order)
+            j["options"].push_back(part["options"][size_t(i)]);
+    }
+    if (part["kind"] == "number") {
+        j["decimalMark"] = comma ? "," : ".";
+        if (part.contains("unit"))
+            j["unit"] = part["unit"];
+    }
+    return j;
+}
+
 json Runtime::State::itemScreen(const json &item) const
 {
-    json j = {{"id", item["id"]}, {"kind", item["kind"]}, {"prompt", item["prompt"]}};
-    if (item["kind"] == "choice") {
-        j["options"] = json::array();
-        for (int i : active->order)
-            j["options"].push_back(item["options"][size_t(i)]);
-        j["multiple"] = item["correct"].size() > 1;
+    if (item["kind"] != "stepped") {
+        json j = partScreen(item, active->order);
+        j["id"] = item["id"];
+        return j;
     }
-    if (item["kind"] == "number") {
-        j["decimalMark"] = comma ? "," : ".";
-        if (item.contains("unit"))
-            j["unit"] = item["unit"];
+    // CONT.27: the parts one at a time, each after a right answer to the one before; the parts
+    // answered show the answer given and, once the question is over, whether it was right.
+    const json &parts = item["parts"];
+    const int answered = int(active->partResponses.size());
+    json j = {{"id", item["id"]}, {"kind", "stepped"}, {"prompt", item["prompt"]}, {"part", active->part}, {"parts", json::array()}};
+    for (int k = 0; k <= active->part && k < int(parts.size()); ++k) {
+        json p = partScreen(parts[size_t(k)], k == active->part ? active->order : orderOf(item, active->itemTopic, k));
+        if (k < answered) {
+            p["response"] = active->partResponses[size_t(k)];
+            if (active->pending)
+                p["correct"] = k + 1 < answered || active->pending->correct;
+        }
+        j["parts"].push_back(p);
     }
     return j;
 }
@@ -97,9 +121,24 @@ json Runtime::State::screen(Day now) const
         s["response"] = p.response;
         s["expected"] = expectedText(item, comma);
         s["solution"] = item["solution"]; // CONT.40: the one solution is the feedback
+    } else if (stage == Stage::Reference) {
+        // REV.10, LES.27: the topic's lesson for reading: its introduction and every KP's worked example.
+        const json &t = topicJson(active->topic);
+        s["title"] = titleOf(active->topic);
+        s["intro"] = t.value("intro", "");
+        s["points"] = json::array();
+        for (const json &kp : t["knowledgePoints"]) {
+            json p = {{"title", kp["title"]}, {"explanation", kp.value("explanation", "")}};
+            if (kp.contains("example"))
+                p["example"] = kp["example"];
+            s["points"].push_back(p);
+        }
     } else if (stage == Stage::Summary) {
         s["passed"] = active->passed;
         s["xp"] = active->xp;
+        if (!active->band.empty())
+            s["band"] = active->band; // XP.10
+        s["blownOff"] = active->blownOff; // XP.14, XP.17
         if (active->kind == ActiveKind::Quiz) {
             int right = 0;
             s["questions"] = json::array();
@@ -114,7 +153,8 @@ json Runtime::State::screen(Day now) const
                 }
                 s["questions"].push_back(row);
             }
-            s["score"] = right;
+            s["right"] = right;
+            s["score"] = active->questions > 0 ? double(right) / active->questions : 0.0; // QUIZ.21
             s["timeUp"] = active->timeUp;
         }
     }
@@ -135,7 +175,7 @@ std::string Runtime::State::topicState(int t) const
     return begun || tally.failedLesson[size_t(t)] ? "in-progress" : "not-started";
 }
 
-json Runtime::State::status(Day now) const
+json Runtime::State::status(Day now, Day utcOffset) const
 {
     const Profile &p = learner();
     json s;
@@ -145,9 +185,14 @@ json Runtime::State::status(Day now) const
                    {"contentVersion", course.pack["contentVersion"]}};
     s["enrolled"] = enrolled;
     s["placing"] = enrolled && (p.diagnostic.has_value() || p.diagnosticDue); // PLACE.5
-    s["xp"] = {{"total", totalXp(p)}, {"today", dayXp(p.xp, localDay(now, 0), 0)}}; // XP.22
+    // XP.22: the total and the local day's XP; XP.24: against the daily goal, 40 until one is set.
+    s["xp"] = {{"total", totalXp(p)},
+               {"today", dayXp(p.xp, localDay(now, utcOffset), utcOffset)},
+               {"goal", dailyGoal(std::nullopt)}};
+    s["pace"] = pace(p.xp, now, utcOffset).perWeekday; // XP.25
     s["tasks"] = p.xp.size();
     int learnedCount = 0, taughtCount = 0, due = 0;
+    std::vector<int> unlearnedKps;
     s["topics"] = json::array();
     for (const json &tj : course.pack["topics"]) {
         const int t = *graph().find(tj["id"]);
@@ -161,12 +206,20 @@ json Runtime::State::status(Day now) const
         if (taught[size_t(t)]) {
             ++taughtCount;
             learnedCount += learned(t) ? 1 : 0;
+            if (!learned(t))
+                unlearnedKps.push_back(points(t));
         }
         s["topics"].push_back(row);
     }
     s["learned"] = learnedCount;
     s["taught"] = taughtCount;
     s["due"] = due;
+    // XP.27: the share of the course's topics learned. XP.26: the local day the course should be
+    // done at the current pace, or null without an estimate. Required multisteps are not built,
+    // so they add nothing to either.
+    s["progress"] = courseProgress(learnedCount, taughtCount);
+    const std::optional<long long> done = completionDay(p.xp, now, utcOffset, remainingNominalXp(unlearnedKps, {}));
+    s["completion"] = done ? json(*done) : json(nullptr);
     json calibration = json::object();
     for (const char *c : CONFIDENCES) {
         const auto found = tally.confidence.find(c);

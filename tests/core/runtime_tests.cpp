@@ -39,7 +39,7 @@ struct Learner
         CHECK(s["kind"] != "selfrate");
         if (s.contains("item")) {
             CHECK(s["item"]["kind"] != "selfrated");
-            CHECK(s["item"].value("multiple", false) == false);
+            CHECK(!s["item"].contains("multiple")); // screens version 2: a choice has one right option
         }
         screen = s;
         return s;
@@ -314,6 +314,7 @@ TEST_CASE("runtime: a lesson with a miss (LES.2, LES.7, LES.12, XP.5, XP.10, XP.
     const json lesson = l.task("lesson", "primaries");
     REQUIRE(!lesson.is_null());
     CHECK(lesson["minutes"].get<double>() > 0);
+    CHECK(lesson["xp"] == 4); // XP.4, XP.5: the menu shows the nominal XP, 4 per KP
     CHECK(lesson["topicTitle"] == "Primary colours");
 
     // LES.2: the introduction, then the KP's worked example, then its questions.
@@ -328,6 +329,14 @@ TEST_CASE("runtime: a lesson with a miss (LES.2, LES.7, LES.12, XP.5, XP.10, XP.
     CHECK(l.screen["canShowExample"] == true);
     // LES.26: the question the diagnostic asked is not asked again while others are left.
     CHECK(l.screen["item"]["id"] != events(l, "placement-answered")[0]["item"]);
+
+    // LES.9 (Q41): a lesson has no "I don't know": the same question with an issue, nothing marked.
+    const json shown = l.screen["item"];
+    l.answer({{"dontKnow", true}});
+    CHECK(l.screen["kind"] == "question");
+    CHECK(l.screen.contains("issue"));
+    CHECK(l.screen["item"] == shown);
+    CHECK(events(l, "answered").empty());
 
     // LES.7: a confidence is accepted and counts for nothing.
     json sure = l.input(false);
@@ -381,6 +390,9 @@ TEST_CASE("runtime: a perfect lesson earns the bonus (XP.10, XP.11)")
     CHECK(l.questions == 2);
     CHECK(l.screen["xp"] == 6);
     CHECK(events(l, "finished")[0]["band"] == "bonus");
+    // XP.10, XP.17: the summary shows the band and that the task was not blown off.
+    CHECK(l.screen["band"] == "bonus");
+    CHECK(l.screen["blownOff"] == false);
 }
 
 TEST_CASE("runtime: a failed lesson (LES.13, XP.10)")
@@ -394,6 +406,7 @@ TEST_CASE("runtime: a failed lesson (LES.13, XP.10)")
     CHECK(l.screen["xp"] == 0);
     const json finished = events(l, "finished")[0];
     CHECK(finished["band"] == "zero");
+    CHECK(l.screen["band"] == "zero"); // XP.10
     CHECK(finished["outcome"]["passed"] == false);
     l.proceed();
     CHECK(l.topicStatus("primaries")["state"] == "in-progress");
@@ -409,7 +422,7 @@ TEST_CASE("runtime: an unreadable answer is not marked; decimal commas in Norweg
     l.place();
     l.begin(l.task("lesson", "primaries"));
     for (int guard = 0; guard < 20 && !(l.screen["kind"] == "question" && l.screen["item"]["kind"] == "number"); ++guard)
-        l.screen["kind"] == "question" ? l.answer({{"dontKnow", true}}) : l.proceed();
+        l.screen["kind"] == "question" ? l.answer(l.input(false)) : l.proceed();
     REQUIRE(l.screen["item"]["kind"] == "number");
     CHECK(l.screen["item"]["decimalMark"] == ",");
     l.answer({{"answer", "2.5"}});
@@ -538,6 +551,7 @@ TEST_CASE("runtime: a review days later (REV.9, REV.13, REV.16, XP.6, REP.10)")
     }
     REQUIRE(!review.is_null());
     CHECK(review["minutes"] == 3.5);
+    CHECK(review["xp"] == 4); // XP.6
     const double dueBefore = l.topicStatus("primaries")["dueAt"];
     CHECK(dueBefore <= l.now); // REP.10: offered once due
     CHECK(l.rt.status(l.now)["due"] == 1);
@@ -550,6 +564,13 @@ TEST_CASE("runtime: a review days later (REV.9, REV.13, REV.16, XP.6, REP.10)")
     const std::vector<json> menus = events(l, "menu");
     REQUIRE(!menus.empty());
     CHECK(menus.back()["tasks"].dump().find("\"review\"") != std::string::npos);
+
+    // REV.9 (Q41): no "I don't know" in a review either.
+    const size_t lines = l.record.size();
+    l.answer({{"dontKnow", true}});
+    CHECK(l.screen["kind"] == "question");
+    CHECK(l.screen.contains("issue"));
+    CHECK(l.record.size() == lines);
 
     l.questions = 0;
     l.finish();
@@ -734,10 +755,26 @@ TEST_CASE("runtime: a quiz gives no feedback until it is over (QUIZ.6, QUIZ.19, 
     CHECK(l.screen["task"]["deadline"].get<double>() > l.now);
     CHECK(events(l, "started").back()["task"] == "quiz");
     CHECK(events(l, "started").back().contains("seed")); // QUIZ.14: its topics follow from it
+    CHECK(quiz["xp"] == int(std::floor(1.5 * questions + 0.5))); // XP.7: the menu shows the nominal XP
+
+    // QUIZ.19 (Q41): a quiz has no "I don't know": an issue, the same question, nothing marked.
+    const json first = l.screen["item"];
+    const size_t lines = l.record.size();
+    l.answer({{"dontKnow", true}});
+    CHECK(l.screen["kind"] == "quiz-question");
+    CHECK(l.screen.contains("issue"));
+    CHECK(l.screen["item"] == first);
+    CHECK(l.screen["task"]["question"] == 1);
+    CHECK(l.record.size() == lines);
+
     l.questions = 0;
     l.finish({0});
     CHECK(l.questions == questions);
-    CHECK(l.screen["score"] == questions - 1);
+    // QUIZ.21, QUIZ.24: the score is the share right, and passes at 0.8.
+    CHECK(l.screen["right"] == questions - 1);
+    CHECK(l.screen["score"].get<double>() == doctest::Approx(double(questions - 1) / questions));
+    CHECK(l.screen["passed"] == (double(questions - 1) / questions >= 0.8));
+    CHECK(l.screen.contains("band")); // XP.10
     CHECK(l.screen["timeUp"] == false);
     REQUIRE(l.screen["questions"].size() == size_t(questions));
     CHECK(l.screen["questions"][0]["correct"] == false);
@@ -770,7 +807,7 @@ TEST_CASE("runtime: a quiz gives no feedback until it is over (QUIZ.6, QUIZ.19, 
         REQUIRE(late.screen["kind"] == "summary");
         if (questions > 1) {
             CHECK(late.screen["timeUp"] == true);
-            CHECK(late.screen["score"] == 0); // a wrong answer, then one past the deadline, which does not count
+            CHECK(late.screen["right"] == 0); // a wrong answer, then one past the deadline, which does not count
             CHECK(events(late, "finished").back()["outcome"]["timeUp"] == true);
         }
         Runtime replayed(l.pack);
@@ -951,4 +988,91 @@ TEST_CASE("runtime: a version-1 record from the fixture course keeps replaying (
     all.insert(all.end(), added.begin(), added.end());
     Runtime again(fixture::pack());
     CHECK(again.replay(all, 130) == rt.status(130));
+}
+
+namespace {
+
+/** A review of primaries, taken with every answer right; `look` opens the lesson for reference first. */
+void review(Learner &l, bool look)
+{
+    l.place();
+    l.learn("primaries");
+    json task;
+    for (int day = 1; day <= 120 && task.is_null(); ++day) {
+        l.now = 100 + day;
+        task = l.task("review", "primaries");
+    }
+    REQUIRE(!task.is_null());
+    l.begin(task);
+    REQUIRE(l.screen["kind"] == "question");
+    if (look) {
+        const json question = l.screen;
+        l.keep(l.rt.answer({{"openLesson", true}}, l.now));
+        CHECK(l.screen["kind"] == "reference");
+        CHECK(l.screen["task"]["kind"] == "review");
+        CHECK(l.screen["title"] == "Primary colours");
+        CHECK(l.screen["intro"].get<std::string>().find("primary") != std::string::npos);
+        REQUIRE(l.screen["points"].size() == 1);
+        CHECK(l.screen["points"][0]["title"] == "Name the primaries");
+        CHECK(l.screen["points"][0]["example"]["answer"] == "No.");
+        CHECK(l.rt.active()["stage"] == "reference");
+        l.proceed();
+        CHECK(l.screen == question); // back to the same question
+    }
+    l.finish();
+    l.proceed();
+}
+
+} // namespace
+
+TEST_CASE("runtime: a review opens its lesson for reference, recording nothing (REV.10, LES.27)")
+{
+    Learner looked, plain;
+    review(looked, true);
+    review(plain, false);
+    CHECK(looked.record == plain.record);
+    CHECK(looked.rt.status(looked.now) == plain.rt.status(plain.now));
+
+    // Only a review opens it here: a lesson has its own look-back (LES.9).
+    Learner l;
+    l.place();
+    l.begin(l.task("lesson", "primaries"));
+    while (l.screen["kind"] != "question")
+        l.proceed();
+    CHECK_THROWS_AS(l.rt.answer({{"openLesson", true}}, l.now), std::invalid_argument);
+}
+
+TEST_CASE("runtime: status shows the daily goal, pace, completion and progress (XP.22, XP.24-27)")
+{
+    Learner l;
+    json s = l.rt.status(l.now);
+    CHECK(s["xp"]["goal"] == 40);     // XP.24: 40 for a learner who never set one
+    CHECK(s["pace"] == 0);            // XP.25: no finished task yet
+    CHECK(s["completion"].is_null()); // XP.26: no estimate
+    CHECK(s["progress"] == 0);        // XP.27
+
+    l.place();
+    // XP.22: a lesson finished at 23:30 UTC on day 100 is on local day 101 one hour east of UTC.
+    l.now = 100 + 23.5 / 24;
+    l.begin(l.task("lesson", "primaries"));
+    l.finish();
+    const int lessonXp = l.screen["xp"];
+    REQUIRE(lessonXp > 0);
+    l.proceed();
+    const double later = 101.01;
+    CHECK(l.rt.status(later)["xp"]["today"] == 0);
+    CHECK(l.rt.status(later, 1.0 / 24)["xp"]["today"] == lessonXp);
+    Runtime again(l.pack);
+    CHECK(again.replay(l.record, later, 1.0 / 24)["xp"]["today"] == lessonXp);
+
+    s = l.rt.status(l.now);
+    const int total = s["xp"]["total"];
+    CHECK(s["xp"]["goal"] == 40);
+    // XP.25: the span is the first task's local day alone, a Saturday: its XP over at least 1 weekday.
+    CHECK(s["pace"] == total);
+    // XP.27: one of the course's three topics learned.
+    CHECK(s["progress"].get<double>() == doctest::Approx(1.0 / 3));
+    // XP.26: today plus the XP still needed over the XP per day, rounded up: a later local day.
+    REQUIRE(s["completion"].is_number_integer());
+    CHECK(s["completion"].get<long long>() > 100);
 }

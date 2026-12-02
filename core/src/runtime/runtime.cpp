@@ -72,16 +72,16 @@ Runtime::Runtime(const json &pack, const json &learner) : m(std::make_unique<Sta
 
 Runtime::~Runtime() = default;
 
-json Runtime::replay(std::span<const std::string> recordLines, Day now)
+json Runtime::replay(std::span<const std::string> recordLines, Day now, Day utcOffset)
 {
     m->startRecord();
     for (const std::string &line : recordLines)
         m->read(line);
     m->rebuildActive(now);
-    return m->status(now);
+    return m->status(now, utcOffset);
 }
 
-json Runtime::status(Day now) const { return m->status(now); }
+json Runtime::status(Day now, Day utcOffset) const { return m->status(now, utcOffset); }
 json Runtime::menu(Day now) const { return m->menu(now); }
 json Runtime::begin(const json &task, Day now) { return m->begin(task, now); }
 json Runtime::answer(const json &input, Day now) { return m->answer(input, now); }

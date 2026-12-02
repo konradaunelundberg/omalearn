@@ -13,7 +13,7 @@ Card {
     Text {
         width: parent.width
         text: card.placed ? qsTr("You are placed")
-              : card.quiz ? qsTr("%1 of %2 right").arg(card.screen.score).arg(card.screen.questions.length)
+              : card.quiz ? qsTr("%1 of %2 right").arg(card.screen.right).arg(card.screen.questions.length)
               : card.screen.passed ? qsTr("Well done") : qsTr("Not this time")
         color: theme.text
         font.pixelSize: 24

@@ -1,4 +1,4 @@
-# Screens, version 1
+# Screens, version 2
 
 The runtime (`core/include/omalearn/runtime.h`) talks to front ends in JSON. Every call that
 moves the learner on returns a **screen**: an object whose `kind` says what to show. Front ends
@@ -6,9 +6,8 @@ render the fields below and send back one of the **inputs** listed for that kind
 Markdown, as in the course (`spec/course-format.md`). Times are days, as passed in.
 
 Any screen may carry `issue` (text): the input could not be read (a choice not on the list, a
-number in the wrong notation, a self-rating sent instead of an answer, an "I don't know"
-outside the diagnostic). Nothing was marked; show the same screen
-again with the issue.
+number in the wrong notation, an "I don't know" outside the diagnostic). Nothing was marked;
+show the same screen again with the issue.
 
 Screens inside a task carry `task`:
 
@@ -18,6 +17,13 @@ Screens inside a task carry `task`:
 | `topic`, `title` | text | lessons and reviews |
 | `point`, `points` | integer | lessons: knowledge point index (from 0) and count |
 | `question`, `questions`, `deadline` | integer, integer, day | quizzes: this question (from 1), how many, when time is up |
+
+Version 2 differs from version 1 in: menu tasks carry `xp`; remedial lessons are marked; the
+item has no `multiple` and may be `stepped`; reviews open their lesson for reference; `{dontKnow}`
+is refused outside the diagnostic; the summary has the XP band and a quiz's score as a share;
+`status` takes the learner's UTC offset and gives the daily goal, pace, completion and progress.
+Version-1 front ends keep working until they move (I5.18): the old inputs they send are still
+accepted, as noted below.
 
 ## Calls
 
@@ -30,7 +36,8 @@ Screens inside a task carry `task`:
 | `screen()` | nothing | the current screen |
 
 A call that does not fit the screen (answering a screen that asks nothing, beginning a task
-while one is open, a task not on the menu) throws `std::invalid_argument`.
+while one is open, a task not on the menu, an input a screen does not list) throws
+`std::invalid_argument`.
 
 ## Item
 
@@ -39,15 +46,27 @@ Questions show an `item`:
 | field | type | |
 |---|---|---|
 | `id` | text | the item's id in the course |
-| `kind` | `choice` \| `text` \| `number` | never `selfrated`: such items are not served (CONT.38) |
+| `kind` | `choice` \| `text` \| `number` \| `expression` \| `stepped` | never `selfrated`: such items are not served (CONT.38) |
 | `prompt` | text | |
-| `options` | list of text | choice: in the order shown (shuffled unless the course says not) |
-| `multiple` | boolean | choice: always false, as a choice with more than one right option is not served (CONT.38) |
+| `options` | list of text | choice: in the order shown (shuffled unless the course says not; CONT.25) |
 | `decimalMark` | `.` \| `,` | number: the course language's notation |
 | `unit` | text | number, if the item has one |
 
-An **answer** is, by kind: choice, an integer index into `options` as shown, or a list of them
-when `multiple`; text, a string; number, a string in the course's notation (or a JSON number).
+A choice has one right option (CONT.24): there is no `multiple`. An expression is shown like
+text.
+
+A **stepped** item (CONT.27) is shown part by part. Besides `id`, `kind` and `prompt` (the
+question as a whole) it has `part` (the index, from 0, of the part to answer now) and `parts`:
+the parts shown so far, in order, each with `kind`, `prompt` and the fields above for its kind.
+The parts before `part` also have `response` (the answer given, as text). The next part is shown
+only after a right answer to the one before; a wrong answer to any part, or a right answer to the
+last, ends the question, and only then does each answered part also carry `correct`. Until it
+ends the question is open: the screen is the same kind again, with the next part, nothing is
+recorded, and the whole question counts once, as right only if every part was (CONT.27).
+
+An **answer** is, by the kind of the item, or of the current part of a stepped one: choice, an
+integer index into `options` as shown; text and expression, a string; number, a string in the
+course's notation (or a JSON number). A version-1 list of indices is read as before.
 
 ## Kinds
 
@@ -60,12 +79,14 @@ when `multiple`; text, a string; number, a string in the course's notation (or a
   (PLACE.33), beside the other tasks. Beginning `{kind: "start"}`, the version-1 way in without
   placement, begins the diagnostic too: the method has no way into a course's lessons that skips
   it (PLACE.5), so `start` is only an old spelling of `placement`, never offered. It is accepted
-  while version-1 front ends may send it; screens version 2 refuses it as a task not on the menu.
-- `lesson`, `review`: `topic` (id), `topicTitle`, `minutes`; a remedial review has
-  `remedial: true` (REM.13). A review is on one topic (REV.1): there are no contrast or mixed
-  reviews.
-- `quiz`: `minutes` (its time limit), `questions` (count); a retake has `retake: true`
-  (QUIZ.27). Its topics are drawn when it begins (QUIZ.14); there is no practice quiz.
+  until version-1 front ends are gone (I5.18).
+- `lesson`, `review`: `topic` (id), `topicTitle`, `xp` (the nominal XP: XP.4 to XP.6). A
+  remedial review (REM.13) or remedial lesson (REM.17) has `remedial: true`. A review is on one
+  topic (REV.1): there are no contrast or mixed reviews. `minutes` (an estimate) is still sent
+  for version-1 front ends and goes with them.
+- `quiz`: `minutes` (its time limit), `questions` (count), `xp` (nominal, XP.7); a retake has
+  `retake: true` (QUIZ.27). Its topics are drawn when it begins (QUIZ.14); there is no practice
+  quiz.
 
 `title` is a ready-made label in English (or the topic's title, in the course language). Front
 ends build their own label, in the learner's language, from `kind` and the parameters, and fall
@@ -76,8 +97,9 @@ Input: `begin(task)`. An empty list means nothing is to be done now.
 
 ### `placement-question`
 
-`number` (from 1), `item`. Inputs: `{answer}`, `{dontKnow: true}` (PLACE.14), `{stop: true}` (pause: back to the menu, which
-offers the test again; PLACE.33). No feedback.
+`number` (from 1), `item`. Inputs: `{answer}`, `{dontKnow: true}` (PLACE.14), `{stop: true}`
+(pause: back to the menu, which offers the test again; PLACE.33). No feedback. A stepped item's
+next part is the same question: `number` stays.
 
 ### `placed`
 
@@ -99,13 +121,21 @@ on request.
 A lesson or review question: `item`; lessons also `canShowExample`. Inputs:
 
 - `{answer}`; a `confidence` sent with it, as version-1 front ends do, is accepted and ignored
-  (LES.7: only right or wrong counts);
+  (LES.7: only right or wrong counts) until they move;
+- `{showExample: true}` (lessons, when `canShowExample`): the knowledge point's `example`, a
+  look back at it (LES.9);
+- `{openLesson: true}` (reviews): the `reference` screen, the topic's lesson to read (REV.10).
+  Opening it records nothing and changes nothing: the question stays open, its clock running;
 - `{dontKnow: true}` is not an answer here: it gets `issue` and the same screen, nothing marked
-  (LES.9, REV.9: only the diagnostic has "I don't know", PLACE.14). Version-1 front ends that still
-  offer the button keep loading and working; the learner then answers;
-- `{showExample: true}` (lessons, when `canShowExample`): the knowledge point's `example`.
+  (LES.9, REV.9: only the diagnostic has "I don't know", PLACE.14).
 
-The next screen is `feedback`.
+The next screen is `feedback`, or the same question with a stepped item's next part.
+
+### `reference`
+
+A review's look at its topic's lesson (REV.10, LES.27): `title` (the topic's), `intro`,
+`points`: list of `{title, explanation, example?}`, `example` as on `example`. `proceed()` goes
+back to the same question.
 
 ### `selfrate`
 
@@ -114,11 +144,11 @@ rating, and no screen shows a model answer before a quiz ends.
 
 ### `quiz-question`
 
-`item`, and `task.deadline`. Input: `{answer}` as for `question`. There is no `showExample`, and
-`{dontKnow: true}` is refused as on `question` (QUIZ.19): `issue`, the same question, nothing marked,
-the clock still running (QUIZ.18). No feedback: the next screen is the next question or the
-`summary`. An answer after the deadline ends the quiz;
-the questions not answered count as wrong.
+`item`, and `task.deadline`. Input: `{answer}` as for `question`. There is no `showExample` or
+`openLesson`, and `{dontKnow: true}` is refused as on `question` (QUIZ.19): `issue`, the same
+question, nothing marked, the clock still running (QUIZ.18). No feedback: the next screen is the
+next question (or part) or the `summary`. An answer after the deadline ends the quiz; the
+questions not answered count as wrong.
 
 ### `feedback`
 
@@ -126,46 +156,54 @@ Shown after every lesson and review answer:
 
 | field | type | |
 |---|---|---|
-| `item` | item | |
+| `item` | item | a stepped one with the parts answered, each with `correct` |
 | `correct` | boolean | as it will count |
-| `response` | text | the learner's answer as text |
-| `expected` | text | the correct answer, in the course's notation |
-| `solution` | text | the full solution |
-| `misconception` | text | no longer sent: the solution is the feedback for every answer (CONT.40) |
-| `selfRating`, `rating`, `secondOpinion`, `canKeep` | | no longer sent: no self-rated item is served (CONT.38) |
+| `response` | text | the learner's answer as text; a stepped one's parts joined with `; ` |
+| `expected` | text | the correct answer, in the course's notation; a stepped one's parts joined with `; ` |
+| `solution` | text | the full solution (CONT.40) |
 
-The answer counted when it was given; `proceed()` moves on. There is no `{keep}` input.
+The answer counted when it was given; `proceed()` moves on. There is no `{keep}` input, and no
+`misconception`, `selfRating`, `rating`, `secondOpinion` or `canKeep` (CONT.38, CONT.40).
 
 ### `summary`
 
-`passed` (boolean; a quiz always passes), `xp` (integer). Quizzes also: `score` (right
-answers), `timeUp` (boolean), `questions`: list of `{topic, prompt, response, expected,
-solution, correct}`. `proceed()` goes to the menu.
+`passed` (boolean), `xp` (integer, the award), `band` (`bonus`, `full`, `most`, `little`, `zero`
+or `penalty`, XP.10) and `blownOff` (boolean: the task was blown off,
+XP.14, XP.17). Quizzes also: `right` (count of right answers), `score` (the share right, 0 to
+1, QUIZ.21), `timeUp` (boolean), `questions`: list of `{topic, prompt, response, expected,
+solution, correct}`; a quiz is `passed` when its score is at least 80% (QUIZ.24). `proceed()`
+goes to the menu.
 
 ## Other calls
 
-- `status(now)`: `course {id, title, version, contentVersion}`, `enrolled`, `placing`,
-  `xp {total, today}`, `tasks` (done), `learned`, `taught`, `due` (reviews due), `topics`: list
-  of `{id, title, state, retrievability?, dueAt?}` (REP.9, REP.10), `state` as in [Topic
-  states](#topic-states); `xp` sums every award (XP.22). `calibration`: `sure`, `unsure`,
-  `guessing` each `{answers, wrong}`, and `sureWrongRate` (null before any `sure` answer);
-  `prediction`: `{answers, logLoss, brier, bins: [{from, to, answers, predicted, correct}]}`,
-  scores null before any answer. Both are read from the confidences and predictions of
-  version-1 records only; the method neither asks for nor reports a confidence or a prediction
-  (LES.7), so both go with screens version 2. Dropping them changes no loading: the reducer never
-  reads a version-1 `confidence` or `predicted`.
+- `status(now, utcOffset)`: `utcOffset` is the learner's local time minus UTC, in days (0 if not
+  given); it says where their local days begin (XP.22). `replay(lines, now, utcOffset)` returns
+  the same. Fields: `course {id, title, version, contentVersion}`, `enrolled`, `placing`,
+  `xp {total, today, goal}` (`total` sums every award; `today` is the local day's; `goal` the
+  daily goal, 40 until the learner sets one: XP.22, XP.24), `pace` (XP per weekday, XP.25),
+  `completion` (the local day number, counted from 1970-01-01, the course should be done on at
+  that pace, or null without an estimate: XP.26), `progress` (the share of the course's topics
+  learned, 0 to 1: XP.27), `tasks` (done), `learned`, `taught`, `due` (reviews due), `topics`:
+  list of `{id, title, state, retrievability?, dueAt?}` (REP.9, REP.10), `state` as in [Topic
+  states](#topic-states). Version 1 also gave `calibration` (`sure`, `unsure`, `guessing` each
+  `{answers, wrong}`, and `sureWrongRate`) and `prediction` (`{answers, logLoss, brier, bins}`),
+  read from the confidences and predictions of version-1 records only; the method neither asks
+  for nor reports either (LES.7). They are still sent until version-1 front ends move, and
+  dropping them changes no loading: the reducer never reads a version-1 `confidence` or
+  `predicted`.
 - `graph()`: `topics` [{id, title, strand, module, level, state}], `links` [{from, to, weight}].
   `state` as in [Topic states](#topic-states).
 - `active()`: the open task as an opaque object with `contentVersion`, or null. Front ends keep
   it in `active.json` and hand it to `resume(active, now)` after `replay`. The record alone
   rebuilds an unfinished lesson, review or quiz (LES.22, REV.22, QUIZ.18) at its last question;
   the saved task only adds where on screen it was, and one that does not fit the record (other
-  course content, an older save, another task, an item no longer served) is dropped. A paused
-  diagnostic is not put back on the question it showed: that question counts as asked, and
-  resuming a save on it shows the next question picked afresh (PLACE.33); without a save the menu
-  offers the diagnostic again. When the record's open question is one no longer served (CONT.38),
-  its knowledge point asks a served one instead, and an answer to one is followed by the next
-  question rather than its feedback.
+  course content, an older save, another task, an item no longer served) is dropped. A stepped
+  question part-way through is kept by the save; without one it starts again from its first
+  part, nothing of it having been recorded. A paused diagnostic is not put back on the question
+  it showed: that question counts as asked, and resuming a save on it shows the next question
+  picked afresh (PLACE.33); without a save the menu offers the diagnostic again. When the
+  record's open question is one no longer served (CONT.38), its knowledge point asks a served one
+  instead, and an answer to one is followed by the next question rather than its feedback.
 
 ## Topic states
 

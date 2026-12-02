@@ -791,6 +791,14 @@ by changing the spec and ticking the question.
   `spec/record-format.md` (version-1 `answered`, one sentence) changed. No record change.
   Code: no (the reducer already counts them, never looking at item kind; the v1 fixture's
   `m1`/`m2` already replay this way).
+- [ ] Q43 (from I5.17) CONT.27, QUIZ.20, PLACE.13: CONT.27 shows a stepped question's next part
+  only after a right answer to the one before. In a quiz (QUIZ.20: not told during the quiz
+  whether an answer was right) and in the diagnostic (no feedback), that tells the learner each
+  part was right, and a wrong part shows itself by the question ending early. I5.17 does CONT.27
+  as written everywhere: the next part after a right one, the next question after a wrong one,
+  with no `correct` shown in a quiz or the diagnostic until the end. Is that right, or should a
+  quiz or diagnostic show every part whatever the answers (scoring the whole at the end), or not
+  ask stepped questions at all?
 
 ## Owner
 

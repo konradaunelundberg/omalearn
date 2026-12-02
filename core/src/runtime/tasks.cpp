@@ -49,7 +49,8 @@ json Runtime::State::menuJson(const Profile &p, Day now) const
                 questions = int(retakeTopics(*p.quiz.retake, graphs, now).size()); // QUIZ.27
                 seconds = questions * p.quiz.retake->secondsPerQuestion;
             }
-            json j = {{"kind", "quiz"}, {"title", "Quiz"}, {"questions", questions}, {"minutes", seconds / 60}};
+            json j = {{"kind", "quiz"}, {"title", "Quiz"}, {"questions", questions}, {"minutes", seconds / 60},
+                      {"xp", questions > 0 ? quizNominalXp(questions) : 0}}; // XP.7
             if (t.offer == Offer::Retake)
                 j["retake"] = true;
             tasks.push_back(j);
@@ -58,9 +59,10 @@ json Runtime::State::menuJson(const Profile &p, Day now) const
         const bool lesson = isLessonOffer(t.offer);
         json j = {{"kind", lesson ? "lesson" : "review"}, {"topic", idOf(t.topic)}, {"topicTitle", titleOf(t.topic)},
                   {"title", titleOf(t.topic)},
+                  {"xp", lesson ? lessonNominalXp(points(t.topic)) : REVIEW_NOMINAL_XP}, // XP.4-6: the nominal XP
                   {"minutes", lesson ? graph().topics[size_t(t.topic)].lessonMinutes : REVIEW_MENU_MINUTES}};
-        if (t.offer == Offer::RemedialReview)
-            j["remedial"] = true;
+        if (t.offer == Offer::RemedialReview || t.offer == Offer::RemedialLesson)
+            j["remedial"] = true; // REM.13, REM.17
         tasks.push_back(j);
     }
     return tasks;
@@ -197,6 +199,13 @@ json Runtime::State::example(int point, Day now)
     return screen(now);
 }
 
+/** REV.10: the review's topic, opened for reading; nothing is recorded, and `proceed()` goes back to the question. */
+json Runtime::State::reference(Day now)
+{
+    active->stage = Stage::Reference;
+    return screen(now);
+}
+
 bool Runtime::State::hasExample(int point) const
 {
     const json &kp = pointJson(active->topic, point);
@@ -214,23 +223,35 @@ json Runtime::State::answer(const json &input, Day now)
     if (active->stage != Stage::Question)
         throw misuse("nothing to answer on this screen; proceed");
     if (input.value("showExample", false)) {
+        // LES.9: looking back at the current KP's worked example, inside a lesson only.
         if (active->kind != ActiveKind::Lesson || !hasExample(active->point))
             throw misuse("this question has no example to show");
         return example(active->point, now);
     }
+    if (input.value("openLesson", false)) {
+        if (active->kind != ActiveKind::Review)
+            throw misuse("only a review opens its lesson for reference");
+        return reference(now); // REV.10
+    }
+    // LES.9, REV.9, QUIZ.19: only the diagnostic has "I don't know"; nothing is marked.
+    if (input.value("dontKnow", false))
+        return withIssue(screen(now), "there is no \"I don't know\" here: give your best answer");
 
     // LES.7: only right or wrong counts; a confidence, if sent, is accepted and ignored.
-    const json &item = itemJson(active->itemTopic, active->item);
     Pending p;
     p.seconds = std::max(0.0, (now - active->shownAt) * SECONDS_PER_DAY); // XP.13
-    if (!input.value("dontKnow", false)) {
-        // CONT.38: every item served is graded by the engine, so the answer counts as given.
-        const Checked c = checkAnswer(item, input.value("answer", json()), active->order, comma);
-        if (!c.readable)
-            return withIssue(screen(now), c.issue);
-        p.correct = c.correct;
-        p.response = c.response;
+    // CONT.38: every item served is graded by the engine, so the answer counts as given.
+    Checked c;
+    switch (readAnswer(input, c)) {
+    case Reading::Issue:
+        return withIssue(screen(now), c.issue);
+    case Reading::NextPart:
+        return screen(now); // CONT.27: the next part; nothing counts until the question ends
+    case Reading::Whole:
+        break;
     }
+    p.correct = c.correct;
+    p.response = c.response;
     active->pending = p;
     if (active->kind == ActiveKind::Quiz)
         return commit(now);
@@ -294,6 +315,8 @@ void Runtime::State::finishTask(Day now)
     active->finished = true;
     active->passed = passed;
     active->xp = learner().xp.back().award;
+    active->band = xp.band ? XP_BANDS[size_t(*xp.band)] : "";
+    active->blownOff = xp.blownOff;
 }
 
 /** Records the end of the quiz (QUIZ.22, QUIZ.23); the reducer ended it already or ends it now. */
@@ -321,8 +344,10 @@ void Runtime::State::finishQuiz(const PenaltyState &before, Day now)
         e["band"] = XP_BANDS[size_t(*xp.band)];
     emit(e, now);
     active->finished = true;
-    active->passed = true; // a quiz is never failed on screen; its score says how it went
+    active->passed = quizPassed(right, questions); // QUIZ.24
     active->xp = learner().xp.empty() ? 0 : learner().xp.back().award;
+    active->band = xp.band ? XP_BANDS[size_t(*xp.band)] : "";
+    active->blownOff = xp.blownOff;
     active->stage = Stage::Summary;
     active->item.clear();
 }
@@ -354,6 +379,10 @@ json Runtime::State::proceed(Day now)
         if (active->kind == ActiveKind::Quiz && now >= active->deadline)
             return quizTimeUp(now);
         throw misuse("answer the question first");
+    }
+    if (stage == Stage::Reference) {
+        active->stage = Stage::Question; // REV.10: back to the same question, its clock not reset
+        return screen(now);
     }
     // LES.2: each KP's worked example comes before its questions.
     if (stage == Stage::LessonIntro) {

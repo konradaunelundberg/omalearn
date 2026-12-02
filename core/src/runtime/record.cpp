@@ -16,7 +16,8 @@ void to_json(json &j, const Active &a)
          {"retake", a.retake},      {"stage", a.stage},     {"point", a.point},         {"item", a.item},
          {"itemTopic", a.itemTopic}, {"order", a.order},    {"shownAt", a.shownAt},     {"answered", a.answered},
          {"kps", a.kps},            {"quizLog", a.quizLog}, {"questions", a.questions}, {"deadline", a.deadline},
-         {"timeUp", a.timeUp},      {"passed", a.passed},   {"xp", a.xp},               {"finished", a.finished}};
+         {"timeUp", a.timeUp},      {"passed", a.passed},   {"xp", a.xp},               {"finished", a.finished},
+         {"part", a.part},          {"partResponses", a.partResponses}, {"band", a.band}, {"blownOff", a.blownOff}};
     if (a.pending)
         j["pending"] = *a.pending;
 }
@@ -42,6 +43,11 @@ void from_json(const json &j, Active &a)
     j.at("passed").get_to(a.passed);
     j.at("xp").get_to(a.xp);
     j.at("finished").get_to(a.finished);
+    // Added with screens version 2; a save from before has none of them.
+    a.part = j.value("part", 0);
+    a.partResponses = j.value("partResponses", std::vector<std::string>());
+    a.band = j.value("band", "");
+    a.blownOff = j.value("blownOff", false);
     if (j.contains("pending"))
         a.pending = j["pending"].get<Pending>();
 }

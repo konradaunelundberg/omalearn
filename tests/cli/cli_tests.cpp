@@ -104,6 +104,7 @@ TEST_CASE("cli: study and status")
     // intro and the example, quit at the question.
     const Run study = run("study" + opts, "1\n?\n\n1\n\n\nq\n");
     CHECK(study.status == 0);
+    CHECK(study.out.find("lesson: Primary colours (4 XP)") != std::string::npos); // XP.4, XP.5: the menu's nominal XP
     CHECK(study.out.find("== Primary colours ==") != std::string::npos);
     // spec/record-format.md: DATA/courses/<id>.json and DATA/study/<id>/, as on the desktop.
     CHECK(fs::exists(data / "courses" / "test.colours.json"));
@@ -145,6 +146,13 @@ TEST_CASE("cli: study and status")
     const json s = json::parse(status.out);
     CHECK(s["enrolled"] == true);
     CHECK(s["topics"].size() == 3);
+    CHECK(s["xp"]["goal"] == 40); // XP.24
+    CHECK(s["progress"] == 0);    // XP.27
+    CHECK(s["pace"].is_number()); // XP.25
+    CHECK(s.contains("completion")); // XP.26
+    const Run human = run("status" + opts);
+    CHECK(human.out.find(" of 40 today.") != std::string::npos);
+    CHECK(human.out.find("0% of the course") != std::string::npos);
 
     // Calibration scores the engine's logged predictions on review and quiz answers.
     CHECK(run("calibration" + opts).out.find("No review or quiz answers yet") != std::string::npos);

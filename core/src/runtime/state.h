@@ -16,6 +16,8 @@
 #include "omalearn/record.h"
 #include "omalearn/rng.h"
 
+#include "check.h"
+
 #include <cstdlib>
 #include <map>
 #include <optional>
@@ -37,7 +39,7 @@ constexpr int ACTIVE_FORMAT = 2;
 constexpr double SECONDS_PER_DAY = 86400;
 /** Topic state `mastered`: a repetition interval (REP.8) of at least this many days. */
 constexpr double MASTERED_DAYS = 30;
-/** The menu's `minutes` for a review: a label for front ends only. */
+/** The menu's `minutes` for a review: a label for version-1 front ends only, which go with I5.18. */
 constexpr double REVIEW_MENU_MINUTES = 3.5;
 
 // --- Names -------------------------------------------------------------------------------
@@ -49,12 +51,14 @@ constexpr double REVIEW_MENU_MINUTES = 3.5;
 enum class ActiveKind { Placement, Lesson, Review, Quiz };
 /**
  * The screen the open task is on. There is no `selfrate` screen: no self-rated item is served
- * (CONT.38), and a save on one does not read, so it is dropped.
+ * (CONT.38), and a save on one does not read, so it is dropped. `Reference` is a review's topic
+ * opened for reading (REV.10), over the question it goes back to.
  */
-enum class Stage { PlacementQuestion, Placed, LessonIntro, Example, Question, Feedback, Summary };
+enum class Stage { PlacementQuestion, Placed, LessonIntro, Example, Question, Feedback, Summary, Reference };
 
 constexpr const char *ACTIVE_KINDS[] = {"placement", "lesson", "review", "quiz"};
-constexpr const char *STAGES[] = {"placement-question", "placed", "lesson-intro", "example", "question", "feedback", "summary"};
+constexpr const char *STAGES[] = {"placement-question", "placed", "lesson-intro", "example",
+                                  "question",           "feedback", "summary",     "reference"};
 /** Confidences, as version-1 records hold them; read for `status().calibration` only. */
 constexpr const char *CONFIDENCES[] = {"sure", "unsure", "guessing"};
 /** XP bands (XP.10), in `XpBand` order. */
@@ -111,8 +115,11 @@ struct Active
     int point = 0;
     std::string item;
     int itemTopic = 0;
-    /** The order the item's options are shown in (CONT.25). */
+    /** The order the options on screen are shown in (CONT.25): the item's, or its current part's. */
     std::vector<int> order;
+    /** A stepped item (CONT.27): the part on screen (from 0), and the answers to the parts before it. */
+    int part = 0;
+    std::vector<std::string> partResponses;
     Day shownAt = 0;
     /** Answers recorded in this task; the record's open task has as many. */
     int answered = 0;
@@ -126,6 +133,9 @@ struct Active
     std::optional<Pending> pending;
     bool passed = false;
     int xp = 0;
+    /** The finished task's XP band (XP.10), empty when it has none, and whether it was blown off (XP.17). */
+    std::string band;
+    bool blownOff = false;
     bool finished = false;
 };
 
@@ -199,7 +209,11 @@ struct Runtime::State
 
     // Showing items, and the diagnostic (placement.cpp)
     const json &pickItem(int topic, int point, Rng &r) const;
+    std::vector<int> orderOf(const json &item, int topic, int part) const;
     void show(const json &item, int topic, int point, Day now);
+    /** How an answer to the question on screen was read: unreadable, a stepped item's part right with more to come, or the whole question. */
+    enum class Reading { Issue, NextPart, Whole };
+    Reading readAnswer(const json &input, detail::Checked &out);
     json placementNext(Day now);
     json placementDone(Day now);
     json placementAnswer(const json &input, Day now);
@@ -214,6 +228,7 @@ struct Runtime::State
     json question(Day now);
     void ask(int topic, int point, Rng &r, Day now);
     json example(int point, Day now);
+    json reference(Day now);
     bool hasExample(int point) const;
     json answer(const json &input, Day now);
     json commit(Day now);
@@ -229,10 +244,11 @@ struct Runtime::State
         return screen;
     }
     json itemScreen(const json &item) const;
+    json partScreen(const json &part, const std::vector<int> &order) const;
     json taskScreen() const;
     json screen(Day now) const;
     std::string topicState(int t) const;
-    json status(Day now) const;
+    json status(Day now, Day utcOffset) const;
 };
 
 } // namespace omalearn
