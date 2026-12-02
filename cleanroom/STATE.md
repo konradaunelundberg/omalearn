@@ -64,7 +64,7 @@ and I5.20 is the simulation.
   (QUIZ.33, REV.27, REP.14), and from the post-diagnostic backlog (PLACE.22); how often
   FIRE.18 flips at speed near 1; and lesson pass rates against LES.25 and FIRE.27. Files: a
   test or `tools/` script, and findings as a question to the spec if a yardstick fails.
-- [ ] **I5.36** Reviews across graphs (A1 audit; REP.7, SEL.8, G-REP.11): menu review candidates
+- [x] **I5.36** Reviews across graphs (A1 audit; REP.7, SEL.8, G-REP.11): menu review candidates
   include due topics of every graph the learner has schedules in, cleared only within their own
   graph; skip a graph whose pack is missing; record/contract and front ends updated; plus showing
   knowledge-profile shading (REP.27) in the front ends.
@@ -892,6 +892,27 @@ by changing the spec and ticking the question.
   the control. What matters is that giving an answer always returns the result and solution screen,
   never the next question. LES.8 (two sentences) and its test line changed; no gap. Code: no.
 
+- [ ] Q58 (from I5.36) REP.7: a review of another graph begun from this course's menu writes to
+  that graph's record, so its XP counts only there. Should it count toward this course's daily goal
+  and league?
+- [ ] Q59 (from I5.36) SEL.19: does a finished review of another graph count in this course's
+  review stretch? Built: yes ("every finished review task of any kind").
+- [ ] Q60 (from I5.36) SEL.15, SEL.18: is another graph's due topic part of this course's backlog,
+  so it can start a review stretch that holds back new lessons? Built: yes, and a learner who skips
+  that review sees no new lessons.
+- [ ] Q61 (from I5.36) G-REP.11: should a record that no longer replays with its present pack be
+  skipped like a missing pack? Built: yes.
+- [ ] Q62 (from I5.36) SEL.8: which graphs count as the learner's? Built: every other course with a
+  record in the data folder; unenrolled ones have no schedules, so they add nothing.
+- [ ] Q63 (from I5.36) G-REP.11: should the learner be told that a graph is skipped? Built: a
+  notice on the menu and in `status`.
+- [ ] Q64 (from I5.36) REP.7: may a review of another graph be begun before the learner enrolls in
+  this course? Built: no; the menu shows only the diagnostic then (PLACE.5).
+- [ ] Q65 (from I5.36) REP.27: front ends now shade topics by `progress` instead of the earlier
+  learned and mastered fills. Should "mastered" still be shown separately?
+- [ ] Q66 (from I5.36) SEL.22: may a `menu` event in this course's record list another graph's
+  review (with `course`)? Built: yes, for reading only (`spec/record-format.md`).
+
 ## Owner
 
 Nothing here needs the owner. The A1 fidelity audit of all twelve areas is complete (the sources
@@ -938,3 +959,8 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
   (book p. 443; LES.27, G-LES.10), and a quiz left with its clock running refuses it (QUIZ.16,
   QUIZ.18). Q56: flags on any content item in any task and in reference mode (book p. 428; LES.28,
   G-LES.11 widened). Q57: `proceed()` is enough (LES.8 test line widened). New I5.50 builds Q55/Q56.
+- 2026-12-02 job 92: I5.36 (I, 3a6856a): reviews across graphs: `otherGraphs` input, due topics of
+  every other graph on the menu (REP.7, SEL.8), run, credited and recorded only in their own graph
+  (`takeOtherEvents`), missing or unreplayable packs skipped and shown (G-REP.11), asides during
+  such a review routed to its graph; `progress` shading per topic (REP.27); contracts, CLI,
+  desktop, web, i18n, tests. Goldens unchanged. Q58-Q66 filed.
