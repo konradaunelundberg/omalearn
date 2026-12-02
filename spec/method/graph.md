@@ -162,7 +162,9 @@ contain those topics or none, and a topic shared by several courses still has it
 the course is treated as having fully learned, with no further practice or review ever scheduled
 for them while taking that course. Every ancestor of a floor topic is on the floor too. A floor
 topic that already has a schedule from an earlier course keeps it, but while this course is taken
-it is neither reviewed nor quizzed (SEL.6, QUIZ.10). [book p. 369; book p. 475; jm:the-math-academy-way-faq; gap: G-GRAPH.9]
+it is neither reviewed nor quizzed (SEL.6, QUIZ.10). The floor belongs to the course, not to the
+learner's profile, so it still holds after a clean slate has wiped any schedule a floor topic had
+(PLACE.38). [book p. 369; book p. 475; jm:the-math-academy-way-faq; gap: G-GRAPH.9]
 
 **GRAPH.34** The foundations of a course are the ancestors of its topics that are outside the course
 and not on its mastery floor. The diagnostic assesses them alongside the course's own topics.
@@ -439,7 +441,8 @@ standard.
   naming module N, then A and C are module mates (the same M, though in different courses) and B has
   one module, N, in both courses.
 - GRAPH.33: given floor {F} and E→F with E outside the course, then E and F are learned for every
-  learner of the course and no review is ever scheduled for either.
+  learner of the course and no review is ever scheduled for either; after a clean slate on the
+  course's graph both are still learned, with no schedule.
 - GRAPH.34: given course {C}, outside topics E→F→C, floor {E}, then the foundations are {F}.
 - GRAPH.35: given A→B in a course, B core and A marked supplemental, then the graph is rejected;
   an unmarked topic is core.

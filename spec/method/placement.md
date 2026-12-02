@@ -267,14 +267,23 @@ is placed when v is at least 1 and conditionally placed below that, replacing an
 With v at 0 or below, a learned topic loses its credit (schedule and marks removed, unlearned, as
 in PLACE.29) and an unlearned one stays unlearned. No flow is sent. [book p. 441; jm:the-math-academy-way-faq; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures; gap: G-PLACE.19]
 
-**PLACE.38** A learner may ask for a clean slate on their current course, for when forgetting has
-made the work far too hard. It wipes the knowledge profile of the graph the course belongs to:
-every topic of that graph loses its schedule and marks and becomes unlearned, and what other areas
-keep for those topics goes with them (waiting and remedial lessons, outstanding remedial reviews),
-as do unfinished tasks on that graph, its stored diagnostic answers and the fact schedules of its
-topics' facts (FACT.24). XP already earned, the
-question history and content flags stay. The learner then takes a first diagnostic on the course
-(PLACE.5) to place them afresh. [book p. 441; jm:the-math-academy-way-faq; jm:math-academy-podcast-5-part-1; gap: G-PLACE.20]
+**PLACE.38** A learner may ask for a clean slate on their current course at any time, for when
+forgetting has made the work far too hard. It wipes the knowledge profile of the graph the course
+belongs to: every topic of that graph loses its schedule and marks and becomes unlearned, and what
+other areas keep for those topics goes with them (waiting and remedial lessons, outstanding remedial
+reviews), as do its stored diagnostic answers and the fact schedules of its topics' facts (FACT.24).
+A task begun and not ended that holds a topic of that graph (a lesson attempt, a review, a
+diagnostic, a quiz, course exam or practice test, a drill) is dropped unrun, with no events, no
+remedial reviews and no retake. A due task not yet begun is not dropped: it meets the wiped state
+under its own rules (a quiz or retake left with no eligible topic leaves by QUIZ.52; a final and its
+retakes leave with the review period, SEL.31 and QUIZ.45; a midterm, an exam retake or a practice
+test stays due, off the menu, until a topic is eligible again, QUIZ.42 and QUIZ.49). A begun task of
+another graph neither blocks the request nor is touched: it stays unfinished and resumes as LES.22
+and REV.22 say. The mastery floor is a rule of the course, not part of the profile: a floor topic
+loses any schedule it held but is still treated as learned while the course is taken (GRAPH.33).
+Learning speed is not part of the profile either: the accuracy records (SPEED.6) and the overall
+accuracy stay, as do XP already earned, the question history and content flags. The learner then
+takes a first diagnostic on the course (PLACE.5) to place them afresh. [book p. 441; book p. 326; jm:the-math-academy-way-faq; jm:math-academy-podcast-5-part-1; gap: G-PLACE.20]
 
 ### The result
 
@@ -500,11 +509,18 @@ done while the refresher waited, and taking the starting value would throw that 
 the refresher's credit replaces the schedule. (listed in decisions.md)
 
 **G-PLACE.20** What a clean slate wipes. Sources: it wipes the existing profile and has the learner
-take a diagnostic to recalibrate. Default chosen: every topic state of the course's graph, with what
-other areas keep per topic, unfinished tasks there and the stored diagnostic answers; XP, the
-question history and content flags stay; then a first diagnostic. Why: the profile is per graph
-(GRAPH.3); effort already done and the record of asked questions are not knowledge. (listed in
-decisions.md)
+take a diagnostic to recalibrate; the book counts knowledge profiles and learning speeds as separate
+traits of a learner (p. 326). Default chosen: every topic state of the course's graph, with what
+other areas keep per topic, tasks begun on it and the stored diagnostic answers; XP, the question
+history, content flags and the accuracy records behind learning speed stay; then a first diagnostic.
+Why: the profile is per graph (GRAPH.3); effort already done and the record of asked questions are
+not knowledge, and speed measures how fast the learner learns, which forgetting over a break does
+not change (Q83). Due tasks not yet begun are not the profile: each already has a rule for topics
+that lose their schedule, so the wipe adds none (Q84). The floor is set by the course for every
+learner taking it, and the new diagnostic does not assess it (GRAPH.34), so it holds after the wipe
+(Q85). The sources say only that the clean slate is in the settings and that learners click around
+freely; tasks left unfinished are kept (LES.22, REV.22), so a begun task of another graph is left as
+it is and the request is never refused for it (Q86). (listed in decisions.md)
 
 **G-PLACE.21** Where "I already know this" is offered. Sources: a button on lessons (2024), on any
 lesson the learner receives, to keep adjusting the profile after the diagnostic (book p. 447, FAQ
@@ -674,6 +690,18 @@ the diagnostic (G-PLACE.1) and fact drills (G-FACT.11). (listed in decisions.md)
 - PLACE.38: given a learner with learned topics in graph G and in graph H, when they ask for a clean
   slate on a course of G, then every topic of G is unlearned with no schedule, H is unchanged, XP is
   unchanged, and the next task is a first diagnostic on the course.
+- PLACE.38: given topic T of G with practice accuracy 0.6 and assessment accuracy 0.9, after a clean
+  slate on G both are still 0.6 and 0.9, and the overall accuracy is unchanged.
+- PLACE.38: given a review of a G topic left unfinished, it is gone after a clean slate on G with no
+  event; given a quiz waiting unbegun whose eligible topics are all in G, it leaves the menu by
+  QUIZ.52 with no retake; given one with an eligible topic in H, it stays and asks only H topics;
+  given a due practice test of the course, it stays due, off the menu, and is back once the new
+  diagnostic credits a topic of the course.
+- PLACE.38: given a course of G with floor topic F (F had a schedule from an earlier course), after a
+  clean slate F has no schedule but is still treated as learned: the diagnostic does not ask F, and
+  once it ends, an unlearned course topic C whose only prerequisite is F is a lesson candidate.
+- PLACE.38: given a review of a topic of H begun and left unfinished, a clean slate on a course of G
+  is accepted, and the review of H is still there afterwards and resumes with its answers.
 - PLACE.39: given a diagnostic with 20 of 40 answers right that credits 30 of 100 course topics, then
   the reported placement is 30% and nothing reports 50%.
 - PLACE.40: given a menu with a new lesson L1 and a re-attempt lesson L2, then both offer "I already

@@ -242,6 +242,18 @@ and I5.20 is the simulation.
   its lesson again; its supplemental half (no learned topic in scope) lands with I5.39d.
   `bin/golden` only if goldens change.
 
+- [ ] **I5.56** The Q83-Q86 answers (PLACE.38, G-PLACE.20, SPEED.12, GRAPH.33). (a) Q86, change: a
+  clean slate is accepted with a task open on another graph; that task stays unfinished and resumes
+  with its answers (LES.22, REV.22); begun tasks holding a topic of the wiped graph are dropped unrun
+  (no events, remedial reviews or retake); drop the "Finish the open task first." refusal and its
+  strings if unused. (b) Tests only, as built: Q83 accuracies (0.6, 0.9) and overall accuracy
+  unchanged by a clean slate; Q84 a waiting quiz whose eligible topics are all on the graph leaves by
+  QUIZ.52 with no retake, one with an eligible topic of another graph stays, a due practice test stays
+  due off the menu until the new diagnostic credits a course topic; Q85 a floor topic with an earlier
+  schedule loses it, stays learned, the diagnostic does not ask it, and a course topic whose only
+  prerequisite is it is a lesson candidate after the diagnostic. Tests name PLACE.38 (and SPEED.12,
+  GRAPH.33). `bin/golden` only if goldens change.
+
 ## Phase 6: Sweep (I)
 
 - [ ] **I6.1** Rewrite `docs/ARCHITECTURE.md` and `docs/models/` from the new code; remove what no
@@ -1099,15 +1111,45 @@ by changing the spec and ticking the question.
   sentence and test line rewritten (refresher: T at reps 1 answered wrong loses its credit; a
   supplemental one changes no learned topic). Code: test only (I5.55; supplemental half with
   I5.39d).
-- [ ] Q83 (from I5.39c) PLACE.38, SPEED.6: are per-topic speed records part of the "topic state" a
+- [x] Q83 (from I5.39c) PLACE.38, SPEED.6: are per-topic speed records part of the "topic state" a
   clean slate wipes? Built: kept, since SPEED.12 says they change only through SPEED.8.
-- [ ] Q84 (from I5.39c) PLACE.38: do "unfinished tasks" include quizzes, exams, practice tests and
+  Answer: as built, kept. The sources wipe the knowledge profile (book p. 441), and the book names
+  knowledge profile and learning speed as separate traits of a learner (p. 326); speed measures how
+  fast the learner learns (SPEED.1), which a break's forgetting does not change, and the diagnostic
+  that follows gives no speed evidence (SPEED.7). Accuracy records and the overall accuracy stay.
+  PLACE.38 and SPEED.12 sentence and test line, G-PLACE.20 text and row. Code: test only (I5.56).
+- [x] Q84 (from I5.39c) PLACE.38: do "unfinished tasks" include quizzes, exams, practice tests and
   retakes that are due but not begun? Built: only begun tasks are dropped; waiting ones are left to
   their own rules (e.g. QUIZ.52).
-- [ ] Q85 (from I5.39c) PLACE.38, GRAPH.33: do mastery-floor topics stay learned after a clean slate,
+  Answer: as built, no. The sources wipe the profile, not the task list; every waiting assessment
+  already has a rule for topics losing their schedule, so the wipe needs no new one: a quiz or retake
+  with no eligible topic leaves by QUIZ.52 (one with an eligible topic of another graph stays), the
+  final and its retakes leave with the review period (SEL.31, QUIZ.45), a midterm, exam retake or
+  practice test stays due off the menu until a topic is eligible again (QUIZ.42, QUIZ.49). A task
+  begun and not ended that holds a topic of the graph is dropped unrun: no events, remedial reviews
+  or retake. PLACE.38 sentence and test lines, G-PLACE.20 text and row. Code: test only (I5.56);
+  check that a dropped begun quiz or exam gives no event or retake.
+- [x] Q85 (from I5.39c) PLACE.38, GRAPH.33: do mastery-floor topics stay learned after a clean slate,
   given that every topic of the graph becomes unlearned? Built: the floor rule still applies.
-- [ ] Q86 (from I5.39c) PLACE.38: may a clean slate be asked while a review of another graph is
+  Answer: as built, yes. The floor is set by the course: its topics count as mastered for anyone
+  taking it (book p. 369; FAQ), and the diagnostic that follows never assesses them (GRAPH.34), so
+  wiping it would leave the learner unable to start lessons on top of material nobody tests. A floor
+  topic loses any schedule it held from an earlier course and stays treated as learned while the
+  course is taken. PLACE.38 and GRAPH.33 sentence and test line, G-PLACE.20 text and row. Code: test
+  only (I5.56).
+- [x] Q86 (from I5.39c) PLACE.38: may a clean slate be asked while a review of another graph is
   open? Built: refused with "Finish the open task first." (the course's own open task is dropped).
+  Answer: change, yes. The sources put the clean slate in the settings and note learners click around
+  at will (podcast 5-1); the spec keeps an unfinished task and resumes it (LES.22, REV.22), and a
+  clean slate leaves every other graph unchanged. So the request is accepted at any time: begun tasks
+  of the wiped graph are dropped, a begun review (or other task) of another graph stays unfinished
+  and resumes with its answers. Refusing adds a precondition the sources and spec do not have.
+  PLACE.38 sentence and test line, G-PLACE.20 text and row. Code: change (I5.56).
+
+- [ ] Q87 (from job 109, Q86) PLACE.36, LES.22, REV.22: I5.39b refuses a refresher diagnostic while a
+  task is open (and while a diagnostic is owed or open). By the Q86 answer (unfinished tasks are kept
+  and resumed, the request never refused for them), should the refresher be accepted with a task
+  open, the open task kept to resume? Built: refused.
 
 ## Owner
 
@@ -1185,3 +1227,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-02 job 106: I5.39b (I, 6165cae): refresher diagnostic on learner input (`set {refresher: true}`, refused before enrolling, with a task open, or while a diagnostic is owed/open), waits on the menu as the first task, holds back no lesson; scope includes learned topics, floor excluded (PLACE.36); at the end v = (reps + balance)/2 places (v >= 1), places conditionally (0 < v < 1) or removes credit (v <= 0), replacing schedule and mark, no flow (PLACE.37, G-PLACE.19). CLI `refresher`, desktop and web button, both i18n, screens.md and record-format.md. Goldens unchanged; bin/ci, web tests, check green. Q81 (reps before vs at end) and Q82 (PLACE.26 test line vs refresher) filed.
 - 2026-12-02 job 107: Q81-Q82 (spec, 8685d13): both as built. Q81: PLACE.37's r is the topic's reps as the refresher ends, so pause work counts (G-PLACE.19). Q82: PLACE.26's test line was stale after the A1 reversal of G-PLACE.2; rewritten so a refresher can lower learned topics, a supplemental still cannot. Tests go to I5.55 (widened to Q77-Q82).
 - 2026-12-02 job 108: I5.39c (I, 834515b): clean slate (PLACE.38, G-PLACE.20): `set {cleanSlate:true}` wipes the course graph's topic states, schedules, remediation state, begun tasks, diagnostic answers; XP, question history, flags and other graphs kept; clean-slate time recorded per graph (`clean-slate` record event, old records load); first diagnostic owed again (PLACE.5). Confirm step in CLI, desktop and web, nb strings. Goldens unchanged; bin/ci green (pre-existing flaky desktop test failed once, R1.flaky filed), web tests, check green. Q83-Q86 filed.
+- 2026-12-02 job 109: Q83-Q86 (spec): clean slate (PLACE.38, G-PLACE.20). Q83 speed accuracies kept (book p. 326: speed and profile are separate traits; SPEED.12). Q84 due unbegun tasks follow their own rules (QUIZ.52, QUIZ.42/45/49, SEL.31); begun tasks holding a wiped topic dropped with no event or retake. Q85 floor still treated as learned (GRAPH.33/34). Q86 changed: a begun task of another graph no longer blocks the request; it stays and resumes (LES.22, REV.22). Tests and the Q86 code go to new I5.56. Q87 filed (same question for the refresher refusal).

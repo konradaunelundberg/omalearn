@@ -78,7 +78,7 @@ measuring of accuracy. A propagated answer does not propagate again. [book p. 37
 **SPEED.12** A topic's accuracy record is created the first time an answer lands on it, directly
 or by propagation, or the first time its speed is needed, whichever comes first. At creation
 both accuracies are set to the topic's starting prediction (SPEED.13); afterwards they move only
-by SPEED.8. When one answer lands on several topics that have no record yet (the answered topic
+by SPEED.8, and nothing deletes or resets them, not even a clean slate (PLACE.38). When one answer lands on several topics that have no record yet (the answered topic
 and topics it propagates to), every one of their predictions is taken from the state just before
 that answer: neighbour records and the overall accuracy as they stood, and none of the records
 created for the same answer. Only then does the answer move them all, so the order of creation
@@ -323,7 +323,8 @@ times. (listed in decisions.md)
 - SPEED.11: given A encompasses B (W = 1) and B encompasses C (W = 1), with W(A, C) = 1 by FIRE.6,
   a right answer on A moves B and C once each; given B has speed below 1, B's accuracy still moves.
 - SPEED.12: given a topic with no record receiving its first answer, then both accuracies start
-  at the prediction before the answer is applied; later changes to neighbours do not reset it.
+  at the prediction before the answer is applied; later changes to neighbours do not reset it,
+  nor does a clean slate on its graph (PLACE.38).
 - SPEED.12: given a learner with overall accuracy 0.8 and no records, W(A, B) = 1, A and B in the
   same module, and a wrong practice answer on B, then B and A are both created at 0.8 (neither sees
   the other's record nor the overall accuracy after the answer), and both practice accuracies then
