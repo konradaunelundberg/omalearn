@@ -59,6 +59,10 @@ public:
     Q_INVOKABLE void answer(const QVariantMap &input);
     Q_INVOKABLE void proceed();
     Q_INVOKABLE QString markdown(const QString &text) const;
+    /** Now, in days since the Unix epoch, as the command line counts them. The quiz timer reads it too. */
+    Q_INVOKABLE double now() const;
+    /** For the tests: moves this app's clock `days` ahead, so reviews come due and quizzes run out. */
+    void setClockSkew(double days) { m_clockSkew = days; }
     Q_INVOKABLE void clearError();
 
 signals:
@@ -79,4 +83,5 @@ private:
     QVariantMap m_screen, m_status, m_graph;
     QVariantList m_cards, m_courses;
     QString m_error;
+    double m_clockSkew = 0;
 };

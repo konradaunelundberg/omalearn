@@ -7,10 +7,14 @@ and one `topics/<topic-id>.yaml` per topic.
   no material, teach the goal from well-established knowledge.
 - Split it into small topics, one idea each, with real prerequisites, so the graph climbs from the
   basics. A typical course has 8 to 40 topics.
-- Each topic: a short intro, and knowledge points with an explanation, a worked example with
-  steps, and at least 3 items. Prefer items with one checkable answer (choice with at least 3
-  options, text, number). Use
-  `selfrated` for explanations and derivations, with a model answer and a rubric.
+- Write format 2: `format: 2` in `course.yaml`. Every topic of the course names its `module`, and
+  in a topic with prerequisites every knowledge point lists its `keyPrerequisites`.
+- Each topic: a short intro, and knowledge points with an explanation, one worked example with
+  steps, and at least 3 items. Every item has an answer the app checks: `choice` (five options,
+  one right), `text`, `number`, `expression`, or `stepped` (one question in 2 or more such parts,
+  answered in order) for a derivation or a problem in several steps. Use no other kind and none
+  of the format-1 fields: format 2 refuses `selfrated`, `misconceptions`, `shuffle`, `tolerance`
+  and `relTolerance`.
 - Every item has a solution that shows the reasoning, not only the result.
 - Every topic has `provenance: {draftedBy: ai, sources: [<names of the files it came from>],
   reviewedBy: []}`.

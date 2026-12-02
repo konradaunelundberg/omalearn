@@ -22,9 +22,6 @@ using json = nlohmann::json;
 
 namespace {
 
-/** Now, in days since the Unix epoch, as the command line counts them. */
-double now() { return double(QDateTime::currentMSecsSinceEpoch()) / 86400000.0; }
-
 /** The learner's local time minus UTC, in days: where their local days begin (XP.22). */
 double utcOffset() { return QDateTime::currentDateTime().offsetFromUtc() / 86400.0; }
 
@@ -255,7 +252,7 @@ void Study::answer(const QVariantMap &input)
 
 void Study::proceed()
 {
-    call([](omalearn::Runtime &rt) { return rt.proceed(now()); });
+    call([this](omalearn::Runtime &rt) { return rt.proceed(now()); });
 }
 
 /**
@@ -308,6 +305,8 @@ void Study::save()
     else
         writeAtomically(studyDir() + "/active.json", QByteArray::fromStdString(active.dump() + "\n"));
 }
+
+double Study::now() const { return double(QDateTime::currentMSecsSinceEpoch()) / 86400000.0 + m_clockSkew; }
 
 QString Study::markdown(const QString &text) const { return markdownForQt(text); }
 

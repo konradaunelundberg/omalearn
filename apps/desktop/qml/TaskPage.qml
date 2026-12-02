@@ -80,7 +80,7 @@ Column {
         repeat: true
         triggeredOnStart: true
         onTriggered: {
-            page.secondsLeft = (page.task.deadline - Date.now() / 86400000) * 86400
+            page.secondsLeft = (page.task.deadline - study.now()) * 86400
             // When the time has run out, an answer ends the quiz (QUIZ.23), and this timer stops.
             if (page.secondsLeft <= 0)
                 study.answer({ answer: "" })

@@ -1,0 +1,10 @@
+# A tiny made-up course for the desktop tests: five topics, enough for a quiz (QUIZ.6), and a
+# stepped item (CONT.27). Every question says its own answer. Not teaching material.
+format: 2
+id: test.steps
+version: 1.0.0
+title: Typing numbers (test course)
+language: en
+authors: [OmaLearn tests]
+licence: CC0-1.0
+topics: [ones, twos, threes, fours, fives]

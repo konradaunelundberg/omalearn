@@ -3,6 +3,10 @@
 #include "app.h"
 
 #include <QDir>
+#include <QDirIterator>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QRegularExpression>
 #include <QFile>
 #include <QGuiApplication>
 #include <QTemporaryDir>
@@ -18,6 +22,48 @@ const QHash<QString, QString> ANSWERS{{"p1", "Red"},   {"p2", "yellow"}, {"p3", 
                                       {"s1", "Green"}, {"s2", "purple"}, {"s3", "3"}, {"m3", "Orange"}};
 
 QString kind(App &app) { return app.study().screen()["kind"].toString(); }
+
+/** What is answered now: the item, or a stepped item's current part (CONT.27). */
+QVariantMap asked(const QVariantMap &item)
+{
+    return item["kind"] == "stepped" ? item["parts"].toList().value(item["part"].toInt()).toMap() : item;
+}
+
+/**
+ * The right answer to a question of the steps fixture, where each says its own: "Type 7." or
+ * "Pick Yes.". A choice's is the option's index as shown.
+ */
+QVariant answerFor(const QVariantMap &item)
+{
+    const QVariantMap part = asked(item);
+    const QString said = part["prompt"].toString().section(' ', 1, 1).chopped(1);
+    if (part["kind"] == "choice")
+        return part["options"].toStringList().indexOf(said);
+    return said;
+}
+
+/** A source string as the program holds it: C++ and QML escapes undone. */
+QString unescape(const QString &s)
+{
+    QString out;
+    for (int i = 0; i < s.size(); ++i) {
+        if (s[i] != '\\' || i + 1 == s.size()) {
+            out += s[i];
+            continue;
+        }
+        const QChar c = s[++i];
+        out += c == 'n' ? QChar('\n') : c == 't' ? QChar('\t') : c;
+    }
+    return out;
+}
+
+QJsonObject table(const QString &language)
+{
+    QFile f(QString(DESKTOP_DIR) + "/i18n/" + language + ".json");
+    if (!f.open(QIODevice::ReadOnly))
+        return {};
+    return QJsonDocument::fromJson(f.readAll()).object();
+}
 
 } // namespace
 
@@ -39,7 +85,188 @@ class DesktopTests : public QObject
         QTest::qWait(20);
     }
 
+    /** Days the app's clock has been moved ahead (Study::setClockSkew). */
+    double skew = 0;
+
+    /** A day passes: the course is opened again, as after a restart, so the menu is of the new day. */
+    void nextDay(App &app)
+    {
+        skew += 1;
+        app.study().setClockSkew(skew);
+        QVERIFY(app.study().openCourse(app.study().courseId()));
+    }
+
+    /**
+     * One step of plain study through the app's bridge: the menu's best task (a day later when
+     * the menu is empty), "I don't know" in the placement test, the right answer to every other
+     * question, and on past everything else.
+     */
+    void step(App &app)
+    {
+        Study &study = app.study();
+        const QVariantMap screen = study.screen();
+        const QString k = screen["kind"].toString();
+        if (k == "menu") {
+            if (screen["tasks"].toList().isEmpty())
+                nextDay(app);
+            else
+                study.begin(0);
+        } else if (k == "placement-question") {
+            study.answer({{"dontKnow", true}});
+        } else if (k == "question" || k == "quiz-question") {
+            study.answer({{"answer", answerFor(screen["item"].toMap())}});
+        } else {
+            study.proceed();
+        }
+        QVERIFY2(study.error().isEmpty(), qPrintable(study.error()));
+    }
+
 private slots:
+    void everyStringIsTranslated()
+    {
+        // AGENTS.md: interface text is translated. Every tr() and qsTr() string in the desktop app
+        // has a Norwegian entry, and one with a count (%n) has plural forms in English and Norwegian.
+        const QJsonObject nb = table("nb"), en = table("en");
+        QVERIFY(!nb.isEmpty());
+        // A call whose first argument is a string literal: tr("…") or qsTr("…").
+        const QRegularExpression call("\\b(?:qsTr|tr)\\(\\s*\"((?:[^\"\\\\]|\\\\.)*)\"");
+        QStringList missing;
+        int strings = 0;
+        QDirIterator files(DESKTOP_DIR, {"*.cpp", "*.h", "*.qml"}, QDir::Files, QDirIterator::Subdirectories);
+        while (files.hasNext()) {
+            QFile f(files.next());
+            QVERIFY(f.open(QIODevice::ReadOnly));
+            const QString text = QString::fromUtf8(f.readAll());
+            for (const QRegularExpressionMatch &m : call.globalMatch(text)) {
+                const QString s = unescape(m.captured(1));
+                ++strings;
+                if (!nb.contains(s))
+                    missing << QFileInfo(f).fileName() + ": " + s;
+                else if (s.contains("%n") && (!nb[s].isObject() || !en[s].isObject()))
+                    missing << QFileInfo(f).fileName() + ": " + s + " (no plural forms)";
+            }
+        }
+        QVERIFY(strings > 100);
+        QVERIFY2(missing.isEmpty(), qPrintable(missing.join("\n")));
+    }
+
+    void steppedQuestionAndReference()
+    {
+        // CONT.27: a stepped question unfolds part by part, unmarked until it ends; its feedback
+        // marks every part. REV.10: a review question opens its topic's lesson and comes back.
+        QTemporaryDir data;
+        skew = 0;
+        App app({data.path(), STEPS_DIR});
+        window = app.window();
+        QVERIFY(QTest::qWaitForWindowExposed(window));
+        QCOMPARE(app.study().courseId(), QString("test.steps"));
+
+        bool stepped = false, referred = false;
+        for (int n = 0; n < 3000 && !(stepped && referred); ++n) {
+            const QVariantMap screen = app.study().screen();
+            const QVariantMap item = screen["item"].toMap();
+            const QString task = screen["task"].toMap()["kind"].toString();
+            if (!stepped && screen["kind"] == "question" && item["kind"] == "stepped" && item["part"].toInt() == 0) {
+                stepped = true;
+                QCOMPARE(item["parts"].toList().size(), 1); // only the part to answer now
+                QTest::qWait(100); // the number field takes the cursor
+                type("2");
+                key(Qt::Key_Return);
+                const QVariantMap next = app.study().screen();
+                QCOMPARE(next["kind"].toString(), QString("question"));
+                const QVariantMap nextItem = next["item"].toMap();
+                QCOMPARE(nextItem["id"], item["id"]);
+                QCOMPARE(nextItem["part"].toInt(), 1);
+                const QVariantMap first = nextItem["parts"].toList().value(0).toMap();
+                QCOMPARE(first["response"].toString(), QString("2"));
+                QVERIFY(!first.contains("correct")); // not marked before the question ends
+                QCOMPARE(app.study().cards().last().toMap()["item"].toMap()["part"].toInt(), 1); // in the question's place
+                const int yes = answerFor(nextItem).toInt();
+                QVERIFY(yes >= 0);
+                key(Qt::Key(Qt::Key_1 + yes));
+                key(Qt::Key_Return);
+                const QVariantMap feedback = app.study().screen();
+                QCOMPARE(feedback["kind"].toString(), QString("feedback"));
+                QVERIFY(feedback["correct"].toBool());
+                const QVariantList parts = feedback["item"].toMap()["parts"].toList();
+                QCOMPARE(parts.size(), 2);
+                for (const QVariant &p : parts)
+                    QVERIFY(p.toMap()["correct"].toBool());
+                key(Qt::Key_Return);
+            } else if (!referred && screen["kind"] == "question" && task == "review") {
+                referred = true;
+                QTest::qWait(100); // the answer field takes the cursor
+                key(Qt::Key_Escape); // and gives it up
+                key(Qt::Key_O);
+                const QVariantMap reference = app.study().screen();
+                QCOMPARE(reference["kind"].toString(), QString("reference"));
+                QVERIFY(!reference["title"].toString().isEmpty());
+                QCOMPARE(reference["points"].toList().size(), 4);
+                QCOMPARE(app.study().cards().last().toMap()["kind"].toString(), QString("reference"));
+                QTest::qWait(100);
+                key(Qt::Key_Return); // back to the question
+                QCOMPARE(kind(app), QString("question"));
+                QCOMPARE(app.study().screen()["item"].toMap()["id"], item["id"]);
+                QCOMPARE(app.study().cards().last().toMap()["kind"].toString(), QString("question"));
+            } else {
+                step(app);
+            }
+            if (QTest::currentTestFailed())
+                return;
+        }
+        QVERIFY2(stepped, "no stepped question was asked");
+        QVERIFY2(referred, "no review came due");
+        window = nullptr;
+    }
+
+    void quizTimesOut()
+    {
+        // QUIZ.6: a quiz comes due after 100 XP with 5 topics learned. QUIZ.22, QUIZ.23: once its
+        // time is up the app's timer ends it, and the questions not answered count as wrong.
+        QTemporaryDir data;
+        skew = 0;
+        App app({data.path(), STEPS_DIR});
+        window = app.window();
+        QVERIFY(QTest::qWaitForWindowExposed(window));
+
+        int quiz = -1;
+        for (int n = 0; n < 3000 && quiz < 0; ++n) {
+            const QVariantMap screen = app.study().screen();
+            if (screen["kind"] == "menu") {
+                const QVariantList tasks = screen["tasks"].toList();
+                for (int i = 0; i < tasks.size() && quiz < 0; ++i)
+                    if (tasks[i].toMap()["kind"] == "quiz")
+                        quiz = i;
+                if (quiz >= 0)
+                    break;
+            }
+            step(app);
+            if (QTest::currentTestFailed())
+                return;
+        }
+        QVERIFY2(quiz >= 0, "no quiz came due");
+        const int questions = app.study().screen()["tasks"].toList()[quiz].toMap()["questions"].toInt();
+        QVERIFY(questions >= 2);
+        app.study().begin(quiz);
+        QCOMPARE(kind(app), QString("quiz-question"));
+        step(app); // one right answer
+        QCOMPARE(kind(app), QString("quiz-question"));
+        QCOMPARE(app.study().screen()["task"].toMap()["question"].toInt(), 2);
+
+        // The clock goes past the deadline; the app's quiz timer, ticking each second, ends it.
+        const double deadline = app.study().screen()["task"].toMap()["deadline"].toDouble();
+        QVERIFY(deadline > app.study().now());
+        skew += deadline - app.study().now() + 1.0 / 1440;
+        app.study().setClockSkew(skew);
+        QTRY_COMPARE_WITH_TIMEOUT(kind(app), QString("summary"), 5000);
+        const QVariantMap summary = app.study().screen();
+        QVERIFY(summary["timeUp"].toBool());
+        QVERIFY(!summary["passed"].toBool());
+        QCOMPARE(summary["questions"].toList().size(), questions);
+        QCOMPARE(summary["right"].toInt(), 1);
+        window = nullptr;
+    }
+
     void placementLessonSummary()
     {
         QTemporaryDir data;
@@ -71,15 +298,21 @@ private slots:
             } else if (k == "question") {
                 const QString answer = ANSWERS.value(item["id"].toString());
                 QVERIFY2(!answer.isEmpty(), qPrintable(item["id"].toString()));
-                if (!triedD && item["kind"] == "choice") { // no answer field to leave
+                if (!triedD) {
                     // LES.9, Q41: only the diagnostic has "I don't know"; D on a lesson question
-                    // sends nothing, and the question stays as it was.
+                    // sends nothing, and the question stays as it was. (The first question: a
+                    // lesson may pass on two typed ones, with no choice among them.)
                     triedD = true;
                     const int records = int(app.study().cards().size());
-                    key(Qt::Key_Escape);
+                    QTest::qWait(100); // an answer field takes the cursor
+                    key(Qt::Key_Escape); // and gives it up
                     key(Qt::Key_D);
                     QCOMPARE(app.study().screen(), screen);
                     QCOMPARE(int(app.study().cards().size()), records);
+                    if (item["kind"] != "choice") { // the field no longer has the cursor
+                        app.study().answer({{"answer", answer}});
+                        continue;
+                    }
                 }
                 if (item["kind"] == "choice") {
                     const int i = item["options"].toStringList().indexOf(answer);

@@ -1,0 +1,30 @@
+title: Typing threes
+prerequisites: []
+module: typing
+lessonMinutes: 2
+knowledgePoints:
+  - id: k0
+    title: Point 1
+    example: {problem: Type 1., steps: [{text: Press the 1 key.}], answer: '1'}
+    items:
+      - {id: k0i0, kind: number, prompt: Type 21., value: 21, solution: The answer is 21.}
+      - {id: k0i1, kind: number, prompt: Type 22., value: 22, solution: The answer is 22.}
+  - id: k1
+    title: Point 2
+    example: {problem: Type 1., steps: [{text: Press the 1 key.}], answer: '1'}
+    items:
+      - {id: k1i0, kind: number, prompt: Type 24., value: 24, solution: The answer is 24.}
+      - {id: k1i1, kind: number, prompt: Type 25., value: 25, solution: The answer is 25.}
+  - id: k2
+    title: Point 3
+    example: {problem: Type 1., steps: [{text: Press the 1 key.}], answer: '1'}
+    items:
+      - {id: k2i0, kind: number, prompt: Type 27., value: 27, solution: The answer is 27.}
+      - {id: k2i1, kind: number, prompt: Type 28., value: 28, solution: The answer is 28.}
+  - id: k3
+    title: Point 4
+    example: {problem: Type 1., steps: [{text: Press the 1 key.}], answer: '1'}
+    items:
+      - {id: k3i0, kind: number, prompt: Type 30., value: 30, solution: The answer is 30.}
+      - {id: k3i1, kind: number, prompt: Type 31., value: 31, solution: The answer is 31.}
+provenance: {draftedBy: human, sources: [], reviewedBy: [tests]}

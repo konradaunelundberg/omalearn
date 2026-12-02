@@ -44,6 +44,8 @@ if(OMALEARN_BUILD_DESKTOP)
   target_link_libraries(desktop_tests PRIVATE omalearn_desktop Qt6::Test)
   target_compile_definitions(desktop_tests PRIVATE
     FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/course"
+    STEPS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/steps"
+    DESKTOP_DIR="${PROJECT_SOURCE_DIR}/apps/desktop"
     SCREENSHOT="${CMAKE_CURRENT_BINARY_DIR}/screenshot.png")
   add_test(NAME desktop COMMAND desktop_tests)
   set_tests_properties(desktop PROPERTIES ENVIRONMENT
