@@ -58,7 +58,7 @@ modules beside the old ones, with no runtime change, so goldens stay put. I5.14 
 switch the record, the runtime and the front ends over to them. I5.19 removes the old models,
 and I5.20 is the simulation.
 
-- [ ] **I5.37a** Gravity and pulled lessons (A1 audit, R1.6; SEL.14, SEL.17, SEL.18, SEL.22,
+- [x] **I5.37a** Gravity and pulled lessons (A1 audit, R1.6; SEL.14, SEL.17, SEL.18, SEL.22,
   SEL.25, SEL.27, SEL.28, G-SEL.11): record format 2 holds per course gravity marks (at most 5,
   refused beyond, kept across course switches); v1 records keep loading. Inputs: add/remove a
   gravity mark. Menu order: kept tasks, pulled lessons (gravity topics and their unlearned
@@ -1062,3 +1062,8 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
   learning (FIRE.27), fewer with weights; diagnostic leaves ~2.7-3.5 topics due on day 2 (PLACE.22).
   SPEED.15 and PLACE.40-47 not built yet, not measured. Goldens unchanged. Q67-Q69 filed.
 - 2026-12-02 job 95: Q67-Q69 answered (spec): yardsticks are averages over real learners using the method (<1 lesson fail in 10, REM.28), FIRE.27 counted first lesson to last topic learned (LES.25, FIRE.27); speed drift and plain FIRE.18 switch as built, no smoothing beyond SPEED.8 (SPEED.9, FIRE.18); no cap on penalty reach, the pile is cleared by REP.16/REP.19/SEL.16/FIRE.25/SEL.18-20 (FIRE.9). No gap or code change; new test lines queued as I5.52.
+- 2026-12-02 job 96: I5.37a (I, 050fc8e): gravity marks in record format 2 (`gravity` event, at most 5 per
+  course, kept across course switches, v1 records load without marks; SEL.27), `set` input
+  `{gravity:{topic,on}}` for the current course's topics, menu pulls marked topics and their
+  unlearned ancestors (SEL.22, SEL.28, SEL.25, SEL.17, G-SEL.11); CLI `sooner`, desktop and web
+  map marking, i18n, contracts, tests. Goldens unchanged. No questions.
