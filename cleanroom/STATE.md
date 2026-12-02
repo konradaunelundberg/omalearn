@@ -138,7 +138,7 @@ and I5.20 is the simulation.
   A1 audit: the early discount applies to fails too (REP.15-16); repetition events also come from
   multistep answers (REP.13); a profile progress value per topic, `(reps-1)/4` clamped 0..1,
   mastery floor = 1 (REP.27).
-- [ ] **I5.6** Speed (SPEED.1-22, SPEED.27): accuracy records, propagation by W, the neighbourhood
+- [x] **I5.6** Speed (SPEED.1-22, SPEED.27): accuracy records, propagation by W, the neighbourhood
   prior, and speed. A1 audit: speed = odds ratio within 0.5..2 (SPEED.14, SPEED.16), the topic
   difficulty slowdown (SPEED.15, 1 without a figure), the learner's overall accuracy as the prior
   fallback (SPEED.13, SPEED.27); difficulty figure and efficiency display are I5.40. Pure. Files: new `core/include/omalearn/speed.h`,
@@ -518,6 +518,12 @@ by changing the spec and ticking the question.
   returns as a fresh run until passed (CONT.52). XP.26, XP.27, GRAPH.37 and the glossary count
   them; CONT.46 and G-CONT.19 now cover optional multisteps; gaps G-CONT.21-24. Code: I5.32
   (widened).
+- [ ] Q12 (from I5.6) SPEED.12, SPEED.13: one answer can land on several topics that have no
+  record yet (the answered topic and neighbours it flows to). In what order are those records
+  created, and does a starting prediction see records made or moved by the same answer? I5.6 chose:
+  every new record starts from the state before the answer (overall accuracy read before it moves),
+  then the answer applies to all; pinned by the test "SPEED.12 records created by one answer all
+  start from the state before it".
 
 ## Owner
 
@@ -573,3 +579,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-02 A1.facts: timed fact practice specced as new area `facts` (FACT.1-24, G-FACT.1-14): per-topic fact sets, timed askings (5 s default), misses re-asked spaced until right, one schedule per fact under REP rules, review-before-introducing drills as one added task, 1 XP, no topic effects; SAT rapid-fire practice runs as fact drills (G-FACT.3); CONT.34 reconciled, LES.7, SEL.1, REM.29, PLACE.38, SPEED.7, XP.15, REP.13 aligned; 6 jm sources added; I5.42 and A1.skip filed.
 - 2026-12-02 A1.skip: "I already know this" skip check specced (PLACE.40-47, XP.34, G-PLACE.21-25, G-XP.16; book p. 447, FAQ, 2024-09 post): offered on every menu lesson, up to 2 last-KP questions, both right gives placed diagnostic credit at balance 1 with no flow, first wrong answer ends it and starts the lesson; CONT.34 reconciled; coding questions stay out (G-CONT.25: no source says how code answers are judged). LES.9, LES.26, REP.5, SEL.7, SEL.19, SPEED.7, REM.29 updated. I5.43 filed. A1 audit queue empty.
 - 2026-12-02 I5.5 pure `schedule` module (schedule.h/.cpp, 28 tests named by REP.1-27 and PLACE.22): interval, memory, due, raw credit, early discount (fails too), overdue decay, applyCredit for W-weighted flow, lesson and placed start states, profile progress (REP.27); no runtime change, goldens untouched. Left to later tasks: REP.7 (I5.13/I5.36), REP.11 knock-out (I5.7/I5.13), event sources REP.13 (I5.14/I5.32), schedule deletion REP.5 (I5.10/I5.11), speed values (I5.6), FIRE.18/FIRE.28 caps (I5.7). Unspecced guard: an event dated before `last` counts as 0 days. 366ad12.
+- 2026-12-02 I5.6 pure `speed` module (speed.h/.cpp, 27 tests named by SPEED.1-22, SPEED.27): assessment and practice accuracies (mean = topic accuracy), answer sources per SPEED.7, step 0.1 x W flow to neighbours, neighbourhood prior with overall-accuracy fallback, speed = odds(a)/odds(0.8) x difficulty slowdown within 0.5..2; no runtime change, goldens unchanged; Q12 filed (record creation order). c78bd88
