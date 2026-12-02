@@ -52,7 +52,9 @@ added task (SEL.26). [book p. 79; book p. 214; book p. 441; book p. 446; jm:the-
 
 **PLACE.6** Each course has one pool, worked out from the graph alone, before and independently of
 any learner, and shared by every diagnostic on that course. Its candidates are the course's topics
-and foundations, minus the mastery floor. [jm:a-recent-lightbulb-moment-in-my-math-academy-work; book p. 375–376]
+and foundations, minus the mastery floor. Wherever the diagnostic needs an order on its candidates
+(PLACE.8, PLACE.11), it uses the diagnostic order: first the course's own topics in the order the
+course lists them, then its foundations (GRAPH.34) by ascending topic id. [jm:a-recent-lightbulb-moment-in-my-math-academy-work; book p. 375–376; gap: G-PLACE.4]
 
 **PLACE.7** A candidate topic T is covered by a set S when T is in S, or when S holds both an
 ancestor of T and a descendant of T that are each at distance 3 or less from T (GRAPH.13), both
@@ -60,7 +62,7 @@ being candidates themselves. A candidate with no candidate ancestor, or no candi
 within distance 3 is covered only by being in S. [book p. 376; jm:a-recent-lightbulb-moment-in-my-math-academy-work; gap: G-PLACE.4]
 
 **PLACE.8** The pool is built by starting from all candidates and going through them once in the
-course's topic order, dropping each topic whose removal still leaves every candidate covered. The
+diagnostic order (PLACE.6), dropping each topic whose removal still leaves every candidate covered. The
 result covers every candidate, and no topic can be removed from it without breaking that.
 [book p. 375–376; jm:a-recent-lightbulb-moment-in-my-math-academy-work; gap: G-PLACE.4]
 
@@ -80,7 +82,7 @@ that may be asked, the next question goes to the one the diagnostic is
 least sure about: the smallest absolute balance. Ties go to the topic with the largest worst case:
 count the topics at balance 0 that a right answer would move and those a wrong answer would move,
 and take the topic whose smaller count is largest. Remaining ties go to the topic first in the
-course's topic order. Because it asks
+diagnostic order (PLACE.6), so a course topic before a foundation. Because it asks
 where it is least sure, a learner should expect to get about half of the questions right, unless
 they know nearly all or nearly none of the course. [jm:the-math-academy-way-faq; book p. 375; gap: G-PLACE.5]
 
@@ -342,14 +344,16 @@ solutions during it. Why: feedback would teach mid-exam and could change later a
 **G-PLACE.4** The pool. Sources: the smallest set covering course and foundations, "covered"
 meaning an ancestor and a descendant in the set each within 3 edges, with further unstated
 conditions. Default chosen: the two-sided 3-edge rule, a topic lacking either side must be in the
-pool, and a minimal (not minimum) cover found by one pass of removals in course order. Why: the
-true minimum is costly to find and the sources give no algorithm; a fixed order makes it
-repeatable. (listed in decisions.md)
+pool, and a minimal (not minimum) cover found by one pass of removals in the diagnostic order: the
+course's topics as the course lists them, then foundations by topic id (the sources give no order
+over a course and its foundations). Why: the true minimum is costly to find and the sources give no
+algorithm; a fixed order makes it repeatable; the order is the one the course pack already uses and
+puts course topics before foundations as lesson ranking does (SEL.17). (listed in decisions.md)
 
 **G-PLACE.5** Which question next. Later source (2026 FAQ): ask where most unsure, to maximise
 information gain; the book gives no criterion. Default chosen: smallest absolute balance among pool
 topics whose answer could still inform a topic at 0; ties to the topic whose worse outcome (right or
-wrong) still moves the most topics at 0, then course order; each topic once. Why: the balance is the
+wrong) still moves the most topics at 0, then the diagnostic order (PLACE.6); each topic once. Why: the balance is the
 stated confidence measure, and the tie rule halves the unknown region like a search. (listed in
 decisions.md)
 
@@ -499,19 +503,24 @@ credit; diagnostic answers are treated the same way (SPEED.7, SEL.19). (listed i
   learned by lesson, then no diagnostic is started automatically; given a learner promoted from X to
   its next course Y with no topic of Y learned, then no diagnostic starts and Y's frontier lessons
   are offered.
-- PLACE.6: given two learners on the same course, then their pools are identical.
+- PLACE.6: given two learners on the same course, then their pools are identical. Given a course
+  listing B then A, foundations G and E, and floor topic D, then the diagnostic order is B, A, E, G
+  and D is not in it.
 - PLACE.7: given a chain A→B→C→D→E, then C is covered by {A, E}; given the chain A→B→…→H, then D is
   not covered by {A, H} (H is 4 links away) but is covered by {A, G}; A, having no ancestor, is
   covered only by being in the set.
 - PLACE.8: given chain A→B→C in course order A, B, C, then the pool is {A, C}; removing either breaks
-  coverage.
+  coverage. Given foundation F and course topics A, B, C (course order A, B, C) with F→A→B→C, then
+  the pass goes A, B, C, F: A and B are dropped, C and F stay, and the pool is {F, C}.
 - PLACE.9: given A→P→D, P a leaf of module {P, L} with L a leaf, and W(P, X) = 0.5, then the span of P
   is {A, P, D, L, X}.
 - PLACE.10: given P already asked, then P is never asked again in that diagnostic; given every topic
   in P's span already nonzero, then P is not asked.
 - PLACE.11: given a pool chain T1→…→T7 all at 0, then the first question is on T4 (a right answer
   moves 4 topics, a wrong one 4); given candidates at balances 0.5 and −2, then the 0.5 one is asked
-  first.
+  first. Given foundation F and course topic C with F→C, each a module of its own, no encompassing
+  weights, pool {F, C}, both at 0, then both tie on
+  balance and worst case (1 each) and the first question is on C, the course topic.
 - PLACE.12: given a chain A→B→C with pool {A, B, C}, when B is answered right and then C wrong, then the
   diagnostic ends after these two questions.
 - PLACE.13: given a topic with 3 knowledge points, then its diagnostic question comes from the third.

@@ -86,7 +86,8 @@ and I5.20 is the simulation.
   review is knocked out by a later lesson; plateau, then remedial review, then return; quiz,
   then remedial reviews, then retake; diagnostic, then conditional loss). Files: new
   `core/include/omalearn/profile.h`, `core/src/model/profile.cpp`, new
-  `tests/core/method_profile_tests.cpp` (R1.7).
+  `tests/core/method_profile_tests.cpp` (R1.7). The pool candidates and pool are passed in the
+  diagnostic order of PLACE.6 (course topics as listed, then foundations by topic id; Q20).
 - [ ] **I5.15** Record format 2 (`spec/record-format.md`): the new events (`asked`,
   `started`, `menu`, `diagnostic-started`), the changed fields, and v1 replay mapped onto the
   reducer as in gap-analysis "Contract changes". Files: `spec/record-format.md`,
@@ -559,12 +560,16 @@ by changing the spec and ticking the question.
   Q16: the statement is right and the test text is wrong (Monday to Wednesday, pace 30); Q17
   follows from XP.25 "at least 1" and XP.26 (today alone, pace 0, no estimate); Q18: XP.30's
   "each week" fixes members at the week's start, and mid-week opt-out/opt-in needs a small gap.
-- [ ] Q20 (from I5.10) PLACE.8, PLACE.11: what is "the course's topic order" over the pool
+- [x] Q20 (from I5.10) PLACE.8, PLACE.11: what is "the course's topic order" over the pool
   candidates, which include foundations outside the course? `course.yaml` orders only the course's
   own topics (spec/course-format.md), and the pack lists the rest by id. Candidates: course order
   then foundations in graph (topological) order; foundations first; or the graph's topological
   order for all. `diagnosticPool` and `nextDiagnosticTopic` take the order from the caller (the
   candidate list, and the pool in that order), so the answer only changes how I5.14 builds it.
+  Answer: the sources give no order over a course and its foundations (gap). The diagnostic order
+  (PLACE.6, G-PLACE.4) is the course's own topics as `course.yaml` lists them, then foundations by
+  ascending topic id (the pack's order, floor excluded); PLACE.8's pass and PLACE.11's last
+  tie-break use it, and G-PLACE.5 now says so.
 
 ## Owner
 
@@ -603,3 +608,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-02 R1.9 (spec): "source event" defined as an explicit event from a graded task (not diagnostics, skip checks or fact drills); FIRE.10, G-FIRE.5, REP intro, REM.24, LES.26 and G-LES.9, and the CONT.30 and QUIZ.48 tests use the full set (any assessment, multisteps); no rule changes. Code check added to I5.46.
 - 2026-12-02 R1.11 (spec): gap texts state only the current choice and its sourced reason; G-CONT.19 no longer calls required projects unreleased (points to CONT.49-52); about 90 "(A1 audit: ...)"-style asides removed across 11 area files, history kept or added in the decisions "Why" column (G-CONT.25, G-GRAPH.5/14/15, G-QUIZ.6, G-SEL.14, G-XP.1); G-PLACE.2 Why restated as its current reason; no rule, number or id changed.
 - 2026-12-02 I5.10 pure `placement` module (placement.h/.cpp, 32 tests; 6b7bfd8): first-diagnostic scope, minimal-cover pool (new `linkDistances` in graph.h), span, next topic, stopping, time-weighted balances, crediting via `placedSchedule`, conditional loss and firming; PLACE.4-34 tested except parts owned by I5.39 (refresher/supplemental, PLACE.5, 31-32, PLACE.35 interplay), I5.45 (PLACE.13), runtime (PLACE.27, 33 course switch) and PLACE.26 (nothing to code). Q20 filed (topic order over foundations). No runtime change, goldens unchanged.
+- 2026-12-02 Q20 answered (placement): diagnostic order = course topics as listed, then foundations by ascending id (PLACE.6, used by PLACE.8 pass and PLACE.11 last tie-break; G-PLACE.4 extended, decisions row; sources silent); I5.14 builds the candidates in that order
