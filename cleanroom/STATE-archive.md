@@ -665,3 +665,9 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 Q31 answered (selection): a pulled (gravity) lesson skipped for a review stretch comes back with its SEL.28 priority when the covering lessons end the stretch, after the restored kept lessons and before the fill (corrected; sources silent on order, gravity pull "as quickly as possible", jm:math-academy-podcast-1); SEL.18, SEL.22, SEL.28, G-SEL.11 and row updated; buildMenu change noted under I5.14.
+
+## Archived 2026-12-02 08:25
+
+### Log
+
+- 2026-12-02 I5.14a (I, 0daac8e; I5.14 split into a: module fixes, b: reducer): quiz QUIZ.33 failed event before credit loss, QUIZ.27 `retakeTopics`, QUIZ.52 `withdrawUnaskable` (start with nothing eligible now removes), QUIZ.14/29 tests; menu reordered (kept lessons, pulled, covering, kept reviews judged after lessons, new reviews, fill), SEL.14 kept reviews do not knock out, SEL.22 withdrawn kept lesson restored, SEL.26 bug fixed (added reviews leave the backlog), SEL.28 pulled lessons via new `MenuState::gravity` (pure part of I5.37a); 387 core cases, goldens unchanged, no questions
