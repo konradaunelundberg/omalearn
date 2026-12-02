@@ -534,3 +534,9 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 I5.10 pure `placement` module (placement.h/.cpp, 32 tests; 6b7bfd8): first-diagnostic scope, minimal-cover pool (new `linkDistances` in graph.h), span, next topic, stopping, time-weighted balances, crediting via `placedSchedule`, conditional loss and firming; PLACE.4-34 tested except parts owned by I5.39 (refresher/supplemental, PLACE.5, 31-32, PLACE.35 interplay), I5.45 (PLACE.13), runtime (PLACE.27, 33 course switch) and PLACE.26 (nothing to code). Q20 filed (topic order over foundations). No runtime change, goldens unchanged.
+
+## Archived 2026-12-02 06:05
+
+### Log
+
+- 2026-12-02 Q20 answered (placement): diagnostic order = course topics as listed, then foundations by ascending id (PLACE.6, used by PLACE.8 pass and PLACE.11 last tie-break; G-PLACE.4 extended, decisions row; sources silent); I5.14 builds the candidates in that order
