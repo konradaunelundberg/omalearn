@@ -246,3 +246,15 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 A1 audit placement: learner-triggered refresher diagnostic averaged into the profile (PLACE.36-37, G-PLACE.2 reversed, G-PLACE.19) and clean slate (PLACE.38, G-PLACE.20; book p. 441); suspect answers re-assessed (PLACE.35, G-PLACE.18 reversed; book p. 376); supplemental exams replay quiz and exam answers too (G-PLACE.17 changed); first diagnostic after a clean slate, not on promotion (G-PLACE.1 changed); placement shown as progress (PLACE.39); PLACE.4/10-12/21/24/29/34 widened; G-PLACE.3-16 kept. GRAPH.12, REP.5, REM.21, XP.27, glossary aligned. I5.39 filed.
+
+## Archived 2026-12-02 02:21
+
+### R1 Review (recurring job, 2026-12-02)
+
+- [x] **R1.8** (I, docs) Interim `docs/ARCHITECTURE.md` model list: add `schedule`, `flow`,
+  `speed`, `xp`, `taskrun` (one line each, statement families) and mark the old models "removed
+  in I5.19". I6.1 still rewrites it.
+
+### Log
+
+- 2026-12-02 A1 audit speed: speed = odds(accuracy)/odds(0.8) within 0.5..2 (SPEED.3/14/16; G-SPEED.1, 7 changed; book p. 263 2x example); topic difficulty restored as an optional pooled figure in the pack (SPEED.15/17/21, G-SPEED.6 reversed); overall accuracy (SPEED.27, G-SPEED.13) and learning efficiency display (SPEED.26, G-SPEED.12) added; throttle loosening stays a plan only (SPEED.19, G-SPEED.11); G-SPEED.2-4/8-11 kept. I5.6 widened, I5.40 filed. Owner list: stale placement entry fixed.
