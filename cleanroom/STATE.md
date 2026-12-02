@@ -55,7 +55,7 @@ modules beside the old ones, with no runtime change, so goldens stay put. I5.14 
 switch the record, the runtime and the front ends over to them. I5.19 removes the old models,
 and I5.20 is the simulation.
 
-- [ ] **I5.16b** Switch the runtime to the reducer, part 2 (R1.6): diagnostic and quiz flows from
+- [x] **I5.16b** Switch the runtime to the reducer, part 2 (R1.6): diagnostic and quiz flows from
   I5.10 and I5.12 on the reducer, version-1 screen shapes kept; rerun `bin/golden` and check every
   changed value; desktop and CLI tests that assert old diagnostic or quiz behaviour updated.
   Depends on I5.16a. Note from I5.16a: the diagnostic and quiz were already ported minimally onto the
@@ -65,7 +65,8 @@ and I5.20 is the simulation.
   counts answered questions (`placement-answered`), never `asked` ones (XP.8). The old practice
   quiz and mixed/contrast reviews are gone from the runtime (REV.1); practice tests come back in I5.38b.
 - [ ] **I5.16c** Serving (R1.6; CONT.38, Q6): from here the runtime serves no format-1 selfrated or
-  multi-answer item (via `served()`); the core, desktop and web tests that drive selfrating are
+  multi-answer item (via `served()`; note from I5.16b: the diagnostic and quiz still fall back to
+  selfrated items, and a quiz `selfrate` screen shows the model answer before the quiz ends); the core, desktop and web tests that drive selfrating are
   changed with it. Depends on I5.16a.
 - [ ] **I5.17** Screens version 2 (`spec/screens.md`) in the core and CLI: inputs, the menu
   kinds, `summary` XP band, `status()` goal, pace, completion and progress, the review
@@ -813,3 +814,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-02 Q35-Q38 answered (I5.16a follow-ups): Q35 `start` is an old spelling of `placement`, never skips the diagnostic, refused in I5.18 (PLACE.5; screens.md); Q36 no `menu` event for a change an ending task makes, replay derives it (record-format clarified; code no); Q37 a shown diagnostic question counts as asked (`asked` with `task: "diagnostic"`) and a resumed diagnostic picks afresh (PLACE.33, PLACE.46 wording, G-PLACE.1, book p. 443, p. 378; code in I5.16b); Q38 calibration/prediction status kept until screens 2, dropped in I5.18 (LES.7; old records unaffected).
 - 2026-12-02 Q39 answered (placement): a paused skip check counts a shown, unanswered question as asked and picks a new one on resume, as the diagnostic does (Q37; book p. 447, p. 443; G-PLACE.1, G-FACT.11); PLACE.41, PLACE.46, G-PLACE.25 and its decisions row updated; code in I5.43. Q40 filed (XP for a question shown but unanswered at a pause).
 - 2026-12-02 Q40 answered (xp): diagnostic and skip-check XP count questions answered ("I don't know" included); a question shown and left unanswered at a pause counts as asked (LES.26) but earns no XP (book p. 309, p. 312-313, p. 435; G-XP.2, G-XP.16); XP.8, XP.34, PLACE.33, PLACE.46, record-format `asked` note, decisions rows updated; code in I5.16b and I5.43.
+- 2026-12-02 I5.16b (I, e4b7f80): diagnostic on the reducer fully checked against I5.10/I5.12; a shown diagnostic question writes `asked` (task diagnostic) and joins the history on replay without double counting `placement-answered` (Q37, LES.26); a resumed diagnostic, with or without a save, picks afresh (PLACE.33); XP counts answers only, paused question earns none (Q40, XP.8; code already right, tests added); quiz flow QUIZ.9-23 audited, no change; no old practice/mixed/contrast path left in the core runtime; goldens unchanged (they do not drive the runtime); screens.md one sentence on resume; Q41 filed (dontKnow in a quiz); leftovers: selfrated fallback (I5.16c), desktop `practice`/`mixWith` labels (I5.18).
