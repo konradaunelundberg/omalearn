@@ -801,3 +801,16 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 Q41 answered (quizzes): `dontKnow` is refused with `issue` on `quiz-question` and `question` now, nothing marked, no staging (book p. 464–465, p. 427; QUIZ.19, LES.9, REV.9); QUIZ.19 and its test line, screens.md changed; no record change; code in I5.17 (core, CLI) and I5.18 (front ends).
+
+## Archived 2026-12-02 10:53
+
+### Phase 5: Implementation (I; filled in by I4.1)
+
+- [x] **I5.36** Reviews across graphs (A1 audit; REP.7, SEL.8, G-REP.11): menu review candidates
+  include due topics of every graph the learner has schedules in, cleared only within their own
+  graph; skip a graph whose pack is missing; record/contract and front ends updated; plus showing
+  knowledge-profile shading (REP.27) in the front ends.
+
+### Log
+
+- 2026-12-02 I5.16c (I, e7ba1f6): runtime serves no format-1 selfrated or multi-answer item anywhere (one `pickItem` over `served()`, CONT.38); diagnostic rating input, `selfrate` stage/screen (and the quiz model-answer leak), `{keep}` and rating/opinion fields removed; `secondOpinion()` a no-op until I5.19; old records/saves on unserved items re-ask from the same KP or are dropped; core, desktop, web tests check no selfrated/multiple item is ever served; goldens unchanged. Q42 filed (v1 replay of answers on unserved items); leftovers noted on I5.17, I5.18, I5.19.
