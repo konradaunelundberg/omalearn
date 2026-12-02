@@ -55,7 +55,7 @@ modules beside the old ones, with no runtime change, so goldens stay put. I5.14 
 switch the record, the runtime and the front ends over to them. I5.19 removes the old models,
 and I5.20 is the simulation.
 
-- [ ] **I5.11** Remediation (REM.4-23): waiting lessons, pause and return, plateau detection,
+- [x] **I5.11** Remediation (REM.4-23): waiting lessons, pause and return, plateau detection,
   remedial reviews and lessons, and credit loss from a failed remedial review. A1 audit: a
   remedial review goes on the menu the moment it is created, even within 24 hours of the topic's
   own failed review; REV.23's wait holds only scheduled and early reviews (REM.13, REV.23,
@@ -568,6 +568,23 @@ by changing the spec and ticking the question.
   ascending topic id (the pack's order, floor excluded); PLACE.8's pass and PLACE.11's last
   tie-break use it, and G-PLACE.5 now says so.
 
+- [ ] Q21 (from I5.11) REM.13, REM.16, REM.23: an open remedial review from a quiz (REV.27) that a
+  plateau then takes over ("that review serves as the remedial one"): does failing it take credit
+  by REM.16? Built: yes, once it serves the plateau it counts as from the plateau.
+- [ ] Q22 (from I5.11) REM.7, REM.15, SEL.5: a returned lesson "stays on the menu until an attempt
+  at it is finished", but a prerequisite or key prerequisite can lose credit after it returned
+  (PLACE.29, REM.16), so it is no longer ready. Does it stay on the menu? Built: the REM.15
+  conditions are re-checked every time, so it drops off (keeps GRAPH.11, SEL.5).
+- [ ] Q23 (from I5.11) REM.17: "is not itself paused": the 24-hour pause only, or waiting in
+  general (paused or not yet returned)? Built: waiting in general; the literal reading would bring
+  P back as a remedial lesson after its own 24 hours with its own plateau reviews still open,
+  against REM.15.
+- [ ] Q24 (from I5.11) REM.15, REV.27, PLACE.29: an open remedial review whose topic loses its
+  schedule before it is served (e.g. a conditional topic losing credit because an ancestor
+  failed): is the review dropped, and does it still count as pending for the waiting lesson?
+  Built: it stays open and pending, so the lesson cannot return until it is finished; I5.13 and
+  I5.14 need the answer.
+
 ## Owner
 
 Nothing here needs the owner. The A1 fidelity audit of all twelve areas is complete (the sources
@@ -605,3 +622,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-02 I5.10 pure `placement` module (placement.h/.cpp, 32 tests; 6b7bfd8): first-diagnostic scope, minimal-cover pool (new `linkDistances` in graph.h), span, next topic, stopping, time-weighted balances, crediting via `placedSchedule`, conditional loss and firming; PLACE.4-34 tested except parts owned by I5.39 (refresher/supplemental, PLACE.5, 31-32, PLACE.35 interplay), I5.45 (PLACE.13), runtime (PLACE.27, 33 course switch) and PLACE.26 (nothing to code). Q20 filed (topic order over foundations). No runtime change, goldens unchanged.
 - 2026-12-02 Q20 answered (placement): diagnostic order = course topics as listed, then foundations by ascending id (PLACE.6, used by PLACE.8 pass and PLACE.11 last tie-break; G-PLACE.4 extended, decisions row; sources silent); I5.14 builds the candidates in that order
 - 2026-12-02 R1.5 (I, 6506d4e): one `TaskKind` (9 kinds, new `task.h`) for flow, speed, xp and taskrun, `givesSourceEvents` (FIRE.10: false for diagnostics, skip checks, fact drills; flow refuses them), one `TaskAnswer {correct, seconds}` for taskrun and xp (`rights()` dropped); xp throws for SkipCheck until I5.43 builds XP.34; new tests FIRE.10, XP.10 exam banding, LES.7/REV.12 timing; goldens unchanged. First run branched from a stale base and was rebased.
+- 2026-12-02 I5.11 pure `remediation` module (remediation.h/.cpp, method_remediation_tests.cpp; 3dfacff): waiting lessons and 24 h pause, plateau detection, remedial reviews (on the menu at once, one per topic, quiz entry point), remedial lessons, return, credit loss from a failed plateau review; REM.1-23, G-REM.6-8, REV.23 tested; menu placement left to I5.13, event application and fresh schedule to I5.14; goldens unchanged; Q21-Q24 filed
