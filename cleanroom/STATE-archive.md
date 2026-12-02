@@ -217,3 +217,17 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-01 A1 audit reviews: early reviews of test-prep mode and the review period made a third review kind under the same rules (REV.2-4, REV.21, REV.24; G-REV.6-7 widened; glossary, XP.6 aligned); G-REV.1-5/9-11 kept with sourced reasons; no source mixes confusable topics inside a review. I5.37 widened.
+
+## Archived 2026-12-02 02:17
+
+### R1 Review (recurring job, 2026-12-02)
+
+- [x] **R1.6** (orchestrator, STATE.md only) Split tasks too large for one job: I5.16 into (a)
+  lesson and review flows plus resume, with goldens, (b) diagnostic and quiz flows, (c) CONT.38
+  serving and the selfrate test changes; I5.39 into re-assessment, refresher, clean slate,
+  supplemental replay (each with its record and screen parts); look at I5.37 and I5.38 the same
+  way. Pair I5.44 and I5.45 (both small, `taskrun.cpp`) into one job.
+
+### Log
+
+- 2026-12-02 A1 audit quizzes: course exams (QUIZ.39-46, G-QUIZ.15-17; midterms at progress markers, optional final after a reviews-only period, pass 0.9, retakes) and SAT-style practice tests (QUIZ.47-50, G-QUIZ.18) restored, SEL.31 active (G-SEL.14); quizzes draw from every graph (QUIZ.10, G-QUIZ.6) spread across modules (QUIZ.37); confusion marks unused (QUIZ.38, G-QUIZ.14); assessments defined (QUIZ.51) and SEL.1, REV.27, REP.13, SPEED.7, FIRE.10, XP.7/10/23/27, glossary, README aligned; G-QUIZ.1-5/7-13 kept. I5.12 widened, I5.38 filed.
