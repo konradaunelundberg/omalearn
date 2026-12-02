@@ -24,6 +24,67 @@ One area per job; tick each when audited.
   if both are right). Re-check it against the Fidelity rules and spec it if sourced (statements,
   gaps in decisions.md), then file its I task. Also re-check CONT.34's coding questions the same way.
 
+## R1 Review (recurring job, 2026-12-02)
+
+The 24h "simpler, cleaner, more effective" review (one code reviewer, one spec reviewer). The
+mechanical check found no dangling statement or gap ids, every statement has a test line in its
+area file, and every gap has one decisions row. Not yet named in `tests/` or `core/`: 271 of 447
+ids, which is the queue still to build (SEL, REM, QUIZ, PLACE, FACT almost wholly). Q items and
+A1 still come first; these go before the next I5 task they name, otherwise in this order.
+
+- [x] **R1.1** (I) One W-reach helper in `graph.h` for `flow.cpp reached()` and `speed.cpp
+  receivers()` (FIRE.2-3, FIRE.16, SPEED.9-10), one `DUE_MEMORY` in `schedule.h` (REP.10), and
+  shared method test fixtures for `method_flow_tests.cpp` and `method_speed_tests.cpp`; `bin/golden`
+  writes atomically. No value changes. Before I5.10-I5.13 make further copies.
+- [x] **R1.2** (orchestrator) I5.10 and I5.39 both claimed supplemental replay and PLACE.31-38:
+  I5.10 now covers the first-diagnostic rules only.
+- [ ] **R1.3** (I, tools) `tools/cleanroom/check` gains: every statement or gap id cited in
+  `spec/`, `cleanroom/STATE.md`, `core/`, `tests/`, `apps/` (range ends included) is defined in
+  `spec/method`; every gap is cited by at least one statement unless retired; every gap has
+  exactly one `decisions.md` row; every statement has a test line; every `TEST_CASE` in
+  `tests/core/method_*.cpp` names a statement id; no source citations (`book p.`, `jm:`,
+  `podcast`) in `core/`, `tests/`, `apps/`. All pass today except the gap-cite rule (G-XP.5, see
+  R1.10), so land R1.10 first or with it. Optional info line: ids not yet named in tests per area.
+- [ ] **R1.4** (I) Golden snapshots for the new pure modules (`schedule`, `flow`, `speed`, `xp`,
+  `taskrun`): seeded tables in a new `tests/core/method_golden_tests.cpp`, cases named `golden*`
+  so `bin/golden` picks them up; one `bin/golden` that only adds keys. The old-model goldens go
+  with I5.19, leaving the new engine otherwise unsnapshotted. After R1.1.
+- [ ] **R1.5** (I) One task vocabulary before I5.14's reducer: `EventSource` (flow.h),
+  `AnswerSource` (speed.h) and `XpTaskKind` (xp.h) become one `TaskKind` (the `AnswerSource` set)
+  with `eventSource(TaskKind)` for flow, and `taskrun`/`xp` take the same answer struct
+  `{correct, seconds}` (drop the `rights()` conversion in `method_xp_tests.cpp`). After I5.10 and
+  Q15; no behaviour change.
+- [ ] **R1.6** (orchestrator, STATE.md only) Split tasks too large for one job: I5.16 into (a)
+  lesson and review flows plus resume, with goldens, (b) diagnostic and quiz flows, (c) CONT.38
+  serving and the selfrate test changes; I5.39 into re-assessment, refresher, clean slate,
+  supplemental replay (each with its record and screen parts); look at I5.37 and I5.38 the same
+  way. Pair I5.44 and I5.45 (both small, `taskrun.cpp`) into one job.
+- [ ] **R1.7** (orchestrator, STATE.md and `cleanroom/gap-analysis.md`) Record format 2 stays open
+  for additive optional fields until I5.18 ships (I5.30, I5.36-I5.41 add fields; no v3 per task):
+  say so in I5.15 and gap-analysis "record-format.md". Point I5.14's reducer tests at a new
+  `tests/core/method_profile_tests.cpp`, and have I5.19 delete `tests/core/engine_tests.cpp` after
+  moving its rng and still-valid graph cases into the method test files. Add a "tracked by" line
+  (I5.30-I5.45) under each gap-analysis area.
+- [ ] **R1.8** (I, docs) Interim `docs/ARCHITECTURE.md` model list: add `schedule`, `flow`,
+  `speed`, `xp`, `taskrun` (one line each, statement families) and mark the old models "removed
+  in I5.19". I6.1 still rewrites it.
+- [ ] **R1.9** (S) Task-kind lists written before QUIZ.51 and CONT.45-52: XP.9, XP.10, XP.14,
+  XP.15, glossary "source event" (cites FIRE.10), `fire.md` summary, test texts at CONT (multistep
+  XP) and QUIZ.48 still say "lesson, review or quiz". Name the full set once (glossary term) and
+  use it there; diagnostics and fact drills stay outside runs (XP.15). Do with Q15, which it
+  answers.
+- [ ] **R1.10** (S) Spec tidying: G-XP.5 is cited by no statement (add it to the re-attempt and
+  retake XP statement, XP.4-7); glossary "post-requisite" cites GRAPH.8 and "waiting lesson" cites
+  REM.4, neither of which uses the term; glossary "local day" says "for XP display" but XP.22,
+  XP.25, XP.31 compute with it; area term lists that repeat the glossary (`speed.md`) drop the
+  repeats or the glossary points to them.
+- [ ] **R1.11** (S) Gap texts that carry audit history: G-CONT.19 still argues required projects
+  are unreleased while CONT.49-52 specify them; restate it as the current choice only (optional
+  multisteps, 80% pass, no retake or remedial review) and move the history to the decisions "Why"
+  column. Same pass over other "(A1 audit: ...)" asides (G-QUIZ.18, G-REP.10). No rule changes.
+- [ ] **R1.12** (S) `spec/method/README.md`: say that statements are ordered by subject and new ids
+  may sit out of numeric order (as in `content.md`). Do with R1.10.
+
 ## Areas
 
 `graph` knowledge graph: topics, knowledge points, prerequisites, key prerequisites, encompassings ·
@@ -161,9 +222,10 @@ and I5.20 is the simulation.
   net of penalties over Monday-Sunday local days, settlement of a league from its members'
   week XP with top/bottom quarter rounded up). Local days are given as an offset argument.
   Pure. Files: new `core/include/omalearn/xp.h`, `core/src/model/xp.cpp`, tests.
-- [ ] **I5.10** Placement (PLACE.4-34): scope, minimal-cover pool, span, next topic, stopping,
-  balances with time weights, crediting, conditional loss and firming, and supplemental
-  replay. Pure. Files: new `core/include/omalearn/placement.h`,
+- [ ] **I5.10** Placement (PLACE.4-34), the first-diagnostic rules: scope, minimal-cover pool,
+  span, next topic, stopping, balances with time weights, crediting, conditional loss and
+  firming. Diagnostic kinds, re-assessment, refresher, clean slate and supplemental replay
+  (PLACE.31-38) are I5.39's (R1.2). Pure. Files: new `core/include/omalearn/placement.h`,
   `core/src/model/placement.cpp`, tests. Depends on I5.3 and I5.5.
 - [ ] **I5.11** Remediation (REM.4-23): waiting lessons, pause and return, plateau detection,
   remedial reviews and lessons, and credit loss from a failed remedial review. A1 audit: a
@@ -583,6 +645,15 @@ by changing the spec and ticking the question.
   Also (from I5.9, no answer needed unless the spec disagrees): `Day` is counted from 1970-01-01
   UTC with the local offset as an argument in days; `spec/record-format.md` should say so when the
   runtime adopts the XP module (I5.15).
+- [ ] Q19 (from R1 review) SPEED.12, SPEED.17: `topicSpeed()` creates a topic's speed record
+  lazily, and `flow.h SpeedOf` fixes the order it asks for speeds, so a flow's results could depend
+  on which record is created first. Must a flow read every speed from the state before the event
+  (as `countAnswer` does for starts)?
+  R1 spec reviewer's reading of Q15-Q18 (to check against the sources, not to copy): Q15 follows from XP.10 and
+  CONT.47 (all assessments and multisteps can be blown off and extend or end runs; see R1.9);
+  Q16: the statement is right and the test text is wrong (Monday to Wednesday, pace 30); Q17
+  follows from XP.25 "at least 1" and XP.26 (today alone, pace 0, no estimate); Q18: XP.30's
+  "each week" fixes members at the week's start, and mid-week opt-out/opt-in needs a small gap.
 
 ## Owner
 
@@ -645,3 +716,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-02 I5.8 pure `taskrun` module (taskrun.h/.cpp, 32 tests named by LES.10-26, REV.6-19, QUIZ.15, PLACE.13, CONT.12, CONT.25): lesson attempt replay with reach, further progress and the pass event (q = right/asked), review pass/fail machine and event, one shared question history with never-asked-first then oldest-shown picking, review/quiz/diagnostic KP choice, per-question option order; no runtime change, goldens unchanged; Q14 filed (diagnostic question draw) (58dbead)
 - 2026-12-02 Q14 answered: a diagnostic picks from the last KP by LES.24's rule (never-asked first, then oldest shown, seeded among those allowed), not uniformly from the bank; PLACE.13, LES.26, CONT.12 updated, G-PLACE.7 extended (sources silent on repeat diagnostics; book p. 313, 464, 445-446, jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures); I5.45 filed (diagnostic question picker)
 - 2026-12-02 I5.9 pure `xp` module (xp.h/.cpp, 28 tests named by XP.3-32): nominal XP, bands, rushed and blown-off, penalty runs and ramp with full penalty, diagnostic and fact-drill XP, day/clock XP by local day, daily goal setting (XP.24), pace, completion estimate, progress, weekly leagues and settlement; no runtime change, goldens unchanged; runtime-level XP.12/18/21/33 and XP.27 display left to I5.14-I5.17; Q15-Q18 filed. b982cbf
+- 2026-12-02 R1 review (recurring 24h job): code and spec reviewed; no dangling ids, 271 of 447 ids still unbuilt (the queue). Filed R1.1-R1.12 and Q19; R1.2 done (I5.10 narrowed to the first diagnostic, replay and PLACE.31-38 left to I5.39). R1.1 done in 92da2b3: one `reachedTopics` W-reach helper in graph.h for flow and speed, one `DUE_MEMORY` in schedule.h, shared `tests/core/method_support.h`, `bin/golden` keeps the old file if a run fails; no value changes (golden unchanged), bin/ci green.
