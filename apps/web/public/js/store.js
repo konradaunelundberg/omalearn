@@ -74,5 +74,14 @@ export async function courseStore(id) {
       await put('records', id, record);
     },
     setActive: (a) => put('active', id, a),
+    // REP.7: the learner's other courses, each with its record and its pack (null once forgotten).
+    others: async () => {
+      const ids = (await run('records', 'readonly', (s) => s.getAllKeys())) || [];
+      const out = [];
+      for (const other of ids.filter((k) => k !== id).sort())
+        out.push({ course: other, pack: (await get('packs', other))?.pack ?? null, record: (await get('records', other)) || [] });
+      return out;
+    },
+    appendOther: async (other, lines) => put('records', other, ((await get('records', other)) || []).concat(lines)),
   };
 }

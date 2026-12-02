@@ -185,5 +185,9 @@
  "Send": "Send",
  "Thank you. The authors will read it.": "Takk. Forfatterne vil lese det.",
  "click to read it": "klikk for å lese det",
- "Click a topic you have learned to read it again.": "Klikk på et emne du har lært, for å lese det igjen."
+ "Click a topic you have learned to read it again.": "Klikk på et emne du har lært, for å lese det igjen.",
+ "from %1": "fra %1",
+ "A learned topic darkens as its reviews take it towards mastery.": "Et lært emne blir mørkere etter hvert som repetisjonene fører det mot mestring.",
+ "%1 · %2% of the way to mastery": "%1 · %2 % av veien til mestring",
+ "Reviews from %1 are skipped until the course is added again.": "Repetisjoner fra %1 hoppes over til kurset legges til igjen."
 }

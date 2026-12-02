@@ -52,6 +52,10 @@ export function loadCore() {
       graph() { return unwrap(this.rt.graph()); }
       /** New record lines (strings), to append in order. */
       takeEvents() { return unwrap(this.rt.takeEvents()); }
+      /** The learner's other courses, [{course, pack (or null), record: [lines]}], before replay (REP.7). */
+      otherGraphs(graphs) { return unwrap(this.rt.otherGraphs(str(graphs))); }
+      /** New lines for other courses' records, {course id: [lines]}, to append in order. */
+      takeOtherEvents() { return unwrap(this.rt.takeOtherEvents()); }
       close() { this.rt?.delete(); this.rt = null; }
     }
     return {

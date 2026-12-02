@@ -243,3 +243,24 @@ TEST_CASE("cli: the courses of a package, enrol and holistic (GRAPH.37, GRAPH.38
     CHECK(record.find(R"("type":"course")") != std::string::npos);
     CHECK(record.find(R"("type":"holistic")") != std::string::npos);
 }
+
+TEST_CASE("cli: the learner's other courses (REP.7, G-REP.11)")
+{
+    const fs::path data = WORK / "graphs";
+    fs::remove_all(data);
+    const std::string opts = " --data " + q(data);
+    const std::string contrast = q(fs::path(FIXTURE_DIR).parent_path() / "contrast");
+    REQUIRE(run("study" + opts + " --course " + COURSE, "1\n?\nq\n").status == 0);
+    // The colours course is another graph of a learner studying the rectangles course.
+    const Run status = run("status" + opts + " --course " + contrast);
+    CHECK(status.status == 0);
+    CHECK(status.out.find("  Colour mixing (test course): 0 review(s) due\n") != std::string::npos);
+    const json graphs = json::parse(run("status --json" + opts + " --course " + contrast).out)["graphs"];
+    CHECK(graphs == json::array({{{"id", "test.colours"}, {"title", "Colour mixing (test course)"}, {"due", 0}, {"missing", false}}}));
+
+    // G-REP.11: without its pack it is skipped, and nothing fails.
+    fs::remove(data / "courses" / "test.colours.json");
+    const Run missing = run("status" + opts + " --course " + contrast);
+    CHECK(missing.status == 0);
+    CHECK(missing.out.find("  test.colours: course missing, its reviews skipped\n") != std::string::npos);
+}

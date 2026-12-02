@@ -203,6 +203,32 @@ struct Runtime::State
     /** The `answered` events of the last lesson attempt started, for its look-back (LES.9). */
     std::vector<json> attemptAnswers;
 
+    /**
+     * One of the learner's other graphs (REP.7, SEL.8): its own runtime on its own record, which
+     * this one asks only for reviews begun from its menu. `MenuTask::graph` g above 0 is
+     * `others[g - 1]`.
+     */
+    struct Other
+    {
+        std::string id, title;
+        std::unique_ptr<Runtime> runtime;
+        /** Its record, as given and as written since; `next` is the first line not yet replayed. */
+        std::vector<std::string> lines;
+        std::size_t next = 0;
+        /** Its open task is a review begun from this graph's menu. */
+        bool openFromHere = false;
+    };
+    /** The other graphs that load, by course id (otherGraphs.cpp). */
+    std::vector<Other> others;
+    /** The other graphs skipped, as {id, title}: no pack, or a record that does not load with it (G-REP.11). */
+    std::vector<json> skipped;
+    /** The other graph whose review, begun here, is on screen. */
+    std::optional<int> elsewhere;
+    /** Lines for the other graphs' records, by course id, not yet taken. */
+    json otherPending = json::object();
+    /** This runtime is another graph's (REP.7): it records no menus of its own. */
+    bool asOther = false;
+
     State(const json &pack, const json &learner);
 
     // Course lookups (runtime.cpp)
@@ -277,6 +303,21 @@ struct Runtime::State
     json asideScreen(Day now) const;
     json pointsJson(int topic, int last, json &flags) const;
     json flagOf(int topic, const std::string &about, const std::string &id) const;
+    // The learner's other graphs (others.cpp)
+    void loadOthers(const json &graphs);
+    void restartOthers();
+    void advanceOthers(std::optional<Day> upTo);
+    void otherLine(int g, const std::string &line, bool notify);
+    void seeOthers();
+    void forwardOther(int g);
+    State &otherState(int g) const { return *others[size_t(g)].runtime->m; }
+    json fromOther(json screen) const;
+    json otherStep(json screen, Day now);
+    json beginElsewhere(int g, int topic, Day now);
+    json beginReviewFrom(int topic, const std::string &from, Day now);
+    void rebuildElsewhere(Day now);
+    json graphsJson(Day now) const;
+    bool taskOpen() const { return elsewhere || (active && !active->finished && active->stage != detail::Stage::Placed); }
 
     // Screens and status (screens.cpp)
     static json withIssue(json screen, const std::string &issue)
@@ -289,6 +330,7 @@ struct Runtime::State
     json taskScreen() const;
     json screen(Day now) const;
     std::string topicState(int t) const;
+    std::optional<double> topicProgress(int t) const;
     json status(Day now, Day utcOffset, const json &others) const;
 
     // The daily goal and leagues (settings.cpp)

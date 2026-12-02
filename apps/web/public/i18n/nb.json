@@ -151,5 +151,9 @@
  "look back": "se tilbake",
  "Looking back": "Tilbakeblikk",
  "Your answers so far": "Svarene dine så langt",
- "Read a topic you have learned": "Les et emne du har lært"
+ "Read a topic you have learned": "Les et emne du har lært",
+ "from %1": "fra %1",
+ "A learned topic darkens as its reviews take it towards mastery.": "Et lært emne blir mørkere etter hvert som repetisjonene fører det mot mestring.",
+ "%1 · %2% of the way to mastery": "%1 · %2 % av veien til mestring",
+ "Reviews from %1 are skipped until the course is added again.": "Repetisjoner fra %1 hoppes over til kurset legges til igjen."
 }

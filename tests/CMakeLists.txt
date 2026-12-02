@@ -22,6 +22,7 @@ add_executable(core_tests
   core/method_record_tests.cpp
   core/method_multistep_tests.cpp
   core/method_reference_tests.cpp
+  core/method_graphs_tests.cpp
   core/record_tests.cpp)
 target_link_libraries(core_tests PRIVATE omalearn::core)
 target_include_directories(core_tests PRIVATE third_party ${CMAKE_SOURCE_DIR}/core/src)
@@ -53,6 +54,7 @@ if(OMALEARN_BUILD_DESKTOP)
     SELECT_FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/select"
     MULTISTEP_FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/multistep"
     SEQUENCE_FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/sequence"
+    CONTRAST_FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/contrast"
     SCREENSHOT="${CMAKE_CURRENT_BINARY_DIR}/screenshot.png")
   add_test(NAME desktop COMMAND desktop_tests)
   set_tests_properties(desktop PROPERTIES ENVIRONMENT

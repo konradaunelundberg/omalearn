@@ -75,7 +75,9 @@ void RecordReader::event(const json &e)
         if (e.at("course") != courseId)
             throw std::runtime_error("the record is for course \"" + e["course"].get<std::string>() + "\", not \"" +
                                      courseId + "\"");
+        std::vector<OtherGraph> others = std::move(state.others); // REP.7: not this record's
         state = newProfile(course);
+        state.others = std::move(others);
         enrolled = true;
         v1Answers.clear();
         v1Finished = false;

@@ -23,9 +23,13 @@ Column {
         study.answer({ reference: node.id })
     }
 
-    function fill(state) {
+    // REP.27: a learned topic is shaded by its progress towards mastery, light to dark.
+    function fill(state, progress) {
+        if (typeof progress === "number")
+            return Qt.alpha(theme.accent, 0.2 + 0.8 * progress)
         return state === "mastered" ? theme.accent : state === "learned" ? Qt.alpha(theme.accent, 0.45) : theme.surface
     }
+    function dark(state, progress) { return typeof progress === "number" ? progress >= 0.6 : state === "mastered" }
 
     Kicker { text: study.status.course ? study.status.course.title : "" }
     Text {
@@ -75,6 +79,13 @@ Column {
                 Text { text: modelData[1]; color: theme.muted; font.pixelSize: 14 }
             }
         }
+    }
+    Text {
+        width: parent.width
+        text: qsTr("A learned topic darkens as its reviews take it towards mastery.")
+        color: theme.muted
+        font.pixelSize: 14
+        wrapMode: Text.Wrap
     }
 
     Flickable {
@@ -144,10 +155,10 @@ Column {
                     width: page.nodeWidth
                     height: page.nodeHeight
                     radius: theme.radius
-                    color: page.fill(modelData.state)
+                    color: page.fill(modelData.state, modelData.progress)
                     border.color: modelData.state === "not-started" ? theme.border : theme.accent
                     border.width: modelData.state === "in-progress" ? 2 : 1
-                    readonly property bool full: modelData.state === "mastered"
+                    readonly property bool full: page.dark(modelData.state, modelData.progress)
                     Text {
                         anchors { fill: parent; margins: 6 }
                         text: modelData.title
@@ -160,7 +171,9 @@ Column {
                         maximumLineCount: 2
                     }
                     ToolTip.visible: hover.containsMouse
-                    ToolTip.text: modelData.title + (readable ? " · " + qsTr("click to read it") : "")
+                    ToolTip.text: (typeof modelData.progress === "number"
+                                   ? qsTr("%1 · %2% of the way to mastery").arg(modelData.title).arg(Math.round(modelData.progress * 100))
+                                   : modelData.title) + (readable ? " · " + qsTr("click to read it") : "")
                     readonly property bool readable: page.canRead && (modelData.state === "learned" || modelData.state === "mastered")
                     MouseArea {
                         id: hover

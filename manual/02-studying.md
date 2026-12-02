@@ -29,6 +29,11 @@ If you forget a topic, it comes back soon: a failed review is tried again after 
 tasks or an hour, and then at short gaps that grow again. A new lesson waits until the topics it
 builds on are fresh; their review comes first.
 
+Reviews follow you from course to course. If you have studied other courses, their reviews show
+up on the menu of the course you are in, marked with the course they come from; they are saved in
+that course's record. If a course is no longer on your device, its reviews wait until you add it
+again.
+
 ## Quizzes
 
 Now and then a timed quiz mixes questions from several topics. There is no feedback until the
@@ -57,7 +62,9 @@ time (`omalearn leagues out`, `omalearn leagues in`); your tier is kept.
 ## The map
 
 The map shows every topic and how they rest on each other: not started, in progress, learned,
-and mastered (learned, and remembered well enough that the next review is a month or more away).
+and mastered (learned, and remembered well enough that the next review is a month or more away). A
+learned topic darkens as passed reviews take it towards mastery, and lightens again after a
+failed one.
 
 ## Keys
 

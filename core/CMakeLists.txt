@@ -19,6 +19,7 @@ add_library(omalearn_core STATIC
   src/course/pack.cpp
   src/runtime/aside.cpp
   src/runtime/check.cpp
+  src/runtime/others.cpp
   src/runtime/placement.cpp
   src/runtime/record.cpp
   src/runtime/replay.cpp

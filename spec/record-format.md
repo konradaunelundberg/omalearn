@@ -35,6 +35,13 @@ A package with several courses over one graph (spec/course-format.md, "Courses o
 one pack, one record and one open task, under the package's id, its first course's: the learner
 has one profile across its courses (GRAPH.2), and the record says which course they are in.
 
+Separate packages are separate graphs: each keeps its own record and shares nothing with the
+others (REP.7). The course being studied is still offered the due reviews of the learner's other
+graphs: front ends hand the runtime every other `study/<course-id>/record.jsonl` they keep, with
+that course's pack from `courses/` or null when it is gone (`otherGraphs`, `spec/screens.md`).
+Such a review is written to its own course's record (`takeOtherEvents`), never to the record of
+the course it was begun from, and the open task of the course it was begun from holds it.
+
 ## Header
 
 Line 1 is `{"record":"omalearn","version":2}` (version 1 records keep `"version":1`). A reader
@@ -76,14 +83,17 @@ from the last menu replay already lays out (SEL.22, SEL.26). Replay works the me
 menu out again at every event that ends a task (such as `finished`), so a change made by that event
 is not written again; a `menu` event marks a change made otherwise, as by time alone (a review come
 due, a wait of SEL.7 over). Writing one where none was needed changes nothing on replay. `tasks` is
-for reading.
+for reading. A review of another graph (REP.7) is listed with its `course`, as on the menu screen.
 
 ### `started`
 
 A task begins. `task` (`lesson`, `review`, `quiz` or `multistep`); `topic` for a lesson or review;
 `multistep` (its id) for a multistep, written once, when the multistep on the menu is begun
 (CONT.44); one resumed after a restart is not started again;
-`remedial` (boolean, reviews; for reading); for a quiz `retake` (boolean) and `seed` (number: it
+`remedial` (boolean, reviews; for reading); `from` (a course id) on a review begun from another
+graph's menu (REP.7): replaying that course's record with this one puts the open review back
+there, and its `started` and `finished` take it off that course's menu (SEL.22, SEL.19); this
+record's own replay ignores it; for a quiz `retake` (boolean) and `seed` (number: it
 draws the quiz's topics, QUIZ.14, QUIZ.27). With the `asked` and `answered` events after it, a
 task that has no `finished` yet is rebuilt on replay, ready to resume (LES.22, REV.22, QUIZ.18,
 QUIZ.23); a later `started` replaces an unfinished lesson or review.

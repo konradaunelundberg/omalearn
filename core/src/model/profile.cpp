@@ -81,11 +81,12 @@ void closeTask(Profile &s, TaskKind kind, int topic)
         s.task.reset();
 }
 
-/** Takes the finished or started task off the kept menu (SEL.22). */
-void takeOffMenu(Menu &menu, const std::vector<Offer> &offers, std::optional<int> topic)
+/** Takes the finished or started task off the kept menu (SEL.22); `graph` 0 is this graph, others as `MenuTask::graph`. */
+void takeOffMenu(Menu &menu, const std::vector<Offer> &offers, std::optional<int> topic, int graph = 0)
 {
     const auto done = [&](const MenuTask &t) {
-        return std::find(offers.begin(), offers.end(), t.offer) != offers.end() && (!topic || t.topic == *topic);
+        return std::find(offers.begin(), offers.end(), t.offer) != offers.end() && (!topic || t.topic == *topic) &&
+               t.graph == graph;
     };
     std::erase_if(menu.added, done);
     std::erase_if(menu.lessons, done);
@@ -434,6 +435,14 @@ MenuState menuState(const Profile &s)
     const ProfileCourse &c = *s.course;
     MenuState m;
     m.graphs.push_back(MenuGraph{&c.graph, &c.weights, s.schedules, predictedSpeedOf(s), s.reviewFailedAt});
+    // REP.7, SEL.8: the learner's other graphs, each with its own schedules and speed; no links join them.
+    for (const OtherGraph &o : s.others) {
+        const SpeedOf speedOf = [course = o.course, speed = o.speed](int t) {
+            SpeedState copy = speed;
+            return topicSpeed(course->graph, copy, t, std::nullopt);
+        };
+        m.graphs.push_back(MenuGraph{&o.course->graph, &o.course->weights, o.schedules, speedOf, o.reviewFailedAt});
+    }
     m.course = enrolledCourse(s).topics;
     m.masteryFloor = enrolledCourse(s).masteryFloor;
     m.holistic = activeHolisticTopics(s); // GRAPH.40
@@ -585,6 +594,11 @@ Profile newProfile(std::shared_ptr<const ProfileCourse> course)
     return s;
 }
 
+OtherGraph otherGraph(const Profile &profile)
+{
+    return OtherGraph{profile.course, profile.schedules, profile.reviewFailedAt, profile.speed};
+}
+
 Profile apply(Profile state, const ProfileEvent &event)
 {
     std::visit(
@@ -615,6 +629,15 @@ Profile apply(Profile state, const ProfileEvent &event)
                 return;
             } else if constexpr (std::is_same_v<E, HolisticSet>) {
                 setHolistic(state, e);
+                return;
+            } else if constexpr (std::is_same_v<E, OtherGraphsSeen>) {
+                state.others = e.graphs; // REP.7, SEL.8: read by the next menu worked out
+                return;
+            } else if constexpr (std::is_same_v<E, ReviewElsewhere>) {
+                // REP.7: done in its own graph, which this graph's credit never reaches.
+                takeOffMenu(state.menu, {Offer::Review}, e.topic, e.graph); // SEL.22
+                if (e.finished)
+                    state.reviewsSinceLesson = reviewsSinceLesson(state.reviewsSinceLesson, TaskKind::Review); // SEL.19
                 return;
             } else {
                 settle(state, e.at);

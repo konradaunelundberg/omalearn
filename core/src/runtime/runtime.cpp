@@ -103,12 +103,23 @@ Runtime::Runtime(const json &pack, const json &learner) : m(std::make_unique<Sta
 
 Runtime::~Runtime() = default;
 
+void Runtime::otherGraphs(const json &graphs) { m->loadOthers(graphs); }
+
 json Runtime::replay(std::span<const std::string> recordLines, Day now, Day utcOffset)
 {
     m->startRecord();
-    for (const std::string &line : recordLines)
+    m->restartOthers();
+    for (const std::string &line : recordLines) {
+        // REP.7: the other graphs' records up to this event's time first, so the menu laid out
+        // here sees them as they stood then.
+        const json e = json::parse(line, nullptr, false);
+        if (!e.is_discarded() && e.is_object() && e.contains("type") && e.contains("at") && e["at"].is_number())
+            m->advanceOthers(e["at"].get<Day>());
         m->read(line);
+    }
+    m->advanceOthers(std::nullopt);
     m->rebuildActive(now);
+    m->rebuildElsewhere(now); // REP.7: a review begun here in another graph, still open there
     return m->status(now, utcOffset, nullptr);
 }
 
@@ -123,6 +134,12 @@ json Runtime::screen(Day now) const { return m->screen(now); }
 
 json Runtime::active() const
 {
+    if (m->elsewhere) {
+        // REP.7: a review of another graph: that graph's open task, under its course id.
+        const State::Other &o = m->others[size_t(*m->elsewhere)];
+        return {{"contentVersion", m->course.pack["contentVersion"]}, {"format", detail::ACTIVE_FORMAT},
+                {"course", o.id}, {"task", o.runtime->active()}};
+    }
     if (!m->active)
         return nullptr;
     json j = *m->active;
@@ -135,6 +152,19 @@ json Runtime::resume(const json &saved, Day now)
     // The record rebuilt the open task already (LES.22, REV.22, QUIZ.18); the save adds where on
     // screen it was. One that does not fit the record is dropped: the record has everything else.
     m->aside.reset(); // LES.9, LES.27: an aside is not saved
+    if (saved.is_object() && saved.contains("course") && saved["course"].is_string() && saved.contains("task")) {
+        // REP.7: a review of another graph begun here; its own runtime puts back where it was,
+        // and a summary shown when the save was made comes back while nothing is open.
+        for (int g = 0; g < int(m->others.size()); g++) {
+            if (m->others[size_t(g)].id != saved["course"].get<std::string>() || (m->elsewhere && *m->elsewhere != g) ||
+                (!m->elsewhere && (m->active || !saved["task"].is_object() || !saved["task"].value("finished", false))))
+                continue;
+            m->elsewhere = g;
+            return m->otherStep(m->others[size_t(g)].runtime->resume(saved["task"], now), now);
+        }
+    }
+    if (m->elsewhere)
+        return m->screen(now);
     if (saved.is_object() && saved.value("contentVersion", json()) == m->course.pack["contentVersion"] &&
         saved.value("format", 0) == detail::ACTIVE_FORMAT) {
         try {
@@ -163,6 +193,8 @@ json Runtime::graph() const
         const int i = *m->graph().find(t["id"]);
         topics.push_back({{"id", t["id"]}, {"title", t["title"]}, {"strand", t.value("strand", "")},
                           {"module", t.value("module", "")}, {"level", t["level"]}, {"state", m->topicState(i)}});
+        if (const std::optional<double> progress = m->topicProgress(i))
+            topics.back()["progress"] = *progress; // REP.27
         for (const json &p : t["prerequisites"])
             links.push_back({{"from", p["topic"]}, {"to", t["id"]}, {"weight", p.contains("weight") ? p["weight"] : json(0)}}); // GRAPH.23: none written reads 0
     }
@@ -173,6 +205,13 @@ std::vector<std::string> Runtime::takeEvents()
 {
     std::vector<std::string> out;
     out.swap(m->pending);
+    return out;
+}
+
+json Runtime::takeOtherEvents()
+{
+    json out = json::object();
+    out.swap(m->otherPending);
     return out;
 }
 

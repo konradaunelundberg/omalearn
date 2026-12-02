@@ -72,13 +72,16 @@ export function drawGraph(graph, onPick) {
   for (const topic of graph.topics) {
     const p = pos.get(topic.id);
     const label = topic.title.length > 22 ? topic.title.slice(0, 21) + '…' : topic.title;
-    const g = svg('g', { class: `node ${topic.state}`, transform: `translate(${p.x},${p.y})`, tabindex: 0 },
-      svg('title', {}, `${topic.title} (${stateName(topic.state)})`),
-      svg('rect', { width: W, height: H, rx: 10 }),
+    // REP.27: a learned topic is shaded by its progress towards mastery, light to dark.
+    const shaded = typeof topic.progress === 'number';
+    const g = svg('g', { class: `node ${topic.state}${shaded ? ' shaded' : ''}${shaded && topic.progress >= 0.6 ? ' dark' : ''}`, transform: `translate(${p.x},${p.y})`, tabindex: 0 },
+      svg('title', {}, shaded ? t('%1 · %2% of the way to mastery', topic.title, Math.round(topic.progress * 100)) : `${topic.title} (${stateName(topic.state)})`),
+      svg('rect', { width: W, height: H, rx: 10, ...(shaded ? { style: `fill-opacity: ${0.2 + 0.8 * topic.progress}` } : {}) }),
       svg('text', { x: W / 2, y: H / 2 + 5, 'text-anchor': 'middle' }, label));
     if (onPick) g.addEventListener('click', () => onPick(topic));
     root.append(g);
   }
   const key = h('p', { class: 'legend' }, STATES.map(([state, name]) => h('span', { class: state }, t(name))));
-  return h('div', { class: 'graph-view' }, key, h('div', { class: 'graph-scroll' }, root));
+  const shading = h('p', { class: 'legend' }, t('A learned topic darkens as its reviews take it towards mastery.'));
+  return h('div', { class: 'graph-view' }, key, shading, h('div', { class: 'graph-scroll' }, root));
 }

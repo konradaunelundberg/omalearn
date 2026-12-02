@@ -95,6 +95,8 @@ json Runtime::State::taskScreen() const
 
 json Runtime::State::screen(Day now) const
 {
+    if (elsewhere)
+        return fromOther(otherState(*elsewhere).screen(now)); // REP.7
     if (aside)
         return asideScreen(now); // LES.9, LES.27
     if (!active)
@@ -262,6 +264,16 @@ std::string Runtime::State::topicState(int t) const
     return begun || tally.failedLesson[size_t(t)] ? "in-progress" : "not-started";
 }
 
+/** The knowledge profile's shading of a learned topic (REP.27), or nothing for one not learned. */
+std::optional<double> Runtime::State::topicProgress(int t) const
+{
+    const bool onFloor = floor()[size_t(t)];
+    const auto &schedule = learner().schedules[size_t(t)];
+    if (!onFloor && !schedule)
+        return std::nullopt;
+    return profileProgress(schedule, onFloor); // GRAPH.33: a floor topic shows full mastery
+}
+
 json Runtime::State::status(Day now, Day utcOffset, const json &others) const
 {
     const Profile &p = learner();
@@ -272,6 +284,7 @@ json Runtime::State::status(Day now, Day utcOffset, const json &others) const
                    {"contentVersion", course.pack["contentVersion"]}};
     s["enrolled"] = enrolled;
     s["courses"] = coursesJson(); // GRAPH.37, GRAPH.38, GRAPH.40
+    s["graphs"] = graphsJson(now); // REP.7, G-REP.11: the learner's other graphs
     s["placing"] = enrolled && (p.diagnostic.has_value() || p.diagnosticDue); // PLACE.5
     // XP.22: the total and the local day's XP; XP.24: against the daily goal, 40 until one is set.
     const int today = dayXp(p.xp, localDay(now, utcOffset), utcOffset);
@@ -287,6 +300,8 @@ json Runtime::State::status(Day now, Day utcOffset, const json &others) const
     for (const json &tj : course.pack["topics"]) {
         const int t = *graph().find(tj["id"]);
         json row = {{"id", tj["id"]}, {"title", tj["title"]}, {"state", topicState(t)}};
+        if (const std::optional<double> progress = topicProgress(t))
+            row["progress"] = *progress; // REP.27
         if (const auto &schedule = p.schedules[size_t(t)]) {
             row["retrievability"] = currentMemory(*schedule, now); // REP.9
             row["dueAt"] = dueAt(*schedule);                       // REP.10

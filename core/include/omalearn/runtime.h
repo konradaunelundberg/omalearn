@@ -1,4 +1,5 @@
-// The runtime: one learner studying one course. It is the whole study flow behind a JSON
+// The runtime: one learner studying one course package (one graph), with the reviews of their other
+// graphs on its menu (REP.7). It is the whole study flow behind a JSON
 // boundary. Front ends show the screens it returns (spec/screens.md), send back what the
 // learner did, and append the record lines it hands out (spec/record-format.md).
 //
@@ -31,6 +32,16 @@ public:
     Runtime(const Runtime &) = delete;
     Runtime &operator=(const Runtime &) = delete;
 
+    /**
+     * The learner's other graphs (REP.7, SEL.8, G-REP.11): `[{course, pack, record}]`, one per
+     * other course package the learner has a record of, with its id, its built pack (null or
+     * absent when the pack is missing) and its record lines. Their due reviews join the menu, and
+     * one begun there is recorded in its own graph's record (`takeOtherEvents`). A graph whose
+     * pack is missing, or whose record does not load with it, is skipped. Call before `replay`,
+     * and again with the records as they are now whenever they changed outside this runtime.
+     * Throws std::invalid_argument for a value of another shape.
+     */
+    void otherGraphs(const nlohmann::json &graphs);
     /**
      * Rebuilds the learner from their whole record and returns `status(now, utcOffset)`. Throws
      * std::runtime_error on a bad record.
@@ -79,6 +90,11 @@ public:
     nlohmann::json graph() const;
     /** The record lines produced since the last call, to append in order. */
     std::vector<std::string> takeEvents();
+    /**
+     * The lines produced since the last call for the other graphs' records (REP.7), as
+     * `{course id: [lines]}`, to append in order to each of those records.
+     */
+    nlohmann::json takeOtherEvents();
 
 private:
     struct State;

@@ -197,6 +197,10 @@ details summary { cursor: pointer; color: var(--muted); }
 .graph .node.learned rect { fill: var(--accent-soft); stroke: var(--accent); }
 .graph .node.mastered rect { fill: var(--accent); stroke: var(--accent); }
 .graph .node.mastered text { fill: var(--on-accent); font-weight: 600; }
+.graph .node.shaded rect { fill: var(--accent); stroke: var(--accent); }
+.graph .node.shaded text { fill: var(--text); font-weight: 400; }
+.graph .node.shaded.dark text { fill: var(--on-accent); font-weight: 600; }
+.taskbar .from { color: var(--muted); font-size: 0.85rem; }
 .graph .node:focus-visible rect { stroke: var(--text); stroke-width: 2.5; }
 
 /* Help */

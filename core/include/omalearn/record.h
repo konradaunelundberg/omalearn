@@ -36,6 +36,13 @@ public:
      */
     void read(const std::string &line);
 
+    /**
+     * Applies an event that is not in this record: the learner's other graphs as they stand, or a
+     * review begun from this graph's menu in another graph (REP.7). The other graphs are kept
+     * across `enrolled`.
+     */
+    void applyOutside(const ProfileEvent &e) { apply(e); }
+
     /** The learner as read so far; a new learner until `enrolled`. */
     const Profile &profile() const { return state; }
 

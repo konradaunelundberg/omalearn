@@ -121,6 +121,16 @@ public:
     std::string graph() { return guard([&] { return get().graph(); }); }
     /** The new record lines, as a JSON array of strings. */
     std::string takeEvents() { return guard([&] { return json(get().takeEvents()); }); }
+    /** The learner's other graphs, `[{course, pack, record}]` (spec/screens.md). */
+    std::string otherGraphs(const std::string &graphs)
+    {
+        return guard([&] {
+            get().otherGraphs(json::parse(graphs));
+            return json(true);
+        });
+    }
+    /** The new lines of other courses' records, `{course id: [line]}`. */
+    std::string takeOtherEvents() { return guard([&] { return get().takeOtherEvents(); }); }
 
 private:
     std::unique_ptr<omalearn::Runtime> rt;
@@ -155,7 +165,9 @@ EMSCRIPTEN_BINDINGS(omalearn)
         .function("active", &Runtime::active)
         .function("resume", &Runtime::resume)
         .function("graph", &Runtime::graph)
-        .function("takeEvents", &Runtime::takeEvents);
+        .function("takeEvents", &Runtime::takeEvents)
+        .function("otherGraphs", &Runtime::otherGraphs)
+        .function("takeOtherEvents", &Runtime::takeOtherEvents);
     function("buildPack", &buildPack);
     function("validate", &validate);
     function("parseYaml", &parseYaml);

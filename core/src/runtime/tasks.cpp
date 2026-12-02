@@ -67,6 +67,15 @@ json Runtime::State::menuJson(const Profile &p, Day now) const
             tasks.push_back(j);
             continue;
         }
+        if (t.graph > 0) {
+            // REP.7, SEL.8: a review of another graph, named with its course.
+            const Other &o = others[size_t(t.graph - 1)];
+            const State &b = *o.runtime->m;
+            tasks.push_back({{"kind", "review"}, {"topic", b.idOf(t.topic)}, {"topicTitle", b.titleOf(t.topic)},
+                             {"title", b.titleOf(t.topic)}, {"xp", REVIEW_NOMINAL_XP}, {"course", o.id},
+                             {"courseTitle", o.title}}); // XP.6
+            continue;
+        }
         const bool lesson = isLessonOffer(t.offer);
         json j = {{"kind", lesson ? "lesson" : "review"}, {"topic", idOf(t.topic)}, {"topicTitle", titleOf(t.topic)},
                   {"title", titleOf(t.topic)},
@@ -81,7 +90,7 @@ json Runtime::State::menuJson(const Profile &p, Day now) const
 /** Records the menu when what it offers has changed since it was last recorded (SEL.22, SEL.26). */
 void Runtime::State::offerMenu(Day now)
 {
-    if (!enrolled || (active && !active->finished))
+    if (asOther || elsewhere || !enrolled || (active && !active->finished))
         return;
     const Profile p = menuProfile(now);
     if (!sameMenu(p.menu, learner().menu))
@@ -92,7 +101,7 @@ json Runtime::State::begin(const json &request, Day now)
 {
     if (aside)
         throw misuse("go back from what is open first");
-    if (active && !active->finished && active->stage != Stage::Placed)
+    if (elsewhere || (active && !active->finished && active->stage != Stage::Placed))
         throw misuse("a task is open; finish it first");
     if (!request.is_object())
         throw misuse("begin takes a task from the menu");
@@ -118,11 +127,20 @@ json Runtime::State::begin(const json &request, Day now)
     if (!enrolled)
         throw misuse("enrol first: begin the placement test");
     offerMenu(now);
+    // REP.7: a task of another graph names its course; one without names this one.
+    const std::string from = request.contains("course") && request["course"].is_string() ? request["course"].get<std::string>()
+                                                                                         : course.course.id;
+    const auto topicMatches = [&](const MenuTask &t) {
+        if (t.graph == 0)
+            return from == course.course.id && idOf(t.topic) == request.value("topic", "");
+        const Other &o = others[size_t(t.graph - 1)];
+        return from == o.id && o.runtime->m->idOf(t.topic) == request.value("topic", "");
+    };
     std::optional<MenuTask> chosen;
     for (const MenuTask &t : shownTasks(learner().menu)) {
         const bool match = kind == "quiz" ? (t.offer == Offer::Quiz || t.offer == Offer::Retake)
-                         : kind == "lesson" ? isLessonOffer(t.offer) && idOf(t.topic) == request.value("topic", "")
-                         : kind == "review" ? isReviewOffer(t.offer) && idOf(t.topic) == request.value("topic", "")
+                         : kind == "lesson" ? isLessonOffer(t.offer) && topicMatches(t)
+                         : kind == "review" ? isReviewOffer(t.offer) && topicMatches(t)
                          : kind == "multistep" ? t.offer == Offer::Multistep
                                             : false;
         if (match && !chosen)
@@ -130,6 +148,8 @@ json Runtime::State::begin(const json &request, Day now)
     }
     if (!chosen)
         throw misuse("that task is not on the menu");
+    if (chosen->graph > 0)
+        return beginElsewhere(chosen->graph - 1, chosen->topic, now); // REP.7: run and recorded in its own graph
 
     active = Active();
     active->shownAt = now;
@@ -234,6 +254,8 @@ bool Runtime::State::hasExample(int point) const
 
 json Runtime::State::answer(const json &input, Day now)
 {
+    if (elsewhere)
+        return otherStep(otherState(*elsewhere).answer(input, now), now); // REP.7
     if (asksAside(input))
         return lookAside(input, now); // LES.9, LES.27, LES.28
     if (aside)
@@ -445,6 +467,8 @@ json Runtime::State::quizTimeUp(Day now)
 
 json Runtime::State::proceed(Day now)
 {
+    if (elsewhere)
+        return otherStep(otherState(*elsewhere).proceed(now), now); // REP.7
     if (aside) {
         aside.reset(); // back to the screen under it, as it was (LES.9, LES.27)
         return screen(now);

@@ -738,6 +738,76 @@ private slots:
         window = nullptr;
     }
 
+    /** REP.7, SEL.8: another course's due review on this course's menu, run and recorded there; REP.27 shading. */
+    void reviewsAcrossCourses()
+    {
+        QTemporaryDir data;
+        App app({data.path(), FIXTURE_DIR});
+        window = app.window();
+        QVERIFY(QTest::qWaitForWindowExposed(window));
+        Study &study = app.study();
+        // The colours course: placement, then its first lesson, answered from ANSWERS.
+        const auto stepColours = [&] {
+            const QVariantMap screen = study.screen();
+            const QString k = screen["kind"].toString();
+            if (k == "menu")
+                study.begin(0);
+            else if (k == "placement-question")
+                study.answer({{"dontKnow", true}});
+            else if (k == "question") {
+                const QVariantMap item = screen["item"].toMap();
+                const QString answer = ANSWERS.value(item["id"].toString());
+                study.answer({{"answer", item["kind"] == "choice" ? QVariant(item["options"].toStringList().indexOf(answer))
+                                                                  : QVariant(answer)}});
+            } else
+                study.proceed();
+            QVERIFY2(study.error().isEmpty(), qPrintable(study.error()));
+        };
+        for (int i = 0; i < 200 && study.status()["learned"].toInt() == 0; ++i)
+            stepColours();
+        for (int i = 0; i < 20 && kind(app) != "menu"; ++i)
+            stepColours();
+        QCOMPARE(kind(app), QString("menu"));
+        // REP.27: the learned topic is shaded on the map.
+        bool shaded = false;
+        for (const QVariant &n : study.graph()["nodes"].toList())
+            shaded = shaded || n.toMap()["progress"].userType() == QMetaType::Double;
+        QVERIFY(shaded);
+
+        // The rectangles course, the colours course beside it.
+        QVERIFY(study.importCourse(CONTRAST_FIXTURE_DIR));
+        QCOMPARE(study.courseId(), QString("test.rectangles"));
+        stepColours(); // its placement: "I don't know" throughout
+        for (int i = 0; i < 100 && kind(app) != "menu"; ++i)
+            stepColours();
+        QVERIFY(study.status()["enrolled"].toBool());
+        int index = -1;
+        for (int day = 0; day < 10 && index < 0; ++day) {
+            nextDay(app);
+            const QVariantList tasks = study.screen()["tasks"].toList();
+            for (int t = 0; t < tasks.size() && index < 0; ++t)
+                if (tasks[t].toMap()["courseTitle"] == "Colour mixing (test course)")
+                    index = t;
+        }
+        QVERIFY2(index >= 0, "no review from the colours course");
+        QTest::qWait(50);
+        QVERIFY(showing(app.window()->contentItem(), "", "from Colour mixing (test course)"));
+        const qint64 size = QFileInfo(data.path() + "/study/test.colours/record.jsonl").size();
+        study.begin(index);
+        QCOMPARE(study.screen()["task"].toMap()["course"].toString(), QString("test.colours"));
+        QTest::qWait(50);
+        QVERIFY(showing(app.window()->contentItem(), "", "from Colour mixing (test course)"));
+        for (int i = 0; i < 50 && kind(app) != "menu"; ++i)
+            stepColours();
+        QCOMPARE(kind(app), QString("menu"));
+        // REP.7: written to the colours record, begun from the rectangles course.
+        QFile record(data.path() + "/study/test.colours/record.jsonl");
+        QVERIFY(record.open(QIODevice::ReadOnly));
+        QVERIFY(record.size() > size);
+        QVERIFY(record.readAll().contains("\"from\":\"test.rectangles\""));
+        window = nullptr;
+    }
+
     void reopenKeepsProgress()
     {
         QTemporaryDir data;

@@ -17,8 +17,10 @@ function taskBar(s, app, extra) {
   let progress = '';
   if (task.points) progress = t('%1 of %2', task.point + 1, task.points);
   if (task.questions && s.kind !== 'summary') progress = t('Question %1 of %2', task.question, task.questions);
+  // REP.7: a review of another course names it.
+  const from = task.courseTitle ? h('span', { class: 'from' }, t('from %1', task.courseTitle)) : null;
   return h('div', { class: 'taskbar' },
-    h('span', { class: 'tag' }, kind), h('span', { class: 'title' }, task.title || ''),
+    h('span', { class: 'tag' }, kind), h('span', { class: 'title' }, task.title || ''), from,
     h('span', { class: 'progress' }, progress), extra);
 }
 
@@ -170,10 +172,19 @@ export function taskLabel(task) {
 /** What a menu task is worth, a quiz's time limit and a multistep's length (XP.4-7, QUIZ.17, CONT.44). */
 function taskSize(task) {
   const parts = [];
+  if (task.courseTitle) parts.push(t('from %1', task.courseTitle)); // REP.7
   if (task.kind === 'multistep') parts.push(tn('%n question(s)', task.questions));
   if (task.xp) parts.push(t('%1 XP', task.xp));
   if (task.kind === 'quiz' && task.minutes) parts.push(t('%1 min', Math.round(task.minutes)));
   return parts.join(' · ');
+}
+
+/** G-REP.11: the learner's other courses whose content is gone; their reviews wait for them. */
+function missingCourses(st) {
+  const missing = (st.graphs || []).filter((g) => g.missing);
+  if (!missing.length) return null;
+  return h('ul', { class: 'plain missing' },
+    missing.map((g) => h('li', {}, t('Reviews from %1 are skipped until the course is added again.', g.title))));
 }
 
 /** XP.24: the daily goal, a setting the core checks; a refused one comes back as a notice. */
@@ -240,7 +251,7 @@ export const screens = {
             stat(`${Math.round((st.progress ?? 0) * 100)}%`, t('of the course')),
             stat(Math.round(st.pace ?? 0), t('XP a weekday')),
             st.completion != null ? h('span', {}, t('Done around %1', dateOf(st.completion))) : null),
-          goalForm(st, app), league(st.league, app), courses(st, app))
+          goalForm(st, app), league(st.league, app), courses(st, app), missingCourses(st))
       : h('div', {}, md(app.description || t('Take a short placement test so you start where you are.'), 'div', 'md lead'), courses(st, app));
     // LES.27, G-LES.10: from the menu, a learned topic opens in reference mode.
     const learned = (st.topics || []).filter((x) => x.state === 'learned' || x.state === 'mastered');

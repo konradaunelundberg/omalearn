@@ -357,30 +357,63 @@ struct Study
         } catch (const omalearn::CourseError &e) {
             throw Failure{e.issues.empty() ? "bad course pack" : omalearn::issueText(e.issues.front())};
         }
-        std::vector<std::string> lines;
-        if (fs::exists(record())) {
-            std::istringstream in(readFile(record()));
-            for (std::string line; std::getline(in, line);)
-                lines.push_back(line);
-        }
         try {
-            runtime->replay(lines, today(), utcOffset());
+            runtime->otherGraphs(otherGraphs());
+            runtime->replay(lines(record()), today(), utcOffset());
         } catch (const std::exception &e) {
             throw Failure{record().string() + ": " + e.what()};
         }
     }
 
-    /** Appends new record lines, and keeps active.json in step with the open task. */
+    static std::vector<std::string> lines(const fs::path &file)
+    {
+        std::vector<std::string> out;
+        if (fs::exists(file)) {
+            std::istringstream in(readFile(file));
+            for (std::string line; std::getline(in, line);)
+                out.push_back(line);
+        }
+        return out;
+    }
+
+    /** The learner's other courses, each with its record and its pack or null (spec/screens.md, otherGraphs). */
+    json otherGraphs() const
+    {
+        json graphs = json::array();
+        if (!fs::is_directory(data / "study"))
+            return graphs;
+        for (const auto &dir : fs::directory_iterator(data / "study")) {
+            const std::string id = dir.path().filename().string();
+            const fs::path record = dir.path() / "record.jsonl";
+            if (id == pack["id"].get<std::string>() || !courseId(id) || !fs::exists(record))
+                continue;
+            json other = nullptr;
+            const fs::path file = data / "courses" / (id + ".json");
+            if (fs::exists(file))
+                other = json::parse(readFile(file), nullptr, false);
+            graphs.push_back({{"course", id}, {"pack", other.is_discarded() ? json() : other}, {"record", lines(record)}});
+        }
+        return graphs;
+    }
+
+    static void append(const fs::path &file, const std::vector<std::string> &lines)
+    {
+        if (lines.empty())
+            return;
+        std::ofstream out(file, std::ios::app | std::ios::binary);
+        for (const std::string &l : lines)
+            out << l << "\n";
+        if (!out)
+            throw Failure{"cannot write " + file.string()};
+    }
+
+    /** Appends new record lines (also to other courses' records), and keeps active.json in step with the open task. */
     void save()
     {
-        const std::vector<std::string> lines = runtime->takeEvents();
-        if (!lines.empty()) {
-            std::ofstream out(record(), std::ios::app | std::ios::binary);
-            for (const std::string &l : lines)
-                out << l << "\n";
-            if (!out)
-                throw Failure{"cannot write " + record().string()};
-        }
+        append(record(), runtime->takeEvents());
+        const json other = runtime->takeOtherEvents();
+        for (auto it = other.begin(); it != other.end(); ++it)
+            append(data / "study" / it.key() / "record.jsonl", it.value().get<std::vector<std::string>>());
         const json active = runtime->active();
         if (active.is_null())
             fs::remove(activeFile());
@@ -560,6 +593,8 @@ int study(const std::string &dataDir, const std::string &course)
             for (size_t i = 0; i < tasks.size(); ++i) {
                 std::cout << "  " << i + 1 << ". " << text(tasks[i], "kind") << (tasks[i].value("remedial", false) ? " (again)" : "")
                           << (tasks[i].value("required", false) ? " (required)" : "") << ": " << text(tasks[i], "title");
+                if (tasks[i].contains("courseTitle"))
+                    std::cout << " [" << text(tasks[i], "courseTitle") << "]";
                 if (tasks[i].contains("xp"))
                     std::cout << " (" << tasks[i]["xp"] << " XP)";
                 std::cout << "\n";
@@ -587,6 +622,8 @@ int study(const std::string &dataDir, const std::string &course)
                 std::cout << "\nQuiz question " << screen["task"]["question"] << " of " << screen["task"]["questions"];
             else if (screen["task"]["kind"] == "multistep")
                 std::cout << "\nStep " << screen["task"]["question"] << " of " << screen["task"]["questions"];
+            else if (screen["task"].contains("courseTitle"))
+                std::cout << "\nReview from " << text(screen["task"], "courseTitle"); // REP.7
             showItem(item);
             const bool review = kind == "question" && (screen["task"]["kind"] == "review" || screen["task"]["kind"] == "multistep");
             const char *prompt = screen.value("canShowExample", false) ? "> (ex for the example) "
@@ -712,6 +749,11 @@ int status(const std::string &dataDir, const std::string &course, bool asJson)
         return 0;
     }
     std::cout << text(st["course"], "title") << "\n";
+    for (const json &g : st.value("graphs", json::array()))
+        std::cout << "  " << text(g, "title") << ": "
+                  << (g["missing"].get<bool>() ? std::string("course missing, its reviews skipped")
+                                               : std::to_string(g["due"].get<int>()) + " review(s) due")
+                  << "\n";
     if (!st["enrolled"].get<bool>()) {
         std::cout << "Not started. Run: omalearn study\n";
         return 0;
@@ -736,8 +778,12 @@ int status(const std::string &dataDir, const std::string &course, bool asJson)
         std::cout << "\n";
     }
     printCourses(st);
-    for (const json &t : st["topics"])
-        std::cout << "  " << text(t, "state") << "\t" << text(t, "title") << "\n";
+    for (const json &t : st["topics"]) {
+        std::cout << "  " << text(t, "state") << "\t" << text(t, "title");
+        if (t.contains("progress"))
+            std::cout << " (" << int(t["progress"].get<double>() * 100 + 0.5) << "%)";
+        std::cout << "\n";
+    }
     for (const json &m : st.value("multisteps", json::array()))
         std::cout << "  " << text(m, "state") << "\t" << text(m, "title") << (m.value("required", false) ? " (required)" : "")
                   << "\n";

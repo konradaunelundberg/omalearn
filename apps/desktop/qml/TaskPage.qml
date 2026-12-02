@@ -31,6 +31,8 @@ Column {
                                  + " · " + qsTr("%1 min left").arg(Math.max(0, Math.ceil(page.secondsLeft / 60)))
                                : page.task.kind === "multistep" && page.screen.kind !== "summary"
                                ? " · " + qsTr("question %1 of %2").arg(page.task.question).arg(page.task.questions)
+                               // REP.7: a review of another course names it.
+                               : page.task.courseTitle ? " · " + qsTr("from %1").arg(page.task.courseTitle)
                                : "")
     }
     Text {

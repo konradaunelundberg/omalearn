@@ -4,9 +4,10 @@
 // what it adds is the order in which their rules meet (SPEED.18, REM.16, PLACE.29, QUIZ.31,
 // REM.31) and the facts they read of each other.
 //
-// Pure: times are days and arrive in the events, as does every seed. Only one graph, with its
-// courses, is learned in yet; reviews and quizzes across graphs come later. Topics are indices into
-// the course's `Graph::topics`.
+// Pure: times are days and arrive in the events, as does every seed. One graph, with its courses, is
+// learned in; the learner's other graphs come in as they stand (OtherGraphsSeen), for their reviews
+// on the menu (REP.7, SEL.8); quizzes across graphs come later. Topics are indices into the
+// course's `Graph::topics`.
 #pragma once
 
 #include "omalearn/flow.h"
@@ -76,6 +77,20 @@ struct OpenTask
     int topic = 0;
     Day start = 0;
     std::vector<TaskAnswer> answers;
+};
+
+/**
+ * Another graph the learner has schedules in, as its own profile stands (REP.7, SEL.8): what the
+ * menu reads of it. Separate graphs share nothing else and never credit each other.
+ */
+struct OtherGraph
+{
+    std::shared_ptr<const ProfileCourse> course;
+    Schedules schedules;
+    /** The last answer of each topic's latest failed review (SEL.9, REV.23). */
+    std::vector<std::optional<Day>> reviewFailedAt;
+    /** The learner's speed state there, for predicting a review's outcome (SEL.10). */
+    SpeedState speed;
 };
 
 /** A course's first diagnostic while the learner is enrolled elsewhere: still owed, or paused part way (PLACE.5, PLACE.33). */
@@ -150,7 +165,15 @@ struct Profile
      * supplemental diagnostic is needed. Running it (PLACE.32) is not built yet.
      */
     std::vector<bool> supplementalDue;
+    /**
+     * The learner's other graphs as they stand, kept from outside the record (REP.7, SEL.8): a menu
+     * task with `graph` g above 0 is on `others[g - 1]`.
+     */
+    std::vector<OtherGraph> others;
 };
+
+/** What the menu reads of a graph from the learner's profile there (REP.7, SEL.8). */
+OtherGraph otherGraph(const Profile &profile);
 
 /** A new learner on `course`: nothing learned, so a first diagnostic is owed (PLACE.5, SPEED.27). */
 Profile newProfile(std::shared_ptr<const ProfileCourse> course);
@@ -356,11 +379,32 @@ struct HolisticSet
     bool on = false;
 };
 
+// The learner's other graphs (REP.7): not in this graph's record, given by whoever holds them.
+
+/** The learner's other graphs as they stand now (REP.7, SEL.8); the menu reads them from here on. */
+struct OtherGraphsSeen
+{
+    std::vector<OtherGraph> graphs;
+};
+
+/**
+ * A review on `topic` of the other graph `graph` (1 or more, as `MenuTask::graph`), begun from
+ * this graph's menu, started or finished in its own graph (REP.7): it leaves the menu (SEL.22),
+ * and a finished one counts among the reviews since the last lesson (SEL.19).
+ */
+struct ReviewElsewhere
+{
+    int graph = 1;
+    int topic = 0;
+    bool finished = false;
+    Day at = 0;
+};
+
 using ProfileEvent =
     std::variant<QuestionAsked, LessonFinished, ReviewFinished, TaskStarted, TaskAnswered, DiagnosticStarted,
                  DiagnosticAnswered, DiagnosticEnded, QuizStarted, QuizAnswered, QuizEnded, RecordedQuiz,
                  MultistepStarted, MultistepAnswered, MenuAsked, GoalSet, LeaguesChosen, LeagueSettled, CourseChosen,
-                 HolisticSet>;
+                 HolisticSet, OtherGraphsSeen, ReviewElsewhere>;
 
 /**
  * The learner's state after `event`. Before and after every timed event, an open quiz past its

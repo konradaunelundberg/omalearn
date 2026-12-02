@@ -35,7 +35,9 @@ Column {
         // XP.4-7: the effort shown is the XP; QUIZ.17: a quiz's time limit.
         case "placement": return qsTr("A short test, usually 10–30 questions. You get no answers along the way.")
         case "lesson": return (task.remedial ? qsTr("Lesson again") : qsTr("Lesson")) + " · " + qsTr("%1 XP").arg(task.xp || 0)
+        // REP.7: a review of another course names it.
         case "review": return (task.remedial ? qsTr("Extra review") : qsTr("Review")) + " · " + qsTr("%1 XP").arg(task.xp || 0)
+                              + (task.courseTitle ? " · " + qsTr("from %1").arg(task.courseTitle) : "")
         case "quiz": return qsTr("Timed · %n question(s) · about %1 min", "", task.questions).arg(Math.round(task.minutes || 0))
                      + " · " + qsTr("%1 XP").arg(task.xp || 0)
         // CONT.43, CONT.49: one longer task in steps; a required one counts toward finishing the course.
@@ -70,6 +72,18 @@ Column {
         color: theme.muted
         font.pixelSize: 16
         wrapMode: Text.Wrap
+    }
+    Repeater {
+        // G-REP.11: another course of the learner's whose content is gone; its reviews wait for it.
+        model: (page.status.graphs || []).filter(g => g.missing)
+        Text {
+            required property var modelData
+            width: page.width
+            text: qsTr("Reviews from %1 are skipped until the course is added again.").arg(modelData.title)
+            color: theme.muted
+            font.pixelSize: 14
+            wrapMode: Text.Wrap
+        }
     }
     Text {
         // XP.24: today's XP against the daily goal; XP.27: progress; XP.25: pace; XP.26: completion.

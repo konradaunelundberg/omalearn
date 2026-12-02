@@ -18,6 +18,7 @@ Screens inside a task carry `task`:
 | `point`, `points` | integer | lessons: knowledge point index (from 0) and count |
 | `prerequisites` | list of `{topic, title}` | lessons: the topic's direct prerequisites as it lists them, then the current knowledge point's key prerequisites not listed yet (GRAPH.15); each opens in reference mode, learned or not (LES.27) |
 | `question`, `questions`, `deadline` | integer, integer, day | quizzes: this question (from 1), how many, when time is up |
+| `course`, `courseTitle` | text | a review of another graph (REP.7): that course's id and title |
 
 Version 2 differs from version 1 in: menu tasks carry `xp`; remedial lessons are marked; the
 item has no `multiple` and may be `stepped`; reviews open their lesson for reference; `{dontKnow}`
@@ -25,7 +26,8 @@ is refused outside the diagnostic; the summary has the XP band and a quiz's scor
 `status` takes the learner's UTC offset and gives the daily goal, pace, completion, progress
 and the league, and no longer reports confidence or predictions; `set` and `settle` are added
 (the goal and leagues; added within version 2), and so are the courses of a package (`courses` in
-`status`, `set` `{course}` and `{holistic}`, `promoted`); reference mode, a lesson's prerequisites, look-back and flags
+`status`, `set` `{course}` and `{holistic}`, `promoted`), reviews of other graphs (`course` on reviews and their `task`, `otherGraphs`,
+`takeOtherEvents`, `graphs` in `status`) and the topics' `progress`; reference mode, a lesson's prerequisites, look-back and flags
 (below; added within version 2); there is no `secondOpinion` call and no `start`
 task; menu lessons and reviews carry no `minutes`. The front ends speak version 2 since I5.18. A
 few old inputs are still read, as noted below.
@@ -126,7 +128,14 @@ course's notation (or a JSON number). A version-1 list of indices is read as bef
 - `lesson`, `review`: `topic` (id), `topicTitle`, `xp` (the nominal XP: XP.4 to XP.6). A
   remedial review (REM.13) or remedial lesson (REM.17) has `remedial: true`. A review is on one
   topic (REV.1): there are no contrast or mixed reviews. There is no `minutes` estimate: the
-  effort shown is the XP.
+  effort shown is the XP. A review of a topic of another of the learner's graphs (REP.7, SEL.8;
+  see `otherGraphs` below) also has `course` (that course's id) and `courseTitle`; `topic` and
+  `topicTitle` are of that course. It runs in its own graph: its screens are that course's, their
+  `task` carries the same `course` and `courseTitle`, and what it records goes to that course's
+  record (`takeOtherEvents`). Its pass or failure credits and clears only that graph; its
+  `started` and `finished` take it off this menu (SEL.22) and the finished one counts as a review
+  in this course's review stretch (SEL.19). When its summary is left, the screen is this course's
+  menu again.
 - `quiz`: `minutes` (its time limit), `questions` (count), `xp` (nominal, XP.7); a retake has
   `retake: true` (QUIZ.27). Its topics are drawn when it begins (QUIZ.14); there is no practice
   quiz.
@@ -265,8 +274,12 @@ course and the learner was promoted into the next one (GRAPH.37): the course the
   CONT.49), `multisteps`: list of `{id, title, required, state, runs}` in course order, `state`
   one of `waiting`, `offered` (on the menu), `done` (an optional one finished) and `passed` (a
   required one), `runs` the runs finished; `tasks` (done), `learned`, `taught`, `due` (reviews due), `topics`:
-  list of `{id, title, state, retrievability?, dueAt?}` (REP.9, REP.10), `state` as in [Topic
-  states](#topic-states). Version 1 also gave `calibration` and `prediction`, read from the
+  list of `{id, title, state, retrievability?, dueAt?, progress?}` (REP.9, REP.10), `state` as in [Topic
+  states](#topic-states), `progress` the knowledge profile's shading of a learned topic, 0 to 1
+  (REP.27: from its repetitions; a topic of the mastery floor 1; none for a topic not learned).
+  `graphs` lists the learner's other graphs (`otherGraphs`) by id, each `{id, title, due,
+  missing}`: `due` its topics due now, `missing` that it is skipped (G-REP.11; its `title` is
+  then the id). Version 1 also gave `calibration` and `prediction`, read from the
   confidences and predictions of version-1 records; the method neither asks for nor reports
   either (LES.7), so version 2 drops them. A version-1 record still loads: its `confidence` and
   `predicted` are never read.
@@ -301,8 +314,23 @@ course and the learner was promoted into the next one (GRAPH.37): the course the
   (`[{name, weekXp}]`). Returns `status`, with `issue` when the learner is opted out (XP.30) or
   that week is settled already. With no others the league of one settles with no move and
   nothing is recorded. Front ends call it only when they have the members (none does yet).
-- `graph()`: `topics` [{id, title, strand, module, level, state}], `links` [{from, to, weight}].
-  `state` as in [Topic states](#topic-states).
+- `graph()`: `topics` [{id, title, strand, module, level, state, progress?}], `links` [{from, to,
+  weight}]. `state` as in [Topic states](#topic-states); `progress` as in `status`.
+- `otherGraphs(graphs)`: the learner's other graphs (REP.7): the other courses they have a record
+  in, as `[{course, pack, record}]`: `course` the id, `pack` the built pack (`buildPack`) or null
+  when the front end no longer has it, `record` that course's record lines. Called before
+  `replay`, and again whenever those records or packs change outside this runtime (it throws
+  while a review of another graph is open). The due reviews of those graphs are offered on this
+  menu (SEL.8); a graph whose pack is null, of another course, or does not load its record is
+  skipped until it is back (G-REP.11). This course's own id, and a second entry with the same
+  id, are ignored. Throws for anything but a list of objects with a text `course`. While a
+  review of another graph is open, the inputs of Looking aside (`openLesson`, `reference`) are
+  that graph's: they read its topics, and their screens carry the review's `task` with its
+  `course` (REV.10, LES.27). A review takes no `flag` (LES.28), so nothing aside reaches either
+  record.
+- `takeOtherEvents()`: the lines for the other graphs' records since the last call, as
+  `{course id: [line, ...]}`. Front ends append them to those records, as they append
+  `takeEvents()` to this one. Only reviews begun from this menu write there.
 - `active()`: the open task as an opaque object with `contentVersion`, or null. Front ends keep
   it in `active.json` and hand it to `resume(active, now)` after `replay`. The record alone
   rebuilds an unfinished lesson, review, quiz or multistep (LES.22, REV.22, QUIZ.18, CONT.44) at
@@ -315,6 +343,10 @@ course and the learner was promoted into the next one (GRAPH.37): the course the
   picked afresh (PLACE.33); without a save the menu offers the diagnostic again. When the
   record's open question is one no longer served (CONT.38), its knowledge point asks a served one
   instead, and an answer to one is followed by the next question rather than its feedback.
+  While a review of another graph begun here is open (or its summary shown), `active()` is
+  `{contentVersion, format, course, task}`, `task` being that graph's own `active()`; resuming it
+  needs that graph in `otherGraphs` with what was written to its record. Without the save, that
+  graph's record (its `started` with `from`) puts the review back here.
 
 ## Topic states
 

@@ -5,11 +5,15 @@ import { today, localOffset } from './core.js';
 export class Session {
   /**
    * core: from loadCore(). store: {learner, record(), active(), append(lines), replace(lines),
-   * setActive(a)} (store.js, or a plain object in the tests). clock: now in days. offset: the
-   * learner's local time minus UTC in days, for status and replay (XP.22).
+   * setActive(a)}, and for the learner's other courses (REP.7) optionally others() ->
+   * [{course, pack, record}] and appendOther(course, lines) (store.js, or a plain object in the
+   * tests). clock: now in days. offset: the learner's local time minus UTC in days, for status
+   * and replay (XP.22).
    */
   static async open(core, pack, store, clock = today, offset = localOffset) {
     const s = new Session(core, pack, store, clock, offset);
+    s.others = store.others ? await store.others() : [];
+    s.rt.otherGraphs(s.others);
     s.status = s.rt.replay(store.record(), clock(), offset());
     const active = await store.active();
     s.screen = active ? s.rt.resume(active, clock()) : s.rt.screen(clock());
@@ -31,6 +35,7 @@ export class Session {
     const screen = arg === undefined ? this.rt[name](now) : this.rt[name](arg, now);
     const lines = this.rt.takeEvents();
     if (lines.length) await this.store.append(lines);
+    await this.keepOthers();
     await this.store.setActive(this.rt.active());
     this.status = this.rt.status(now, this.offset());
     this.screen = screen;
@@ -58,6 +63,17 @@ export class Session {
     return status;
   }
 
+  /** A review of another course begun here is written to that course's record (REP.7). */
+  async keepOthers() {
+    const other = this.rt.takeOtherEvents();
+    for (const [course, lines] of Object.entries(other)) {
+      if (!lines.length) continue;
+      await this.store.appendOther?.(course, lines);
+      const g = this.others.find((o) => o.course === course);
+      if (g) g.record = g.record.concat(lines);
+    }
+  }
+
   graph() { return this.rt.graph(); }
   refresh() {
     this.status = this.rt.status(this.clock(), this.offset());
@@ -73,6 +89,7 @@ export class Session {
     const lines = text.split(/\r?\n/).filter((l) => l.trim());
     const trial = new this.core.Runtime(this.pack, this.store.learner);
     try {
+      trial.otherGraphs(this.others);
       trial.replay(lines, this.clock(), this.offset());
     } finally {
       trial.close();
@@ -81,6 +98,7 @@ export class Session {
     await this.store.setActive(null);
     this.rt.close();
     this.rt = new this.core.Runtime(this.pack, this.store.learner);
+    this.rt.otherGraphs(this.others);
     this.status = this.rt.replay(lines, this.clock(), this.offset());
     this.screen = this.rt.screen(this.clock());
     return this.screen;

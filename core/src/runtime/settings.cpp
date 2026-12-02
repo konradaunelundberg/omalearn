@@ -98,7 +98,7 @@ json Runtime::State::chooseCourse(const json &id, Day now, Day utcOffset)
         throw misuse("the package has no course \"" + id.get<std::string>() + "\"");
     if (chosen->promotionOnly) // GRAPH.38
         return withIssue(status(now, utcOffset, nullptr), "This course is reached only by finishing the one before it.");
-    if (active && !active->finished && active->stage != detail::Stage::Placed && active->kind != detail::ActiveKind::Placement)
+    if (elsewhere || (active && !active->finished && active->stage != detail::Stage::Placed && active->kind != detail::ActiveKind::Placement))
         return withIssue(status(now, utcOffset, nullptr), "Finish the open task first.");
     if (!enrolled) // enrolling and choosing at once: a new learner may start in any course they may enter
         emit({{"type", "enrolled"}, {"course", course.course.id}, {"contentVersion", course.pack["contentVersion"]},

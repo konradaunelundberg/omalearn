@@ -45,6 +45,45 @@ bool writeAtomically(const QString &path, const QByteArray &bytes)
     return f.open(QIODevice::WriteOnly) && f.write(bytes) == bytes.size() && f.commit();
 }
 
+std::vector<std::string> recordLines(const QString &path)
+{
+    std::vector<std::string> lines;
+    for (const QByteArray &line : readBytes(path).split('\n'))
+        if (!line.trimmed().isEmpty())
+            lines.push_back(line.toStdString());
+    return lines;
+}
+
+/** Appends record lines; false if they could not all be written. */
+bool appendLines(const QString &path, const std::vector<std::string> &lines)
+{
+    if (lines.empty())
+        return true;
+    QDir().mkpath(QFileInfo(path).path());
+    QFile record(path);
+    bool ok = record.open(QIODevice::WriteOnly | QIODevice::Append);
+    for (const std::string &e : lines)
+        ok = ok && record.write(QByteArray::fromStdString(e + "\n")) > 0;
+    return ok && record.flush();
+}
+
+/**
+ * The learner's other courses, each with its record and its pack, or null once the pack is gone
+ * (spec/screens.md, `otherGraphs`; spec/record-format.md, "Where the files live").
+ */
+json otherGraphs(const QString &data, const QString &course)
+{
+    json graphs = json::array();
+    for (const QString &id : QDir(data + "/study").entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name)) {
+        const QString record = data + "/study/" + id + "/record.jsonl";
+        if (id == course || !QFileInfo::exists(record))
+            continue;
+        json pack = json::parse(readBytes(data + "/courses/" + id + ".json").toStdString(), nullptr, false);
+        graphs.push_back({{"course", id.toStdString()}, {"pack", pack.is_object() ? pack : json()}, {"record", recordLines(record)}});
+    }
+    return graphs;
+}
+
 QString localPath(const QString &pathOrUrl) { return pathOrUrl.startsWith("file:") ? QUrl(pathOrUrl).toLocalFile() : pathOrUrl; }
 
 QString issuesText(const omalearn::CourseError &e)
@@ -110,6 +149,8 @@ QVariantMap layout(const json &graph)
         nodes.append(QVariantMap{{"id", QString::fromStdString(topics[t]["id"])},
                                  {"title", QString::fromStdString(topics[t]["title"])},
                                  {"state", QString::fromStdString(topics[t]["state"])},
+                                 // REP.27: a learned topic's shading, from the core.
+                                 {"progress", topics[t].contains("progress") ? QVariant(topics[t]["progress"].get<double>()) : QVariant()},
                                  {"row", row[t]},
                                  {"x", x[t]}});
     return {{"nodes", nodes}, {"edges", edges}, {"rows", rows}, {"widest", widest}};
@@ -209,11 +250,8 @@ bool Study::openCourse(const QString &id)
     const json pack = json::parse(readBytes(m_data + "/courses/" + id + ".json").toStdString(), nullptr, false);
     try {
         auto runtime = std::make_unique<omalearn::Runtime>(pack, json{{"seed", QRandomGenerator::global()->bounded(1000000)}});
-        std::vector<std::string> lines;
-        for (const QByteArray &line : readBytes(m_data + "/study/" + id + "/record.jsonl").split('\n'))
-            if (!line.trimmed().isEmpty())
-                lines.push_back(line.toStdString());
-        runtime->replay(lines, now(), utcOffset());
+        runtime->otherGraphs(otherGraphs(m_data, id));
+        runtime->replay(recordLines(m_data + "/study/" + id + "/record.jsonl"), now(), utcOffset());
         const json active = json::parse(readBytes(m_data + "/study/" + id + "/active.json").toStdString(), nullptr, false);
         m_runtime = std::move(runtime);
         m_courseId = id;
@@ -338,17 +376,16 @@ void Study::show(const json &next)
 
 void Study::save()
 {
-    const std::vector<std::string> events = m_runtime->takeEvents();
     QDir().mkpath(studyDir());
-    if (!events.empty()) {
-        QFile record(studyDir() + "/record.jsonl");
-        bool ok = record.open(QIODevice::WriteOnly | QIODevice::Append);
-        for (const std::string &e : events)
-            ok = ok && record.write(QByteArray::fromStdString(e + "\n")) > 0;
-        ok = ok && record.flush();
-        if (!ok)
-            fail(tr("Could not write to %1. What you just did may be lost.").arg(record.fileName()));
-    }
+    const auto append = [this](const QString &path, const std::vector<std::string> &lines) {
+        if (!appendLines(path, lines))
+            fail(tr("Could not write to %1. What you just did may be lost.").arg(path));
+    };
+    append(studyDir() + "/record.jsonl", m_runtime->takeEvents());
+    // REP.7: a review of another course begun here is written to that course's record.
+    const json other = m_runtime->takeOtherEvents();
+    for (auto it = other.begin(); it != other.end(); ++it)
+        append(m_data + "/study/" + QString::fromStdString(it.key()) + "/record.jsonl", it.value().get<std::vector<std::string>>());
     const json active = m_runtime->active();
     if (active.is_null())
         QFile::remove(studyDir() + "/active.json");
