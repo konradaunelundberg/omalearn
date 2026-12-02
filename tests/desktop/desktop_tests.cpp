@@ -191,6 +191,11 @@ private slots:
         QTemporaryDir data;
         skew = 0;
         App app({data.path(), STEPS_DIR});
+        // Which of a point's items a lesson, review or quiz asks follows the seed and the clock;
+        // with some, the stepped item comes only in a quiz. So both are fixed, to ones that ask it
+        // in a lesson and bring a review due, and the course is opened again with them.
+        app.study().setFixed(20000.25, 0);
+        QVERIFY(app.study().openCourse("test.steps"));
         window = app.window();
         QVERIFY(QTest::qWaitForWindowExposed(window));
         QCOMPARE(app.study().courseId(), QString("test.steps"));

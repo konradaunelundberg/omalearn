@@ -249,7 +249,8 @@ bool Study::openCourse(const QString &id)
 {
     const json pack = json::parse(readBytes(m_data + "/courses/" + id + ".json").toStdString(), nullptr, false);
     try {
-        auto runtime = std::make_unique<omalearn::Runtime>(pack, json{{"seed", QRandomGenerator::global()->bounded(1000000)}});
+        const int seed = m_seed >= 0 ? m_seed : QRandomGenerator::global()->bounded(1000000);
+        auto runtime = std::make_unique<omalearn::Runtime>(pack, json{{"seed", seed}});
         runtime->otherGraphs(otherGraphs(m_data, id));
         runtime->replay(recordLines(m_data + "/study/" + id + "/record.jsonl"), now(), utcOffset());
         const json active = json::parse(readBytes(m_data + "/study/" + id + "/active.json").toStdString(), nullptr, false);
@@ -402,7 +403,11 @@ void Study::save()
         writeAtomically(studyDir() + "/active.json", QByteArray::fromStdString(active.dump() + "\n"));
 }
 
-double Study::now() const { return double(QDateTime::currentMSecsSinceEpoch()) / 86400000.0 + m_clockSkew; }
+double Study::now() const
+{
+    const double clock = m_clock >= 0 ? m_clock : double(QDateTime::currentMSecsSinceEpoch()) / 86400000.0;
+    return clock + m_clockSkew;
+}
 
 QString Study::markdown(const QString &text) const { return markdownForQt(text); }
 

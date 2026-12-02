@@ -65,6 +65,15 @@ public:
     Q_INVOKABLE double now() const;
     /** For the tests: moves this app's clock `days` ahead, so reviews come due and quizzes run out. */
     void setClockSkew(double days) { m_clockSkew = days; }
+    /**
+     * For the tests: holds this app's clock at `days` (still moved by the skew) and gives the
+     * courses opened from now on the seed `seed` instead of a random one, so a session repeats.
+     */
+    void setFixed(double days, int seed)
+    {
+        m_clock = days;
+        m_seed = seed;
+    }
     Q_INVOKABLE void clearError();
 
 signals:
@@ -86,4 +95,6 @@ private:
     QVariantList m_cards, m_courses;
     QString m_error;
     double m_clockSkew = 0;
+    double m_clock = -1; // the held clock, when not negative
+    int m_seed = -1;      // the fixed seed, when not negative
 };
