@@ -156,7 +156,8 @@ Replaying a version-1 record:
 - `answered` puts its question into the question history (LES.26) and gives its task an answer,
   right or wrong as it counted, with its seconds; the answers count for speed when the task's
   `finished` is applied. Answers left over when the next task starts (a contrast review's
-  partner questions) are dropped.
+  partner questions) are dropped. This holds for an answer on a question the current pack no
+  longer serves (a self-graded or several-right question, CONT.38): it counts as recorded.
 - A lesson's or review's `finished` keeps its recorded pass or fail, with q from that task's
   answers on that topic (REP.12); a failed lesson's `stuckAt` gives its reach (LES.19:
   `stuckAt` + 1). A review on a topic that has no schedule under the rebuilt schedules counts

@@ -322,7 +322,11 @@ gap: G-CONT.13]
 **CONT.38** In a format-1 pack, a question graded by the learner and a multiple-choice question with
 more than one right option are never served: no task asks them, they are not part
 of their KP's bank (so not counted by CONT.13), and they give no repetition events, XP or speed
-answers. [book p. 466; jm:the-math-academy-way-faq; gap: G-CONT.14]
+answers. This rules what is served; it does not reach back. Answers on such questions that a
+record already holds, from before they stopped being served, stand on replay like any other
+recorded answer: they join the question history, count in their task's answers and its speed, and
+the task keeps its recorded outcome and XP (XP.22). [book p. 466; jm:the-math-academy-way-faq;
+gap: G-CONT.14; gap: G-CONT.26]
 
 **CONT.39** In a format-1 pack, a KP of a topic with direct prerequisites may list no key
 prerequisites. Every rule that reads key prerequisites treats its list as empty: a plateau on that
@@ -541,6 +545,14 @@ question uses a CONT.22 format. Why: the only described use is one unreleased co
 and a format with no rule for its right-or-wrong result would have to be invented whole, which the
 method forbids. (listed in decisions.md)
 
+**G-CONT.26** Recorded answers on questions no longer served (Q42). Sources: nothing on records
+kept by an earlier engine, or on questions whose format later stops being served. Default chosen:
+CONT.38 rules serving only; answers a record already holds on such questions stand on replay
+(question history, the task's answers and speed, its recorded outcome and XP). Why: the learner
+did that work and replay already keeps old tasks' recorded passes and XP (XP.22, G-REP.1);
+dropping the answers would tie replay to what the current pack serves and could leave a recorded
+task with no answers at all. Nothing new is added. (listed in decisions.md)
+
 ## Tests
 
 - CONT.1: given a course pack, then every topic has one lesson with an introduction and at least one
@@ -628,7 +640,10 @@ method forbids. (listed in decisions.md)
   the right answer and nothing else, or also its note when a wrong-answer note matches.
 - CONT.38: a format-1 KP with 8 engine-graded questions, 1 self-graded and 1 with two right options
   loads with 2 warnings; over many seeds and tasks only the 8 are ever asked; CONT.13 counts a bank
-  of 8.
+  of 8. A version-1 record with a passed lesson whose answers include one right answer on
+  the self-graded question replays with that answer in the lesson's answers, its question in the
+  question history, and the lesson's recorded pass and XP kept, the same as before the pack marked
+  it unserved.
 - CONT.39: a format-1 topic T with prerequisite P, KP2 listing no key prerequisite: T plateaus at
   KP2; then no remedial review is created, and T's lesson returns 24 hours after the last failure
   while T is ready.

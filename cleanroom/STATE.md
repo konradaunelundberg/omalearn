@@ -70,7 +70,7 @@ and I5.20 is the simulation.
   Claude second opinion; add the reference, stepped and expression items, and the XP goal
   and pace), web JS, and i18n strings. Files: `apps/desktop/`, `apps/web/`,
   `apps/desktop/i18n/`, `apps/web/public/i18n/`, `tests/desktop/`.
-- [ ] **I5.19** (I5.16c: also remove `Runtime::secondOpinion`, now a no-op, and the web binding's `secondOpinion`.) Remove the old models (`belief`, `calibration`, `ladder`, `credit`,
+- [ ] **I5.19** (I5.16c: also remove `Runtime::secondOpinion`, now a no-op, and the web binding's `secondOpinion`.) (Q42: add a test naming CONT.38/G-CONT.26: replaying `tests/fixtures/records/v1-colours.jsonl` keeps the `m1`/`m2` answers in the task's answers, question history and speed, and its recorded pass and XP.) Remove the old models (`belief`, `calibration`, `ladder`, `credit`,
   `planner`, and the old parts of `mastery`, `learner` and `engine`) and their tests, and
   make the remaining comments cite statement ids. Move the rng cases and the still-valid graph
   cases of `tests/core/engine_tests.cpp` into the method test files, then delete it (R1.7).
@@ -777,11 +777,20 @@ by changing the spec and ticking the question.
   change: a quiz answer already recorded as wrong from an old `dontKnow` loads as before.
   Code: yes, in I5.17 (core and CLI refuse it; tests that send it change with it) and I5.18
   (front ends drop the button outside the diagnostic) (notes added).
-- [ ] Q42 (from I5.16c) CONT.38: CONT.38 says self-rated and multi-answer items give no repetition
+- [x] Q42 (from I5.16c) CONT.38: CONT.38 says self-rated and multi-answer items give no repetition
   events, XP or speed answers. Replaying a v1 record still counts its old `answered` events on such
   items (e.g. `m1`/`m2` in `tests/fixtures/records/v1-colours.jsonl`) as repetitions, XP and speed
   answers, since the reducer never looks at item kind. Should v1 replay ignore answers on items no
   longer served, or do past answers stand, with CONT.38 only about serving from now on?
+  Answer: past answers stand; CONT.38 rules serving from now on and does not reach back. The
+  sources say nothing about records from an earlier engine. Version-1 replay already keeps each
+  old task's recorded pass and XP (XP.22, G-REP.1), so the answers behind them stay too: they join
+  the question history (LES.26), the task's answers (q, REP.12) and speed. Dropping them would make
+  replay depend on what the current pack serves and could leave a recorded task with no answers.
+  Gap G-CONT.26. CONT.38 (two sentences) and its test line, `spec/method/decisions.md` and
+  `spec/record-format.md` (version-1 `answered`, one sentence) changed. No record change.
+  Code: no (the reducer already counts them, never looking at item kind; the v1 fixture's
+  `m1`/`m2` already replay this way).
 
 ## Owner
 
@@ -820,3 +829,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-02 I5.16b (I, e4b7f80): diagnostic on the reducer fully checked against I5.10/I5.12; a shown diagnostic question writes `asked` (task diagnostic) and joins the history on replay without double counting `placement-answered` (Q37, LES.26); a resumed diagnostic, with or without a save, picks afresh (PLACE.33); XP counts answers only, paused question earns none (Q40, XP.8; code already right, tests added); quiz flow QUIZ.9-23 audited, no change; no old practice/mixed/contrast path left in the core runtime; goldens unchanged (they do not drive the runtime); screens.md one sentence on resume; Q41 filed (dontKnow in a quiz); leftovers: selfrated fallback (I5.16c), desktop `practice`/`mixWith` labels (I5.18).
 - 2026-12-02 Q41 answered (quizzes): `dontKnow` is refused with `issue` on `quiz-question` and `question` now, nothing marked, no staging (book p. 464–465, p. 427; QUIZ.19, LES.9, REV.9); QUIZ.19 and its test line, screens.md changed; no record change; code in I5.17 (core, CLI) and I5.18 (front ends).
 - 2026-12-02 I5.16c (I, e7ba1f6): runtime serves no format-1 selfrated or multi-answer item anywhere (one `pickItem` over `served()`, CONT.38); diagnostic rating input, `selfrate` stage/screen (and the quiz model-answer leak), `{keep}` and rating/opinion fields removed; `secondOpinion()` a no-op until I5.19; old records/saves on unserved items re-ask from the same KP or are dropped; core, desktop, web tests check no selfrated/multiple item is ever served; goldens unchanged. Q42 filed (v1 replay of answers on unserved items); leftovers noted on I5.17, I5.18, I5.19.
+- 2026-12-02 Q42 answered (content): answers a record already holds on items no longer served (self-graded, several-right) stand on replay: question history, task answers, speed, recorded outcome and XP (G-CONT.26); CONT.38 and its test line, decisions.md, record-format.md changed; no record change; code: no.
