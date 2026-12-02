@@ -479,3 +479,9 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 R1.4 (tests, 0bcb6d7): golden snapshots for the pure modules in `tests/core/method_golden_tests.cpp` (schedule, flow, speed, xp, taskrun; seeded tables, cases name their REP/FIRE/SPEED/XP/LES/REV ids); shared `golden.h/.cpp` helper moved out of engine_tests so both files write one engine.json; bin/golden added 5 keys, no existing value changed.
+
+## Archived 2026-12-02 05:33
+
+### Log
+
+- 2026-12-02 R1.6 (orchestrator, STATE.md only): split I5.16 into a (menu, lesson/review flows, XP, resume, goldens), b (diagnostic and quiz flows), c (CONT.38 serving, selfrate tests); I5.37 into a (gravity, pulled lessons), b (test-prep mode, early reviews), c (non-interference); I5.38 into a (course exams, review period), b (practice tests); I5.39 into a (kinds, re-assessment), b (refresher), c (clean slate), d (supplemental replay); I5.44 and I5.45 paired into one job; dependents repointed.
