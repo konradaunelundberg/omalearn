@@ -58,7 +58,7 @@ modules beside the old ones, with no runtime change, so goldens stay put. I5.14 
 switch the record, the runtime and the front ends over to them. I5.19 removes the old models,
 and I5.20 is the simulation.
 
-- [ ] **I5.20** Simulation (Owner request): a seeded whole-course run through the runtime
+- [x] **I5.20** Simulation (Owner request): a seeded whole-course run through the runtime
   with simulated learners at several accuracies (around 0.8 especially). Report: review load
   per lesson and storms from implicit penalties (REP.20, FIRE.9), from harsh quiz misses
   (QUIZ.33, REV.27, REP.14), and from the post-diagnostic backlog (PLACE.22); how often
@@ -967,6 +967,20 @@ by changing the spec and ticking the question.
   Answer: yes, as built. Such a review is offered on this menu (SEL.8) and kept like any task
   (SEL.22, book p. 422), so the menu as offered lists it; replay works the menu out again and
   never acts on `tasks`, so nothing depends on it. No change. Code: no.
+- [ ] Q67 (from I5.20) LES.25, FIRE.27: what learner do the yardsticks assume, and over what span
+  does FIRE.27's "about one review per topic" count? Built (`tests/sim`, `docs/simulation.md`):
+  independent right answers with p 0.8; the count runs until the last lesson passes (1.04 at p 0.8),
+  since afterwards nothing knocks reviews out (3.36 over 90 days). LES.25 fails at p 0.7 (93.8%
+  first try) and p 0.6 (83.7%; 97.4% within two).
+- [ ] Q68 (from I5.20) SPEED.9, SPEED.10, FIRE.18: propagation lifts credit receivers' speed (right
+  answers travel down, wrong ones up): mean receiver speed 1.55 at p 0.8 and 1.22 at p 0.6, so
+  FIRE.18 blocks 6.7% and 42% of credit. Near speed 1 (0.9-1.1) 45% of offers are blocked, and a
+  learner at p 0.8 sees about 2.3 block/allow flips in 90 days. Is the upward bias as the sources
+  describe, and do they give anything that steadies FIRE.18 near 1?
+- [ ] Q69 (from I5.20) FIRE.9, REP.16, REP.22: one failed review on a low topic made up to 4 topics
+  of a 5-topic chain due at once; at p 0.6 the backlog grows (46% of reviews fail, 16 reviews per
+  topic in 90 days, topics due per morning 0.66 -> 2.1 over two weeks). Do the sources limit how far
+  implicit penalties reach or how many reviews they may make due at once?
 
 ## Owner
 
@@ -1021,3 +1035,8 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
   the learner's across graphs, quiz clocks per graph (new XP.35, G-XP.17). Q59, Q60, Q62-Q64, Q66
   as built (SEL.8, SEL.15, SEL.19, G-SEL.7, G-REP.11 clarified). Q61: unfitting pack = missing.
   Q65: `mastered` state = progress 1, no separate fill (REP.27). New I5.51.
+- 2026-12-02 job 94: I5.20 (I, simulation): seeded learners through the runtime (`tests/sim`,
+  `tests/fixtures/sim` 5 topics, `build/tests/omalearn_sim`, short run in `core_tests`); report in
+  `docs/simulation.md`. At p 0.8: 99.0% first-try passes (LES.25), 1.04 reviews per lesson while
+  learning (FIRE.27), fewer with weights; diagnostic leaves ~2.7-3.5 topics due on day 2 (PLACE.22).
+  SPEED.15 and PLACE.40-47 not built yet, not measured. Goldens unchanged. Q67-Q69 filed.
