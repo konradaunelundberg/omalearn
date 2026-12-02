@@ -1032,3 +1032,15 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 job 90: I5.35 (I, 664ccab, 59e6005): reference mode for learned topics from menu,
+
+## Archived 2026-12-02 19:50
+
+### R1 Review (recurring job, 2026-12-02)
+
+- [x] **R1.flaky** Desktop test `steppedQuestionAndReference` fails about one run in three or four
+  ("no stepped question was asked", 60 s; seen in jobs 104 and 108): find the nondeterminism
+  (clock skew or selection order) and make it deterministic, so `bin/ci` is a reliable gate.
+
+### Log
+
+- 2026-12-02 job 91: Q55-Q57 answered (lessons). Q55: a paused diagnostic allows reference mode

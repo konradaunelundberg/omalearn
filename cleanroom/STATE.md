@@ -25,9 +25,6 @@ area file, and every gap has one decisions row. Not yet named in `tests/` or `co
 ids, which is the queue still to build (SEL, REM, QUIZ, PLACE, FACT almost wholly). Q items and
 A1 still come first; these go before the next I5 task they name, otherwise in this order.
 
-- [x] **R1.flaky** Desktop test `steppedQuestionAndReference` fails about one run in three or four
-  ("no stepped question was asked", 60 s; seen in jobs 104 and 108): find the nondeterminism
-  (clock skew or selection order) and make it deterministic, so `bin/ci` is a reliable gate.
 
 
 ## Areas
@@ -1199,7 +1196,6 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
   example as unrecorded asides (LES.9); feedback stays until proceed (LES.8); `flag` input and record
   event replaying to no change (LES.28, G-LES.11, CONT.20); CLI, desktop, web, i18n; map node
   placement bug fixed (helpers clashed with QQuickItem members). Goldens unchanged. Q55-Q57 filed.
-- 2026-12-02 job 91: Q55-Q57 answered (lessons). Q55: a paused diagnostic allows reference mode
   (book p. 443; LES.27, G-LES.10), and a quiz left with its clock running refuses it (QUIZ.16,
   QUIZ.18). Q56: flags on any content item in any task and in reference mode (book p. 428; LES.28,
   G-LES.11 widened). Q57: `proceed()` is enough (LES.8 test line widened). New I5.50 builds Q55/Q56.
