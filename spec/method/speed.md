@@ -84,7 +84,11 @@ measuring of accuracy. A propagated answer does not propagate again. [book p. 37
 **SPEED.12** A topic's accuracy record is created the first time an answer lands on it, directly
 or by propagation, or the first time its speed is needed, whichever comes first. At creation
 both accuracies are set to the topic's starting prediction (SPEED.13); afterwards they move only
-by SPEED.8. [book p. 302, 371; gap: G-SPEED.5]
+by SPEED.8. When one answer lands on several topics that have no record yet (the answered topic
+and topics it propagates to), every one of their predictions is taken from the state just before
+that answer: neighbour records and the overall accuracy as they stood, and none of the records
+created for the same answer. Only then does the answer move them all, so the order of creation
+does not matter and the answer counts once on each topic. [book p. 302, 371; gap: G-SPEED.5]
 
 **SPEED.13** The starting prediction is the mean accuracy (SPEED.6) over the topic's
 neighbourhood that already has accuracy records: its direct prerequisites, its key prerequisites,
@@ -233,7 +237,12 @@ key prerequisites, encompassings and same-module topics; an overall accuracy exi
 combination. Default chosen: plain mean of those with records, else the learner's overall
 accuracy (SPEED.27), fixed at creation (SPEED.12, SPEED.13). Why: unweighted mean is the simplest
 combination; the fallback uses the overall measure the podcast names (A1 audit: changed from a
-mean over the learner's topic records). (listed in decisions.md)
+mean over the learner's topic records). The sources do not say what a prediction sees when one
+answer creates several records (Q12). Default chosen: every prediction reads the state before that
+answer (SPEED.12). Why: the book calls the starting value a prediction of how the topic will go,
+made from what is already known; reading neighbours or the overall accuracy after the answer has
+moved them would count that answer twice on the new topic (once in the prior, once directly), and
+the result would depend on an order the sources never give. (listed in decisions.md)
 
 **G-SPEED.6** Topic difficulty (A1 audit: reversed; it had been set neutral for every topic).
 Sources: the accuracy of serious learners' assessment answers on the topic, pooled over many
@@ -315,6 +324,10 @@ times. (listed in decisions.md)
   a right answer on A moves B and C once each; given B has speed below 1, B's accuracy still moves.
 - SPEED.12: given a topic with no record receiving its first answer, then both accuracies start
   at the prediction before the answer is applied; later changes to neighbours do not reset it.
+- SPEED.12: given a learner with overall accuracy 0.8 and no records, W(A, B) = 1, A and B in the
+  same module, and a wrong practice answer on B, then B and A are both created at 0.8 (neither sees
+  the other's record nor the overall accuracy after the answer), and both practice accuracies then
+  become 0.72; creating them in either order gives the same result.
 - SPEED.13: given neighbours with accuracies 0.6 and 1.0 and a same-module topic without a record,
   then the prediction is 0.8; with no neighbour records and an overall accuracy of 0.7 (SPEED.27),
   it is 0.7; with no counted answer at all, 0.8.
