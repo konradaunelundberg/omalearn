@@ -433,3 +433,25 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 Q19 answered (speed): all speeds one task's events read come from one state (accuracies after its answers), lazily created records never feed each other (SPEED.12 sentence and test, FIRE.22, G-SPEED.5 extended; sources silent, Q12 rule extended). Code: I5.47 filed.
+
+## Archived 2026-12-02 04:45
+
+### Phase 5: Implementation (I; filled in by I4.1)
+
+- [x] **I5.15** Record format 2 (`spec/record-format.md`): the new events (`asked`,
+  `started`, `menu`, `diagnostic-started`), the changed fields, and v1 replay mapped onto the
+  reducer as in gap-analysis "Contract changes". Files: `spec/record-format.md`,
+  `core/src/runtime/record.cpp`, `core/src/runtime/state.h`, `tests/core/runtime_tests.cpp`,
+  with a v1 record fixture that must keep replaying. This task adds the reader for v1 and
+  v2 into the reducer, tested at reducer level. The runtime keeps writing v1 and running the
+  old flow until I5.16a. Format 2 stays open for additive optional fields until I5.18 ships
+  (R1.7): I5.30 and I5.36-I5.41 add fields to version 2, never a version 3 per task; readers
+  give a missing field its default. From I5.12: the record must also give, per topic, when its
+  current schedule began (QUIZ.10's 24-hour rule; `QuizGraph` in `quiz.h` takes it).
+  From I5.14b: the reducer (`profile.h`) decides pass or fail by replaying a task's answers, so a
+  v1 record's stored result may differ; replay must keep v1 records loading (test one where they
+  differ). Add a `started` event for unfinished tasks; the reducer has none yet.
+
+### Log
+
+- 2026-12-02 R1.10, R1.12 (spec, 3e24ffb): G-XP.5 cited by XP.5 and XP.7 (re-checked: sources still silent on re-attempt XP); glossary is now the one place terms are defined (13 area term lists replaced by a pointer; graded task, finished, answer time, tier, alpha, odds, week moved in; post-requisite cites GRAPH.11/13, waiting lesson REM.7/15/17, local day/week covers XP.22-31); README says statements are ordered by subject. No rule changes. Note for R1.9: "week" is defined only in the glossary, and its "task" entry lists skip check.

@@ -55,19 +55,6 @@ modules beside the old ones, with no runtime change, so goldens stay put. I5.14 
 switch the record, the runtime and the front ends over to them. I5.19 removes the old models,
 and I5.20 is the simulation.
 
-- [x] **I5.15** Record format 2 (`spec/record-format.md`): the new events (`asked`,
-  `started`, `menu`, `diagnostic-started`), the changed fields, and v1 replay mapped onto the
-  reducer as in gap-analysis "Contract changes". Files: `spec/record-format.md`,
-  `core/src/runtime/record.cpp`, `core/src/runtime/state.h`, `tests/core/runtime_tests.cpp`,
-  with a v1 record fixture that must keep replaying. This task adds the reader for v1 and
-  v2 into the reducer, tested at reducer level. The runtime keeps writing v1 and running the
-  old flow until I5.16a. Format 2 stays open for additive optional fields until I5.18 ships
-  (R1.7): I5.30 and I5.36-I5.41 add fields to version 2, never a version 3 per task; readers
-  give a missing field its default. From I5.12: the record must also give, per topic, when its
-  current schedule began (QUIZ.10's 24-hour rule; `QuizGraph` in `quiz.h` takes it).
-  From I5.14b: the reducer (`profile.h`) decides pass or fail by replaying a task's answers, so a
-  v1 record's stored result may differ; replay must keep v1 records loading (test one where they
-  differ). Add a `started` event for unfinished tasks; the reducer has none yet.
 - [ ] **I5.16a** Switch the runtime to the reducer, part 1 (R1.6): menu from I5.13, lesson and
   review flows from I5.8, XP from I5.9, resume from the record. Then rerun `bin/golden` and check
   every changed value against the cited statements. Files: `core/src/runtime/*.cpp`,
@@ -700,7 +687,6 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 
 ## Log
 
-- 2026-12-02 R1.10, R1.12 (spec, 3e24ffb): G-XP.5 cited by XP.5 and XP.7 (re-checked: sources still silent on re-attempt XP); glossary is now the one place terms are defined (13 area term lists replaced by a pointer; graded task, finished, answer time, tier, alpha, odds, week moved in; post-requisite cites GRAPH.11/13, waiting lesson REM.7/15/17, local day/week covers XP.22-31); README says statements are ordered by subject. No rule changes. Note for R1.9: "week" is defined only in the glossary, and its "task" entry lists skip check.
 - 2026-12-02 R1.3 (tools, ad7821e): `tools/cleanroom/check` now also fails on undefined cited ids (range ends included) in spec/, STATE.md, core/, tests/, apps/; uncited or unretired gaps; gaps without exactly one decisions row; statements without a test line; method TEST_CASEs naming no id; source citations in code. All pass; info lines list ids not yet named in tests per area (e.g. SEL 31/31, REM 30/30, FACT 24/24 unbuilt).
 - 2026-12-02 R1.4 (tests, 0bcb6d7): golden snapshots for the pure modules in `tests/core/method_golden_tests.cpp` (schedule, flow, speed, xp, taskrun; seeded tables, cases name their REP/FIRE/SPEED/XP/LES/REV ids); shared `golden.h/.cpp` helper moved out of engine_tests so both files write one engine.json; bin/golden added 5 keys, no existing value changed.
 - 2026-12-02 R1.6 (orchestrator, STATE.md only): split I5.16 into a (menu, lesson/review flows, XP, resume, goldens), b (diagnostic and quiz flows), c (CONT.38 serving, selfrate tests); I5.37 into a (gravity, pulled lessons), b (test-prep mode, early reviews), c (non-interference); I5.38 into a (course exams, review period), b (practice tests); I5.39 into a (kinds, re-assessment), b (refresher), c (clean slate), d (supplemental replay); I5.44 and I5.45 paired into one job; dependents repointed.
