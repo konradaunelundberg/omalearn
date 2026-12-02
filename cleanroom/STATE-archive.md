@@ -540,3 +540,21 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 Q20 answered (placement): diagnostic order = course topics as listed, then foundations by ascending id (PLACE.6, used by PLACE.8 pass and PLACE.11 last tie-break; G-PLACE.4 extended, decisions row; sources silent); I5.14 builds the candidates in that order
+
+## Archived 2026-12-02 06:21
+
+### Phase 5: Implementation (I; filled in by I4.1)
+
+- [x] **I5.17** Screens version 2 (`spec/screens.md`) in the core and CLI: inputs, the menu
+  kinds, `summary` XP band, `status()` goal, pace, completion and progress, the review
+  reference (REV.10), and the local UTC offset. Stepped items are shown part by part and join
+  the uniform pick of their bank like any other question (CONT.12, CONT.27), dropping the interim
+  rule that serves one only when its KP has nothing else, and its note in
+  `spec/course-format.md` (Q10). Q41: `{dontKnow: true}` on `question` and `quiz-question` is
+  refused with `issue` (only the diagnostic takes it), with the tests that send it. I5.16c leftovers: drop `multiple` from the item screen and `guessChance`'s several-right branch; the CLI's `multiple` handling and "how sure?" prompt. Other old inputs stay accepted until I5.18, so
+  `bin/ci` stays green. Files: `spec/screens.md`,
+  `core/src/runtime/screens.cpp`, `apps/cli/main.cpp`, `tests/cli/`.
+
+### Log
+
+- 2026-12-02 R1.5 (I, 6506d4e): one `TaskKind` (9 kinds, new `task.h`) for flow, speed, xp and taskrun, `givesSourceEvents` (FIRE.10: false for diagnostics, skip checks, fact drills; flow refuses them), one `TaskAnswer {correct, seconds}` for taskrun and xp (`rights()` dropped); xp throws for SkipCheck until I5.43 builds XP.34; new tests FIRE.10, XP.10 exam banding, LES.7/REV.12 timing; goldens unchanged. First run branched from a stale base and was rebased.

@@ -55,15 +55,6 @@ modules beside the old ones, with no runtime change, so goldens stay put. I5.14 
 switch the record, the runtime and the front ends over to them. I5.19 removes the old models,
 and I5.20 is the simulation.
 
-- [x] **I5.17** Screens version 2 (`spec/screens.md`) in the core and CLI: inputs, the menu
-  kinds, `summary` XP band, `status()` goal, pace, completion and progress, the review
-  reference (REV.10), and the local UTC offset. Stepped items are shown part by part and join
-  the uniform pick of their bank like any other question (CONT.12, CONT.27), dropping the interim
-  rule that serves one only when its KP has nothing else, and its note in
-  `spec/course-format.md` (Q10). Q41: `{dontKnow: true}` on `question` and `quiz-question` is
-  refused with `issue` (only the diagnostic takes it), with the tests that send it. I5.16c leftovers: drop `multiple` from the item screen and `guessChance`'s several-right branch; the CLI's `multiple` handling and "how sure?" prompt. Other old inputs stay accepted until I5.18, so
-  `bin/ci` stays green. Files: `spec/screens.md`,
-  `core/src/runtime/screens.cpp`, `apps/cli/main.cpp`, `tests/cli/`.
 - [ ] **I5.18** (I5.17 leftovers: desktop and web still offer "Don't know" on lesson, review and quiz questions (now an `issue`); no `openLesson` button (REV.10), no stepped part-by-part rendering, no summary band/blownOff, no status goal, pace, completion, progress, and no UTC offset passed to `status`/`replay`; the web quiz timer still sends `{dontKnow}` at the deadline (send a deadline input instead). I5.16a leftovers: web `taskLabel` and i18n
   still handle `start` and `mixWith`; I5.16b: desktop `MenuPage.qml` still labels `practice` and `mixWith`, which the runtime no longer sends. Q35: once no front end sends it, `begin({kind: "start"})`
   throws. Q38: `status()` drops `calibration` and `prediction`, with their displays. Q41: no "I don't know" button outside the diagnostic. I5.16c: dead selfrate/second-opinion UI: `SelfrateCard.qml`, `QuestionCard.qml` selfrated branch, `FeedbackCard.qml`, `claude/opinion.*`, `Study::secondOpinion`; web ratings UI in `apps/web/public/js/screens.js` and the rating i18n strings.) Front ends on screens 2: desktop QML (drop confidence, selfrate and the
@@ -817,7 +808,6 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 
 ## Log
 
-- 2026-12-02 R1.5 (I, 6506d4e): one `TaskKind` (9 kinds, new `task.h`) for flow, speed, xp and taskrun, `givesSourceEvents` (FIRE.10: false for diagnostics, skip checks, fact drills; flow refuses them), one `TaskAnswer {correct, seconds}` for taskrun and xp (`rights()` dropped); xp throws for SkipCheck until I5.43 builds XP.34; new tests FIRE.10, XP.10 exam banding, LES.7/REV.12 timing; goldens unchanged. First run branched from a stale base and was rebased.
 - 2026-12-02 I5.11 pure `remediation` module (remediation.h/.cpp, method_remediation_tests.cpp; 3dfacff): waiting lessons and 24 h pause, plateau detection, remedial reviews (on the menu at once, one per topic, quiz entry point), remedial lessons, return, credit loss from a failed plateau review; REM.1-23, G-REM.6-8, REV.23 tested; menu placement left to I5.13, event application and fresh schedule to I5.14; goldens unchanged; Q21-Q24 filed
 - 2026-12-02 Q21-Q24 answered (remediation): Q21 any review serving a plateau (REM.11, scheduled, or REV.27 quiz remedial) counts as the plateau's for REM.15/REM.16 (REM.13, REV.25, G-REM.8); Q22 a returned lesson leaves the menu while a REM.15 condition fails and comes back when they hold (REM.7, G-REM.2); Q23 REM.17 "not paused" = not a waiting lesson at all (G-REM.6); Q24 corrects the built reading: new REM.31, a remedial review whose topic loses its schedule is dropped unrun and no longer blocks REM.15 or the QUIZ.28 retake (G-REM.5); code change carried by I5.14
 - 2026-12-02 I5.12 pure quiz module (quiz.h/.cpp, 54 tests naming QUIZ.4, 6-15, 17-19, 21-35, 37, 38, REV.27): due rule and 30 XP window, eligible topics across graphs (missing pack skipped), module-spread draw, clock and expiry, scoring, time-per-question, remedial reviews and retakes (REM.31 included), conditional loss; QUIZ.16/20 go to screens (I5.16), QUIZ.36 to I5.13; record needs schedule-start times (noted in I5.15); Q25-Q28 filed; 3fe5a90
