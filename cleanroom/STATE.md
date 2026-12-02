@@ -77,7 +77,7 @@ and I5.20 is the simulation.
   `bin/ci` stays green. Files: `spec/screens.md`,
   `core/src/runtime/screens.cpp`, `apps/cli/main.cpp`, `tests/cli/`.
 - [ ] **I5.18** (I5.16a leftovers: the CLI still asks "how sure?" (ignored); web `taskLabel` and i18n
-  still handle `start` and `mixWith`. Q35: once no front end sends it, `begin({kind: "start"})`
+  still handle `start` and `mixWith`; I5.16b: desktop `MenuPage.qml` still labels `practice` and `mixWith`, which the runtime no longer sends. Q35: once no front end sends it, `begin({kind: "start"})`
   throws. Q38: `status()` drops `calibration` and `prediction`, with their displays.) Front ends on screens 2: desktop QML (drop confidence, selfrate and the
   Claude second opinion; add the reference, stepped and expression items, and the XP goal
   and pace), web JS, and i18n strings. Files: `apps/desktop/`, `apps/web/`,
