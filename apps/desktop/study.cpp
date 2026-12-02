@@ -280,6 +280,9 @@ void Study::begin(int index)
     const QVariantList tasks = m_screen["tasks"].toList();
     if (m_screen["kind"] != "menu" || index < 0 || index >= tasks.size())
         return;
+    // QUIZ.43: an exam outside its window is shown but cannot be started yet.
+    if (tasks[index].toMap().value("startable", true) == QVariant(false))
+        return;
     call([&](omalearn::Runtime &rt) { return rt.begin(fromVariant(tasks[index]), now()); });
 }
 

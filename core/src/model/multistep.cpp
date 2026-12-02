@@ -124,8 +124,14 @@ MultistepResult applyMultistepEvents(const Graph &graph, const LinkRows &weights
             continue;
         // CONT.45, QUIZ.31, QUIZ.32: one event of quality 1 or 0 at its own time, with its flow;
         // then PLACE.28-30: a wrong answer takes conditional credit, a right one makes it firm.
-        applySourceEvent(weights, schedules, {t, TaskKind::Multistep, {a.at, a.correct, a.correct ? 1.0 : 0.0}}, speedOf);
+        const std::vector<ImplicitEvent> implicit =
+            applySourceEvent(weights, schedules, {t, TaskKind::Multistep, {a.at, a.correct, a.correct ? 1.0 : 0.0}}, speedOf);
         out.applied.push_back(t);
+        if (a.correct) {
+            out.passedEvents.push_back(t); // REP.13: and its pass flows down (FIRE.14)
+            for (const ImplicitEvent &e : implicit)
+                out.passedEvents.push_back(e.topic);
+        }
         const std::vector<int> lost = conditionalOutcome(graph, schedules, conditional, t, a.correct);
         out.lostCredit.insert(out.lostCredit.end(), lost.begin(), lost.end());
     }

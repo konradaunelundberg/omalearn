@@ -179,8 +179,15 @@ QuizEvents applyQuizEvents(const Graph &graph, const LinkRows &weights, Schedule
         // QUIZ.31, QUIZ.32: one event of quality 1 or 0 at its time, sent through the graph before
         // the next; then its effect on conditional credit (PLACE.28-30). QUIZ.33, PLACE.29: on a
         // conditionally placed topic answered wrong, the credit goes right after its failed event.
-        applySourceEvent(weights, schedules, {t, TaskKind::Quiz, {q.time, q.correct, q.correct ? 1.0 : 0.0}}, speedOf);
+        const std::vector<ImplicitEvent> implicit =
+            applySourceEvent(weights, schedules, {t, TaskKind::Quiz, {q.time, q.correct, q.correct ? 1.0 : 0.0}}, speedOf);
         out.applied.push_back(t);
+        if (q.correct) {
+            // REP.13: a pass flows down as passed implicit events (FIRE.14).
+            out.passed.push_back(t);
+            for (const ImplicitEvent &e : implicit)
+                out.passed.push_back(e.topic);
+        }
         const std::vector<int> lost = conditionalOutcome(graph, schedules, conditional, t, q.correct);
         out.lostCredit.insert(out.lostCredit.end(), lost.begin(), lost.end());
     }
@@ -204,7 +211,7 @@ void countQuizXp(QuizState &state, TaskKind kind, int award)
 bool isQuizDue(const QuizState &state, int eligible)
 {
     // QUIZ.6: 100 XP, 5 eligible topics, and no original quiz on the menu or in progress.
-    const bool originalOpen = state.open && !state.open->retake;
+    const bool originalOpen = state.open && !state.open->retake && !state.open->exam; // QUIZ.51: an exam is no quiz
     return state.clockXp >= QUIZ_DUE_XP && eligible >= QUIZ_MIN_TOPICS && !state.waitingXp && !originalOpen;
 }
 
@@ -274,10 +281,24 @@ bool withdrawUnaskable(QuizState &state, const std::vector<QuizGraph> &graphs, D
     return removed;
 }
 
-bool retakeOffered(const QuizState &state, Day now)
+bool retakeOffered(const QuizState &state, Day now) { return state.retake && retakeReady(*state.retake, now); }
+
+bool retakeReady(const PendingRetake &retake, Day now)
 {
     // QUIZ.28: every remedial review finished or dropped (REM.31), and 24 hours since the quiz ended.
-    return state.retake && state.retake->pendingReviews.empty() && now - state.retake->endedAt >= RETAKE_WAIT_DAYS;
+    return retake.pendingReviews.empty() && now - retake.endedAt >= RETAKE_WAIT_DAYS;
+}
+
+std::vector<QuizTopic> retakeOrder(const std::vector<QuizTopic> &asked, Rng &rng)
+{
+    // QUIZ.27: a new order.
+    std::vector<QuizTopic> order;
+    do {
+        order = asked;
+        for (std::size_t i = order.size(); i > 1; i--)
+            std::swap(order[i - 1], order[std::size_t(rng.intBelow(std::int64_t(i)))]);
+    } while (order.size() > 1 && order == asked);
+    return order;
 }
 
 void remedialReviewDone(QuizState &state, QuizTopic topic)
@@ -298,12 +319,7 @@ bool startRetake(QuizState &state, const std::vector<QuizGraph> &graphs, Day sta
         return false;
     }
     const PendingRetake &retake = *state.retake;
-    std::vector<QuizTopic> order;
-    do {
-        order = asked;
-        for (std::size_t i = order.size(); i > 1; i--)
-            std::swap(order[i - 1], order[std::size_t(rng.intBelow(std::int64_t(i)))]);
-    } while (order.size() > 1 && order == asked);
+    std::vector<QuizTopic> order = retakeOrder(asked, rng);
     OpenQuiz quiz;
     quiz.retake = true;
     quiz.start = start;

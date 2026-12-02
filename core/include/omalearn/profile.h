@@ -10,6 +10,7 @@
 // course's `Graph::topics`.
 #pragma once
 
+#include "omalearn/exam.h"
 #include "omalearn/flow.h"
 #include "omalearn/graph.h"
 #include "omalearn/menu.h"
@@ -159,6 +160,11 @@ struct Profile
      * (SEL.29). While on for the enrolled course, no promotion (GRAPH.37) and early reviews (SEL.30).
      */
     std::vector<bool> testPrep;
+    /**
+     * Course exams, by course: their settings (off and empty at first, QUIZ.39), the midterm
+     * markers spent, the exams due and retakes pending, and the review period (SEL.31, QUIZ.40-46).
+     */
+    std::vector<CourseExams> exams;
     /**
      * By course: its first diagnostic as left when the learner moved to another course, for each
      * course they were enrolled in before and are not now; `diagnosticDue` and `diagnostic` above
@@ -316,6 +322,19 @@ struct RecordedQuiz
     Day at = 0;
 };
 
+/**
+ * The learner starts the enrolled course's due exam of kind `exam` (QUIZ.43), or its offered
+ * retake (QUIZ.45); `seed` draws its topics (QUIZ.42). Refused, changing nothing, when there is
+ * none, an assessment is in progress (QUIZ.51), or it is outside its start window.
+ */
+struct ExamStarted
+{
+    ExamKind exam = ExamKind::Midterm;
+    bool retake = false;
+    Day at = 0;
+    std::uint32_t seed = 0;
+};
+
 /** The multistep on the menu is begun (CONT.44); nothing when none is on the menu. */
 struct MultistepStarted
 {
@@ -413,6 +432,18 @@ struct TestPrepSet
     bool on = false;
 };
 
+/**
+ * The exam settings of `course` are set at `at` (QUIZ.39), by the learner or a parent or teacher
+ * directing their work (XP.24): the final on or off, the midterm markers and the start window
+ * (QUIZ.43). Markers outside (0, 1) are refused, changing nothing.
+ */
+struct ExamsSet
+{
+    int course = 0;
+    ExamSettings settings;
+    Day at = 0;
+};
+
 /** Whether the learner may switch test-prep mode for `course` (SEL.29, GRAPH.38). */
 bool testPrepSwitchable(const Profile &state, int course);
 
@@ -439,9 +470,9 @@ struct ReviewElsewhere
 
 using ProfileEvent =
     std::variant<QuestionAsked, LessonFinished, ReviewFinished, TaskStarted, TaskAnswered, DiagnosticStarted,
-                 DiagnosticAnswered, DiagnosticEnded, QuizStarted, QuizAnswered, QuizEnded, RecordedQuiz,
+                 DiagnosticAnswered, DiagnosticEnded, QuizStarted, QuizAnswered, QuizEnded, RecordedQuiz, ExamStarted,
                  MultistepStarted, MultistepAnswered, MenuAsked, GoalSet, LeaguesChosen, LeagueSettled, CourseChosen,
-                 HolisticSet, GravitySet, TestPrepSet, OtherGraphsSeen, ReviewElsewhere>;
+                 HolisticSet, GravitySet, TestPrepSet, ExamsSet, OtherGraphsSeen, ReviewElsewhere>;
 
 /**
  * The learner's state after `event`. Before and after every timed event, an open quiz past its
@@ -455,6 +486,15 @@ using ProfileEvent =
  * a schedule under the rebuilt schedules keeps only its XP and its answers' effect on speed.
  */
 Profile apply(Profile state, const ProfileEvent &event);
+
+/**
+ * Course `course`'s progress (XP.27): its topics off its mastery floor that are learned, and for
+ * the first course its required multisteps passed, over all of them.
+ */
+double courseProgressOf(const Profile &state, int course);
+
+/** Whether course `course`'s review period runs (SEL.31): its final is on and not passed, and it is complete. */
+bool inReviewPeriod(const Profile &state, int course);
 
 /** The enrolled course (SEL.5). */
 const GraphCourse &enrolledCourse(const Profile &state);

@@ -13,7 +13,8 @@ const bandLabel = (band) => ({ bonus: t('Bonus XP'), full: t('Full XP'), most: t
 function taskBar(s, app, extra) {
   const task = s.task;
   if (!task) return null;
-  const kind = { lesson: t('Lesson'), review: t('Review'), quiz: t('Quiz'), multistep: t('Multistep task') }[task.kind] || '';
+  const kind = task.exam ? examName(task.exam) // QUIZ.42: a course exam, run as a quiz
+    : { lesson: t('Lesson'), review: t('Review'), quiz: t('Quiz'), multistep: t('Multistep task') }[task.kind] || '';
   let progress = '';
   if (task.points) progress = t('%1 of %2', task.point + 1, task.points);
   if (task.questions && s.kind !== 'summary') progress = t('Question %1 of %2', task.question, task.questions);
@@ -156,6 +157,15 @@ function dateOf(day) {
   return new Date(day * 86400000).toLocaleDateString(lang, { timeZone: 'UTC', year: 'numeric', month: 'long', day: 'numeric' });
 }
 
+/** A course exam's name (QUIZ.40, QUIZ.41). */
+const examName = (exam) => (exam === 'final' ? t('Final exam') : t('Midterm exam'));
+
+/** A moment (days from 1970-01-01, UTC) as its local date in the interface language. */
+function momentDate(at) {
+  const lang = globalThis.document?.documentElement?.lang || 'en';
+  return new Date(at * 86400000).toLocaleDateString(lang, { year: 'numeric', month: 'long', day: 'numeric' });
+}
+
 /** [tag, title] for a menu task, built from its kind and parameters (spec/screens.md). */
 export function taskLabel(task) {
   switch (task.kind) {
@@ -163,6 +173,8 @@ export function taskLabel(task) {
     // SEL.30: an early review, while test-prep mode is on.
     case 'review': return [task.remedial ? t('Extra review') : task.early ? t('Early review') : t('Review'), task.topicTitle];
     case 'quiz': return [task.retake ? t('Quiz retake') : t('Quiz'), tn('%n question(s)', task.questions)];
+    // QUIZ.40, QUIZ.41, QUIZ.45: a course exam, or its retake.
+    case 'exam': return [task.retake ? (task.exam === 'final' ? t('Final exam retake') : t('Midterm exam retake')) : examName(task.exam),tn('%n question(s)', task.questions)];
     case 'placement': return [t('Placement'), t('Find out where I should start')];
     // CONT.43, CONT.49: one longer task in steps; a required one counts toward finishing the course.
     case 'multistep': return [task.required ? t('Required multistep task') : t('Multistep task'), task.title];
@@ -176,7 +188,11 @@ function taskSize(task) {
   if (task.courseTitle) parts.push(t('from %1', task.courseTitle)); // REP.7
   if (task.kind === 'multistep') parts.push(tn('%n question(s)', task.questions));
   if (task.xp) parts.push(t('%1 XP', task.xp));
-  if (task.kind === 'quiz' && task.minutes) parts.push(t('%1 min', Math.round(task.minutes)));
+  if ((task.kind === 'quiz' || task.kind === 'exam') && task.minutes) parts.push(t('%1 min', Math.round(task.minutes)));
+  // QUIZ.43: an exam outside its window waits for it.
+  if (task.kind === 'exam' && task.startable === false && task.window) {
+    parts.push(t('can be started from %1 to %2', momentDate(task.window.from), momentDate(task.window.until)));
+  }
   return parts.join(' · ');
 }
 
@@ -223,7 +239,8 @@ function courses(st, app) {
   if (list.length < 2 && !(st.enrolled && list.length)) return null;
   const current = list.find((c) => c.enrolled);
   const state = (c) => [c.enrolled ? t('studying now') : null, c.complete ? t('finished') : null,
-    c.promotionOnly && !c.enrolled ? t('reached by finishing the one before') : null].filter(Boolean).join(' · ');
+    c.promotionOnly && !c.enrolled ? t('reached by finishing the one before') : null,
+    c.exams?.reviewPeriod ? t('review period before the final exam') : null].filter(Boolean).join(' · '); // SEL.31
   return h('div', { class: 'courses' },
     h('h3', {}, t('Courses')),
     h('ul', { class: 'plain' }, list.map((c) => h('li', { class: c.enrolled ? 'you' : null, 'data-course': c.id },
@@ -233,6 +250,12 @@ function courses(st, app) {
         ? [' ', h('label', { class: 'test-prep' },
             h('input', { type: 'checkbox', checked: !!c.testPrep, onchange: (e) => app.set({ testPrep: { course: c.id, on: e.target.checked } }) }),
             ' ', t('Test prep: stay in this course and review all of it'))]
+        : null,
+      // QUIZ.39, QUIZ.46: the course ends in a final exam after a review period.
+      st.enrolled && c.enrolled
+        ? [' ', h('label', { class: 'final-exam' },
+            h('input', { type: 'checkbox', checked: !!c.exams?.final, onchange: (e) => app.set({ exams: { course: c.id, final: e.target.checked } }) }),
+            ' ', t('Final exam: end the course with a review period and an exam'))]
         : null))),
     st.enrolled && current?.holisticAllowed
       ? h('label', { class: 'holistic' },
@@ -272,15 +295,16 @@ export const screens = {
     const list =h('ol', { class: 'tasks' }, tasks.map((task, i) => {
       const [tag, title] = taskLabel(task);
       const size = taskSize(task);
-      return h('li', {}, h('button', { type: 'button', class: 'task', onclick: () => app.begin(task) },
+      const blocked = task.startable === false; // QUIZ.43: outside its window
+      return h('li', {}, h('button', { type: 'button', class: 'task', disabled: blocked, onclick: () => app.begin(task) },
         kbd(String(i + 1)), h('span', { class: 'tag' }, tag), h('span', { class: 'title' }, title),
         size ? h('span', { class: 'mins' }, size) : null));
     }));
     return {
       node: page('menu', h('h1', {}, st.enrolled ? t('Next up') : t('Welcome')), head,
         tasks.length ? list : h('p', { class: 'empty' }, t('Nothing to do right now. Come back later for your reviews.')), reading),
-      primary: () => tasks[0] && app.begin(tasks[0]),
-      digit: (n) => (tasks[n - 1] ? (app.begin(tasks[n - 1]), true) : false),
+      primary: () => tasks[0] && tasks[0].startable !== false && app.begin(tasks[0]),
+      digit: (n) => (tasks[n - 1] && tasks[n - 1].startable !== false ? (app.begin(tasks[n - 1]), true) : false),
       hints: [['Enter', t('start the first')], ['1-9', t('pick a task')], ['M', t('map')]],
     };
   },

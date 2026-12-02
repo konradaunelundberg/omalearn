@@ -20,11 +20,19 @@ Column {
         return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()).toLocaleDateString(Qt.locale(), Locale.LongFormat)
     }
 
+    /** A moment (days from 1970-01-01, UTC) as its local date in the interface language. */
+    function momentDate(at) {
+        return new Date(at * 86400000).toLocaleDateString(Qt.locale(), Locale.LongFormat)
+    }
+
     function label(task) {
         switch (task.kind) {
         case "placement": return qsTr("Find out where I should start")
         case "quiz": return task.retake ? qsTr("Quiz retake") : qsTr("Quiz")
         case "multistep": return task.title
+        // QUIZ.40, QUIZ.41, QUIZ.45: a course exam, or its retake.
+        case "exam": return task.exam === "final" ? (task.retake ? qsTr("Final exam retake") : qsTr("Final exam"))
+                                                  : (task.retake ? qsTr("Midterm exam retake") : qsTr("Midterm exam"))
         case "lesson":
         case "review": return task.topicTitle
         }
@@ -42,6 +50,12 @@ Column {
                               + (task.courseTitle ? " · " + qsTr("from %1").arg(task.courseTitle) : "")
         case "quiz": return qsTr("Timed · %n question(s) · about %1 min", "", task.questions).arg(Math.round(task.minutes || 0))
                      + " · " + qsTr("%1 XP").arg(task.xp || 0)
+        // QUIZ.42: timed like a quiz; QUIZ.43: started only inside its window.
+        case "exam": return qsTr("Timed · %n question(s) · about %1 min", "", task.questions).arg(Math.round(task.minutes || 0))
+                     + " · " + qsTr("%1 XP").arg(task.xp || 0)
+                     + (task.startable === false && task.window
+                        ? " · " + qsTr("can be started from %1 to %2").arg(momentDate(task.window.from)).arg(momentDate(task.window.until))
+                        : "")
         // CONT.43, CONT.49: one longer task in steps; a required one counts toward finishing the course.
         case "multistep": return (task.required ? qsTr("Required multistep task") : qsTr("Multistep task"))
                                  + " · " + qsTr("%n question(s)", "", task.questions) + " · " + qsTr("%1 XP").arg(task.xp || 0)
@@ -187,6 +201,8 @@ Column {
                     text: modelData.title
                           + (modelData.enrolled ? " · " + qsTr("studying now") : "")
                           + (modelData.complete ? " · " + qsTr("finished") : "")
+                          // SEL.31: the review period before the final exam.
+                          + (modelData.exams && modelData.exams.reviewPeriod ? " · " + qsTr("review period before the final exam") : "")
                           + (modelData.promotionOnly && !modelData.enrolled ? " · " + qsTr("reached by finishing the one before") : "")
                     color: modelData.enrolled ? theme.accent : theme.muted
                     font.pixelSize: 15
@@ -202,6 +218,14 @@ Column {
                     text: qsTr("Test prep: stay in this course and review all of it")
                     checked: !!modelData.testPrep
                     onToggled: study.set({ testPrep: { course: modelData.id, on: checked } })
+                }
+                CheckBox {
+                    objectName: "finalExamSwitch"
+                    // QUIZ.39, QUIZ.46: the course ends in a final exam after a review period.
+                    visible: !!page.status.enrolled && modelData.enrolled
+                    text: qsTr("Final exam: end the course with a review period and an exam")
+                    checked: !!modelData.exams && modelData.exams.final
+                    onToggled: study.set({ exams: { course: modelData.id, final: checked } })
                 }
             }
         }

@@ -21,6 +21,8 @@ void to_json(json &j, const Active &a)
          {"multistep", a.multistep}};
     if (a.early)
         j["early"] = true;
+    if (!a.exam.empty())
+        j["exam"] = a.exam;
     if (!a.promoted.empty())
         j["promoted"] = a.promoted;
     if (a.pending)
@@ -55,6 +57,7 @@ void from_json(const json &j, Active &a)
     a.band = j.value("band", "");
     a.blownOff = j.value("blownOff", false);
     a.multistep = j.value("multistep", 0); // added with multisteps
+    a.exam = j.value("exam", "");          // added with course exams
     a.promoted = j.value("promoted", ""); // added with course sequences
     if (j.contains("pending"))
         a.pending = j["pending"].get<Pending>();
@@ -196,6 +199,8 @@ void Runtime::State::rebuildActive(Day now)
             return;
         a.kind = ActiveKind::Quiz;
         a.retake = p.quiz.open->retake;
+        if (p.quiz.open->exam)
+            a.exam = examName(*p.quiz.open->exam); // QUIZ.42
         a.questions = int(p.quiz.open->topics.size());
         a.deadline = quizEndsAt(*p.quiz.open);
         a.answered = int(p.quiz.open->answers.size());

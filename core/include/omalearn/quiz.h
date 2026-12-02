@@ -88,10 +88,16 @@ struct QuizResponse
     Day at = 0;
 };
 
-/** A quiz in progress (QUIZ.18), original or retake. */
+/** Which course exam an assessment is (QUIZ.39). */
+enum class ExamKind { Midterm, Final };
+
+/** A quiz in progress (QUIZ.18), original or retake, or a course exam run the same way (QUIZ.43). */
 struct OpenQuiz
 {
     bool retake = false;
+    /** A course exam or its retake (QUIZ.42), and its course; nothing for a quiz. */
+    std::optional<ExamKind> exam;
+    int course = 0;
     Day start = 0;
     double secondsPerQuestion = START_SECONDS_PER_QUESTION;
     /** The questions' topics, in the order asked (QUIZ.13, QUIZ.19). */
@@ -156,6 +162,8 @@ struct QuizEvents
     std::vector<int> lostCredit;
     /** The missed topics that still have a schedule, each to get a remedial review (REV.27), in question order. */
     std::vector<int> remedial;
+    /** The topics given a passed event, explicit or implicit (REP.13), in the order given (QUIZ.41). */
+    std::vector<int> passed;
 };
 
 /**
@@ -243,6 +251,12 @@ bool startQuiz(QuizState &state, const std::vector<QuizGraph> &graphs, Day start
  * quiz finished or dropped, and 24 hours since its quiz ended. Never the only task (QUIZ.29).
  */
 bool retakeOffered(const QuizState &state, Day now);
+
+/** Whether a pending retake is offered at `now` (QUIZ.28): its remedial reviews done, 24 hours after its original ended. */
+bool retakeReady(const PendingRetake &retake, Day now);
+
+/** A retake's question order (QUIZ.27): `asked` shuffled with `rng`, never left as it was when it holds two or more. */
+std::vector<QuizTopic> retakeOrder(const std::vector<QuizTopic> &asked, Rng &rng);
 
 /**
  * Records that a remedial review on `topic` was finished (passed or failed) or dropped because

@@ -22,6 +22,30 @@ bool isReviewOffer(Offer o) { return o == Offer::Review || o == Offer::RemedialR
 
 json placementTask() { return {{"kind", "placement"}, {"title", "Placement test"}}; }
 
+bool isExamOffer(Offer o)
+{
+    return o == Offer::Midterm || o == Offer::Final || o == Offer::MidtermRetake || o == Offer::FinalRetake;
+}
+
+ExamKind examKindOf(Offer o) { return o == Offer::Midterm || o == Offer::MidtermRetake ? ExamKind::Midterm : ExamKind::Final; }
+
+bool isExamRetake(Offer o) { return o == Offer::MidtermRetake || o == Offer::FinalRetake; }
+
+} // namespace
+
+namespace detail {
+
+const char *examName(ExamKind kind) { return kind == ExamKind::Midterm ? "midterm" : "final"; }
+
+json windowJson(const std::optional<ExamWindow> &w)
+{
+    return w ? json{{"from", w->from}, {"until", w->until}} : json(nullptr);
+}
+
+} // namespace detail
+
+namespace {
+
 } // namespace
 
 /** The learner as the menu sees them at `now` (SEL.3): the reducer asked, nothing recorded. */
@@ -52,6 +76,34 @@ json Runtime::State::menuJson(const Profile &p, Day now) const
             json j = {{"kind", "quiz"}, {"title", "Quiz"}, {"questions", questions}, {"minutes", seconds / 60},
                       {"xp", questions > 0 ? quizNominalXp(questions) : 0}}; // XP.7
             if (t.offer == Offer::Retake)
+                j["retake"] = true;
+            tasks.push_back(j);
+            continue;
+        }
+        if (isExamOffer(t.offer)) {
+            // QUIZ.40, QUIZ.41, QUIZ.45: its number of questions and time limit, never its topics
+            // (QUIZ.42); QUIZ.43: shown outside its start window, but not startable there.
+            const CourseExams &x = p.exams[size_t(t.topic)];
+            const ExamKind kind = examKindOf(t.offer);
+            int questions = 0;
+            double perQuestion = p.quiz.secondsPerQuestion;
+            if (isExamRetake(t.offer)) {
+                const std::optional<PendingRetake> &r = kind == ExamKind::Midterm ? x.midtermRetake : x.finalRetake;
+                questions = r ? int(retakeTopics(*r, graphs, now).size()) : 0; // QUIZ.27
+                perQuestion = r ? r->secondsPerQuestion : perQuestion;
+            } else {
+                questions = examQuestionCount(graphs, examTopics(graphs, method->courses[size_t(t.topic)].topics, now));
+            }
+            const double seconds = questions * perQuestion; // QUIZ.42
+            json j = {{"kind", "exam"},
+                      {"exam", examName(kind)},
+                      {"title", kind == ExamKind::Midterm ? "Midterm exam" : "Final exam"},
+                      {"questions", questions},
+                      {"minutes", seconds / 60},
+                      {"xp", questions > 0 ? quizNominalXp(questions) : 0}, // XP.7
+                      {"startable", examStartable(x, now)},
+                      {"window", windowJson(x.settings.window)}};
+            if (isExamRetake(t.offer))
                 j["retake"] = true;
             tasks.push_back(j);
             continue;
@@ -140,7 +192,11 @@ json Runtime::State::begin(const json &request, Day now)
     };
     std::optional<MenuTask> chosen;
     for (const MenuTask &t : shownTasks(learner().menu)) {
+        const bool examMatch = isExamOffer(t.offer) &&
+                               request.value("exam", examName(examKindOf(t.offer))) == examName(examKindOf(t.offer)) &&
+                               request.value("retake", isExamRetake(t.offer)) == isExamRetake(t.offer);
         const bool match = kind == "quiz" ? (t.offer == Offer::Quiz || t.offer == Offer::Retake)
+                         : kind == "exam" ? examMatch
                          : kind == "lesson" ? isLessonOffer(t.offer) && topicMatches(t)
                          : kind == "review" ? isReviewOffer(t.offer) && topicMatches(t)
                          : kind == "multistep" ? t.offer == Offer::Multistep
@@ -192,16 +248,26 @@ json Runtime::State::begin(const json &request, Day now)
         emit(started, now);
         return question(now);
     }
-    // QUIZ.9, QUIZ.27: the quiz's topics are drawn from the seed in its `started` event.
-    const bool retake = chosen->offer == Offer::Retake;
+    // QUIZ.9, QUIZ.27, QUIZ.42: the topics are drawn from the seed in its `started` event.
+    const bool exam = isExamOffer(chosen->offer);
+    const bool retake = exam ? isExamRetake(chosen->offer) : chosen->offer == Offer::Retake;
+    if (exam && !examStartable(learner().exams[size_t(chosen->topic)], now)) {
+        active.reset();
+        throw misuse("the exam cannot be started outside its start window"); // QUIZ.43
+    }
     const std::uint32_t quizSeed = std::uint32_t(rng("quiz:" + std::to_string(learner().xp.size())).intBelow(std::int64_t(1) << 32));
-    emit({{"type", "started"}, {"task", "quiz"}, {"retake", retake}, {"seed", quizSeed}}, now);
+    json started = {{"type", "started"}, {"task", "quiz"}, {"retake", retake}, {"seed", quizSeed}};
+    if (exam)
+        started["exam"] = examName(examKindOf(chosen->offer)); // QUIZ.51: run in the one assessment slot
+    emit(started, now);
     if (!learner().quiz.open) {
         active.reset(); // QUIZ.52: nothing to ask, so it left the menu unrun
         return screen(now);
     }
     active->kind = ActiveKind::Quiz;
     active->retake = retake;
+    if (exam)
+        active->exam = examName(examKindOf(chosen->offer));
     active->questions = int(learner().quiz.open->topics.size());
     active->deadline = quizEndsAt(*learner().quiz.open); // QUIZ.17
     return question(now);
@@ -393,18 +459,23 @@ void Runtime::State::finishQuiz(const PenaltyState &before, Day now)
         right += q["correct"].get<bool>() ? 1 : 0;
     }
     const int questions = active->questions;
+    const bool exam = !active->exam.empty();
+    // QUIZ.24; QUIZ.44: an exam's own line. XP.7, XP.10: priced and banded alike.
+    const bool passed = exam ? examPassed(right, questions) : quizPassed(right, questions);
     PenaltyState penalty = before;
-    const TaskXp xp = settleTaskXp(penalty, {TaskKind::Quiz, quizNominalXp(questions), quizPassed(right, questions), answers,
-                                             questions - int(answers.size())});
+    const TaskXp xp = settleTaskXp(penalty, {exam ? TaskKind::Exam : TaskKind::Quiz, quizNominalXp(questions), passed,
+                                             answers, questions - int(answers.size())});
     json outcome = {{"kind", "quiz"}, {"answers", logged}, {"timeUp", active->timeUp}};
     if (active->retake)
         outcome["retake"] = true;
+    if (exam)
+        outcome["exam"] = active->exam;
     json e = {{"type", "finished"}, {"xp", xp.award}, {"nominal", xp.nominal}, {"blownOff", xp.blownOff}, {"outcome", outcome}};
     if (xp.band)
         e["band"] = XP_BANDS[size_t(*xp.band)];
     emit(e, now);
     active->finished = true;
-    active->passed = quizPassed(right, questions); // QUIZ.24
+    active->passed = passed;
     active->xp = learner().xp.empty() ? 0 : learner().xp.back().award;
     active->band = xp.band ? XP_BANDS[size_t(*xp.band)] : "";
     active->blownOff = xp.blownOff;

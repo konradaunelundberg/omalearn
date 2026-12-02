@@ -116,6 +116,8 @@ struct MultistepResult
     std::vector<int> applied;
     /** The topics that lost conditional credit (PLACE.28), in the order lost. */
     std::vector<int> lostCredit;
+    /** The topics given a passed event, explicit or implicit (REP.13), in the order given (QUIZ.41). */
+    std::vector<int> passedEvents;
 };
 
 /**

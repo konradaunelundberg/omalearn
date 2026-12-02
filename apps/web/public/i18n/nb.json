@@ -2,7 +2,10 @@
  "%1 min": "%1 min",
  "%1 of %2": "%1 av %2",
  "%1 XP": "%1 XP",
- "%n question(s)": { "one": "%n spørsmål", "other": "%n spørsmål" },
+ "%n question(s)": {
+  "one": "%n spørsmål",
+  "other": "%n spørsmål"
+ },
  "A little XP": "Litt XP",
  "About your answer": "Om svaret ditt",
  "answer": "svar",
@@ -53,7 +56,10 @@
  "Not started": "Ikke begynt",
  "Not this time": "Ikke denne gangen",
  "Nothing to do right now. Come back later for your reviews.": "Ingenting å gjøre akkurat nå. Kom tilbake senere for repetisjonene dine.",
- "of %n topic(s)": { "one": "av %n emne", "other": "av %n emner" },
+ "of %n topic(s)": {
+  "one": "av %n emne",
+  "other": "av %n emner"
+ },
  "of the course": "av kurset",
  "OmaLearn could not start: %1": "OmaLearn kunne ikke starte: %1",
  "open": "åpen",
@@ -76,8 +82,14 @@
  "Record imported.": "Historikken er importert.",
  "Review": "Repetisjon",
  "review due": "repetisjon står for tur",
- "review in %n day(s)": { "one": "repetisjon om %n dag", "other": "repetisjon om %n dager" },
- "review(s) due": { "one": "repetisjon står for tur", "other": "repetisjoner står for tur" },
+ "review in %n day(s)": {
+  "one": "repetisjon om %n dag",
+  "other": "repetisjon om %n dager"
+ },
+ "review(s) due": {
+  "one": "repetisjon står for tur",
+  "other": "repetisjoner står for tur"
+ },
  "right": "riktige",
  "Right": "Riktig",
  "Select a topic to see where it stands.": "Velg et emne for å se hvor det står.",
@@ -164,5 +176,12 @@
  "At most 5 topics can be wanted sooner. Take a mark off first.": "Høyst 5 emner kan ønskes raskere. Fjern et merke først.",
  "Only a topic of this course can be wanted sooner.": "Bare et emne i dette kurset kan ønskes raskere.",
  "Early review": "Tidlig repetisjon",
- "Test prep: stay in this course and review all of it": "Eksamensforberedelse: bli i dette kurset og repeter alt"
+ "Test prep: stay in this course and review all of it": "Eksamensforberedelse: bli i dette kurset og repeter alt",
+ "Midterm exam": "Midtveiseksamen",
+ "Midterm exam retake": "Ny midtveiseksamen",
+ "Final exam": "Avsluttende eksamen",
+ "Final exam retake": "Ny avsluttende eksamen",
+ "can be started from %1 to %2": "kan startes fra %1 til %2",
+ "review period before the final exam": "repetisjonsperiode før avsluttende eksamen",
+ "Final exam: end the course with a review period and an exam": "Avsluttende eksamen: avslutt kurset med en repetisjonsperiode og en eksamen"
 }

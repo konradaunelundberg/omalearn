@@ -606,6 +606,37 @@ test('the courses have a test-prep switch, and an early review says so (SEL.29, 
   assert.deepEqual(taskLabel({ kind: 'review', topicTitle: 'Twos' }), ['Review', 'Twos']);
 });
 
+test('the course row has a final-exam switch, and exams show on the menu (QUIZ.39, QUIZ.40, QUIZ.43, QUIZ.45, SEL.31)', async () => {
+  const sequence = core.buildPack(readPackage(sequenceFixture));
+  const { s, app, view } = await session(3, sequence);
+  const sent = [];
+  app.set = (input) => { sent.push(input); return s.set(input); };
+  await s.set({ course: 'test.sequence.two' });
+  // QUIZ.39: off until the learner switches it on, on the row of the course they are in only.
+  const row = (id) => all(withClass(view(), 'courses')[0]).find((e) => e.attrs['data-course'] === id);
+  assert.equal(all(row('test.sequence.two')).filter((e) => e.className === 'final-exam').length, 1);
+  assert.equal(all(row('test.sequence')).filter((e) => e.className === 'final-exam').length, 0);
+  assert.equal(s.status.courses.find((c) => c.enrolled).exams.final, false);
+  const box = all(all(row('test.sequence.two')).find((e) => e.className === 'final-exam')).find((e) => e.tagName === 'INPUT');
+  for (const fn of box.listeners.change) fn({ target: { checked: true } });
+  assert.deepEqual(sent.at(-1), { exams: { course: 'test.sequence.two', final: true } });
+  await new Promise((r) => setImmediate(r));
+  assert.equal(s.status.courses.find((c) => c.enrolled).exams.final, true);
+  // QUIZ.39: a marker outside the course is refused by the core.
+  assert.ok((await s.set({ exams: { course: 'test.sequence.two', midterms: [1.5] } })).issue);
+  s.close();
+  // QUIZ.40, QUIZ.45: exams and their retakes are named on the menu.
+  assert.deepEqual(taskLabel({ kind: 'exam', exam: 'midterm', questions: 3 }), ['Midterm exam', '3 questions']);
+  assert.deepEqual(taskLabel({ kind: 'exam', exam: 'final', retake: true, questions: 1 }), ['Final exam retake', '1 question']);
+  // QUIZ.43: one outside its window cannot be started from the menu.
+  const menu = render({ kind: 'menu', tasks: [{ kind: 'exam', exam: 'final', questions: 2, minutes: 4, xp: 3, startable: false, window: { from: 20000, until: 20006 } }] },
+    { begin() { throw new Error('began'); }, status: { enrolled: true, courses: [] } });
+  const button = all(menu.node).find((e) => e.className === 'task');
+  assert.ok('disabled' in button.attrs);
+  assert.match(button.textContent, /can be started from/);
+  assert.equal(menu.primary(), false);
+});
+
 test('the map marks topics of the course the learner is in to want them sooner, at most 5 (SEL.27)', async () => {
   const sequence = core.buildPack(readPackage(sequenceFixture));
   const { s } = await session(3, sequence);

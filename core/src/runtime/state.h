@@ -111,6 +111,8 @@ struct Active
     /** Reviews: an early review (SEL.30, REV.3). */
     bool early = false;
     bool retake = false;
+    /** Quizzes: a course exam, `midterm` or `final` (QUIZ.42); empty for a quiz. */
+    std::string exam;
     Stage stage = Stage::PlacementQuestion;
     /** The KP on screen (index from 0); in a multistep, its question on screen (index from 0). */
     int point = 0;
@@ -143,6 +145,11 @@ struct Active
     /** The course the learner was promoted into as the task ended (GRAPH.37); empty for none. */
     std::string promoted;
 };
+
+/** A course exam's name in the record and on screens (spec/record-format.md, spec/screens.md). */
+const char *examName(ExamKind kind);
+/** A start window (QUIZ.43) as `{from, until}`, or null for none. */
+json windowJson(const std::optional<ExamWindow> &w);
 
 void to_json(json &j, const Active &a);
 void from_json(const json &j, Active &a);
@@ -342,6 +349,7 @@ struct Runtime::State
     json setHolistic(const json &on, Day now, Day utcOffset);
     json setGravity(const json &mark, Day now, Day utcOffset);
     json setTestPrep(const json &mode, Day now, Day utcOffset);
+    json setExams(const json &input, Day now, Day utcOffset);
     json coursesJson() const;
     json settle(const json &others, Day now, Day utcOffset);
 };

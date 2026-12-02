@@ -6,12 +6,14 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cmath>
 #include <chrono>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <memory>
+#include <optional>
 #include <cstdio>
 #include <ctime>
 #include <random>
@@ -38,7 +40,13 @@ const char *const USAGE = R"(usage:
   omalearn sooner TOPIC on|off       want a topic of the course sooner (at most 5 marked), or not
   omalearn testprep on|off [COURSE]  test-prep mode: stay in a course and review it all early
                                      (default: the course being studied)
-options for status, study, goal, leagues, enrol, holistic, sooner and testprep:
+  omalearn final on|off [COURSE]     end a course in a final exam after a review period, or not
+  omalearn midterms N|M,M,.. [COURSE]  N evenly spaced midterms, or one at each share of the
+                                     course learned (0.5 = half way); 0 for none
+  omalearn examwindow FROM UNTIL [COURSE]  due exams can be started only from FROM until UNTIL
+                                     (dates, YYYY-MM-DD, both included); `none` for any time
+options for status, study, goal, leagues, enrol, holistic, sooner, testprep, final, midterms
+and examwindow:
   --data DIR     the data folder (default ~/.local/share/omalearn); spec/record-format.md
   --course PACK  the course: a built pack or a package directory (kept in DIR/courses);
                  without it, the course studied last
@@ -124,6 +132,22 @@ double utcOffset()
     std::tm local{};
     localtime_r(&t, &local);
     return double(local.tm_gmtoff) / 86400;
+}
+
+/** YYYY-MM-DD as a local day number (days since 1970-01-01), or nothing when it is no date. */
+std::optional<long long> dayOf(const std::string &date)
+{
+    using namespace std::chrono;
+    int y = 0;
+    unsigned m = 0, d = 0;
+    char dash1 = 0, dash2 = 0;
+    std::istringstream in(date);
+    if (!(in >> y >> dash1 >> m >> dash2 >> d) || dash1 != '-' || dash2 != '-' || !in.eof())
+        return std::nullopt;
+    const year_month_day ymd{year{y}, month{m}, day{d}};
+    if (!ymd.ok())
+        return std::nullopt;
+    return sys_days(ymd).time_since_epoch().count();
 }
 
 /** A local day number (days since 1970-01-01) as YYYY-MM-DD. */
@@ -596,7 +620,12 @@ int study(const std::string &dataDir, const std::string &course)
             for (size_t i = 0; i < tasks.size(); ++i) {
                 std::cout << "  " << i + 1 << ". " << text(tasks[i], "kind") << (tasks[i].value("remedial", false) ? " (again)" : "")
                           << (tasks[i].value("early", false) ? " (early)" : "")
-                          << (tasks[i].value("required", false) ? " (required)" : "") << ": " << text(tasks[i], "title");
+                          << (tasks[i].value("required", false) ? " (required)" : "")
+                          << (tasks[i]["kind"] == "exam" && tasks[i].value("retake", false) ? " (retake)" : "") << ": "
+                          << text(tasks[i], "title");
+                if (tasks[i]["kind"] == "exam" && !tasks[i].value("startable", true) && tasks[i]["window"].is_object())
+                    std::cout << " [can be started " << dateOf((long long)std::floor(tasks[i]["window"]["from"].get<double>() + utcOffset()))
+                              << " to " << dateOf((long long)std::floor(tasks[i]["window"]["until"].get<double>() + utcOffset())) << "]";
                 if (tasks[i].contains("courseTitle"))
                     std::cout << " [" << text(tasks[i], "courseTitle") << "]";
                 if (tasks[i].contains("xp"))
@@ -617,6 +646,10 @@ int study(const std::string &dataDir, const std::string &course)
             }
             if (pick < 1 || pick > tasks.size())
                 continue;
+            if (tasks[pick - 1]["kind"] == "exam" && !tasks[pick - 1].value("startable", true)) {
+                std::cout << "This exam cannot be started now.\n"; // QUIZ.43
+                continue;
+            }
             screen = rt.begin(tasks[pick - 1], today());
         } else if (kind == "placement-question" || kind == "question" || kind == "quiz-question") {
             const json &item = screen["item"];
@@ -742,6 +775,10 @@ void printCourses(const json &st)
             std::cout << " (holistic)";
         if (c.value("testPrep", false))
             std::cout << " (test prep)";
+        if (c.contains("exams") && c["exams"]["final"].get<bool>())
+            std::cout << (c["exams"]["finalPassed"].get<bool>() ? " (final exam passed)" : " (final exam)");
+        if (c.contains("exams") && c["exams"]["reviewPeriod"].get<bool>())
+            std::cout << " (review period)"; // SEL.31
         std::cout << "\n";
     }
 }
@@ -852,6 +889,23 @@ int courseSetting(const std::string &dataDir, const std::string &course, const j
         std::cout << "\n";
         return 0;
     }
+    if (input.contains("exams")) {
+        for (const json &c : st["courses"])
+            if (c["id"] == input["exams"]["course"]) {
+                const json &x = c["exams"];
+                std::cout << "Course exams in " << text(c, "title") << ": final exam " << (x["final"].get<bool>() ? "on" : "off")
+                          << "; midterms";
+                if (x["midterms"].empty())
+                    std::cout << " none";
+                for (const json &m : x["midterms"])
+                    std::cout << " " << int(std::lround(m.get<double>() * 100)) << "%";
+                if (x["window"].is_object())
+                    std::cout << "; exams can be started " << dateOf((long long)std::floor(x["window"]["from"].get<double>() + utcOffset()))
+                              << " to " << dateOf((long long)std::floor(x["window"]["until"].get<double>() + utcOffset()));
+                std::cout << (x["reviewPeriod"].get<bool>() ? "; in its review period" : "") << ".\n";
+            }
+        return 0;
+    }
     if (input.contains("testPrep")) {
         for (const json &c : st["courses"])
             if (c["id"] == input["testPrep"]["course"])
@@ -912,18 +966,51 @@ int run(std::vector<std::string> args)
         return courseSetting(dataDir, course, {{"holistic", rest[1] == "on"}});
     if (n == 3 && rest[0] == "sooner" && (rest[2] == "on" || rest[2] == "off"))
         return courseSetting(dataDir, course, {{"gravity", {{"topic", rest[1]}, {"on", rest[2] == "on"}}}});
-    if ((n == 2 || n == 3) && rest[0] == "testprep" && (rest[1] == "on" || rest[1] == "off")) {
-        std::string id = n == 3 ? rest[2] : "";
-        if (id.empty()) {
-            Study s(dataDir, course);
-            const json st = s.runtime->status(today(), utcOffset());
-            for (const json &c : st["courses"])
-                if (c["enrolled"].get<bool>())
-                    id = c["id"].get<std::string>();
-            if (id.empty())
-                throw Failure{"start the course first: omalearn study"};
+    // The course named, or else the one being studied.
+    const auto courseId = [&](size_t at) {
+        if (at < n)
+            return rest[at];
+        Study s(dataDir, course);
+        const json st = s.runtime->status(today(), utcOffset());
+        for (const json &c : st["courses"])
+            if (c["enrolled"].get<bool>())
+                return c["id"].get<std::string>();
+        throw Failure{"start the course first: omalearn study"};
+    };
+    if ((n == 2 || n == 3) && rest[0] == "testprep" && (rest[1] == "on" || rest[1] == "off"))
+        return courseSetting(dataDir, course, {{"testPrep", {{"course", courseId(2)}, {"on", rest[1] == "on"}}}});
+    // QUIZ.39, QUIZ.43: course exam settings (spec/screens.md, `set` `{exams}`).
+    if ((n == 2 || n == 3) && rest[0] == "final" && (rest[1] == "on" || rest[1] == "off"))
+        return courseSetting(dataDir, course, {{"exams", {{"course", courseId(2)}, {"final", rest[1] == "on"}}}});
+    if ((n == 2 || n == 3) && rest[0] == "midterms") {
+        json midterms;
+        const std::string &v = rest[1];
+        if (!v.empty() && v.find_first_not_of("0123456789") == std::string::npos && v.size() < 3) {
+            midterms = std::stoi(v);
+        } else {
+            midterms = json::array();
+            std::istringstream in(v);
+            for (std::string part; std::getline(in, part, ',');) {
+                char *end = nullptr;
+                const double m = std::strtod(part.c_str(), &end);
+                if (part.empty() || *end != '\0')
+                    throw Failure{"midterms are a number of midterms, or shares of the course such as 0.5,0.75"};
+                midterms.push_back(m);
+            }
         }
-        return courseSetting(dataDir, course, {{"testPrep", {{"course", id}, {"on", rest[1] == "on"}}}});
+        return courseSetting(dataDir, course, {{"exams", {{"course", courseId(2)}, {"midterms", midterms}}}});
+    }
+    if ((n == 2 || n == 3) && rest[0] == "examwindow" && rest[1] == "none")
+        return courseSetting(dataDir, course, {{"exams", {{"course", courseId(2)}, {"window", nullptr}}}});
+    if ((n == 3 || n == 4) && rest[0] == "examwindow") {
+        const std::optional<long long> from = dayOf(rest[1]), until = dayOf(rest[2]);
+        if (!from || !until)
+            throw Failure{"the window is two dates, YYYY-MM-DD"};
+        // Local days, both included: from the start of the first to the end of the last.
+        const double offset = utcOffset();
+        return courseSetting(dataDir, course,
+                             {{"exams", {{"course", courseId(3)},
+                                         {"window", {{"from", double(*from) - offset}, {"until", double(*until + 1) - offset - 1.0 / 86400}}}}}});
     }
     std::cerr << USAGE;
     return 1;

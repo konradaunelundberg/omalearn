@@ -190,6 +190,8 @@ std::vector<int> lessonCandidates(const MenuState &state, Day now)
     const std::vector<int> remedial = remedialLessons(graph, state.remediation, learned); // REM.17
 
     std::vector<int> out;
+    if (state.noLessons)
+        return out; // SEL.31: reviews only during the review period
     for (int t = 0; t < graph.size(); t++) {
         const std::size_t i = std::size_t(t);
         if (!frontier[i] || !(inCourse[i] || foundations[i]))

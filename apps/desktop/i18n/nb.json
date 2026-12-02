@@ -199,5 +199,12 @@
  "At most 5 topics can be wanted sooner. Take a mark off first.": "Høyst 5 emner kan ønskes raskere. Fjern et merke først.",
  "Only a topic of this course can be wanted sooner.": "Bare et emne i dette kurset kan ønskes raskere.",
  "Early review": "Tidlig repetisjon",
- "Test prep: stay in this course and review all of it": "Eksamensforberedelse: bli i dette kurset og repeter alt"
+ "Test prep: stay in this course and review all of it": "Eksamensforberedelse: bli i dette kurset og repeter alt",
+ "Midterm exam": "Midtveiseksamen",
+ "Midterm exam retake": "Ny midtveiseksamen",
+ "Final exam": "Avsluttende eksamen",
+ "Final exam retake": "Ny avsluttende eksamen",
+ "can be started from %1 to %2": "kan startes fra %1 til %2",
+ "review period before the final exam": "repetisjonsperiode før avsluttende eksamen",
+ "Final exam: end the course with a review period and an exam": "Avsluttende eksamen: avslutt kurset med en repetisjonsperiode og en eksamen"
 }

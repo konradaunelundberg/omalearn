@@ -62,8 +62,8 @@ json Runtime::State::set(const json &input, Day now, Day utcOffset)
 {
     if (!input.is_object() || input.size() != 1 ||
         !(input.contains("goal") || input.contains("leagues") || input.contains("course") || input.contains("holistic") ||
-          input.contains("gravity") || input.contains("testPrep")))
-        throw misuse("set takes {goal}, {leagues}, {course}, {holistic}, {gravity} or {testPrep}");
+          input.contains("gravity") || input.contains("testPrep") || input.contains("exams")))
+        throw misuse("set takes {goal}, {leagues}, {course}, {holistic}, {gravity}, {testPrep} or {exams}");
     if (input.contains("course"))
         return chooseCourse(input["course"], now, utcOffset);
     if (!enrolled)
@@ -74,6 +74,8 @@ json Runtime::State::set(const json &input, Day now, Day utcOffset)
         return setGravity(input["gravity"], now, utcOffset);
     if (input.contains("testPrep"))
         return setTestPrep(input["testPrep"], now, utcOffset);
+    if (input.contains("exams"))
+        return setExams(input["exams"], now, utcOffset);
     const Profile &p = learner();
     if (input.contains("goal")) {
         // XP.24: a whole number of XP, 1 or more, holding at once; whoever sets it.
@@ -180,6 +182,67 @@ json Runtime::State::setTestPrep(const json &mode, Day now, Day utcOffset)
     if (on != bool(p.testPrep[size_t(c)])) {
         emit({{"type", "test-prep"}, {"course", id}, {"on", on}}, now);
         offerMenu(now); // SEL.30: early reviews come or go; GRAPH.37: switched off, promotion follows
+    }
+    return status(now, utcOffset, nullptr);
+}
+
+json Runtime::State::setExams(const json &input, Day now, Day utcOffset)
+{
+    // QUIZ.39, QUIZ.43: the learner, or a parent or teacher directing their work (as XP.24), sets a
+    // course's final exam switch, midterm markers and start window; what is left out stays.
+    const char *usage = "exams is {course, final?, midterms?, window?}: a course id, true or false, a list of "
+                        "markers or a number of evenly spaced ones, and {from, until} or null";
+    if (!input.is_object() || !input.contains("course") || !input["course"].is_string())
+        throw misuse(usage);
+    for (const auto &[key, value] : input.items())
+        if (key != "course" && key != "final" && key != "midterms" && key != "window")
+            throw misuse(usage);
+    const std::string id = input["course"];
+    const auto def = std::find_if(course.courses.begin(), course.courses.end(), [&](const CourseDef &c) { return c.id == id; });
+    if (def == course.courses.end())
+        throw misuse("the package has no course \"" + id + "\"");
+    const int c = int(def - course.courses.begin());
+    ExamSettings settings = learner().exams[size_t(c)].settings;
+    if (input.contains("final")) {
+        if (!input["final"].is_boolean())
+            throw misuse(usage);
+        settings.finalOn = input["final"];
+    }
+    if (input.contains("midterms")) {
+        const json &m = input["midterms"];
+        if (m.is_number_integer()) {
+            if (m.get<long long>() < 0 || m.get<long long>() > 99)
+                return withIssue(status(now, utcOffset, nullptr), "The number of midterms is a whole number from 0 to 99.");
+            settings.midterms = evenMarkers(m.get<int>()); // QUIZ.39
+        } else if (m.is_array() && std::all_of(m.begin(), m.end(), [](const json &v) { return v.is_number(); })) {
+            settings.midterms = m.get<std::vector<double>>();
+        } else {
+            throw misuse(usage);
+        }
+        if (!validMarkers(settings.midterms))
+            return withIssue(status(now, utcOffset, nullptr),
+                             "Midterm markers are shares of the course above 0 and below 1.");
+        std::sort(settings.midterms.begin(), settings.midterms.end());
+        settings.midterms.erase(std::unique(settings.midterms.begin(), settings.midterms.end()), settings.midterms.end());
+    }
+    if (input.contains("window")) {
+        const json &w = input["window"];
+        if (w.is_null()) {
+            settings.window.reset();
+        } else if (w.is_object() && w.contains("from") && w["from"].is_number() && w.contains("until") &&
+                   w["until"].is_number()) {
+            if (w["from"].get<double>() > w["until"].get<double>())
+                return withIssue(status(now, utcOffset, nullptr), "The start window ends before it begins.");
+            settings.window = ExamWindow{w["from"].get<double>(), w["until"].get<double>()};
+        } else {
+            throw misuse(usage);
+        }
+    }
+    if (settings != learner().exams[size_t(c)].settings) {
+        emit({{"type", "exams"}, {"course", id}, {"final", settings.finalOn}, {"midterms", settings.midterms},
+              {"window", detail::windowJson(settings.window)}},
+             now);
+        offerMenu(now); // QUIZ.40, QUIZ.46: exams and the review period come or go; promotion may follow
     }
     return status(now, utcOffset, nullptr);
 }

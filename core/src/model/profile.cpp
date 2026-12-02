@@ -39,6 +39,79 @@ std::vector<QuizGraph> quizGraphs(const Profile &s)
     return {QuizGraph{&s.course->graph, s.scheduledAt, enrolledCourse(s).masteryFloor}};
 }
 
+/** Course `course`'s topics off its mastery floor, each once, in topic order (XP.27, GRAPH.33). */
+std::vector<int> taughtTopics(const Profile &s, int course)
+{
+    const Graph &graph = s.course->graph;
+    const GraphCourse &c = s.course->courses[Index(course)];
+    const std::vector<bool> floor = learnedTopics(graph, std::vector<bool>(Index(graph.size()), false), c.masteryFloor);
+    std::vector<bool> in(Index(graph.size()), false);
+    for (int t : c.topics)
+        in[Index(t)] = !floor[Index(t)];
+    std::vector<int> out;
+    for (int t = 0; t < graph.size(); t++)
+        if (in[Index(t)])
+            out.push_back(t);
+    return out;
+}
+
+/** Course `course`'s required multisteps: the first course's (CONT.49), none for the others. */
+std::pair<int, int> requiredMultistepCounts(const Profile &s, int course)
+{
+    if (course != 0)
+        return {0, 0};
+    return {passedRequiredMultisteps(s.course->multisteps, s.multisteps), requiredMultisteps(s.course->multisteps)};
+}
+
+/** Every topic of course `course` learned and every required multistep passed (GRAPH.37, CONT.49). */
+bool courseDone(const Profile &s, int course)
+{
+    const std::vector<bool> learned =
+        learnedTopics(s.course->graph, creditedTopics(s), s.course->courses[Index(course)].masteryFloor);
+    const auto [passed, required] = requiredMultistepCounts(s, course);
+    return passed >= required && isCourseComplete(s.course->courses[Index(course)], learned);
+}
+
+/** `topics` had a passed repetition event (REP.13): counted by every course whose review period runs (QUIZ.41). */
+void notePassedEvents(Profile &s, const std::vector<int> &topics)
+{
+    for (CourseExams &x : s.exams)
+        notePassed(x, topics);
+}
+
+/** A passed source event on `topic` and the implicit events it sent, passed too (FIRE.14). */
+std::vector<int> passedTopics(int topic, const std::vector<ImplicitEvent> &implicit)
+{
+    std::vector<int> out = {topic};
+    for (const ImplicitEvent &e : implicit)
+        out.push_back(e.topic);
+    return out;
+}
+
+/** Whether an exam of `kind` of `course` is in progress (QUIZ.40, QUIZ.41). */
+bool examOpen(const Profile &s, int course, ExamKind kind)
+{
+    return s.quiz.open && s.quiz.open->exam == kind && s.quiz.open->course == course;
+}
+
+/**
+ * Course exams at `at`: the enrolled course's progress spends the markers it reaches and may make
+ * a midterm due (QUIZ.40); every course's review period is kept in step and its final may become
+ * due (SEL.31, QUIZ.41, QUIZ.46).
+ */
+void syncExams(Profile &s, Day at)
+{
+    for (int c = 0; c < int(s.exams.size()); c++) {
+        CourseExams &x = s.exams[Index(c)];
+        if (c == s.enrolled && !x.settings.midterms.empty())
+            reachMarkers(x, courseProgressOf(s, c), examOpen(s, c, ExamKind::Midterm));
+        if (!x.settings.finalOn && !x.reviewStart && !x.finalWaiting && !x.finalRetake)
+            continue;
+        syncReviewPeriod(x, courseDone(s, c), taughtTopics(s, c), examOpen(s, c, ExamKind::Final), s.course->graph.size(),
+                         at);
+    }
+}
+
 /** Counts one task's answers on its topic for speed, before its event (SPEED.7, SPEED.18). */
 void countAnswers(Profile &s, int topic, TaskKind kind, const std::vector<TaskAnswer> &answers)
 {
@@ -109,13 +182,50 @@ void syncSchedules(Profile &s, Day at)
             began.reset();
             dropRemedialReview(s.remediation, t);
             remedialReviewDone(s.quiz, {0, t});
+            for (CourseExams &x : s.exams)
+                examReviewDone(x, {0, t}); // QUIZ.45 by QUIZ.28
         }
     }
+}
+
+/**
+ * Ends the exam in progress at `end` (QUIZ.22, QUIZ.23, QUIZ.43): its answers feed the learner as
+ * a quiz's do (QUIZ.51), its misses get remedial reviews (QUIZ.44, REV.27), and it is priced as a
+ * quiz (XP.7) and banded on its own pass line (XP.10). It is no review for SEL.19 (QUIZ.51).
+ */
+void endExam(Profile &s, Day end)
+{
+    const ProfileCourse &c = *s.course;
+    const OpenQuiz &open = *s.quiz.open;
+    const std::vector<GradedQuestion> graded = gradeQuiz(open);
+    std::vector<TaskAnswer> answers;
+    for (Index i = 0; i < open.answers.size(); i++)
+        answers.push_back({open.answers[i].correct, i < s.quizSeconds.size() ? s.quizSeconds[i] : 0});
+    const int unanswered = int(open.topics.size() - open.answers.size());
+    const int nominal = quizNominalXp(int(open.topics.size()));
+    const Index course = Index(open.course);
+
+    countQuizAnswers(c.graph, c.weights, s.speed, graded, 0); // QUIZ.51, SPEED.7
+    const QuizEvents events = applyQuizEvents(c.graph, c.weights, s.schedules, s.conditional, graded, 0, speedOf(s));
+    notePassedEvents(s, events.passed); // QUIZ.41
+    std::vector<QuizTopic> remedial;
+    for (int t : events.remedial)
+        remedial.push_back({0, t});
+    const QuizResult result = finishExam(s.quiz, s.exams[course], end, remedial);
+    for (int t : events.remedial)
+        addRemedialReview(s.remediation, t, false); // QUIZ.44, REV.27, REM.13
+    s.quizSeconds.clear();
+    earnXp(s, {TaskKind::Exam, nominal, result.passed, answers, unanswered}, end);
+    syncSchedules(s, end);
 }
 
 /** Ends the open quiz at `end` (QUIZ.22, QUIZ.23) and applies what its answers feed (QUIZ.26-34). */
 void endQuiz(Profile &s, Day end, std::optional<int> recordedXp = std::nullopt)
 {
+    if (s.quiz.open->exam) {
+        endExam(s, end);
+        return;
+    }
     const ProfileCourse &c = *s.course;
     const OpenQuiz &open = *s.quiz.open;
     const std::vector<GradedQuestion> graded = gradeQuiz(open);
@@ -129,6 +239,7 @@ void endQuiz(Profile &s, Day end, std::optional<int> recordedXp = std::nullopt)
     // answer order with their flow and conditional credit (QUIZ.32, QUIZ.33).
     countQuizAnswers(c.graph, c.weights, s.speed, graded, 0);
     const QuizEvents events = applyQuizEvents(c.graph, c.weights, s.schedules, s.conditional, graded, 0, speedOf(s));
+    notePassedEvents(s, events.passed); // QUIZ.41
     std::vector<QuizTopic> remedial;
     for (int t : events.remedial)
         remedial.push_back({0, t});
@@ -162,6 +273,7 @@ void settle(Profile &s, Day now)
         addQuiz(s.quiz);
     withdrawUnaskable(s.quiz, graphs, now);
     addDueMultistep(s.course->multisteps, s.multisteps, learnedNow(s)); // CONT.35, CONT.43
+    syncExams(s, now); // QUIZ.40, QUIZ.41, SEL.31
 }
 
 void finishLessonEvent(Profile &s, const LessonFinished &e)
@@ -188,7 +300,9 @@ void finishLessonEvent(Profile &s, const LessonFinished &e)
     finishLesson(c.graph, s.remediation, e.topic, attempt, e.at, s.schedules, enrolledCourse(s).masteryFloor);
     if (passed) {
         // REP.6, REM.19, FIRE.1-28: the event creates or moves the schedule and sends its flow.
-        applySourceEvent(c.weights, s.schedules, {e.topic, TaskKind::Lesson, *lessonEvent(attempt, e.at)}, speedOf(s));
+        const std::vector<ImplicitEvent> implicit =
+            applySourceEvent(c.weights, s.schedules, {e.topic, TaskKind::Lesson, *lessonEvent(attempt, e.at)}, speedOf(s));
+        notePassedEvents(s, passedTopics(e.topic, implicit)); // QUIZ.41
         s.lessonPassedAt[Index(e.topic)] = e.at;
     } else {
         // PLACE.28, PLACE.29: a failure on each key prerequisite of the failed KP (FIRE.11: no event).
@@ -236,7 +350,10 @@ void finishReviewEvent(Profile &s, const ReviewFinished &e)
 
     // REM.14, REV.19, SPEED.18: answers counted, then the one event with its flow.
     countAnswers(s, e.topic, TaskKind::Review, e.answers);
-    applySourceEvent(c.weights, s.schedules, {e.topic, TaskKind::Review, *reviewEvent(run, e.at)}, speedOf(s));
+    const std::vector<ImplicitEvent> implicit =
+        applySourceEvent(c.weights, s.schedules, {e.topic, TaskKind::Review, *reviewEvent(run, e.at)}, speedOf(s));
+    if (passed)
+        notePassedEvents(s, passedTopics(e.topic, implicit)); // QUIZ.41
     // PLACE.28-30: then its effect on conditional credit.
     conditionalOutcome(c.graph, s.schedules, s.conditional, e.topic, passed);
     if (!passed)
@@ -248,6 +365,8 @@ void finishReviewEvent(Profile &s, const ReviewFinished &e)
         removeCredit(s.schedules, credited, e.topic);
     }
     remedialReviewDone(s.quiz, {0, e.topic});
+    for (CourseExams &x : s.exams)
+        examReviewDone(x, {0, e.topic}); // QUIZ.45 by QUIZ.28
 
     if (e.recorded)
         keepXp(s, TaskKind::Review, e.recorded->xp, e.at);
@@ -344,6 +463,23 @@ void startQuizEvent(Profile &s, const QuizStarted &e)
     takeOffMenu(s.menu, {e.retake ? Offer::Retake : Offer::Quiz}, std::nullopt);
 }
 
+void startExamEvent(Profile &s, const ExamStarted &e)
+{
+    Rng rng(e.seed);
+    const std::vector<QuizGraph> graphs = quizGraphs(s);
+    CourseExams &x = s.exams[Index(s.enrolled)];
+    // QUIZ.43, QUIZ.45: started by the learner, inside the start window; QUIZ.51: one at a time.
+    const bool started =
+        e.retake ? startExamRetake(s.quiz, x, s.enrolled, e.exam, graphs, e.at, rng)
+                 : startExam(s.quiz, x, s.enrolled, e.exam, graphs, examTopics(graphs, enrolledCourse(s).topics, e.at), e.at, rng);
+    if (!started)
+        return;
+    s.quizSeconds.clear();
+    const Offer offer = e.exam == ExamKind::Midterm ? (e.retake ? Offer::MidtermRetake : Offer::Midterm)
+                                                     : (e.retake ? Offer::FinalRetake : Offer::Final);
+    takeOffMenu(s.menu, {offer}, std::nullopt); // SEL.22
+}
+
 void answerQuizEvent(Profile &s, const QuizAnswered &e)
 {
     if (!s.quiz.open || !answerQuiz(*s.quiz.open, e.correct, e.at))
@@ -410,6 +546,7 @@ void endMultistep(Profile &s, Day at)
     countMultistepAnswers(c.graph, c.weights, s.speed, def, run.answers); // SPEED.7, SPEED.18
     const MultistepResult result =
         applyMultistepEvents(c.graph, c.weights, s.schedules, s.conditional, def, run.answers, speedOf(s));
+    notePassedEvents(s, result.passedEvents); // QUIZ.41
     finishMultistep(c.multisteps, s.multisteps, result.passed);
     std::vector<TaskAnswer> answers;
     for (const MultistepAnswer &a : run.answers)
@@ -452,14 +589,45 @@ MenuState menuState(const Profile &s)
     m.diagnosticPending = s.diagnosticDue; // PLACE.5
     m.reviewsSinceLesson = s.reviewsSinceLesson;
     m.gravity = s.gravity[Index(s.enrolled)]; // SEL.27: only the enrolled course's marks pull
-    m.earlyReviews = s.testPrep[Index(s.enrolled)]; // SEL.29, SEL.30
+    // SEL.31: the review period offers no lessons, and reviews by SEL.16 and SEL.30.
+    m.noLessons = inReviewPeriod(s, s.enrolled);
+    m.earlyReviews = s.testPrep[Index(s.enrolled)] || m.noLessons; // SEL.29, SEL.30
     return m;
+}
+
+/**
+ * The enrolled course's exams on the menu at `at` (QUIZ.40, QUIZ.41, QUIZ.45, SEL.26), shown
+ * whether or not their start window is open (QUIZ.43); none while an assessment is in progress
+ * (QUIZ.51), and none with nothing it could ask (QUIZ.42, QUIZ.27).
+ */
+std::vector<MenuTask> examTasks(const Profile &s, Day at)
+{
+    std::vector<MenuTask> out;
+    if (s.quiz.open)
+        return out;
+    const CourseExams &x = s.exams[Index(s.enrolled)];
+    const std::vector<QuizGraph> graphs = quizGraphs(s);
+    const bool askable = (x.midtermWaiting || x.finalWaiting) && !examTopics(graphs, enrolledCourse(s).topics, at).empty();
+    if (x.midtermWaiting && askable)
+        out.push_back({Offer::Midterm, 0, s.enrolled});
+    if (x.finalWaiting && askable)
+        out.push_back({Offer::Final, 0, s.enrolled});
+    const auto offered = [&](const std::optional<PendingRetake> &r) {
+        return r && retakeReady(*r, at) && !retakeTopics(*r, graphs, at).empty();
+    };
+    if (offered(x.midtermRetake))
+        out.push_back({Offer::MidtermRetake, 0, s.enrolled});
+    if (offered(x.finalRetake))
+        out.push_back({Offer::FinalRetake, 0, s.enrolled});
+    return out;
 }
 
 void workOutMenu(Profile &s, Day at)
 {
     const MenuState m = menuState(s);
-    const std::vector<MenuTask> added = addedTasks(m, s.quiz, eligibleTopics(quizGraphs(s), at), at);
+    std::vector<MenuTask> added = addedTasks(m, s.quiz, eligibleTopics(quizGraphs(s), at), at);
+    for (const MenuTask &t : examTasks(s, at))
+        added.push_back(t); // SEL.1, SEL.26: added by the exams
     // CONT.35, CONT.43, SEL.26: the multistep on the menu is an added task; it knocks out nothing.
     const auto withMultistep = [&] {
         std::vector<MenuTask> out = added;
@@ -513,7 +681,9 @@ void promote(Profile &s)
     const std::vector<MultistepDef> &defs = s.course->multisteps;
     if (s.enrolled == 0 && passedRequiredMultisteps(defs, s.multisteps) < requiredMultisteps(defs))
         return;
-    const std::vector<bool> &held = s.testPrep; // SEL.29: no promotion while it is on
+    std::vector<bool> held = s.testPrep; // SEL.29: no promotion while it is on
+    for (Index c = 0; c < held.size(); c++)
+        held[c] = held[c] || (s.exams[c].settings.finalOn && !s.exams[c].finalPassed); // SEL.31, QUIZ.46
     const std::vector<bool> learned = learnedTopics(s.course->graph, creditedTopics(s), enrolledCourse(s).masteryFloor);
     const int to = promotedCourse(s.course->courses, s.enrolled, learned, held);
     if (to != s.enrolled)
@@ -570,6 +740,19 @@ void setTestPrep(Profile &s, const TestPrepSet &e)
     s.testPrep[Index(e.course)] = e.on;
 }
 
+void setExamsEvent(Profile &s, const ExamsSet &e)
+{
+    if (e.course < 0 || Index(e.course) >= s.course->courses.size())
+        throw std::invalid_argument("apply: no such course");
+    if (!validMarkers(e.settings.midterms))
+        return; // QUIZ.39: markers are progress values above 0 and below 1
+    ExamSettings settings = e.settings;
+    std::sort(settings.midterms.begin(), settings.midterms.end());
+    settings.midterms.erase(std::unique(settings.midterms.begin(), settings.midterms.end()), settings.midterms.end());
+    setExams(s.exams[Index(e.course)], std::move(settings), courseProgressOf(s, e.course));
+    syncExams(s, e.at); // QUIZ.46: switched on for a complete course, a review period starts
+}
+
 } // namespace
 
 std::shared_ptr<const ProfileCourse> profileCourse(Graph graph, std::vector<int> topics, std::vector<int> masteryFloor,
@@ -610,6 +793,7 @@ Profile newProfile(std::shared_ptr<const ProfileCourse> course)
     s.holistic.assign(courses, false); // GRAPH.40: off until switched on
     s.gravity.assign(courses, {});     // SEL.27: no marks until the learner puts them on
     s.testPrep.assign(courses, false); // SEL.29: off until the learner switches it on
+    s.exams.assign(courses, {});       // QUIZ.39: final off, no midterm markers
     s.away.assign(courses, std::nullopt);
     s.diagnosedFrom.assign(courses, std::nullopt);
     s.supplementalDue.assign(courses, false);
@@ -659,6 +843,10 @@ Profile apply(Profile state, const ProfileEvent &event)
                 setTestPrep(state, e);
                 promote(state); // GRAPH.37: switched off in a complete course, promotion follows
                 return;
+            } else if constexpr (std::is_same_v<E, ExamsSet>) {
+                setExamsEvent(state, e);
+                promote(state); // QUIZ.46: switched off in a complete course, promotion follows
+                return;
             } else if constexpr (std::is_same_v<E, OtherGraphsSeen>) {
                 state.others = e.graphs; // REP.7, SEL.8: read by the next menu worked out
                 return;
@@ -690,6 +878,8 @@ Profile apply(Profile state, const ProfileEvent &event)
                     answerDiagnostic(state, e);
                 else if constexpr (std::is_same_v<E, QuizStarted>)
                     startQuizEvent(state, e);
+                else if constexpr (std::is_same_v<E, ExamStarted>)
+                    startExamEvent(state, e);
                 else if constexpr (std::is_same_v<E, QuizAnswered>)
                     answerQuizEvent(state, e);
                 else if constexpr (std::is_same_v<E, MultistepStarted>)
@@ -716,6 +906,22 @@ std::optional<int> nextDiagnosticQuestion(const Profile &state)
 }
 
 const GraphCourse &enrolledCourse(const Profile &state) { return state.course->courses[Index(state.enrolled)]; }
+
+double courseProgressOf(const Profile &state, int course)
+{
+    // XP.27: learned topics of the course, and required multisteps passed, over both.
+    const std::vector<int> taught = taughtTopics(state, course);
+    const std::vector<bool> learned =
+        learnedTopics(state.course->graph, creditedTopics(state), state.course->courses[Index(course)].masteryFloor);
+    const int learnedCount = int(std::count_if(taught.begin(), taught.end(), [&](int t) { return learned[Index(t)]; }));
+    const auto [passed, required] = requiredMultistepCounts(state, course);
+    return courseProgress(learnedCount, int(taught.size()), passed, required);
+}
+
+bool inReviewPeriod(const Profile &state, int course)
+{
+    return state.exams[Index(course)].reviewStart.has_value(); // SEL.31
+}
 
 bool testPrepSwitchable(const Profile &state, int course)
 {

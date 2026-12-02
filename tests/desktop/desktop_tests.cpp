@@ -469,6 +469,16 @@ private slots:
         app.study().set({{"testPrep", QVariantMap{{"course", "test.sequence.two"}, {"on", false}}}});
         QVERIFY(!enrolledIn()["testPrep"].toBool());
 
+        // QUIZ.39: the final exam is off until switched on; the switch shows on the course row.
+        QVERIFY(!enrolledIn()["exams"].toMap()["final"].toBool());
+        app.study().set({{"exams", QVariantMap{{"course", "test.sequence.two"}, {"final", true}}}});
+        QVERIFY2(app.study().error().isEmpty(), qPrintable(app.study().error()));
+        QVERIFY(enrolledIn()["exams"].toMap()["final"].toBool());
+        QTest::qWait(50);
+        QVERIFY(showing(app.window()->contentItem(), "finalExamSwitch", "Final exam"));
+        app.study().set({{"exams", QVariantMap{{"course", "test.sequence.two"}, {"final", false}}}});
+        QVERIFY(!enrolledIn()["exams"].toMap()["final"].toBool());
+
         // SEL.27: a gravity mark on a topic of the course, shown on the map with a way to take it
         // off; one on a topic of another course is refused.
         app.study().set({{"gravity", QVariantMap{{"topic", "threes"}, {"on", true}}}});

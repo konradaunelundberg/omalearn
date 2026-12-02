@@ -980,6 +980,29 @@ by changing the spec and ticking the question.
   hold lessons back while a backlog lasts (SEL.18-SEL.20, book pp. 405-406, which calls such spells
   normal). A learner failing 46% of reviews is outside the method's yardsticks (REM.28, no engine
   action). FIRE.9 now states the unlimited reach and the clearing path, with a test line. Code: no.
+- [ ] Q70 (from I5.38a) SEL.31, QUIZ.41: if a course topic stops being learned during the review
+  period (it loses its credit), the course is no longer complete. As built, the period ends with
+  its passed-event tally and any due final or final retake. Once the course is complete again, it
+  restarts with a fresh tally. Is that intended, or should the period (and the tally) survive?
+- [ ] Q71 (from I5.38a) QUIZ.43: the start window is kept per course with the exam settings. It
+  applies to every due exam and retake of that course until someone changes it. Should it instead
+  belong to one due exam and lapse once that exam is taken?
+- [ ] Q72 (from I5.38a) QUIZ.42, QUIZ.52: as built, a due exam (or retake) with no eligible course
+  topic stays due. It is not shown, and starting it is refused until a topic is eligible again
+  (one learned within the last day is not eligible, QUIZ.10). Should it be withdrawn instead?
+- [ ] Q73 (from I5.38a) QUIZ.40, QUIZ.41: only the enrolled course's due exams are offered, and
+  markers are judged against that course's progress only. Should a course's due exams (and its
+  final) also be offered while the learner studies another course?
+- [ ] Q74 (from I5.38a) QUIZ.40: a marker set at or below the course's progress is spent at once,
+  as is one changed or re-set below it. So is a marker passed while the learner is in another
+  course: it is spent on returning, and one midterm comes if any marker was newly reached. Is
+  that intended?
+- [ ] Q75 (from I5.38a) QUIZ.45: a final retake whose original topics are all no longer eligible
+  (QUIZ.27) cannot be built. As built, it stays pending but is not shown. That conflicts with
+  "stays on the menu until taken". Should it be rebuilt from the course's eligible topics instead?
+- [ ] Q76 (from I5.38a) QUIZ.46, GRAPH.37: during the review period, `courses[].complete` in
+  `status` still means every course topic is learned, with a separate `exams.reviewPeriod` flag.
+  Promotion waits for the final. Should `complete` instead stay false until the final is passed?
 
 ## Owner
 

@@ -54,6 +54,14 @@ enum class Offer {
     Retake,
     /** The multistep on the menu (CONT.35, CONT.43); `topic` is its index in the course's list. It knocks out nothing (CONT.46). */
     Multistep,
+    /** A due midterm of the enrolled course (QUIZ.40); `topic` is the course's index. */
+    Midterm,
+    /** The due final exam of the enrolled course (QUIZ.41); `topic` is the course's index. */
+    Final,
+    /** A failed midterm's offered retake (QUIZ.45); `topic` is the course's index. */
+    MidtermRetake,
+    /** A failed final's offered retake (QUIZ.45); `topic` is the course's index. */
+    FinalRetake,
 };
 
 /** One menu entry. `graph` and `topic` say which topic it is on; a quiz or retake has none (both 0), a multistep its index. */
@@ -116,8 +124,10 @@ struct MenuState
     int reviewsSinceLesson = 0;
     /** The enrolled course's gravity marks (SEL.27), topics of `graphs[0]`; empty when it has none. */
     std::vector<int> gravity;
-    /** Test-prep mode is on for the enrolled course (SEL.29): free review places take early reviews (SEL.30). */
+    /** Test-prep mode is on for the enrolled course (SEL.29), or its review period runs (SEL.31): free review places take early reviews (SEL.30). */
     bool earlyReviews = false;
+    /** The enrolled course's review period runs (SEL.31): no lessons are offered. */
+    bool noLessons = false;
 };
 
 /** The predicted outcome of passing a task with every question right (SEL.10). */

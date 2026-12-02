@@ -290,6 +290,38 @@ TEST_CASE("cli: test-prep mode for a course the learner could choose (SEL.29, GR
     CHECK(record.find(R"("type":"test-prep")") != std::string::npos);
 }
 
+TEST_CASE("cli: course exam settings (QUIZ.39, QUIZ.43, SEL.31)")
+{
+    const fs::path data = WORK / "exams";
+    fs::remove_all(data);
+    const std::string opts = " --data " + q(data);
+    const std::string package = q(fs::path(FIXTURE_DIR).parent_path() / "sequence");
+    CHECK(run("final on" + opts + " --course " + package).status != 0); // not enrolled yet
+    CHECK(run("enrol test.sequence.two" + opts).status == 0);
+    // QUIZ.39: the final is off and there are no midterms until the learner sets them.
+    const Run final = run("final on" + opts);
+    CHECK(final.status == 0);
+    CHECK(final.out.find("Course exams in Typing twos and threes (test course): final exam on; midterms none.\n") == 0);
+    const Run two = run("midterms 2" + opts);
+    CHECK(two.status == 0);
+    CHECK(two.out.find("final exam on; midterms 33% 67%.\n") != std::string::npos);
+    CHECK(run("midterms 0.5,0.8" + opts).out.find("midterms 50% 80%.\n") != std::string::npos);
+    CHECK(run("midterms 1.5" + opts).status != 0); // QUIZ.39: a marker is a share strictly inside the course
+    CHECK(run("midterms half" + opts).status != 0);
+    // QUIZ.43: a window of dates, both included; none again.
+    const Run window = run("examwindow 2026-03-01 2026-03-07" + opts);
+    CHECK(window.status == 0);
+    CHECK(window.out.find("; exams can be started 2026-03-01 to 2026-03-07.\n") != std::string::npos);
+    CHECK(run("examwindow 2026-03-07 2026-03-01" + opts).status != 0);
+    CHECK(run("examwindow tomorrow 2026-03-01" + opts).status != 0);
+    CHECK(run("examwindow none" + opts).out.find("exams can be started") == std::string::npos);
+    CHECK(run("status" + opts).out.find("  * test.sequence.two\tTyping twos and threes (test course) (final exam)\n") !=
+          std::string::npos);
+    CHECK(run("final off" + opts).out.find("final exam off") != std::string::npos);
+    const std::string record = read(data / "study" / "test.sequence" / "record.jsonl");
+    CHECK(record.find(R"("type":"exams")") != std::string::npos);
+}
+
 TEST_CASE("cli: the learner's other courses (REP.7, G-REP.11)")
 {
     const fs::path data = WORK / "graphs";

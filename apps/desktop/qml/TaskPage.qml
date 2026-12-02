@@ -18,7 +18,7 @@ Column {
         switch (task.kind) {
         case "lesson": return qsTr("Lesson")
         case "review": return qsTr("Review")
-        case "quiz": return qsTr("Quiz")
+        case "quiz": return task.exam === "final" ? qsTr("Final exam") : task.exam === "midterm" ? qsTr("Midterm exam") : qsTr("Quiz")
         case "multistep": return qsTr("Multistep task")
         }
         // LES.27: a learned topic read from the menu, outside any task.
@@ -37,7 +37,7 @@ Column {
     }
     Text {
         width: parent.width
-        text: page.task.title || (page.task.kind === "quiz" ? qsTr("Quiz") : !page.task.kind && page.screen.kind === "reference" ? page.screen.title || "" : qsTr("Where should you start?"))
+        text: page.task.title || (page.task.kind === "quiz" ? page.kicker() : !page.task.kind && page.screen.kind === "reference" ? page.screen.title || "" : qsTr("Where should you start?"))
         color: theme.text
         font.pixelSize: 28
         font.weight: Font.DemiBold

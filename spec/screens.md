@@ -18,6 +18,7 @@ Screens inside a task carry `task`:
 | `point`, `points` | integer | lessons: knowledge point index (from 0) and count |
 | `prerequisites` | list of `{topic, title}` | lessons: the topic's direct prerequisites as it lists them, then the current knowledge point's key prerequisites not listed yet (GRAPH.15); each opens in reference mode, learned or not (LES.27) |
 | `question`, `questions`, `deadline` | integer, integer, day | quizzes: this question (from 1), how many, when time is up |
+| `exam` | `midterm` \| `final` | a course exam, run as a quiz (QUIZ.42, QUIZ.43) |
 | `course`, `courseTitle` | text | a review of another graph (REP.7): that course's id and title |
 
 Version 2 differs from version 1 in: menu tasks carry `xp`; remedial lessons are marked; the
@@ -26,7 +27,7 @@ is refused outside the diagnostic; the summary has the XP band and a quiz's scor
 `status` takes the learner's UTC offset and gives the daily goal, pace, completion, progress
 and the league, and no longer reports confidence or predictions; `set` and `settle` are added
 (the goal and leagues; added within version 2), and so are the courses of a package (`courses` in
-`status`, `set` `{course}` and `{holistic}`, `promoted`), gravity marks (`set` `{gravity}`, `topics` and `gravity` in `courses`), test-prep mode and early reviews (`set` `{testPrep}`, `testPrep` in `courses`, `early` on reviews), reviews of other graphs (`course` on reviews and their `task`, `otherGraphs`,
+`status`, `set` `{course}` and `{holistic}`, `promoted`), gravity marks (`set` `{gravity}`, `topics` and `gravity` in `courses`), test-prep mode and early reviews (`set` `{testPrep}`, `testPrep` in `courses`, `early` on reviews), course exams (`exam` tasks, `exam` on a quiz's `task`, `set` `{exams}`, `exams` in `courses`), reviews of other graphs (`course` on reviews and their `task`, `otherGraphs`,
 `takeOtherEvents`, `graphs` in `status`) and the topics' `progress`; reference mode, a lesson's prerequisites, look-back and flags
 (below; added within version 2); there is no `secondOpinion` call and no `start`
 task; menu lessons and reviews carry no `minutes`. The front ends speak version 2 since I5.18. A
@@ -141,6 +142,16 @@ course's notation (or a JSON number). A version-1 list of indices is read as bef
 - `quiz`: `minutes` (its time limit), `questions` (count), `xp` (nominal, XP.7); a retake has
   `retake: true` (QUIZ.27). Its topics are drawn when it begins (QUIZ.14); there is no practice
   quiz.
+- `exam`: a course exam of the course the learner is in (QUIZ.40, QUIZ.41): `exam` (`midterm` or
+  `final`), `minutes` (its time limit, QUIZ.42), `questions` (count: one per module of the course
+  holding a topic eligible now, never fewer than a quiz would have), `xp` (nominal, XP.7),
+  `startable` (boolean: now is inside its start window, or it has none, QUIZ.43) and `window`
+  (`{from, until}`, days, or null). A retake has `retake: true` (QUIZ.45). It never shows its
+  topics; they are drawn when it begins. It waits on the menu until begun and the menu is never
+  reduced to it (QUIZ.43). Beginning it outside its window throws; begun, it runs as a quiz: its
+  screens are `quiz-question` and a quiz `summary`, its `task` has `kind: "quiz"` and `exam`.
+  Begin with `{kind: "exam", exam?, retake?}`; without `exam` or `retake`, the first exam on the
+  menu.
 - `multistep`: `id`, `questions` (count), `xp` (nominal, as a quiz's: CONT.47, XP.7),
   `required` (boolean, CONT.49), and `answered` (count) once it is under way (CONT.44). At most
   one is on the menu, and it stays until it is finished (CONT.43); it is an added task that
@@ -251,7 +262,8 @@ or `penalty`, XP.10) and `blownOff` (boolean: the task was blown off,
 XP.14, XP.17). Quizzes also: `right` (count of right answers), `score` (the share right, 0 to
 1, QUIZ.21), `timeUp` (boolean), `questions`: list of `{topic, prompt, response, expected,
 solution, correct, misconception?}` (`misconception` as on `feedback`: the notes come with the
-solutions at the end, CONT.41, QUIZ.20); a quiz is `passed` when its score is at least 80% (QUIZ.24).
+solutions at the end, CONT.41, QUIZ.20); a quiz is `passed` when its score is at least 80% (QUIZ.24),
+a course exam at 90% (QUIZ.44).
 Multisteps have `right`, `score` and `questions` as a quiz has, and `required`; one is `passed`
 at 80% too (CONT.46). An optional multistep is done either way; a required one not passed comes
 back later as a fresh run (CONT.52). `promoted` `{id, title}`, only when the task finished the
@@ -296,13 +308,17 @@ course and the learner was promoted into the next one (GRAPH.37): the course the
 
   `courses` lists the package's courses, the first first (spec/course-format.md, "Courses of a
   package"); a one-course package lists one. Each is `{id, title, enrolled, promotionOnly,
-  holisticAllowed, holistic, testPrep, complete, topics, gravity, next?}`: `enrolled` marks the course the
+  holisticAllowed, holistic, testPrep, complete, topics, gravity, exams, next?}`: `enrolled` marks the course the
   learner is in (none before enrolling), `promotionOnly` that it cannot be chosen (GRAPH.38),
   `holisticAllowed` and `holistic` its holistic mode (GRAPH.40), `testPrep` its test-prep mode
   (SEL.29), `complete` that every topic of it
   is learned (GRAPH.37), `topics` the ids of its own topics as listed (the ones a gravity mark may
   go on), `gravity` the ids of its marked topics in the order marked, kept while the learner is in
-  another course (SEL.27), `next` the id of its next course. `placing`, `learned`, `taught`, `due`,
+  another course (SEL.27), `exams` its course exams: `{final, midterms, window, reviewPeriod,
+  finalPassed}`, the final exam switch, the midterm markers (course progress values, ascending),
+  the start window (`{from, until}` or null; QUIZ.39, QUIZ.43), whether its review period runs
+  (SEL.31: no lessons, reviews only, the learner kept in the course) and whether its final was
+  passed (QUIZ.46). `next` the id of its next course. `placing`, `learned`, `taught`, `due`,
   `progress` and `completion` are of the course the learner is in; `topics` lists every topic
   of the graph.
 - `set(input, now, utcOffset)`: a setting. `{goal: n}` sets the daily goal (XP.24); `{leagues:
@@ -317,11 +333,19 @@ course and the learner was promoted into the next one (GRAPH.37): the course the
   course (its id) on or off (SEL.29): any course the learner could choose with `{course}`, or the
   one they are in. While it is on for the course they are in, they are not promoted from it and
   free review places take early reviews (SEL.30); switching it off there promotes at once when the
-  course is complete and names a next course (GRAPH.37). Returns `status`. Refused with `issue` and nothing recorded: a goal
+  course is complete and names a next course (GRAPH.37). `{exams: {course, final?, midterms?,
+  window?}}` changes a course's exam settings (QUIZ.39, QUIZ.43), for the learner or a parent or
+  teacher directing their work, any course of the package: `final` true or false; `midterms` a
+  list of markers above 0 and below 1, or a whole number N from 0 to 99 for N evenly spaced ones;
+  `window` `{from, until}` (days, both included) or null for none. What is left out stays. A
+  marker the course's progress has reached already gives no midterm (QUIZ.40); switching the
+  final on for a complete course starts its review period, and off ends it, promoting when the
+  course names a next course (QUIZ.46, GRAPH.37). Returns `status`. Refused with `issue` and nothing recorded: a goal
   that is not a whole number of XP, 1 or more; a promotion-only course; a course while a lesson,
   review or quiz is open; holistic mode on in a course marked not to have it; a gravity mark on a
   topic that is not one of the course's own, or a sixth on the course (SEL.27); test-prep mode for
-  a promotion-only course the learner is not in (GRAPH.38). Setting what
+  a promotion-only course the learner is not in (GRAPH.38); a midterm marker not above 0 and below
+  1, or a window that ends before it begins. Setting what
   already holds records nothing. Throws before enrolling (except `{course}`), for a course id
   the package does not have, a topic id the course does not have, and for any other input.
 - `settle(others, now, utcOffset)`: settles the league of the learner's last local week (the one

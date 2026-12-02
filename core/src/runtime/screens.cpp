@@ -86,6 +86,8 @@ json Runtime::State::taskScreen() const
         j["questions"] = active->questions;
     }
     if (active->kind == ActiveKind::Quiz) {
+        if (!active->exam.empty())
+            j["exam"] = active->exam; // QUIZ.42: a course exam, run as a quiz (QUIZ.43)
         j["question"] = std::min(active->answered + 1, active->questions);
         j["questions"] = active->questions;
         j["deadline"] = active->deadline;
@@ -255,6 +257,13 @@ json Runtime::State::coursesJson() const
             row["gravity"].push_back(idOf(t));
         if (!def.next.empty())
             row["next"] = def.next;
+        // QUIZ.39, QUIZ.43: the course's exam settings; SEL.31, QUIZ.46: its review period.
+        const CourseExams &x = p.exams[c];
+        row["exams"] = {{"final", x.settings.finalOn},
+                        {"midterms", x.settings.midterms},
+                        {"window", windowJson(x.settings.window)},
+                        {"reviewPeriod", enrolled && inReviewPeriod(p, int(c))},
+                        {"finalPassed", x.finalPassed}};
         out.push_back(row);
     }
     return out;

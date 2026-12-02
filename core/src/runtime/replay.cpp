@@ -117,7 +117,10 @@ void RecordReader::eventV2(const std::string &type, const json &e, Day at)
             diagnosticShown = question;
     } else if (type == "started") {
         const std::string task = e.at("task");
-        if (task == "quiz")
+        if (task == "quiz" && e.contains("exam")) // QUIZ.42, QUIZ.45: a course exam in the quiz slot
+            apply(ExamStarted{e.at("exam") == "final" ? ExamKind::Final : ExamKind::Midterm, e.value("retake", false), at,
+                              e.value("seed", std::uint32_t(0))});
+        else if (task == "quiz")
             apply(QuizStarted{e.value("retake", false), at, e.value("seed", std::uint32_t(0))});
         else if (task == "multistep")
             apply(MultistepStarted{at}); // CONT.44: the multistep on the menu
@@ -182,6 +185,14 @@ void RecordReader::eventV2(const std::string &type, const json &e, Day at)
     } else if (type == "test-prep") {
         // SEL.29: a promotion-only course the learner is not in is refused and changes nothing.
         apply(TestPrepSet{courseIndex(e.at("course")), e.at("on").get<bool>()});
+    } else if (type == "exams") {
+        // QUIZ.39, QUIZ.43: the course's exam settings as set then; invalid markers change nothing.
+        ExamSettings settings;
+        settings.finalOn = e.at("final").get<bool>();
+        settings.midterms = e.at("midterms").get<std::vector<double>>();
+        if (const auto w = e.find("window"); w != e.end() && w->is_object())
+            settings.window = ExamWindow{w->at("from").get<double>(), w->at("until").get<double>()};
+        apply(ExamsSet{courseIndex(e.at("course")), settings, at});
     } else if (type == "league-settled") {
         apply(LeagueSettled{e.at("week").get<long long>(), e.at("weekXp").get<int>(),
                             e.at("others").get<std::vector<int>>()}); // XP.32; `tier` is for reading

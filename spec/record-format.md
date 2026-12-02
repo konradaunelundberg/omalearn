@@ -105,7 +105,10 @@ for reading, absent otherwise); `from` (a course id) on a review begun from anot
 graph's menu (REP.7): replaying that course's record with this one puts the open review back
 there, and its `started` and `finished` take it off that course's menu (SEL.22, SEL.19); this
 record's own replay ignores it; for a quiz `retake` (boolean) and `seed` (number: it
-draws the quiz's topics, QUIZ.14, QUIZ.27). With the `asked` and `answered` events after it, a
+draws the quiz's topics, QUIZ.14, QUIZ.27). A course exam is a `quiz` with `exam` (`midterm` or
+`final`) of the course the learner is in: `retake` is its retake (QUIZ.45) and `seed` draws its
+topics (QUIZ.42); its `asked` and `answered` events are a quiz's (QUIZ.51). One refused (none
+due, outside its start window, another assessment open) changes nothing. With the `asked` and `answered` events after it, a
 task that has no `finished` yet is rebuilt on replay, ready to resume (LES.22, REV.22, QUIZ.18,
 QUIZ.23); a later `started` replaces an unfinished lesson or review.
 
@@ -136,7 +139,8 @@ A task ended. `xp` (the award), `nominal` (XP.4), `band` (`bonus`, `full`, `most
 
 - lesson: `{kind: "lesson", topic, passed, reach}` (reach: LES.19, 0 when passed);
 - review: `{kind: "review", topic, passed, remedial?, early?}` (`early`: an early review, REV.3);
-- quiz: `{kind: "quiz", answers: [{topic, correct}], retake?, timeUp}`;
+- quiz: `{kind: "quiz", answers: [{topic, correct}], retake?, exam?, timeUp}` (`exam`: a course
+  exam, `midterm` or `final`);
 - multistep: `{kind: "multistep", multistep, passed, right, questions, required, answers: [{topic, item, correct}]}`.
 
 All of these are for reading: replay decides the lesson or review from its `answered` events
@@ -220,6 +224,18 @@ on for the enrolled course, no promotion happens (GRAPH.37) and the menu offers 
 (SEL.30); switching it off there promotes at once when the course is complete and names a next
 course. Version-1 records have none, and readers from before it skip it as an event type they do
 not know.
+
+### `exams`
+
+A course's exam settings changed (QUIZ.39, QUIZ.43): `course` (its id), `final` (boolean, the
+final exam switch), `midterms` (the midterm markers, course progress values above 0 and below 1,
+ascending) and `window` (`{from, until}` in days, or null): the whole settings as they are from
+then on. Each course has its own; a record without any has every final off and no markers. A
+marker the course's progress has reached already when it is set gives no midterm (QUIZ.40).
+Switching the final on for a complete course starts its review period, off ends it (QUIZ.46,
+SEL.31). One with a marker out of range changes nothing. Version-1 records have none, and readers
+from before it skip it as an event type they do not know (but then also read a course exam's
+`started` as a quiz's).
 
 ### `flag`
 
