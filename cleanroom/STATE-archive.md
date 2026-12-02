@@ -698,3 +698,9 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 I5.14b (I, 197b251): learner reducer `profile.h`/`profile.cpp`, pure `apply(Profile, ProfileEvent)` over the enrolled course (asked, lesson/review finished, diagnostic started/answered, quiz started/answered, menu asked); rule order SPEED.18, event+flow, PLACE.28-30/REM.16, remediation, XP, menu; quiz limit/due/withdraw around timed events; Q24 via schedule diff and new `dropRemedialReview` (REM.31); PLACE.6 pool order (Q20); 12 whole-session cases (the four named sessions, REM.13/16, REM.31); no runtime or golden change, no questions. Left to later tasks: cross-graph (I5.36), diagnostic menu offer (I5.16b), gravity (I5.37a), refresher/clean slate (I5.39), started events (I5.15), difficulty (I5.40).
+
+## Archived 2026-12-02 08:48
+
+### Log
+
+- 2026-12-02 I5.15 (I, 25407ec): record format 2 in `spec/record-format.md` (events `menu`, `started`, `asked`, `diagnostic-started`; optional fields default); `RecordReader`/`replayRecord` (`record.h`, `replay.cpp`) read v1 and v2 into the reducer; reducer gains open task (`TaskStarted`/`TaskAnswered`), `DiagnosticEnded`, `QuizEnded`, `RecordedQuiz`, v1 `RecordedResult` kept over replayed answers, `Profile::scheduledAt` (QUIZ.10); v1 fixture `tests/fixtures/records/v1-colours.jsonl`; 412 core cases, goldens unchanged; Q32-Q34 filed; supplemental `diagnostic-started` (PLACE.31) left to I5.39d, runtime switch to I5.16a.
