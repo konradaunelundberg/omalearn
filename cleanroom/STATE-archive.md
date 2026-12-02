@@ -579,3 +579,18 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 Q21-Q24 answered (remediation): Q21 any review serving a plateau (REM.11, scheduled, or REV.27 quiz remedial) counts as the plateau's for REM.15/REM.16 (REM.13, REV.25, G-REM.8); Q22 a returned lesson leaves the menu while a REM.15 condition fails and comes back when they hold (REM.7, G-REM.2); Q23 REM.17 "not paused" = not a waiting lesson at all (G-REM.6); Q24 corrects the built reading: new REM.31, a remedial review whose topic loses its schedule is dropped unrun and no longer blocks REM.15 or the QUIZ.28 retake (G-REM.5); code change carried by I5.14
+
+## Archived 2026-12-02 06:59
+
+### Phase 5: Implementation (I; filled in by I4.1)
+
+- [x] **I5.19** (I5.18: `Runtime::secondOpinion` already gone; also remove the unused `calibration.h`/`calibration.cpp` and `docs/models/calibration.md`, and `Profile::mixWith` in `learner.h`/`learner.cpp`.) (Q42: add a test naming CONT.38/G-CONT.26: replaying `tests/fixtures/records/v1-colours.jsonl` keeps the `m1`/`m2` answers in the task's answers, question history and speed, and its recorded pass and XP.) Remove the old models (`belief`, `calibration`, `ladder`, `credit`,
+  `planner`, and the old parts of `mastery`, `learner` and `engine`) and their tests, and
+  make the remaining comments cite statement ids. Move the rng cases and the still-valid graph
+  cases of `tests/core/engine_tests.cpp` into the method test files, then delete it (R1.7).
+  Rerun `bin/golden` only if a snapshot still pointed at removed code. `tools/cleanroom/check`
+  green.
+
+### Log
+
+- 2026-12-02 I5.12 pure quiz module (quiz.h/.cpp, 54 tests naming QUIZ.4, 6-15, 17-19, 21-35, 37, 38, REV.27): due rule and 30 XP window, eligible topics across graphs (missing pack skipped), module-spread draw, clock and expiry, scoring, time-per-question, remedial reviews and retakes (REM.31 included), conditional loss; QUIZ.16/20 go to screens (I5.16), QUIZ.36 to I5.13; record needs schedule-start times (noted in I5.15); Q25-Q28 filed; 3fe5a90

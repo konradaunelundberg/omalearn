@@ -55,12 +55,6 @@ modules beside the old ones, with no runtime change, so goldens stay put. I5.14 
 switch the record, the runtime and the front ends over to them. I5.19 removes the old models,
 and I5.20 is the simulation.
 
-- [x] **I5.19** (I5.18: `Runtime::secondOpinion` already gone; also remove the unused `calibration.h`/`calibration.cpp` and `docs/models/calibration.md`, and `Profile::mixWith` in `learner.h`/`learner.cpp`.) (Q42: add a test naming CONT.38/G-CONT.26: replaying `tests/fixtures/records/v1-colours.jsonl` keeps the `m1`/`m2` answers in the task's answers, question history and speed, and its recorded pass and XP.) Remove the old models (`belief`, `calibration`, `ladder`, `credit`,
-  `planner`, and the old parts of `mastery`, `learner` and `engine`) and their tests, and
-  make the remaining comments cite statement ids. Move the rng cases and the still-valid graph
-  cases of `tests/core/engine_tests.cpp` into the method test files, then delete it (R1.7).
-  Rerun `bin/golden` only if a snapshot still pointed at removed code. `tools/cleanroom/check`
-  green.
 - [ ] **I5.18a** (I5.18 leftovers) Desktop front end gaps: (1) 26 `tr()` strings in
   `apps/desktop/claude/ingest.cpp`, `claude/claude.cpp`, `claude/drafter.cpp`, `study.cpp`,
   `app.cpp` lack `apps/desktop/i18n/nb.json` entries, and no desktop test checks translations are
@@ -824,7 +818,6 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 
 ## Log
 
-- 2026-12-02 I5.12 pure quiz module (quiz.h/.cpp, 54 tests naming QUIZ.4, 6-15, 17-19, 21-35, 37, 38, REV.27): due rule and 30 XP window, eligible topics across graphs (missing pack skipped), module-spread draw, clock and expiry, scoring, time-per-question, remedial reviews and retakes (REM.31 included), conditional loss; QUIZ.16/20 go to screens (I5.16), QUIZ.36 to I5.13; record needs schedule-start times (noted in I5.15); Q25-Q28 filed; 3fe5a90
 - 2026-12-02 Q25-Q28 answered (quizzes): Q25 a wrong quiz answer on a conditionally placed topic sends its failed event and penalty first, then the credit goes (QUIZ.33 rewritten to match PLACE.29, CONT.45 tests explicit, G-PLACE.15); Q26 a retake asks only the original topics still eligible (QUIZ.27, G-QUIZ.10); Q27 a quiz starts with however few eligible topics, and one with none leaves the menu unrun (QUIZ.14, new QUIZ.52, G-QUIZ.3); Q28 built reading confirmed, pending retake dropped when the next quiz is due (QUIZ.29). Code: Q25-Q27 fixes noted under I5.14.
 - 2026-12-02 I5.13 pure selection module (menu.h/.cpp, method_menu_tests.cpp naming SEL.1-26, REM.7, REM.15, REM.31, QUIZ.52): predicted pass with knock-outs and gain via schedule/flow (W = 1 for implicit knock-outs), lesson candidates (frontier, 24 h hold, waiting/remedial excluded), review candidates across graphs, added tasks (remedial reviews/lessons, returned lessons re-checked against REM.15, quiz/retake only while eligible), sticky menu, covering lessons, greedy reviews, ranking with close lessons last, review counter; no runtime change, goldens unchanged; SEL.27-31 left to I5.37/I5.38; Q29-Q30 filed. a3ea222
 - 2026-12-02 Q29-Q30 answered (selection): Q29 an added (remedial) review counts as knocked out for SEL.14 (confirmed), a kept review does not, so a new covering lesson is chosen and the kept review withdrawn (corrected, book p. 421); Q30 (a) stretch judged step by step on the backlog as it stands (confirmed) and stretch-withdrawn kept lessons are kept after all when covering lessons end the stretch (corrected), (b) and (c) confirmed; SEL.14, 18, 22, 24, 26, G-SEL.8, G-SEL.12 and rows updated; three buildMenu changes noted under I5.14; Q31 filed (pulled lesson priority after a stretch ends).
