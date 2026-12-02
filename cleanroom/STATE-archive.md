@@ -835,3 +835,9 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 I5.17 (I, ac96317): screens 2 in core and CLI: stepped items in the uniform pick, shown part by part everywhere (CONT.12, CONT.27; Q10 interim rule and note gone); `multiple` and several-right guess chance gone (CONT.24, CONT.38); `dontKnow` refused on `question`/`quiz-question` (Q41; LES.9, REV.9, QUIZ.19); review `reference` screen via `openLesson` (REV.10, LES.27); menu `xp`, `remedial`; summary `band`, `blownOff`, quiz `right`/share `score`/QUIZ.24 `passed`; `status(now, utcOffset)` with goal 40, today, pace, completion, progress (XP.22, XP.24-27); CLI to match; goldens unchanged. Front-end leftovers moved to I5.18. Q43 filed (stepped parts reveal right/wrong in quizzes and the diagnostic).
+
+## Archived 2026-12-02 11:28
+
+### Log
+
+- 2026-12-02 Q43 answered (content): stepped questions stay in quizzes, course exams and the diagnostic and unfold as CONT.27 (next part after a right one, end at the first wrong); no part marked and no solution until the quiz ends (none in the diagnostic); "I don't know" on a diagnostic part ends it wrong (G-CONT.27); CONT.27, QUIZ.20, PLACE.13, decisions.md, screens.md changed; no record change; code: core none (I5.17 already does this), front-end marks to I5.18.
