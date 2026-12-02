@@ -558,3 +558,9 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 R1.5 (I, 6506d4e): one `TaskKind` (9 kinds, new `task.h`) for flow, speed, xp and taskrun, `givesSourceEvents` (FIRE.10: false for diagnostics, skip checks, fact drills; flow refuses them), one `TaskAnswer {correct, seconds}` for taskrun and xp (`rights()` dropped); xp throws for SkipCheck until I5.43 builds XP.34; new tests FIRE.10, XP.10 exam banding, LES.7/REV.12 timing; goldens unchanged. First run branched from a stale base and was rebased.
+
+## Archived 2026-12-02 06:25
+
+### Log
+
+- 2026-12-02 I5.11 pure `remediation` module (remediation.h/.cpp, method_remediation_tests.cpp; 3dfacff): waiting lessons and 24 h pause, plateau detection, remedial reviews (on the menu at once, one per topic, quiz entry point), remedial lessons, return, credit loss from a failed plateau review; REM.1-23, G-REM.6-8, REV.23 tested; menu placement left to I5.13, event application and fresh schedule to I5.14; goldens unchanged; Q21-Q24 filed
