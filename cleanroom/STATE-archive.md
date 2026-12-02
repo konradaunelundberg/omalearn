@@ -231,3 +231,18 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 A1 audit quizzes: course exams (QUIZ.39-46, G-QUIZ.15-17; midterms at progress markers, optional final after a reviews-only period, pass 0.9, retakes) and SAT-style practice tests (QUIZ.47-50, G-QUIZ.18) restored, SEL.31 active (G-SEL.14); quizzes draw from every graph (QUIZ.10, G-QUIZ.6) spread across modules (QUIZ.37); confusion marks unused (QUIZ.38, G-QUIZ.14); assessments defined (QUIZ.51) and SEL.1, REV.27, REP.13, SPEED.7, FIRE.10, XP.7/10/23/27, glossary, README aligned; G-QUIZ.1-5/7-13 kept. I5.12 widened, I5.38 filed.
+
+## Archived 2026-12-02 02:19
+
+### R1 Review (recurring job, 2026-12-02)
+
+- [x] **R1.7** (orchestrator, STATE.md and `cleanroom/gap-analysis.md`) Record format 2 stays open
+  for additive optional fields until I5.18 ships (I5.30, I5.36-I5.41 add fields; no v3 per task):
+  say so in I5.15 and gap-analysis "record-format.md". Point I5.14's reducer tests at a new
+  `tests/core/method_profile_tests.cpp`, and have I5.19 delete `tests/core/engine_tests.cpp` after
+  moving its rng and still-valid graph cases into the method test files. Add a "tracked by" line
+  (I5.30-I5.45) under each gap-analysis area.
+
+### Log
+
+- 2026-12-02 A1 audit placement: learner-triggered refresher diagnostic averaged into the profile (PLACE.36-37, G-PLACE.2 reversed, G-PLACE.19) and clean slate (PLACE.38, G-PLACE.20; book p. 441); suspect answers re-assessed (PLACE.35, G-PLACE.18 reversed; book p. 376); supplemental exams replay quiz and exam answers too (G-PLACE.17 changed); first diagnostic after a clean slate, not on promotion (G-PLACE.1 changed); placement shown as progress (PLACE.39); PLACE.4/10-12/21/24/29/34 widened; G-PLACE.3-16 kept. GRAPH.12, REP.5, REM.21, XP.27, glossary aligned. I5.39 filed.
