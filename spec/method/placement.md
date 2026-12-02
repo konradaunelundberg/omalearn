@@ -279,10 +279,10 @@ the menu with no attempt under way, a re-attempt after a failed lesson included.
 it is never offered (LES.9). [book p. 447; jm:the-math-academy-way-faq;
 jm:the-future-of-proof-based-courses-on-math-academy; gap: G-PLACE.21]
 
-**PLACE.41** A skip check asks at most 2 questions, one at a time, both from the topic's last
-knowledge point, the topic's hardest kind of problem and the same source as a diagnostic question
-(PLACE.13). Each is picked by CONT.12 among the questions LES.24's rule allows (never-asked ones
-first, LES.26), and the second differs from the first. The check shows no introduction, worked
+**PLACE.41** A skip check takes at most 2 answers, one question at a time, all from the topic's
+last knowledge point, the topic's hardest kind of problem and the same source as a diagnostic
+question (PLACE.13). Each is picked by CONT.12 among the questions LES.24's rule allows (never-asked
+ones first, LES.26), and each differs from those already shown in the check. The check shows no introduction, worked
 example or hint, has no "I don't know" answer (that answer is the diagnostic's alone, PLACE.14)
 and runs no clock. [jm:the-future-of-proof-based-courses-on-math-academy; book p. 447;
 jm:the-math-academy-way-faq; gap: G-PLACE.22]
@@ -309,9 +309,12 @@ changes, no flow, no failure on any topic (so neither PLACE.28 nor any remediati
 triggered), and it is not a lesson attempt. Instead, an attempt of the topic's lesson starts at
 once and runs as any attempt does. [book p. 447; gap: G-PLACE.25]
 
-**PLACE.46** A skip check can be paused and resumed like a diagnostic (PLACE.33), except that a
-question already shown stays the question asked, and an answer given stands. While it is paused its lesson stays on
-the menu and resuming it is the only choice there. [gap: G-PLACE.25]
+**PLACE.46** A skip check can be paused and resumed exactly like a diagnostic (PLACE.33): an
+answer given stands, and a question shown and left unanswered at the pause counts as asked (LES.26)
+but gives no answer; it is not held open, so on resuming the next question is picked afresh by
+PLACE.41, which steers it to another question of the last knowledge point. While it is paused its
+lesson stays on the menu and resuming it is the only choice there. [book p. 447; book p. 443;
+gap: G-PLACE.25]
 
 **PLACE.47** A skip check leaves these traces and no others: its questions count as asked (LES.26);
 its answers do not count toward accuracy (SPEED.7) and it does not change the count of reviews
@@ -499,10 +502,16 @@ decisions.md)
 
 **G-PLACE.25** What follows a failed check, and the check as a task. Sources: none beyond the button
 and its rule. Default chosen: a failed check changes nothing and the lesson starts at once; pause
-and resume as a diagnostic; questions enter the asked history; answers do not count toward accuracy
+and resume as a diagnostic, a question left unanswered at the pause counting as asked and picked
+afresh (Q39); questions enter the asked history; answers do not count toward accuracy
 or the review count; task history entry; the credited topic's origin recorded. Why: the lesson is
 what the learner would otherwise have taken; no source gives a check any cost or effect beyond
-credit; diagnostic answers are treated the same way (SPEED.7, SEL.19). (listed in decisions.md)
+credit; diagnostic answers are treated the same way (SPEED.7, SEL.19). Q39: the check is the
+learner's evidence of the topic for the profile, the diagnostic's kind (book p. 447), and that
+evidence is worked without outside resources (book p. 443); a question seen across a pause could be
+looked up, so it no longer shows present knowledge. The check runs no clock, so the timing half of
+Q37's reason does not apply, but this half does, and one rule for an open question at a pause fits
+the diagnostic (G-PLACE.1) and fact drills (G-FACT.11). (listed in decisions.md)
 
 ## Tests
 
@@ -634,8 +643,10 @@ credit; diagnostic answers are treated the same way (SPEED.7, SEL.19). (listed i
   lesson candidate.
 - PLACE.45: a failed check leaves every schedule, mark and remediation state as before, and the next
   screen is the first screen of a lesson attempt on the topic.
-- PLACE.46: a check paused after its first right answer resumes on its second question, the same
-  question if it was already shown; meanwhile the lesson's only choice is to resume.
+- PLACE.46: a check paused after its first right answer resumes on its second question; if q2 was
+  shown and left unanswered at the pause, q2 counts as asked and the resumed check shows another
+  question of the last KP (q3), and right on q3 passes it; meanwhile the lesson's only choice is to
+  resume.
 - PLACE.47: after a failed check, both questions shown count as asked, the topic's and overall
   accuracies and the review count are unchanged, and the task history lists a failed skip check
   with 1 XP; after a passed one the topic's origin reads "skip check" and a post-requisite is not

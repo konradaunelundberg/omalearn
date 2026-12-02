@@ -298,7 +298,7 @@ and I5.20 is the simulation.
   no conditional mark), counts as learned, its lesson leaves the menu, a waiting lesson on it ends;
   it never holds a post-requisite back under SEL.7 and is no lesson pass for SEL.24. Failed:
   nothing changes (no credit, flow, failure, PLACE.28 or remediation) and a lesson attempt on the
-  topic starts at once. Pause/resume like a diagnostic (the shown question stays). Questions count
+  topic starts at once. Pause/resume like a diagnostic (Q39: a question shown and unanswered at the pause counts as asked, the resumed check picks afresh; at most 2 answers, each question new to the check). Questions count
   as asked; answers stay out of accuracy (SPEED.7) and the review count (SEL.19); 1 XP per question
   asked at the end, no bands or penalties; task history kind "skip check". Record
   (`spec/record-format.md`, old records load): the unfinished check with its questions and
@@ -739,10 +739,27 @@ by changing the spec and ticking the question.
   `spec/screens.md` `status()` and the `spec/record-format.md` v1 note say so. Code: yes, I5.18
   drops `calibration` and `prediction` from `status()` with the front ends' displays of them (note
   added), and I5.19 removes the old `calibration` model as already planned.
-- [ ] Q39 (from the Q37 answer) PLACE.46, G-PLACE.25: a paused skip check keeps a shown question
+- [x] Q39 (from the Q37 answer) PLACE.46, G-PLACE.25: a paused skip check keeps a shown question
   as the question asked, while a paused diagnostic now counts it as asked and picks afresh (Q37,
   on the timing argument of book p. 443, p. 378). Does the same reasoning apply to the skip check,
   or do the sources support keeping its question open?
+  Answer: the same rule applies; nothing in the sources supports holding the question open. The
+  sources say nothing about pausing a skip check. They frame it as the learner's evidence of a
+  topic for the knowledge profile, the diagnostic's own kind (book p. 447), and diagnostic evidence
+  is given without outside resources (book p. 443). A question seen across a pause could be looked
+  up, so it would not show present knowledge. The timing half of Q37's reason does not apply (the
+  check runs no clock, PLACE.41), but this half does, and one rule for a question left open at a
+  pause matches the diagnostic (G-PLACE.1) and fact drills (G-FACT.11). So a question shown and left
+  unanswered at the pause counts as asked (LES.26) and the resumed check picks afresh; an answer
+  given stands. PLACE.46 and its test line, PLACE.41 wording (at most 2 answers; each question
+  differs from those already shown in the check), G-PLACE.25 and its row changed. No contract
+  change (the check's record and screens are still to be written in I5.43). Code: yes, in I5.43
+  (note added).
+
+- [ ] Q40 (from the Q39 answer) XP.8, XP.34, LES.26: since Q37/Q39 a diagnostic or skip-check
+  question shown and left unanswered at a pause counts as asked, and XP.8/XP.34 give 1 XP per
+  question asked, so pausing and resuming earns XP for questions never answered. Do the sources
+  support XP for a question shown but not answered, or does "asked" for XP mean answered?
 
 ## Owner
 
@@ -781,3 +798,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-02 Q32-Q34 answered (v1 replay): Q32 corrected, a v1 record without placement stops owing the first diagnostic for good once a course topic is learned (book p. 79, 214; G-PLACE.1; code in I5.16a); Q33 confirmed, a failing v1 quiz earns its retake (QUIZ.27-29); Q34 confirmed, a v1 review on an unscheduled topic gives no schedule but keeps its answers and XP (REV.1, REP.5, XP.22); record-format v1 bullets, G-QUIZ.10, G-REP.1 and rows extended.
 - 2026-12-02 I5.16a (I, b251018 + 9d31198): runtime on the reducer: every record replayed through `RecordReader`, runtime writes v2 (continued v1 gets a second header), menu from selection (placement only before enrolling, PLACE.5), lessons LES.2-26 (confidence accepted and ignored, LES.7), reviews REV.8-17, XP.3-14 on `finished`, resume from the record (LES.22, REV.22, QUIZ.18), `mastered` by REP.8, `belief` gone; diagnostic/quiz minimally ported (rest in I5.16b); Q32 built; quiz time-up summary bug fixed; mixed/contrast reviews and old practice quiz removed (REV.1; practice tests in I5.38b); runtime_tests rewritten (18 whole sessions), CLI/web tests updated, seed-dependent CLI check fixed on review; 414 core cases, goldens unchanged (golden does not drive Runtime); Q33/Q34 ticked; Q35-Q38 filed. The agent once ran desktop_tests outside ctest, which may have called a real `claude` binary once.
 - 2026-12-02 Q35-Q38 answered (I5.16a follow-ups): Q35 `start` is an old spelling of `placement`, never skips the diagnostic, refused in I5.18 (PLACE.5; screens.md); Q36 no `menu` event for a change an ending task makes, replay derives it (record-format clarified; code no); Q37 a shown diagnostic question counts as asked (`asked` with `task: "diagnostic"`) and a resumed diagnostic picks afresh (PLACE.33, PLACE.46 wording, G-PLACE.1, book p. 443, p. 378; code in I5.16b); Q38 calibration/prediction status kept until screens 2, dropped in I5.18 (LES.7; old records unaffected).
+- 2026-12-02 Q39 answered (placement): a paused skip check counts a shown, unanswered question as asked and picks a new one on resume, as the diagnostic does (Q37; book p. 447, p. 443; G-PLACE.1, G-FACT.11); PLACE.41, PLACE.46, G-PLACE.25 and its decisions row updated; code in I5.43. Q40 filed (XP for a question shown but unanswered at a pause).
