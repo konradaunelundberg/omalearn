@@ -83,8 +83,14 @@ follows from SEL.10 and SEL.11; no extra rule. [book pp. 263–264; book p. 302]
 
 **SEL.14** Covering lessons are chosen first (after any pulled lessons, SEL.28), one at a time
 while lesson places remain: each time,
-the lesson candidate that knocks out the most due topics not yet knocked out by lessons already
-chosen is added, provided it knocks out at least one; ties go by SEL.17. [book p. 77; book p. 260; book p. 369; book p. 421; jm:max-efficiency-learning-in-a-nutshell; jm:the-math-academy-way-faq; gap: G-SEL.5]
+the lesson candidate that knocks out the most due topics not yet knocked out is added, provided it
+knocks out at least one; ties go by SEL.17. A due topic counts as already knocked out here when a
+lesson already on the menu (kept by SEL.22, pulled by SEL.28, added by another area, or chosen
+earlier in this step) or a review added by another area (SEL.26) knocks it out. A review kept from
+the previous menu (SEL.22) does not count: a due topic that a lesson can knock out is given the
+lesson, and the kept review is then withdrawn by SEL.22. An added review counts because it stays
+until finished whatever lessons are offered (REM.13), so a lesson chosen only for its topic would
+spare no review. [book p. 77; book p. 260; book p. 369; book p. 421; jm:max-efficiency-learning-in-a-nutshell; jm:the-math-academy-way-faq; gap: G-SEL.5; gap: G-SEL.12]
 
 **SEL.15** The backlog is the due set minus every topic that some lesson on the menu knocks out.
 A due topic that a lesson on the menu knocks out gets no review on the menu. [book p. 405; book p. 421; jm:the-math-academy-way-faq]
@@ -106,7 +112,11 @@ with close lessons last (SEL.24). [book p. 262; book pp. 303–304; book pp. 391
 **SEL.18** After the covering lessons and the reviews are chosen, the free lesson places are
 filled in the order of SEL.17, close lessons last (SEL.24), unless the learner is in a review stretch: there is a backlog and
 the learner has finished fewer than 3 reviews since their last finished lesson attempt. During a
-review stretch only covering lessons are offered. [book p. 314; book p. 406; book p. 421; jm:the-math-academy-way-faq; gap: G-SEL.7]
+review stretch only covering lessons are offered. Each step judges the stretch on the backlog
+(SEL.15) as it stands when that step runs: the keeping of lessons (SEL.22) and the pulled lessons
+(SEL.28) on the backlog left by the added tasks and the kept lessons that are still lesson
+candidates, before any new covering lesson; this fill on the backlog left once the covering lessons
+are chosen too. [book p. 314; book p. 406; book p. 421; book p. 422; jm:the-math-academy-way-faq; gap: G-SEL.7; gap: G-SEL.8]
 
 **SEL.19** The count of reviews since the last lesson goes up by 1 for every finished review task
 of any kind (passed or failed, including remedial reviews and reviews after a quiz), goes back to
@@ -123,14 +133,21 @@ it is in the backlog, it is a target of SEL.16 straight away. [book p. 421; jm:i
 ### Over time
 
 **SEL.22** Tasks stay on the menu once offered. When the menu is worked out again, each task still
-on the previous menu (and not since finished) is kept first, before any new choice, if it is
-still valid: a lesson while its topic is still a lesson candidate and, during a review stretch,
-it still knocks out a due topic; a review while its topic is still a review candidate and it
-knocks out at least one backlog topic, or, for an early review (SEL.30), while test-prep mode or
-the review period still holds and its topic is still a candidate of SEL.30. Kept tasks count towards the places of SEL.4 and towards
-what is already knocked out in SEL.14 and SEL.16. A review whose due topics were knocked out
-meanwhile is withdrawn. While QUIZ.8 lets the menu show only the quiz, kept tasks are hidden, not
-dropped, and come back by this rule once the quiz is started. [book pp. 421–422; jm:the-math-academy-way-faq; gap: G-SEL.8]
+on the previous menu (and not since finished) is kept, before any new choice of its kind, if it is
+still valid. A lesson is valid while its topic is still a lesson candidate and, during a review
+stretch (judged as SEL.18 says, before new covering lessons), it still knocks out a due topic. If
+the stretch no longer holds when SEL.18's fill is judged (the covering lessons left no backlog),
+the lessons withdrawn for it in this working-out are kept after all, in the previous menu's order
+while lesson places remain, before the fill takes new candidates. A
+review is valid while its topic is still a review candidate and it knocks out at least one backlog
+topic (SEL.15, after all lessons of this working-out are chosen) that no added review (SEL.26)
+and no kept review before it in the previous menu's order already knocks out, so two reviews never
+stand for one due topic; an early review (SEL.30) is valid instead while test-prep mode or the
+review period still holds and its topic is still a candidate of SEL.30. Kept tasks count towards
+the places of SEL.4; kept lessons count towards what is already knocked out in SEL.14 and SEL.16,
+kept reviews only in SEL.16 (SEL.14). A review whose due topics were knocked out meanwhile, by a
+finished task or by a lesson now on the menu, is withdrawn. While QUIZ.8 lets the menu show only
+the quiz, kept tasks are hidden, not dropped, and come back by this rule once the quiz is started. [book pp. 421–422; jm:the-math-academy-way-faq; gap: G-SEL.8]
 
 **SEL.23** When nothing is due and no lesson candidate exists (for instance at the end of a course
 with every reachable topic learned), the menu offers nothing from this area; outside test-prep
@@ -143,7 +160,9 @@ with (either side of the mark), a topic whose lesson is on the menu or was passe
 days earlier. Where SEL.18 and SEL.28 fill lesson places, every candidate that is not close is
 taken, in their order, before any close one; a close lesson is still offered when no other
 candidate is left. Covering lessons (SEL.14) and reviews are chosen without this rule. Each lesson
-taken counts for the closeness of the next choice. [book pp. 247–249; book p. 278; book p. 321; book p. 422; jm:the-math-academy-way-faq; jm:math-academy-podcast-6-part-3; gap: G-SEL.10]
+taken counts for the closeness of the next choice. A lesson on the menu here means any lesson
+task on it: kept, pulled, covering, and the returned and remedial lessons added by other areas
+(SEL.26); since the aim is a varied menu as a whole, who put a lesson there does not matter. [book pp. 247–249; book p. 278; book p. 321; book p. 422; jm:the-math-academy-way-faq; jm:math-academy-podcast-6-part-3; gap: G-SEL.10]
 
 **SEL.25** Selection uses the learner's results (right or wrong, per question, through the
 schedules and lesson outcomes), the times of finished tasks, the course phase (SEL.31), and two
@@ -151,9 +170,10 @@ things the learner sets: gravity marks (SEL.27) and test-prep mode (SEL.29). It 
 preference. [book p. 264; book p. 451; jm:math-academy-podcast-7-part-2; gap: G-SEL.11]
 
 **SEL.26** Tasks added by other areas (SEL.1) do not take lesson or review places and are not
-chosen by SEL.14 to SEL.18; each stays until its own area removes it. They count as already on the
-menu when knock-outs are worked out (SEL.15, SEL.16), and they are listed before this area's
-lessons and reviews, in the order they were added. [book p. 421; jm:the-math-academy-way-faq; gap: G-SEL.12]
+chosen by SEL.14 to SEL.18; each stays until its own area removes it. Added lessons and reviews
+count as already on the menu when knock-outs are worked out (SEL.14, SEL.15, SEL.16, and so the
+review stretch of SEL.18), and for closeness (SEL.24); they are listed before this area's
+lessons and reviews, in the order they were added. [book p. 417; book p. 421; book p. 422; jm:the-math-academy-way-faq; gap: G-SEL.12]
 
 ### Gravity: topics the learner wants sooner
 
@@ -246,7 +266,15 @@ exactly 25%. (listed in decisions.md)
 reviews vanish after a lesson knocks them out. Default chosen: tasks stay while valid (SEL.22);
 non-covering lessons step aside during a review stretch; early reviews stay while their mode or
 period holds. Why: reconciles both answers with the one
-rule that matters, never asking for redundant review. (listed in decisions.md)
+rule that matters, never asking for redundant review. Order within one working-out (Q30, sources
+silent on it): the stretch is judged step by step on the backlog as it then stands (SEL.18); a
+kept lesson withdrawn for the stretch is kept after all when the covering lessons end it, since
+p. 422 keeps offered tasks and the stretch then no longer holds by its own definition; a kept
+review stays only if it knocks out a backlog topic that no added review or earlier kept review
+already covers, since p. 421 never offers a review made redundant by another task on the menu.
+A kept review does not hold off a new lesson that can knock out its topic (SEL.14): p. 421 says
+reviews leave the menu exactly when new lessons open up that knock them out. (listed in
+decisions.md)
 
 **G-SEL.9** What is offered when nothing is due and no lesson is left. Default chosen: nothing,
 except in test-prep mode and the review period (SEL.30). Why: the sources serve an explicit review
@@ -277,7 +305,11 @@ keeping the throttle and the forced reviews changes which lessons are offered, n
 Sources: the dashboard shows lessons, reviews, quizzes and remedial tasks together; no order is
 given. Default chosen: outside the places of SEL.4, counted as on the menu for knock-outs, listed
 first in the order added (SEL.26). Why: those tasks have their own triggers, and an added review or
-lesson on a topic already does that topic's work. (listed in decisions.md)
+lesson on a topic already does that topic's work. This holds in SEL.14 too (Q29): an added review
+stays until finished (REM.13; remedial reviews are assigned at once, book p. 417), so unlike a
+kept review it cannot be made redundant, and a lesson chosen only for its topic would spare no
+review. Added lessons also count for closeness (SEL.24, Q30): the diverse spread of p. 422 is a
+property of the whole menu. (listed in decisions.md)
 
 **G-SEL.13** Test-prep mode details. Sources: a learner enables it in a course to stay on that
 course's content instead of being promoted and gets many early reviews for a few weeks, to be fully
@@ -332,7 +364,10 @@ out at time `t`. "Knocks out" is computed with the stated `fire.md` credit.
   (REP.15); with no implicit credit elsewhere, its gain is 0.6.
 - SEL.13: a due topic with speed below 1 is never knocked out by a lesson; it gets a review.
 - SEL.14: due topics P, Q, R; lesson L1 knocks out P and Q, L2 knocks out Q, L3 knocks out R:
-  the covering lessons are L1 then L3; L2 is not chosen as a covering lesson.
+  the covering lessons are L1 then L3; L2 is not chosen as a covering lesson. With a remedial
+  review on R added by remediation, only L1 is chosen as a covering lesson (L3 would spare no
+  review). With a review on R kept from the previous menu instead, L3 is still chosen and the kept
+  review on R is withdrawn.
 - SEL.15: due topic P knocked out by a lesson on the menu has no review on the menu.
 - SEL.16: due topic O (memory 0.4, no prerequisites, no lesson knocks it out) and not-yet-due
   topic N (memory 0.7) with W(N, O) = 1: N's review knocks out O with gain 0.6 + 1 = 1.6, O's own
@@ -343,6 +378,8 @@ out at time `t`. "Knocks out" is computed with the stated `fire.md` credit.
   ordered by id.
 - SEL.18: backlog present, 1 review finished since the last lesson, no covering lesson: the menu
   has reviews only; after 3 reviews: lessons appear; with no backlog, lessons fill the 3 places.
+  0 reviews since the last lesson, due topic P, no kept lesson knocks out P, a new lesson L does:
+  L is chosen as a covering lesson, the backlog is then empty, so the free places are filled.
 - SEL.19: review, review, quiz, remedial review gives a count of 3; a failed lesson attempt then
   resets it to 0, as does a finished returned or remedial lesson; a diagnostic leaves it unchanged;
   closing and reopening the app keeps the count.
@@ -352,6 +389,11 @@ out at time `t`. "Knocks out" is computed with the stated `fire.md` credit.
   the next menu with a free review place.
 - SEL.22: a menu with lessons L1, L2 and review R; the learner finishes L1, which knocks out R's
   topic: R is withdrawn, L2 is kept in its place, and a new lesson fills the free place.
+  Kept lesson K knocks out nothing, 0 reviews since the last lesson, P newly due and a new lesson L
+  knocks out P: K is withdrawn for the stretch, L is chosen, the backlog is empty, so K is kept
+  after all before any new fill lesson. Same, but a second due topic Q that no lesson knocks out:
+  K stays withdrawn, L is chosen, a review on Q is offered. Kept reviews R1 (on P) then R2 (on N,
+  knocking out P only), P still due and in the backlog: R1 is kept, R2 withdrawn.
 - SEL.23: course finished, nothing due, test-prep mode off, no final exam: the menu from this
   area is empty.
 - SEL.24: no backlog; candidates ranked A1, A2, A3, B1 by SEL.17, A1-A3 in module A, B1 in
@@ -359,10 +401,14 @@ out at time `t`. "Knocks out" is computed with the stated `fire.md` credit.
   module B was passed 2 days ago, B1 is close too and the menu is A1, A2, A3; 4 days ago, it is not.
   Topics X and Y in different modules with X marked as confused with Y: with Y's lesson on the
   menu, X goes after every candidate that is not close. A covering lesson is chosen though close.
+  With a returned lesson of module A on the menu (added by remediation) and no backlog: candidates
+  A1 and B1 give B1 first, then A1.
 - SEL.25: the menu is the same for two learners with identical results, task times, gravity marks
   and modes, whatever the time each spent per question.
 - SEL.26: given a remedial review on P added by remediation and 3 other backlog topics, then the menu
   holds the remedial review first and still up to 3 reviews from this area, none of them on P.
+  P due and a lesson candidate whose only knock-out is P: it is not chosen as a covering lesson;
+  with P the only due topic, there is no backlog and so no review stretch.
 - SEL.27: with 5 marks on course C, a 6th is refused; after one is taken off, it is accepted. The
   learner moves to course D: C's marks stay, D accepts 5 of its own, and C's marks pull nothing
   until C is enrolled again. A mark on a learned topic pulls no lesson.

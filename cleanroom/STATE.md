@@ -71,6 +71,10 @@ and I5.20 is the simulation.
   topic applies its failed event and flow, then removes the credit (QUIZ.33); a retake asks only
   the original topics still eligible at its start (QUIZ.27); a waiting quiz or retake with no
   eligible topic leaves the menu unrun, lifting QUIZ.8's hold (QUIZ.52); QUIZ.14, QUIZ.29 tests.
+  Q29-Q30 (fix in the I5.13 menu module, test there): kept reviews do not count as knocked out
+  in SEL.14 (added reviews and all menu lessons do) and are checked against the backlog after all
+  lessons; a kept lesson withdrawn for the stretch is kept after all when covering lessons end it
+  (SEL.22); SEL.14, SEL.18, SEL.22, SEL.24, SEL.26 test lines.
 - [ ] **I5.15** Record format 2 (`spec/record-format.md`): the new events (`asked`,
   `started`, `menu`, `diagnostic-started`), the changed fields, and v1 replay mapped onto the
   reducer as in gap-analysis "Contract changes". Files: `spec/record-format.md`,
@@ -632,19 +636,45 @@ by changing the spec and ticking the question.
   Answer: yes, built reading confirmed. Sources silent (book p. 293 gives one retake, nothing on
   its life span); one rule for an offered and a pending retake is the simplest. QUIZ.29 now says
   so; QUIZ.29 test extended; G-QUIZ.10 and its row extended. Code: none.
-- [ ] Q29 (from I5.13) SEL.14, SEL.22, SEL.26: does an added review (a remedial review) count as
+- [x] Q29 (from I5.13) SEL.14, SEL.22, SEL.26: does an added review (a remedial review) count as
   already knocking out its topics when covering lessons are chosen? SEL.14 says "not yet knocked
   out by lessons already chosen", SEL.22 makes kept tasks (reviews too) count there, and SEL.26
   names only SEL.15 and SEL.16. Built: yes, like a kept review, so no covering lesson is chosen
   only for a topic a remedial review already does; the other reading is a one-line change in
   `buildMenu`.
-- [ ] Q30 (from I5.13) SEL.18, SEL.22, SEL.24: three readings to confirm. (a) SEL.22 keeps a
+  Answer: yes for an added review, built reading confirmed; but a kept review must not count there
+  (built reading corrected for kept reviews). Book p. 421 says reviews leave the menu when new
+  lessons open up that knock them out, and a due review a lesson can knock out gets only the
+  lesson; an added (remedial) review stays until finished (REM.13; assigned at once, book p. 417),
+  so a lesson chosen for its topic would spare no review. SEL.14 now lists what counts as already
+  knocked out (lessons on the menu of every kind, added reviews; not kept reviews, which SEL.22 then
+  withdraws); SEL.22 and SEL.26 say the same; SEL.14 and SEL.26 test lines extended. G-SEL.12 and
+  its row extended. Code: yes, in `buildMenu` kept reviews no longer count in SEL.14 and are checked
+  after the lessons, carried by I5.14 (note added there).
+- [x] Q30 (from I5.13) SEL.18, SEL.22, SEL.24: three readings to confirm. (a) SEL.22 keeps a
   non-covering lesson only outside a review stretch, but the stretch depends on the backlog, which
   depends on the lessons kept. Built: judged on the backlog after added and still-valid kept
   lessons, before new covering lessons; SEL.18's fill is judged after them. (b) A kept review
   "knocks out at least one backlog topic": built as one not already covered by an added review or
   an earlier kept review, so two reviews never stand for one topic. (c) SEL.24's "lesson on the
   menu" includes returned and remedial lessons (added tasks). Built: yes.
+  Answer: (a) mostly confirmed, one correction. Sources silent on the order; SEL.18 now says each
+  step judges the stretch on the backlog as it then stands (kept and pulled lessons before new
+  covering lessons, the fill after them), as built. Correction: a kept lesson withdrawn for the
+  stretch is kept after all, in the previous menu's order while places remain, before the fill
+  takes new candidates, when the covering lessons end the stretch (book p. 422 keeps offered
+  tasks; the stretch no longer holds by its own definition). Kept reviews are judged on the
+  backlog after all lessons (book p. 421). (b) confirmed: book p. 421 never offers a redundant
+  review; earlier means the previous menu's order. (c) confirmed: the diverse spread of book p. 422
+  is the whole menu's. SEL.18, SEL.22, SEL.24, SEL.26 changed; SEL.18, SEL.22, SEL.24 test lines
+  extended; G-SEL.8, G-SEL.12 and rows extended. Code: yes, the restore of stretch-withdrawn kept
+  lessons and judging kept reviews after the lessons in `buildMenu`, carried by I5.14 (note added).
+
+- [ ] Q31 (from the Q30 answer) SEL.18, SEL.22, SEL.28: during a review stretch a pulled (gravity)
+  lesson that knocks out nothing is skipped before the covering lessons are chosen. If those
+  covering lessons then end the stretch, should it come back with its SEL.28 priority (like a
+  stretch-withdrawn kept lesson does by SEL.22), or enter the fill only by SEL.17 rank as now
+  specced?
 
 ## Owner
 
@@ -683,3 +713,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-02 I5.12 pure quiz module (quiz.h/.cpp, 54 tests naming QUIZ.4, 6-15, 17-19, 21-35, 37, 38, REV.27): due rule and 30 XP window, eligible topics across graphs (missing pack skipped), module-spread draw, clock and expiry, scoring, time-per-question, remedial reviews and retakes (REM.31 included), conditional loss; QUIZ.16/20 go to screens (I5.16), QUIZ.36 to I5.13; record needs schedule-start times (noted in I5.15); Q25-Q28 filed; 3fe5a90
 - 2026-12-02 Q25-Q28 answered (quizzes): Q25 a wrong quiz answer on a conditionally placed topic sends its failed event and penalty first, then the credit goes (QUIZ.33 rewritten to match PLACE.29, CONT.45 tests explicit, G-PLACE.15); Q26 a retake asks only the original topics still eligible (QUIZ.27, G-QUIZ.10); Q27 a quiz starts with however few eligible topics, and one with none leaves the menu unrun (QUIZ.14, new QUIZ.52, G-QUIZ.3); Q28 built reading confirmed, pending retake dropped when the next quiz is due (QUIZ.29). Code: Q25-Q27 fixes noted under I5.14.
 - 2026-12-02 I5.13 pure selection module (menu.h/.cpp, method_menu_tests.cpp naming SEL.1-26, REM.7, REM.15, REM.31, QUIZ.52): predicted pass with knock-outs and gain via schedule/flow (W = 1 for implicit knock-outs), lesson candidates (frontier, 24 h hold, waiting/remedial excluded), review candidates across graphs, added tasks (remedial reviews/lessons, returned lessons re-checked against REM.15, quiz/retake only while eligible), sticky menu, covering lessons, greedy reviews, ranking with close lessons last, review counter; no runtime change, goldens unchanged; SEL.27-31 left to I5.37/I5.38; Q29-Q30 filed. a3ea222
+- 2026-12-02 Q29-Q30 answered (selection): Q29 an added (remedial) review counts as knocked out for SEL.14 (confirmed), a kept review does not, so a new covering lesson is chosen and the kept review withdrawn (corrected, book p. 421); Q30 (a) stretch judged step by step on the backlog as it stands (confirmed) and stretch-withdrawn kept lessons are kept after all when covering lessons end the stretch (corrected), (b) and (c) confirmed; SEL.14, 18, 22, 24, 26, G-SEL.8, G-SEL.12 and rows updated; three buildMenu changes noted under I5.14; Q31 filed (pulled lesson priority after a stretch ends).
