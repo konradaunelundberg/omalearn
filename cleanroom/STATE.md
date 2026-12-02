@@ -143,7 +143,7 @@ and I5.20 is the simulation.
   difficulty slowdown (SPEED.15, 1 without a figure), the learner's overall accuracy as the prior
   fallback (SPEED.13, SPEED.27); difficulty figure and efficiency display are I5.40. Pure. Files: new `core/include/omalearn/speed.h`,
   `core/src/model/speed.cpp`, tests. Depends on I5.3.
-- [ ] **I5.7** Flow (FIRE.1-28): one function that applies a source event and its implicit
+- [x] **I5.7** Flow (FIRE.1-28): one function that applies a source event and its implicit
   credit or penalty through W, with the FIRE.18 block and knock-outs (FIRE.25: only W = 1 knocks
   out a due topic; FIRE.28: partial credit on a due topic caps memory at 0.5, REP.20); every REP.13
   event sends flow, including multistep and retake answers (FIRE.10, A1 audit). Files: new
@@ -528,6 +528,12 @@ by changing the spec and ticking the question.
   by one answer predicts from the state before it (neighbours and overall accuracy), then the
   answer moves all; gap G-SPEED.5 extended. Code: no change.
 
+- [ ] Q13 (from I5.7) FIRE.9, REP.16, FIRE.22: FIRE.9's test example (w(A, B) = 0.5, A at
+  (3, 1, 0), B fails with q 0 at day 7) expects A at reps 2.5 and memory ~0.207, the undiscounted
+  penalty. But at day 7 A's memory is 0.707, so A is not due, and REP.16 and FIRE.22 (A1 audit)
+  discount early fails too: credit ~-0.293, reps ~2.707, memory ~0.414. Which is right? The code
+  follows the statements (via `applyCredit`); the test checks only what both readings share.
+
 ## Owner
 
 Nothing here needs the owner. The A1 fidelity audit of all twelve areas is complete (the sources
@@ -584,3 +590,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-02 I5.5 pure `schedule` module (schedule.h/.cpp, 28 tests named by REP.1-27 and PLACE.22): interval, memory, due, raw credit, early discount (fails too), overdue decay, applyCredit for W-weighted flow, lesson and placed start states, profile progress (REP.27); no runtime change, goldens untouched. Left to later tasks: REP.7 (I5.13/I5.36), REP.11 knock-out (I5.7/I5.13), event sources REP.13 (I5.14/I5.32), schedule deletion REP.5 (I5.10/I5.11), speed values (I5.6), FIRE.18/FIRE.28 caps (I5.7). Unspecced guard: an event dated before `last` counts as 0 days. 366ad12.
 - 2026-12-02 I5.6 pure `speed` module (speed.h/.cpp, 27 tests named by SPEED.1-22, SPEED.27): assessment and practice accuracies (mean = topic accuracy), answer sources per SPEED.7, step 0.1 x W flow to neighbours, neighbourhood prior with overall-accuracy fallback, speed = odds(a)/odds(0.8) x difficulty slowdown within 0.5..2; no runtime change, goldens unchanged; Q12 filed (record creation order). c78bd88
 - 2026-12-02 Q12 answered: records created by one answer all predict from the state before it, then the answer moves them all (SPEED.12 sentence and test, G-SPEED.5 extended, decisions row; sources silent, book p. 302, 371 call the start a prediction from what is known); confirms I5.6, no code change
+- 2026-12-02 I5.7 pure `flow` module (flow.h/.cpp, 27 tests named by FIRE.1-26, FIRE.28): applySourceEvent applies the source event then implicit credit/penalty through W, passes through unscheduled topics, speed < 1 blocks credit not penalties, partial credit caps a due topic's memory at 0.5, knock-outs reported; FIRE.27 left to I5.20; goldens unchanged; Q13 filed (FIRE.9 example vs early-fail discount) (bcc81a0)
