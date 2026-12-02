@@ -58,7 +58,7 @@ modules beside the old ones, with no runtime change, so goldens stay put. I5.14 
 switch the record, the runtime and the front ends over to them. I5.19 removes the old models,
 and I5.20 is the simulation.
 
-- [ ] **I5.37c** Non-interference (A1 audit, R1.6; SEL.24, G-SEL.10): close lessons (same module
+- [x] **I5.37c** Non-interference (A1 audit, R1.6; SEL.24, G-SEL.10): close lessons (same module
   or `interferesWith`, against lessons on the menu or passed within 3 days) go last when places
   are filled. Selection and its tests only. Depends on I5.13.
 - [ ] **I5.38a** Course exams and review period (A1 audit, R1.6; QUIZ.39-46, QUIZ.51, SEL.1,
@@ -1051,3 +1051,7 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
   `early`, 4 XP, a fail never brings back the lesson (SEL.23, SEL.30, G-SEL.13, REV.3/4/21/23/24,
   XP.6); CLI `testprep`, desktop and web course switch, i18n, contracts, tests. Goldens unchanged.
   No questions.
+- 2026-12-02 job 98: I5.37c (I, 3cf2d98): non-interference was already built by I5.13 (`buildMenu` closeness,
+  `CLOSE_LESSON_DAYS`); checked against SEL.24, SEL.18, SEL.26, SEL.28, G-SEL.10, PLACE.47 and added
+  12 subcases (strict 3-day bound, placed topics not passed, whole-session run, kept/pulled/remedial
+  lessons count, review stretch, never barred). Tests only; goldens unchanged. No questions.
