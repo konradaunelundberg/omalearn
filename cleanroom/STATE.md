@@ -22,7 +22,7 @@ area file, and every gap has one decisions row. Not yet named in `tests/` or `co
 ids, which is the queue still to build (SEL, REM, QUIZ, PLACE, FACT almost wholly). Q items and
 A1 still come first; these go before the next I5 task they name, otherwise in this order.
 
-- [ ] **R1.3** (I, tools) `tools/cleanroom/check` gains: every statement or gap id cited in
+- [x] **R1.3** (I, tools) `tools/cleanroom/check` gains: every statement or gap id cited in
   `spec/`, `cleanroom/STATE.md`, `core/`, `tests/`, `apps/` (range ends included) is defined in
   `spec/method`; every gap is cited by at least one statement unless retired; every gap has
   exactly one `decisions.md` row; every statement has a test line; every `TEST_CASE` in
@@ -57,7 +57,7 @@ A1 still come first; these go before the next I5 task they name, otherwise in th
   XP) and QUIZ.48 still say "lesson, review or quiz". Name the full set once (glossary term) and
   use it there; diagnostics and fact drills stay outside runs (XP.15). Do with Q15, which it
   answers.
-- [ ] **R1.10** (S) Spec tidying: G-XP.5 is cited by no statement (add it to the re-attempt and
+- [x] **R1.10** (S) Spec tidying: G-XP.5 is cited by no statement (add it to the re-attempt and
   retake XP statement, XP.4-7); glossary "post-requisite" cites GRAPH.8 and "waiting lesson" cites
   REM.4, neither of which uses the term; glossary "local day" says "for XP display" but XP.22,
   XP.25, XP.31 compute with it; area term lists that repeat the glossary (`speed.md`) drop the
@@ -66,7 +66,7 @@ A1 still come first; these go before the next I5 task they name, otherwise in th
   are unreleased while CONT.49-52 specify them; restate it as the current choice only (optional
   multisteps, 80% pass, no retake or remedial review) and move the history to the decisions "Why"
   column. Same pass over other "(A1 audit: ...)" asides (G-QUIZ.18, G-REP.10). No rule changes.
-- [ ] **R1.12** (S) `spec/method/README.md`: say that statements are ordered by subject and new ids
+- [x] **R1.12** (S) `spec/method/README.md`: say that statements are ordered by subject and new ids
   may sit out of numeric order (as in `content.md`). Do with R1.10.
 
 ## Areas
@@ -615,3 +615,5 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-02 R1 review (recurring 24h job): code and spec reviewed; no dangling ids, 271 of 447 ids still unbuilt (the queue). Filed R1.1-R1.12 and Q19; R1.2 done (I5.10 narrowed to the first diagnostic, replay and PLACE.31-38 left to I5.39). R1.1 done in 92da2b3: one `reachedTopics` W-reach helper in graph.h for flow and speed, one `DUE_MEMORY` in schedule.h, shared `tests/core/method_support.h`, `bin/golden` keeps the old file if a run fails; no value changes (golden unchanged), bin/ci green.
 - 2026-12-02 Q15-Q18 answered (xp): every assessment and multistep can be blown off and extends or ends runs ("graded task"; practice test failed below 0.8; unanswered timed-out questions never rushed; skip checks outside runs); XP.25 test fixed (Mon-Wed pace 30); no finished task gives today alone, pace 0; league membership is decided when used (opt in/out mid-week), G-XP.6/12/15 extended. Code: I5.46 filed; Day encoding left to I5.15.
 - 2026-12-02 Q19 answered (speed): all speeds one task's events read come from one state (accuracies after its answers), lazily created records never feed each other (SPEED.12 sentence and test, FIRE.22, G-SPEED.5 extended; sources silent, Q12 rule extended). Code: I5.47 filed.
+- 2026-12-02 R1.10, R1.12 (spec, 3e24ffb): G-XP.5 cited by XP.5 and XP.7 (re-checked: sources still silent on re-attempt XP); glossary is now the one place terms are defined (13 area term lists replaced by a pointer; graded task, finished, answer time, tier, alpha, odds, week moved in; post-requisite cites GRAPH.11/13, waiting lesson REM.7/15/17, local day/week covers XP.22-31); README says statements are ordered by subject. No rule changes. Note for R1.9: "week" is defined only in the glossary, and its "task" entry lists skip check.
+- 2026-12-02 R1.3 (tools, ad7821e): `tools/cleanroom/check` now also fails on undefined cited ids (range ends included) in spec/, STATE.md, core/, tests/, apps/; uncited or unretired gaps; gaps without exactly one decisions row; statements without a test line; method TEST_CASEs naming no id; source citations in code. All pass; info lines list ids not yet named in tests per area (e.g. SEL 31/31, REM 30/30, FACT 24/24 unbuilt).
