@@ -62,11 +62,6 @@ modules beside the old ones, with no runtime change, so goldens stay put. I5.14 
 switch the record, the runtime and the front ends over to them. I5.19 removes the old models,
 and I5.20 is the simulation.
 
-- [x] **I5.39c** Clean slate (A1 audit, R1.6; PLACE.38, G-PLACE.20): learner input; wipes every
-  topic state of the course's graph plus per-topic remediation state, unfinished tasks there and
-  stored diagnostic answers; XP, question history and flags kept; then a first diagnostic. Record:
-  clean-slate time per graph. Screen to ask for a clean slate, with a confirmation; both i18n
-  folders, tests. Depends on I5.39a.
 - [ ] **I5.39d** Supplemental replay (A1 audit, R1.6; PLACE.21, PLACE.31, PLACE.32, QUIZ.51,
   G-PLACE.17): replay every standing diagnostic answer and every assessment answer (QUIZ.51) on
   the graph since the first diagnostic or last clean slate, weighed by PLACE.16; targets are
@@ -1131,7 +1126,6 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 
 ## Log
 
-- 2026-12-02 Q49-Q53 answered (graph, placement, selection, content): complete course promotes at once unless test-prep mode is on for it, now switchable for any choosable course (GRAPH.37, SEL.29; I5.37b widened); an owed supplemental diagnostic blocks lessons like a first one (PLACE.32, SEL.5, G-PLACE.17; I5.39d widened); holistic mode offered only with holistic topics (GRAPH.40); owed first diagnostic re-checked on entering a course, current build right (PLACE.5); each course holds its own multisteps (CONT.35); new I5.49; Q54 filed (promotion and placement, podcast 4-1).
 - 2026-12-02 job 89: Q54 answered (promotion starts no diagnostic; credit is the shared topics,
   GRAPH.2; PLACE.5, GRAPH.37 widened, test lines to I5.39a). Code: no.
 - 2026-12-02 job 90: I5.35 (I, 664ccab, 59e6005): reference mode for learned topics from menu,
