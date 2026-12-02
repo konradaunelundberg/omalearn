@@ -27,7 +27,7 @@ A1 still come first; these go before the next I5 task they name, otherwise in th
   with `eventSource(TaskKind)` for flow, and `taskrun`/`xp` take the same answer struct
   `{correct, seconds}` (drop the `rights()` conversion in `method_xp_tests.cpp`). After I5.10 and
   Q15; no behaviour change.
-- [ ] **R1.7** (orchestrator, STATE.md and `cleanroom/gap-analysis.md`) Record format 2 stays open
+- [x] **R1.7** (orchestrator, STATE.md and `cleanroom/gap-analysis.md`) Record format 2 stays open
   for additive optional fields until I5.18 ships (I5.30, I5.36-I5.41 add fields; no v3 per task):
   say so in I5.15 and gap-analysis "record-format.md". Point I5.14's reducer tests at a new
   `tests/core/method_profile_tests.cpp`, and have I5.19 delete `tests/core/engine_tests.cpp` after
@@ -108,15 +108,17 @@ and I5.20 is the simulation.
   into the new learner state, with whole-session conformance tests (lesson pass, then the due
   review is knocked out by a later lesson; plateau, then remedial review, then return; quiz,
   then remedial reviews, then retake; diagnostic, then conditional loss). Files: new
-  `core/include/omalearn/profile.h`, `core/src/model/profile.cpp`, `tests/core/engine_tests.cpp`
-  (new cases).
+  `core/include/omalearn/profile.h`, `core/src/model/profile.cpp`, new
+  `tests/core/method_profile_tests.cpp` (R1.7).
 - [ ] **I5.15** Record format 2 (`spec/record-format.md`): the new events (`asked`,
   `started`, `menu`, `diagnostic-started`), the changed fields, and v1 replay mapped onto the
   reducer as in gap-analysis "Contract changes". Files: `spec/record-format.md`,
   `core/src/runtime/record.cpp`, `core/src/runtime/state.h`, `tests/core/runtime_tests.cpp`,
   with a v1 record fixture that must keep replaying. This task adds the reader for v1 and
   v2 into the reducer, tested at reducer level. The runtime keeps writing v1 and running the
-  old flow until I5.16a.
+  old flow until I5.16a. Format 2 stays open for additive optional fields until I5.18 ships
+  (R1.7): I5.30 and I5.36-I5.41 add fields to version 2, never a version 3 per task; readers
+  give a missing field its default.
 - [ ] **I5.16a** Switch the runtime to the reducer, part 1 (R1.6): menu from I5.13, lesson and
   review flows from I5.8, XP from I5.9, resume from the record. Then rerun `bin/golden` and check
   every changed value against the cited statements. Files: `core/src/runtime/*.cpp`,
@@ -145,8 +147,10 @@ and I5.20 is the simulation.
   `apps/desktop/i18n/`, `apps/web/public/i18n/`, `tests/desktop/`.
 - [ ] **I5.19** Remove the old models (`belief`, `calibration`, `ladder`, `credit`,
   `planner`, and the old parts of `mastery`, `learner` and `engine`) and their tests, and
-  make the remaining comments cite statement ids. Rerun `bin/golden` only if a snapshot still
-  pointed at removed code. `tools/cleanroom/check` green.
+  make the remaining comments cite statement ids. Move the rng cases and the still-valid graph
+  cases of `tests/core/engine_tests.cpp` into the method test files, then delete it (R1.7).
+  Rerun `bin/golden` only if a snapshot still pointed at removed code. `tools/cleanroom/check`
+  green.
 - [ ] **I5.30** Daily goal and leagues in the contracts and front ends (A1 audit, XP.24,
   XP.29-33): record fields for the goal, the league opt-out and the tier; an input to set the
   goal and to opt out or back in; `status()` showing the goal and the leaderboard. Decide in
@@ -612,3 +616,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-02 R1.3 (tools, ad7821e): `tools/cleanroom/check` now also fails on undefined cited ids (range ends included) in spec/, STATE.md, core/, tests/, apps/; uncited or unretired gaps; gaps without exactly one decisions row; statements without a test line; method TEST_CASEs naming no id; source citations in code. All pass; info lines list ids not yet named in tests per area (e.g. SEL 31/31, REM 30/30, FACT 24/24 unbuilt).
 - 2026-12-02 R1.4 (tests, 0bcb6d7): golden snapshots for the pure modules in `tests/core/method_golden_tests.cpp` (schedule, flow, speed, xp, taskrun; seeded tables, cases name their REP/FIRE/SPEED/XP/LES/REV ids); shared `golden.h/.cpp` helper moved out of engine_tests so both files write one engine.json; bin/golden added 5 keys, no existing value changed.
 - 2026-12-02 R1.6 (orchestrator, STATE.md only): split I5.16 into a (menu, lesson/review flows, XP, resume, goldens), b (diagnostic and quiz flows), c (CONT.38 serving, selfrate tests); I5.37 into a (gravity, pulled lessons), b (test-prep mode, early reviews), c (non-interference); I5.38 into a (course exams, review period), b (practice tests); I5.39 into a (kinds, re-assessment), b (refresher), c (clean slate), d (supplemental replay); I5.44 and I5.45 paired into one job; dependents repointed.
+- 2026-12-02 R1.7 (orchestrator, STATE.md and gap-analysis.md): record format 2 stays open for additive optional fields until I5.18 (I5.15 and gap-analysis say so); I5.14 tests go to a new `method_profile_tests.cpp`; I5.19 moves engine_tests' rng and graph cases into the method files and deletes it; each gap-analysis area lists the later I5 tasks that track it.

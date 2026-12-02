@@ -41,6 +41,8 @@ Misses or contradicts:
 - The learner profile is per course (one record per course), but GRAPH.2, REP.7 and FIRE.17
   share one profile across courses (Q1).
 
+Tracked by (after the A1 audit, beyond the area's own I5 task): I5.32, I5.33, I5.34, I5.35, I5.37b, I5.38a, I5.39a.
+
 ## lessons: change
 
 Now: `core/include/omalearn/mastery.h`, `core/src/model/mastery.cpp`,
@@ -62,6 +64,8 @@ Misses or contradicts:
 - LES.21, LES.22: an unfinished attempt resumes where it stopped, with its answers still
   counting. Today it lives only in `active.json`, which may be lost.
 
+Tracked by (after the A1 audit, beyond the area's own I5 task): I5.35, I5.42, I5.43, I5.45.
+
 ## repetition: rewrite
 
 Now: `core/include/omalearn/ladder.h`, `core/src/model/ladder.cpp`,
@@ -74,6 +78,8 @@ Misses or contradicts: the whole model. REP.4 (`reps`, `memory`, `last`), REP.8 
 due at 0.5), REP.12 to REP.18 (q, raw credit, the early-pass discount, decay on fails only,
 speed scaling), REP.20 to REP.22, REP.5 and REP.6 (start state), and PLACE.22 (placement start
 state). No grades and no lapse counter (REP.26).
+
+Tracked by (after the A1 audit, beyond the area's own I5 task): I5.36, I5.38a, I5.39a, I5.42, I5.43.
 
 ## fire: rewrite
 
@@ -88,6 +94,8 @@ W · q, or −W · (1 − q)). FIRE.22 and FIRE.23 (applied with REP.15 to REP.1
 source first). FIRE.12 (one flow per source event; one per quiz answer, QUIZ.32). FIRE.15 and
 FIRE.16 (no schedule created, W = 0 untouched). FIRE.6 precedence and no cutoff (see graph).
 The contrast credit and lapse cut go.
+
+Tracked by (after the A1 audit, beyond the area's own I5 task): I5.38a, I5.44, I5.47.
 
 ## selection: rewrite
 
@@ -104,6 +112,8 @@ SEL.24 and SEL.25 (no similarity, results only). SEL.26 (added tasks listed firs
 order added). SEL.19's counter exists (`reviewsSinceLesson`) but must count remedial and
 post-quiz reviews and ignore quizzes.
 
+Tracked by (after the A1 audit, beyond the area's own I5 task): I5.32, I5.34, I5.36, I5.37a-c, I5.38a, I5.42, I5.43.
+
 ## reviews: rewrite
 
 Now: `mastery.h` (`reviewAnswer`), `planner.cpp` (mixed reviews), `tasks.cpp`. A review passes
@@ -116,6 +126,8 @@ pass at 3 correct with the last two right; fail as soon as a pass is impossible)
 least-asked KP first). REV.10 (the lesson open for reference). REV.22 (resume). REV.23 (24 h
 before the next explicit review after a fail). REV.25 to REV.27 (remedial reviews and
 conditional credit). No grades, confidence, mixing or follow-ups.
+
+Tracked by (after the A1 audit, beyond the area's own I5 task): I5.35, I5.37b, I5.38a.
 
 ## quizzes: rewrite
 
@@ -132,6 +144,8 @@ QUIZ.33 (one full repetition event per answer, not half a review; conditional cr
 QUIZ.34 (assessment accuracy). QUIZ.36. Practice quizzes are not in the method (QUIZ.6, QUIZ.9)
 and go.
 
+Tracked by (after the A1 audit, beyond the area's own I5 task): I5.32, I5.38a, I5.38b, I5.39d, I5.40.
+
 ## placement: rewrite
 
 Now: `core/include/omalearn/belief.h`, `core/src/model/belief.cpp`,
@@ -147,6 +161,8 @@ and encompassing evidence). PLACE.21 and PLACE.22 (placed or conditional, reps =
 (automatic diagnostic as an added task). PLACE.31 and PLACE.32 (supplemental diagnostic).
 PLACE.33 (pause, not "stop"). PLACE.3 (no stated level, no belief after the diagnostic).
 
+Tracked by (after the A1 audit, beyond the area's own I5 task): I5.32, I5.34, I5.39a-d, I5.42, I5.43, I5.45.
+
 ## speed: rewrite (new)
 
 Now: none. `belief.cpp` and the lapse counter play a similar role.
@@ -154,6 +170,8 @@ Now: none. `belief.cpp` and the lapse counter play a similar role.
 Misses: SPEED.1 to SPEED.25. Two running accuracies per topic (SPEED.6, SPEED.8, alpha 0.1),
 spread by W (SPEED.9 to SPEED.11), a neighbourhood prior (SPEED.13), speed =
 max(0.5, accuracy / 0.8) (SPEED.16), read after the task's answers are counted (SPEED.18).
+
+Tracked by (after the A1 audit, beyond the area's own I5 task): I5.32, I5.38a, I5.40, I5.42, I5.43, I5.47.
 
 ## remediation: rewrite
 
@@ -167,6 +185,8 @@ failed remedial review strips credit and brings a remedial lesson). REM.20 (no a
 REM.22 and REM.23. The follow-up re-tests after sure misses are not in the method (REM.2,
 REM.3) and go.
 
+Tracked by (after the A1 audit, beyond the area's own I5 task): I5.39a, I5.41, I5.42, I5.43.
+
 ## xp: rewrite
 
 Now: `core/src/runtime/record.cpp` (`earned`: lesson minutes or 3.5 per review, 0 for a failed
@@ -177,6 +197,8 @@ diagnostic 1 per question). XP.9 to XP.11 (six bands). XP.13 to XP.18 (rushed an
 tasks, penalty runs, the newcomer ramp). XP.22 (the total may fall). XP.23 (positive awards
 only, as the quiz clock). XP.24 to XP.27 (goal 40 per local day, pace over 28 local days,
 completion date, progress share). XP.28 (no streaks).
+
+Tracked by (after the A1 audit, beyond the area's own I5 task): I5.30, I5.32, I5.37b, I5.38a, I5.38b, I5.39a, I5.40, I5.41, I5.42, I5.43, I5.46.
 
 ## content: change
 
@@ -193,6 +215,8 @@ CONT.13 (warn below 10). CONT.31 (load errors: no example, empty bank, no soluti
 answer; conflicts with loading old packs, Q2). CONT.29 (no diagnostic items: the diagnostic
 uses the last KP). CONT.35 (multistep not served; the format has none, so nothing to do).
 CONT.18 (one solution; misconception feedback is extra text, Q2).
+
+Tracked by (after the A1 audit, beyond the area's own I5 task): I5.31, I5.32, I5.35, I5.41, I5.42, I5.43, I5.45.
 
 ## Shell: keep
 
@@ -263,6 +287,9 @@ already one `finished` per topic. Every v1 quiz counts as an original quiz with 
 `xp` values stay in the total (XP.22). There is no menu history (no carried-over tasks), and
 no unfinished task, since a v1 `active.json` is dropped as stale. Schedules are rebuilt under
 the new rules, which is intended.
+
+Version 2 stays open for additive optional fields until I5.18 ships: I5.30 and I5.36-I5.41
+add fields to it, never a version 3 per task. Readers give a missing field its default (R1.7).
 
 ### `spec/screens.md` (version 2)
 
