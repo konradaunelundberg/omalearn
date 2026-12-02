@@ -10,8 +10,19 @@
    public text (spec/, docs/ except the frozen docs/problems/, manual/, core/, apps/, tests/,
    cleanroom/*.md). Skipped with a notice where reference/ does not exist (an implementation
    worktree).
+3. Ids defined: every statement or gap id cited in spec/, cleanroom/STATE.md, core/, tests/ and
+   apps/ (both ends of a range: XP.4-7, XP.4–XP.7, XP.29 to XP.32) is defined in spec/method.
+   Ids are the area prefixes spec/method uses (and their G- gaps); task ids (I5.10, R1.3, Q15)
+   do not match. Retired ids ("(retired" after the id) count as defined.
+4. Every gap is cited by at least one statement, unless retired.
+5. Every gap has exactly one row in spec/method/decisions.md, and every row names a gap.
+6. Every statement, unless retired, has a line "- ID: ..." (or "- ID (note): ...") under its area
+   file's "## Tests".
+7. Every TEST_CASE in tests/core/method_*.cpp names a statement id.
+8. No source citations (book p., jm:, podcast) in core/, tests/ or apps/; code cites ids.
+Then an info line per area: statements not yet named anywhere in tests/ (not a failure).
 """
-import glob, os, re, sys
+import glob, os, re, subprocess, sys
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 N = 10
@@ -73,6 +84,106 @@ else:
         hits = [" ".join(w[i:i + N]) for i in range(len(w) - N + 1) if " ".join(w[i:i + N]) in shingles]
         if hits:
             fail.append(f"{rel}: {len(hits)} runs of {N}+ words copied from a source, first: \"{hits[0]}\"")
+
+# 3-8. Ids, gaps, decisions, test lines, test names, no source citations
+prefixes = sorted({i.split(".")[0] for i in ids}, key=len, reverse=True)   # the areas in use
+P = "|".join(prefixes)
+# a range is "XP.4-7", "XP.4–XP.7" or "XP.29 to XP.32" (a bare number after "to" is prose)
+ID = re.compile(r"\b(G-)?(" + P + r")\.(\d+)(?:\s*[-–]\s*(?:(?:G-)?(" + P + r")\.)?(\d+)\b"
+                r"|\s+to\s+(?:G-)?(" + P + r")\.(\d+)\b)?")
+
+def cited(text):
+    """Every statement or gap id cited in text, both ends of a range included."""
+    out = []
+    for m in ID.finditer(text):
+        g, area = m.group(1) or "", m.group(2)
+        out.append(f"{g}{area}.{m.group(3)}")
+        if m.group(5) or m.group(7):
+            out.append(f"{g}{m.group(4) or m.group(6) or area}.{m.group(5) or m.group(7)}")
+    return out
+
+gap_ids, retired, statement_body, area_tests = {}, set(), {}, {}
+for path in sorted(glob.glob(os.path.join(ROOT, "spec/method/*.md"))):
+    name = os.path.basename(path)
+    if name in ("README.md", "decisions.md", "glossary.md"):
+        continue
+    text = open(path).read()
+    for m in re.finditer(r"^\*\*((?:G-)?[A-Z]+\.\d+)\*\*(.*?)(?=\n\n|\Z)", text, re.M | re.S):
+        if m.group(1).startswith("G-"):
+            gap_ids[m.group(1)] = name
+        else:
+            statement_body[m.group(1)] = m.group(2)
+        if m.group(2).lstrip().startswith("(retired"):
+            retired.add(m.group(1))
+    tests = re.search(r"^## Tests\n(.*?)(?=^## |\Z)", text, re.M | re.S)
+    heads = re.findall(r"^- ([^:\n]+):", tests.group(1), re.M) if tests else []
+    area_tests[name] = {i for head in heads for i in cited(head)}
+defined = set(ids) | set(gap_ids)
+
+def listed(dirs, files=()):
+    """(path, text) of the tracked and new text files under dirs, vendored code left out."""
+    try:
+        out = subprocess.run(["git", "-C", ROOT, "ls-files", "--cached", "--others", "--exclude-standard", "--",
+                              *dirs, *files], capture_output=True, text=True, check=True).stdout.split("\n")
+    except (OSError, subprocess.CalledProcessError):
+        out = [os.path.relpath(os.path.join(d, f), ROOT)
+               for top in dirs for d, _, fs in os.walk(os.path.join(ROOT, top)) for f in fs] + list(files)
+    for rel in sorted(set(filter(None, out))):
+        if "/vendor/" in rel or not os.path.isfile(os.path.join(ROOT, rel)):
+            continue
+        try:
+            yield rel, open(os.path.join(ROOT, rel), encoding="utf-8").read()
+        except UnicodeDecodeError:
+            continue
+
+# 3. Every cited id is defined
+code = list(listed(["core", "tests", "apps"]))
+named = {}   # area -> ids named in tests/
+for rel, text in list(listed(["spec"], ["cleanroom/STATE.md"])) + code:
+    for n, line in enumerate(text.split("\n"), 1):
+        for i in cited(line):
+            if i not in defined:
+                fail.append(f"{rel}:{n}: cites {i}, not defined in spec/method")
+            elif rel.startswith("tests/"):
+                named.setdefault(i.split(".")[0], set()).add(i)
+
+# 4. Every gap is cited by a statement
+gap_cites = {i for body in statement_body.values() for i in cited(body)}
+for g, name in sorted(gap_ids.items()):
+    if g not in retired and g not in gap_cites:
+        fail.append(f"{name}: {g} is cited by no statement")
+
+# 5. Every gap has exactly one decisions.md row
+rows = re.findall(r"^\|\s*(G-[A-Z]+\.\d+)\s*\|", open(os.path.join(ROOT, "spec/method/decisions.md")).read(), re.M)
+for g, name in sorted(gap_ids.items()):
+    if rows.count(g) != 1:
+        fail.append(f"decisions.md: {g} ({name}) has {rows.count(g)} rows, needs exactly one")
+for g in sorted(set(rows) - set(gap_ids)):
+    fail.append(f"decisions.md: a row for {g}, which no area file defines")
+
+# 6. Every statement has a test line
+for sid, name in sorted(ids.items()):
+    if sid not in retired and sid not in area_tests.get(name, ()):
+        fail.append(f"{name}: {sid} has no line under ## Tests")
+
+# 7. Every method TEST_CASE names a statement id
+for rel, text in code:
+    if re.fullmatch(r"tests/core/method_[^/]*\.cpp", rel):
+        for m in re.finditer(r"\bTEST_CASE\s*\(\s*\"([^\"]*)\"", text):
+            if not any(not i.startswith("G-") for i in cited(m.group(1))):
+                fail.append(f"{rel}: TEST_CASE \"{m.group(1)}\" names no statement id")
+
+# 8. No source citations in code
+for rel, text in code:
+    for n, line in enumerate(text.split("\n"), 1):
+        m = re.search(r"book pp?\.\s*\d|\bjm:[a-z0-9-]|\bpodcast", line, re.I)
+        if m:
+            fail.append(f"{rel}:{n}: source citation '{m.group(0)}'; cite statement ids instead")
+
+for area in sorted(prefixes):
+    todo = [i for i in ids if i.startswith(area + ".") and i not in retired and i not in named.get(area, ())]
+    if todo:
+        print(f"info: {area}: {len(todo)} of {sum(i.startswith(area + '.') for i in ids)} statements not yet named in tests/")
 
 for f in fail:
     print(f)
