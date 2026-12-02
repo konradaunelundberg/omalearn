@@ -577,4 +577,19 @@ double effectiveWeight(const LinkRows &weights, int a, int b)
     return it != row.end() && it->topic == b ? it->weight : 0.0;
 }
 
+std::vector<Link> reachedTopics(const LinkRows &weights, int topic, bool passed)
+{
+    std::vector<Link> out;
+    if (passed) {
+        out = weights[std::size_t(topic)]; // FIRE.2, SPEED.9
+    } else {
+        for (int a = 0; a < int(weights.size()); ++a) // FIRE.3, SPEED.10
+            if (const double v = effectiveWeight(weights, a, topic); v > 0)
+                out.push_back({a, v});
+    }
+    std::erase_if(out, [](const Link &l) { return !(l.weight > 0); }); // FIRE.16
+    std::sort(out.begin(), out.end(), [](const Link &x, const Link &y) { return x.topic < y.topic; });
+    return out;
+}
+
 } // namespace omalearn

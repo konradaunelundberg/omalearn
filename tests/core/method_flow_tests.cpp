@@ -3,6 +3,7 @@
 // written (reps, memory, last), times in days, speed 1 and q 1 unless a test says otherwise.
 // Each case names the statement it checks.
 #include "doctest.h"
+#include "method_support.h"
 
 #include <omalearn/flow.h>
 #include <omalearn/graph.h>
@@ -15,47 +16,22 @@
 #include <vector>
 
 using namespace omalearn;
+using namespace method;
 using doctest::Approx;
 
 namespace {
-
-/** An explicit encompassing weight. */
-WeightedLink w(const char *topic, double weight) { return {topic, weight, true}; }
-/** A format-2 prerequisite written without a weight (GRAPH.26). */
-WeightedLink bare(const char *topic) { return {topic, 0, false}; }
-
-/** A topic with one knowledge point keyed on its direct prerequisites. */
-TopicDef topic(const char *id, std::vector<WeightedLink> prerequisites = {}, std::vector<WeightedLink> encompasses = {})
-{
-    TopicDef t;
-    t.id = id;
-    t.lessonMinutes = 10;
-    std::vector<TopicId> keys;
-    for (const WeightedLink &l : prerequisites)
-        keys.push_back(l.topic);
-    t.prerequisites = std::move(prerequisites);
-    t.encompasses = std::move(encompasses);
-    t.knowledgePoints = {KnowledgePointDef{"k", keys}};
-    return t;
-}
 
 RepetitionEvent pass(Day time, double q = 1) { return {time, true, q}; }
 RepetitionEvent fail(Day time, double q = 0) { return {time, false, q}; }
 
 /** One learner on a graph: schedules, speeds by topic id (1 unless set), and the speeds asked. */
-struct Learner
+struct Learner : Weighted
 {
-    Graph graph;
-    LinkRows weights;
     Schedules schedules;
     std::map<std::string, double> speeds;
     std::vector<int> asked;
 
-    explicit Learner(const std::vector<TopicDef> &defs)
-        : graph(buildGraph(defs)), weights(effectiveWeights(graph)), schedules(std::size_t(graph.size()))
-    {
-    }
-    int at(const char *id) const { return *graph.find(id); }
+    explicit Learner(const std::vector<TopicDef> &defs) : Weighted(defs), schedules(std::size_t(graph.size())) {}
     std::optional<Schedule> &operator[](const char *id) { return schedules[std::size_t(at(id))]; }
 
     std::vector<ImplicitEvent> send(const char *id, EventSource source, RepetitionEvent event)
@@ -167,7 +143,7 @@ TEST_CASE("FIRE.6 FIRE.7 the flow uses W: strongest product, explicit weight fir
         if (ab)
             extra.push_back(w("b", *ab));
         return std::vector<TopicDef>{topic("b"), topic("c", {w("b", 0.5)}), topic("d", {w("b", 1)}),
-                                     topic("a", {w("c", 1), w("d", 0.4)}, extra)};
+                                     topic("a", {w("c", 1), w("d", 0.4)}, "", extra)};
     };
     const auto rawToB = [&](std::optional<double> ab) -> std::optional<double> {
         Learner l(graph(ab));
@@ -336,7 +312,7 @@ TEST_CASE("FIRE.16 W = 0 sends nothing; any W above 0 is applied")
 TEST_CASE("FIRE.17 an equivalent topic of another course in the graph receives")
 {
     // s from an earlier course, s2 in the current one, joined only by w(s2, s) = 1.
-    Learner l({topic("s"), topic("s2", {}, {w("s", 1)})});
+    Learner l({topic("s"), topic("s2", {}, "", {w("s", 1)})});
     l["s"] = Schedule{2, 1, 0};
     REQUIRE_FALSE(topicDistance(l.graph, l.at("s"), l.at("s2")).has_value());
     l.send("s2", EventSource::Lesson, pass(7));

@@ -7,6 +7,17 @@ ROOT=$(cd "$(dirname "$0")/.." && pwd)
 BUILD="$ROOT/build"
 [ -f "$BUILD/CMakeCache.txt" ] || cmake -S "$ROOT" -B "$BUILD" -DOMALEARN_BUILD_TESTS=ON >/dev/null
 cmake --build "$BUILD" --target core_tests >/dev/null
-rm -f "$ROOT/tests/golden/engine.json"
-OMALEARN_GOLDEN=update "$BUILD/tests/core_tests" -tc='golden*' >/dev/null
+# Start from an empty file so dropped snapshots go; keep the old one until the run succeeds.
+GOLDEN="$ROOT/tests/golden/engine.json"
+SAVED=$(mktemp)
+[ -f "$GOLDEN" ] && mv "$GOLDEN" "$SAVED"
+restore() { [ -s "$SAVED" ] && mv "$SAVED" "$GOLDEN"; rm -f "$SAVED"; }
+trap 'restore; exit 1' INT TERM
+if ! OMALEARN_GOLDEN=update "$BUILD/tests/core_tests" -tc='golden*' >/dev/null; then
+    restore
+    echo "bin/golden: the run failed; tests/golden/engine.json is unchanged" >&2
+    exit 1
+fi
+trap - INT TERM
+rm -f "$SAVED"
 git -C "$ROOT" diff --stat -- tests/golden/engine.json 2>/dev/null || true

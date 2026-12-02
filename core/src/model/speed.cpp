@@ -17,20 +17,6 @@ double &part(Accuracy &accuracy, AnswerKind kind)
     return kind == AnswerKind::Assessment ? accuracy.assessment : accuracy.practice;
 }
 
-/** The topics one answer lands on besides its own, with their weights (SPEED.9, SPEED.10). */
-std::vector<Link> receivers(const LinkRows &weights, int topic, bool correct)
-{
-    // SPEED.9: right answers go down to every B with W(topic, B) > 0.
-    if (correct)
-        return weights[std::size_t(topic)];
-    // SPEED.10: wrong answers go up to every A with W(A, topic) > 0.
-    std::vector<Link> out;
-    for (int a = 0; a < int(weights.size()); ++a)
-        if (const double v = effectiveWeight(weights, a, topic); v > 0)
-            out.push_back({a, v});
-    return out;
-}
-
 } // namespace
 
 std::optional<AnswerKind> answerKind(AnswerSource source)
@@ -131,7 +117,7 @@ void countAnswer(const Graph &graph, const LinkRows &weights, SpeedState &state,
         return; // SPEED.7
     const double x = correct ? 1 : 0;
 
-    std::vector<Link> lands = receivers(weights, topic, correct);
+    std::vector<Link> lands = reachedTopics(weights, topic, correct); // SPEED.9, SPEED.10
     lands.insert(lands.begin(), Link{topic, 1}); // v = 1 directly on the topic (SPEED.8)
 
     // SPEED.12: every record this answer lands on is created before it is applied. Reading:

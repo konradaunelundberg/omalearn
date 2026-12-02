@@ -2,6 +2,7 @@
 // accuracy records, propagation by the effective weights W, the starting prediction and speed.
 // Graphs are built from topic definitions; each case names the statement it checks.
 #include "doctest.h"
+#include "method_support.h"
 
 #include <omalearn/graph.h>
 #include <omalearn/schedule.h>
@@ -13,47 +14,17 @@
 #include <vector>
 
 using namespace omalearn;
+using namespace method;
 using doctest::Approx;
 
 namespace {
 
-/** A prerequisite with an explicit weight. */
-WeightedLink w(const char *topic, double weight) { return {topic, weight, true}; }
-/** A format-2 prerequisite written without a weight (GRAPH.26). */
-WeightedLink bare(const char *topic) { return {topic, 0, false}; }
-
-/**
- * A topic with one knowledge point. Its key prerequisites are `keys`, or its direct
- * prerequisites when `keys` is empty.
- */
-TopicDef topic(const char *id, std::vector<WeightedLink> prerequisites = {}, const char *module = "",
-               std::vector<WeightedLink> encompasses = {}, std::vector<TopicId> keys = {})
-{
-    if (keys.empty())
-        for (const WeightedLink &l : prerequisites)
-            keys.push_back(l.topic);
-    TopicDef t;
-    t.id = id;
-    t.module = module;
-    t.lessonMinutes = 10;
-    t.prerequisites = std::move(prerequisites);
-    t.encompasses = std::move(encompasses);
-    t.knowledgePoints = {KnowledgePointDef{"k", keys}};
-    return t;
-}
-
 /** A graph with its effective weights and a new learner on it. */
-struct Fixture
+struct Fixture : Weighted
 {
-    Graph graph;
-    LinkRows weights;
     SpeedState state;
 
-    explicit Fixture(const std::vector<TopicDef> &defs)
-        : graph(buildGraph(defs)), weights(effectiveWeights(graph)), state(newSpeedState(graph))
-    {
-    }
-    int at(const char *id) const { return *graph.find(id); }
+    explicit Fixture(const std::vector<TopicDef> &defs) : Weighted(defs), state(newSpeedState(graph)) {}
     std::optional<Accuracy> &record(const char *id) { return state.topics[std::size_t(at(id))]; }
     void answer(const char *id, AnswerSource source, bool correct)
     {

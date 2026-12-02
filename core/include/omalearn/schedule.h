@@ -13,6 +13,9 @@ namespace omalearn {
 /** A point in time, in days. Fractions are parts of a day. Any fixed origin will do. */
 using Day = double;
 
+/** Memory at or below this is due (REP.10). */
+inline constexpr double DUE_MEMORY = 0.5;
+
 /** One learner's schedule on one topic (REP.4). A topic without one is never due (REP.5). */
 struct Schedule
 {

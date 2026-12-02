@@ -223,4 +223,11 @@ LinkRows effectiveWeights(const Graph &graph);
 /** W(a, b) read from `effectiveWeights`; 0 when the row has no entry. */
 double effectiveWeight(const LinkRows &weights, int a, int b);
 
+/**
+ * The topics an event on `topic` reaches through W, with their W, in increasing topic order:
+ * on a pass or right answer every B with W(topic, B) > 0 (FIRE.2, SPEED.9), on a fail or wrong
+ * answer every A with W(A, topic) > 0 (FIRE.3, SPEED.10). No W <= 0 is returned (FIRE.16).
+ */
+std::vector<Link> reachedTopics(const LinkRows &weights, int topic, bool passed);
+
 } // namespace omalearn

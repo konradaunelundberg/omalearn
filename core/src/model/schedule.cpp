@@ -6,9 +6,6 @@
 namespace omalearn {
 namespace {
 
-/** Memory at or below this is due (REP.10). */
-constexpr double DUE_MEMORY = 0.5;
-
 /** The interval at whole `reps` k (REP.8). */
 double anchor(double k)
 {
