@@ -1,0 +1,175 @@
+// The learner reducer: one learner's whole state on the enrolled course, and one pure
+// `apply(state, event)` that moves it on by one event. It combines the method modules (schedule,
+// flow, speed, taskrun, xp, placement, remediation, quiz, menu) and decides nothing they do not;
+// what it adds is the order in which their rules meet (SPEED.18, REM.16, PLACE.29, QUIZ.31,
+// REM.31) and the facts they read of each other.
+//
+// Pure: times are days and arrive in the events, as does every seed. Only the enrolled course's
+// graph is learned in yet; reviews and quizzes across graphs come later. Topics are indices into
+// the course's `Graph::topics`.
+#pragma once
+
+#include "omalearn/flow.h"
+#include "omalearn/graph.h"
+#include "omalearn/menu.h"
+#include "omalearn/placement.h"
+#include "omalearn/quiz.h"
+#include "omalearn/remediation.h"
+#include "omalearn/schedule.h"
+#include "omalearn/speed.h"
+#include "omalearn/task.h"
+#include "omalearn/taskrun.h"
+#include "omalearn/xp.h"
+
+#include <cstdint>
+#include <memory>
+#include <optional>
+#include <variant>
+#include <vector>
+
+namespace omalearn {
+
+/** The enrolled course as the reducer reads it; never changed by an event. */
+struct ProfileCourse
+{
+    Graph graph;
+    /** `effectiveWeights(graph)` (FIRE.6). */
+    LinkRows weights;
+    /** The course's own topics, as the course lists them (GRAPH.31, PLACE.6). */
+    std::vector<int> topics;
+    /** The mastery floor (GRAPH.33); it and every ancestor of it are on the floor. */
+    std::vector<int> masteryFloor;
+};
+
+/** Builds the course the reducer reads, with its effective weights. */
+std::shared_ptr<const ProfileCourse> profileCourse(Graph graph, std::vector<int> topics, std::vector<int> masteryFloor);
+
+/** A first diagnostic in progress (PLACE.4-12, PLACE.33): its scope, its pool and the answers so far. */
+struct OpenDiagnostic
+{
+    std::vector<bool> scope;
+    /** The pool in the diagnostic order of PLACE.6: course topics as listed, then foundations by id. */
+    std::vector<int> pool;
+    std::vector<DiagnosticAnswer> answers;
+};
+
+/** One learner's state on the enrolled course. Every vector by topic is indexed like the graph's topics. */
+struct Profile
+{
+    std::shared_ptr<const ProfileCourse> course;
+    /** The repetition schedules (REP.4); a topic has one exactly while it is credited (GRAPH.12). */
+    Schedules schedules;
+    /** When each topic's current schedule began (REP.5, QUIZ.10). */
+    std::vector<std::optional<Day>> scheduledAt;
+    /** Conditionally placed topics (PLACE.21, PLACE.28-30). */
+    std::vector<bool> conditional;
+    /** When each topic's lesson was last passed (SEL.7, SEL.24). */
+    std::vector<std::optional<Day>> lessonPassedAt;
+    /** The last answer of each topic's latest failed review (SEL.9, REV.23). */
+    std::vector<std::optional<Day>> reviewFailedAt;
+    SpeedState speed;
+    Remediation remediation;
+    QuizState quiz;
+    /** The answer times of the open quiz's answers, in seconds, one per answer (XP.13). */
+    std::vector<double> quizSeconds;
+    PenaltyState penalty;
+    /** Every finished task's award (XP.22). */
+    std::vector<XpEntry> xp;
+    /** Reviews finished since the last finished lesson attempt (SEL.19). */
+    int reviewsSinceLesson = 0;
+    /** The one question history (LES.26). */
+    QuestionHistory history;
+    /** A first diagnostic is owed and not yet finished: no course lesson is offered (PLACE.5). */
+    bool diagnosticDue = true;
+    std::optional<OpenDiagnostic> diagnostic;
+    /** The menu last worked out, less the tasks finished or started since (SEL.22). */
+    Menu menu;
+};
+
+/** A new learner on `course`: nothing learned, so a first diagnostic is owed (PLACE.5, SPEED.27). */
+Profile newProfile(std::shared_ptr<const ProfileCourse> course);
+
+// ---------------------------------------------------------------------------------------------
+// Events. Each carries its own time; a task's answers are its whole run, which the reducer
+// replays by the task's rules (LES.11-19, REV.13-19).
+
+/** A question was shown (LES.26). */
+struct QuestionAsked
+{
+    QuestionId question;
+};
+
+/** A lesson attempt on `topic` ended; `at` is its last answer (LES.16, LES.18, REM.5). */
+struct LessonFinished
+{
+    int topic = 0;
+    std::vector<TaskAnswer> answers;
+    Day at = 0;
+};
+
+/** A review on `topic`, of any kind, ended; `at` is its last answer (REV.19). */
+struct ReviewFinished
+{
+    int topic = 0;
+    std::vector<TaskAnswer> answers;
+    Day at = 0;
+};
+
+/** The owed first diagnostic is started (PLACE.4, PLACE.5). */
+struct DiagnosticStarted
+{
+    Day at = 0;
+};
+
+/** The open diagnostic's question on `answer.topic` was answered at `at` (PLACE.15). */
+struct DiagnosticAnswered
+{
+    DiagnosticAnswer answer;
+    Day at = 0;
+};
+
+/** The learner starts the waiting quiz (QUIZ.9) or the offered retake (QUIZ.27); `seed` draws its topics. */
+struct QuizStarted
+{
+    bool retake = false;
+    Day at = 0;
+    std::uint32_t seed = 0;
+};
+
+/** The open quiz's next question was answered (QUIZ.19). */
+struct QuizAnswered
+{
+    bool correct = false;
+    double seconds = 0;
+    Day at = 0;
+};
+
+/** The menu is worked out at `at` (SEL.3); the engine is asked about the learner then (QUIZ.23). */
+struct MenuAsked
+{
+    Day at = 0;
+};
+
+using ProfileEvent = std::variant<QuestionAsked, LessonFinished, ReviewFinished, DiagnosticStarted, DiagnosticAnswered,
+                                  QuizStarted, QuizAnswered, MenuAsked>;
+
+/**
+ * The learner's state after `event`. Before and after every timed event, an open quiz past its
+ * limit ends as of the limit (QUIZ.23), a due quiz is added (QUIZ.6, QUIZ.7) and a quiz or retake
+ * with nothing to ask leaves the menu (QUIZ.52). An event that does not apply (no quiz to start
+ * or answer, no diagnostic owed or open) changes nothing else. Throws std::invalid_argument for a
+ * topic outside the graph, a lesson or review run that has not ended or goes on past its end, and
+ * a review on a topic without a schedule (REV.1).
+ */
+Profile apply(Profile state, const ProfileEvent &event);
+
+/** The topic of the open diagnostic's next question (PLACE.11), or nothing when none is open. */
+std::optional<int> nextDiagnosticQuestion(const Profile &state);
+
+/** The topics credited: those with a schedule (GRAPH.12, without the floor). */
+std::vector<bool> creditedTopics(const Profile &state);
+
+/** The XP total (XP.22). */
+int totalXp(const Profile &state);
+
+} // namespace omalearn

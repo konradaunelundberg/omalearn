@@ -1,0 +1,395 @@
+// Whole-session conformance tests for the learner reducer (profile.h): every case drives one
+// learner through `apply`, event by event, and checks what the method modules decide together.
+// Times are in days. Each case names the statements it checks.
+#include "doctest.h"
+#include "method_support.h"
+
+#include <omalearn/profile.h>
+
+#include <algorithm>
+#include <optional>
+#include <string>
+#include <vector>
+
+using namespace omalearn;
+using namespace method;
+
+namespace {
+
+/** `n` right answers, then `m` wrong ones, each taking 30 seconds (not rushed, XP.13). */
+std::vector<TaskAnswer> answers(int right, int wrong = 0)
+{
+    std::vector<TaskAnswer> out(std::size_t(right), TaskAnswer{true, 30});
+    out.insert(out.end(), std::size_t(wrong), TaskAnswer{false, 30});
+    return out;
+}
+
+/** A topic with one KP per entry of `keys`, each naming its key prerequisites. */
+TopicDef kpTopic(const char *id, std::vector<WeightedLink> prerequisites, std::vector<std::vector<TopicId>> keys)
+{
+    TopicDef t = topic(id, std::move(prerequisites));
+    t.knowledgePoints.clear();
+    for (std::size_t i = 0; i < keys.size(); i++)
+        t.knowledgePoints.push_back({"k" + std::to_string(i + 1), keys[i]});
+    return t;
+}
+
+/** One learner on a course of one graph; by default every topic is a course topic in graph order. */
+struct Session
+{
+    Profile s;
+
+    explicit Session(const std::vector<TopicDef> &defs, std::vector<const char *> course = {})
+    {
+        Graph graph = buildGraph(defs);
+        std::vector<int> topics;
+        if (course.empty())
+            for (int i = 0; i < graph.size(); i++)
+                topics.push_back(i);
+        else
+            for (const char *id : course)
+                topics.push_back(*graph.find(id));
+        s = newProfile(profileCourse(std::move(graph), topics, {}));
+    }
+
+    int at(const char *id) const { return *s.course->graph.find(id); }
+    void operator()(const ProfileEvent &e) { s = apply(s, e); }
+
+    /** The owed diagnostic, answered "I don't know" throughout, so it credits nothing (PLACE.14, PLACE.21). */
+    void diagnoseNothing(Day t)
+    {
+        (*this)(DiagnosticStarted{t});
+        while (const std::optional<int> next = nextDiagnosticQuestion(s))
+            (*this)(DiagnosticAnswered{{*next, false, 30, true}, t});
+    }
+
+    void lesson(const char *id, std::vector<TaskAnswer> a, Day t) { (*this)(LessonFinished{at(id), std::move(a), t}); }
+    void review(const char *id, std::vector<TaskAnswer> a, Day t) { (*this)(ReviewFinished{at(id), std::move(a), t}); }
+    const Menu &menu(Day t)
+    {
+        (*this)(MenuAsked{t});
+        return s.menu;
+    }
+    bool learned(const char *id) const { return s.schedules[std::size_t(at(id))].has_value(); }
+    bool due(const char *id, Day t) const { return isDue(*s.schedules[std::size_t(at(id))], t); }
+    Day dueTime(const char *id) const { return dueAt(*s.schedules[std::size_t(at(id))]); }
+};
+
+bool has(const std::vector<MenuTask> &list, Offer offer, int topic = 0)
+{
+    return std::find(list.begin(), list.end(), MenuTask{offer, 0, topic}) != list.end();
+}
+
+int reviewsOn(const Menu &m, int topic)
+{
+    int n = 0;
+    for (const auto *list : {&m.added, &m.reviews})
+        for (const MenuTask &t : *list)
+            n += (t.offer == Offer::Review || t.offer == Offer::RemedialReview) && t.topic == topic ? 1 : 0;
+    return n;
+}
+
+} // namespace
+
+TEST_CASE("PLACE.5, SEL.5: no course lesson is offered until the owed diagnostic is finished")
+{
+    Session l({topic("A"), topic("B", {w("A", 1)})});
+    CHECK(l.menu(0).lessons.empty());
+    l.diagnoseNothing(0);
+    CHECK_FALSE(l.s.diagnosticDue);
+    CHECK(has(l.menu(0).lessons, Offer::Lesson, l.at("A")));
+}
+
+TEST_CASE("PLACE.6, PLACE.8, PLACE.11: the pool follows the diagnostic order, course as listed then foundations by id")
+{
+    // Foundations zeta and alpha; the course lists C2 before C1. No topic covers another, so the
+    // pool keeps every candidate, in the diagnostic order.
+    Session l({topic("zeta"), topic("alpha"), topic("C1", {w("zeta", 1)}), topic("C2", {w("alpha", 1)})}, {"C2", "C1"});
+    l(DiagnosticStarted{0});
+    REQUIRE(l.s.diagnostic);
+    CHECK(l.s.diagnostic->pool == std::vector<int>{l.at("C2"), l.at("C1"), l.at("alpha"), l.at("zeta")});
+    // PLACE.11: with every tie left, the first in that order is asked first.
+    CHECK(nextDiagnosticQuestion(l.s) == l.at("C2"));
+}
+
+TEST_CASE("REP.6, FIRE.25, SEL.7, SEL.14, SEL.16, SEL.22: a lesson pass, then its due review is knocked out by a later lesson")
+{
+    // B practises A in full (W(B, A) = 1); B also needs C, which practises nothing.
+    Session l({topic("A"), topic("C"), topic("B", {w("A", 1), bare("C")})});
+    l.diagnoseNothing(0);
+    l.lesson("A", answers(2), 0.1);
+    REQUIRE(l.learned("A")); // REP.6: the passed lesson creates the schedule
+    CHECK(l.s.scheduledAt[std::size_t(l.at("A"))] == 0.1);
+    CHECK(l.s.xp.back().award == 6); // XP.5, XP.11: 4 per KP, bonus 1.5 times
+
+    // C passes shortly before A falls due, so B is held back for a day (SEL.7) and the menu
+    // offers a review of A (SEL.16).
+    const Day t1 = l.dueTime("A") + 0.01;
+    l.lesson("C", answers(2), t1 - 0.5);
+    REQUIRE(l.due("A", t1));
+    Menu m = l.menu(t1);
+    CHECK_FALSE(has(m.lessons, Offer::Lesson, l.at("B")));
+    CHECK(has(m.reviews, Offer::Review, l.at("A")));
+
+    // Once B is a candidate it covers A, so the kept review of A goes (SEL.14, SEL.22).
+    const Day t2 = t1 + 0.6;
+    REQUIRE(l.due("A", t2));
+    m = l.menu(t2);
+    CHECK(has(m.lessons, Offer::Lesson, l.at("B")));
+    CHECK_FALSE(has(m.reviews, Offer::Review, l.at("A")));
+
+    // B passes: its implicit credit knocks A out (FIRE.25).
+    l.lesson("B", answers(2), t2);
+    CHECK(l.s.schedules[std::size_t(l.at("A"))]->last == t2);
+    CHECK_FALSE(l.due("A", t2));
+    m = l.menu(t2 + 0.01);
+    CHECK_FALSE(has(m.reviews, Offer::Review, l.at("A")));
+    CHECK_FALSE(has(m.lessons, Offer::Lesson, l.at("B")));
+    CHECK(l.s.reviewsSinceLesson == 0); // SEL.19
+}
+
+TEST_CASE("REM.4, REM.5, REM.7, REM.9, REM.11, REM.13, REM.15: a plateau, then its remedial review, then the return")
+{
+    Session l({topic("P"), topic("L", {w("P", 0.5)})});
+    l.diagnoseNothing(0);
+    l.lesson("P", answers(2), 0.1);
+    const int L = l.at("L"), P = l.at("P");
+
+    l.lesson("L", answers(0, 4), 1.2); // REM.4: a first failure waits
+    CHECK_FALSE(has(l.menu(1.3).lessons, Offer::Lesson, L));
+    CHECK_FALSE(has(l.s.menu.added, Offer::ReturnedLesson, L));
+    CHECK(has(l.menu(2.3).added, Offer::ReturnedLesson, L)); // REM.5, REM.7: back after 24 hours
+
+    l.lesson("L", answers(0, 4), 2.3); // REM.9: failed again at the same KP, a plateau
+    REQUIRE(l.s.remediation.reviews.size() == 1);
+    CHECK(l.s.remediation.reviews[0].topic == P);
+    CHECK(l.s.remediation.reviews[0].fromPlateau);
+    Menu m = l.menu(2.31);
+    CHECK(has(m.added, Offer::RemedialReview, P)); // REM.13: on the menu at once
+    CHECK_FALSE(has(m.added, Offer::ReturnedLesson, L));
+
+    l.review("P", answers(3), 2.4);
+    CHECK(l.s.remediation.reviews.empty());
+    CHECK_FALSE(has(l.menu(3.2).added, Offer::ReturnedLesson, L)); // REM.15: 24 hours from the plateau
+    CHECK(has(l.menu(3.31).added, Offer::ReturnedLesson, L));      // REM.15: every condition holds
+
+    l.lesson("L", answers(2), 3.31);
+    CHECK(l.learned("L"));
+    CHECK(l.s.remediation.waiting.empty());
+    CHECK_FALSE(has(l.menu(3.32).added, Offer::ReturnedLesson, L));
+}
+
+TEST_CASE("REM.13, REM.16, REM.17: a scheduled review on the menu serves the plateau, and its failure takes the credit")
+{
+    // L needs K but practises none of it, so L's lessons never knock K out.
+    Session l({topic("K"), topic("L", {bare("K")}), topic("X", {bare("K")})});
+    l.diagnoseNothing(0);
+    l.lesson("K", answers(2), 0);
+    l.lesson("X", answers(2), 0.05);
+    l.lesson("L", answers(0, 4), 0.1);
+    const int K = l.at("K"), L = l.at("L");
+
+    const Day t = std::max(l.dueTime("K"), 1.1) + 0.01;
+    Menu m = l.menu(t);
+    REQUIRE(has(m.added, Offer::ReturnedLesson, L));
+    REQUIRE(has(m.reviews, Offer::Review, K)); // the scheduled review
+
+    l.lesson("L", answers(0, 4), t); // the plateau targets K
+    m = l.menu(t + 0.001);
+    CHECK(reviewsOn(m, K) == 1); // REM.13: one review on K, now serving the plateau
+    CHECK(has(m.added, Offer::RemedialReview, K));
+
+    l.review("K", answers(0, 3), t + 0.002); // REM.16: failed, so K loses its credit
+    CHECK_FALSE(l.learned("K"));
+    CHECK(l.s.scheduledAt[std::size_t(K)] == std::nullopt);
+    CHECK(l.learned("X")); // REM.16: only K
+    m = l.menu(t + 0.003);
+    CHECK(has(m.added, Offer::RemedialLesson, K)); // REM.17
+    CHECK_FALSE(has(m.added, Offer::ReturnedLesson, L));
+    CHECK(reviewsOn(m, K) == 0);
+}
+
+TEST_CASE("QUIZ.6, QUIZ.7, QUIZ.24, QUIZ.26, QUIZ.27, QUIZ.28, QUIZ.30, REV.27: a quiz, its remedial reviews, then the retake")
+{
+    // Five unrelated topics of 4 KPs: a perfect lesson is worth 24 XP (XP.5, XP.11).
+    std::vector<TopicDef> defs;
+    for (const char *id : {"T1", "T2", "T3", "T4", "T5"})
+        defs.push_back(kpTopic(id, {}, {{}, {}, {}, {}}));
+    Session l(defs);
+    l.diagnoseNothing(0);
+    for (const char *id : {"T1", "T2", "T3", "T4", "T5"})
+        l.lesson(id, answers(8), 0.5);
+    CHECK(l.s.quiz.clockXp >= QUIZ_DUE_XP);
+    CHECK_FALSE(has(l.menu(1.0).added, Offer::Quiz)); // QUIZ.10: no topic has had its schedule 24 hours
+    CHECK(has(l.menu(1.6).added, Offer::Quiz));       // QUIZ.6, QUIZ.7
+
+    l(QuizStarted{false, 1.6, 7});
+    REQUIRE(l.s.quiz.open);
+    const std::vector<QuizTopic> asked = l.s.quiz.open->topics;
+    REQUIRE(asked.size() == 5); // QUIZ.14: one per eligible topic
+    CHECK_FALSE(has(l.s.menu.added, Offer::Quiz));
+    const double secondsBefore = l.s.quiz.secondsPerQuestion;
+    const Day s = 1.0 / 86400 * 30;
+    for (int i = 0; i < 5; i++)
+        l(QuizAnswered{i >= 2, 30, 1.6 + s * (i + 1)}); // the first two wrong: a score of 0.6
+    const Day end = 1.6 + s * 5;
+    CHECK_FALSE(l.s.quiz.open); // QUIZ.22: every question answered
+    REQUIRE(l.s.quiz.retake);   // QUIZ.24, QUIZ.27
+    CHECK(l.s.quiz.secondsPerQuestion == secondsBefore + SECONDS_PER_QUESTION_STEP); // QUIZ.25
+
+    // QUIZ.26, REV.27: a remedial review on each missed topic, not from a plateau.
+    const int m1 = asked[0].topic, m2 = asked[1].topic;
+    Menu m = l.menu(end + 1.1);
+    CHECK(has(m.added, Offer::RemedialReview, m1));
+    CHECK(has(m.added, Offer::RemedialReview, m2));
+    CHECK_FALSE(has(m.added, Offer::Retake)); // QUIZ.28: reviews unfinished
+
+    l((ReviewFinished{m1, answers(3), end + 1.1}));
+    CHECK_FALSE(has(l.menu(end + 1.2).added, Offer::Retake));
+    l((ReviewFinished{m2, answers(0, 3), end + 1.2})); // QUIZ.28: failed counts as finished
+    CHECK(l.s.schedules[std::size_t(m2)].has_value()); // REM.23: a quiz's review takes no credit
+    m = l.menu(end + 1.3);
+    CHECK(has(m.added, Offer::Retake)); // QUIZ.28
+    CHECK_FALSE(m.quizOnly);            // QUIZ.29
+
+    l(QuizStarted{true, end + 1.3, 9});
+    REQUIRE(l.s.quiz.open);
+    CHECK(l.s.quiz.open->retake);
+    CHECK(l.s.quiz.open->topics.size() == 5); // QUIZ.27: the same topics
+    for (int i = 0; i < 5; i++)
+        l(QuizAnswered{false, 30, end + 1.3 + s * (i + 1)});
+    CHECK_FALSE(l.s.quiz.open);
+    CHECK_FALSE(l.s.quiz.retake);                                                  // QUIZ.30
+    CHECK(l.s.quiz.secondsPerQuestion == secondsBefore + SECONDS_PER_QUESTION_STEP); // QUIZ.25
+    CHECK(l.s.remediation.reviews.size() == 5); // QUIZ.30: missed questions still get reviews
+}
+
+TEST_CASE("QUIZ.23, QUIZ.22: a quiz past its limit ends as of the limit when the engine is next asked")
+{
+    std::vector<TopicDef> defs;
+    for (const char *id : {"T1", "T2", "T3", "T4", "T5"})
+        defs.push_back(kpTopic(id, {}, {{}, {}, {}, {}}));
+    Session l(defs);
+    l.diagnoseNothing(0);
+    for (const char *id : {"T1", "T2", "T3", "T4", "T5"})
+        l.lesson(id, answers(8), 0.5);
+    l(QuizStarted{false, 1.6, 3});
+    REQUIRE(l.s.quiz.open);
+    const Day limit = quizEndsAt(*l.s.quiz.open);
+    l(QuizAnswered{true, 30, 1.6 + 0.0001});
+    l(MenuAsked{2.0});
+    CHECK_FALSE(l.s.quiz.open);
+    REQUIRE(l.s.quiz.retake); // 1 of 5
+    CHECK(l.s.quiz.retake->endedAt == limit);
+    CHECK(l.s.xp.back().at == limit);
+}
+
+TEST_CASE("PLACE.8, PLACE.11, PLACE.21, PLACE.22, PLACE.28, PLACE.29, GRAPH.11, XP.8: a diagnostic, then conditional loss")
+{
+    // A chain X -> Y -> Z. Every answer right but slow (360 s weighs 0.5, PLACE.16).
+    Session l({topic("X"), topic("Y", {w("X", 0.5)}), topic("Z", {w("Y", 0.5)})});
+    l(DiagnosticStarted{0});
+    int asked = 0;
+    while (const std::optional<int> next = nextDiagnosticQuestion(l.s)) {
+        l(DiagnosticAnswered{{*next, true, 360, false}, 0.01});
+        asked++;
+    }
+    CHECK_FALSE(l.s.diagnostic);
+    CHECK(l.s.xp.back().award == asked); // XP.8: 1 per question
+    for (const char *id : {"X", "Y", "Z"}) {
+        REQUIRE(l.learned(id)); // PLACE.21: every balance above 0 credits
+        CHECK(l.s.schedules[std::size_t(l.at(id))]->last == 0.01); // PLACE.22
+        CHECK(l.s.scheduledAt[std::size_t(l.at(id))] == 0.01);
+    }
+    // PLACE.8: Y is covered by X and Z, so the pool is X, Z; PLACE.11 asks X (first in order at
+    // equal worst case), then Z. X ends at 1 and is placed; Y and Z at 0.5, conditionally placed
+    // (PLACE.17, PLACE.21).
+    CHECK(l.s.diagnostic == std::nullopt);
+    CHECK(asked == 2);
+    const int x = l.at("X"), y = l.at("Y"), z = l.at("Z");
+    CHECK_FALSE(l.s.conditional[std::size_t(x)]);
+    REQUIRE(l.s.conditional[std::size_t(y)]);
+    REQUIRE(l.s.conditional[std::size_t(z)]);
+
+    // A failed review on X: every conditionally placed topic that is X or below it loses its credit.
+    l.review("X", answers(0, 3), 2);
+    CHECK(l.learned("X")); // PLACE.29: a placed topic keeps its credit
+    CHECK_FALSE(l.learned("Y"));
+    CHECK_FALSE(l.learned("Z"));
+    CHECK_FALSE(l.s.conditional[std::size_t(y)]);
+    CHECK_FALSE(l.s.conditional[std::size_t(z)]);
+    CHECK(l.s.scheduledAt[std::size_t(z)] == std::nullopt);
+    // PLACE.29, GRAPH.11: unlearned again; Y, being ready, is back on the frontier, Z is not.
+    const Graph &g = l.s.course->graph;
+    const std::vector<bool> frontier = knowledgeFrontier(g, learnedTopics(g, creditedTopics(l.s), {}));
+    CHECK(frontier[std::size_t(y)]);
+    CHECK_FALSE(frontier[std::size_t(z)]);
+    CHECK_FALSE(frontier[std::size_t(x)]);
+}
+
+TEST_CASE("PLACE.30: a passed review makes a conditional credit firm")
+{
+    Session l({topic("X"), topic("Y", {w("X", 0.5)})});
+    l(DiagnosticStarted{0});
+    while (const std::optional<int> next = nextDiagnosticQuestion(l.s))
+        l(DiagnosticAnswered{{*next, true, 360, false}, 0});
+    const int y = l.at("Y");
+    REQUIRE(l.s.conditional[std::size_t(y)]);
+    l.review("Y", answers(3), 2);
+    CHECK_FALSE(l.s.conditional[std::size_t(y)]);
+    CHECK(l.learned("Y"));
+}
+
+TEST_CASE("REM.31, REM.15, REM.17, PLACE.28: a plateau's review on a conditional key prerequisite is dropped unrun")
+{
+    // T's KP3 rests on Q only; its KP2 on P and Q. P is placed conditionally, Q learned by lesson.
+    Session l({topic("P"), topic("Q"), kpTopic("T", {w("P", 0.5), w("Q", 0.5)}, {{"Q"}, {"P", "Q"}, {"Q"}})});
+    const int P = l.at("P"), Q = l.at("Q"), T = l.at("T");
+    l(DiagnosticStarted{0});
+    while (const std::optional<int> next = nextDiagnosticQuestion(l.s))
+        l(DiagnosticAnswered{{*next, *next == P, 360, *next != P}, 0});
+    REQUIRE(l.s.conditional[std::size_t(P)]);
+    REQUIRE_FALSE(l.learned("Q"));
+    l.lesson("Q", answers(2), 0.1);
+
+    // Attempt 1 fails at KP3 (reach 3), attempt 2 at KP2 (reach 2): a plateau on KP2.
+    l.lesson("T", [] { auto a = answers(4); auto w = answers(0, 4); a.insert(a.end(), w.begin(), w.end()); return a; }(), 1.2);
+    REQUIRE(l.learned("P")); // KP3 does not name P
+    l.lesson("T", [] { auto a = answers(2); auto w = answers(0, 4); a.insert(a.end(), w.begin(), w.end()); return a; }(), 2.3);
+    CHECK_FALSE(l.learned("P")); // PLACE.28: the failed KP names P
+    Menu m = l.menu(2.31);
+    CHECK(reviewsOn(m, P) == 0);                   // REM.31: no review on P
+    CHECK(has(m.added, Offer::RemedialReview, Q)); // REM.11
+    CHECK(has(m.added, Offer::RemedialLesson, P)); // REM.17
+    REQUIRE(l.s.remediation.waiting.size() == 1);
+    CHECK(l.s.remediation.waiting[0].pendingReviews == std::vector<int>{Q});
+
+    CHECK_FALSE(has(l.menu(3.4).added, Offer::ReturnedLesson, T)); // Q's review unfinished
+    l.review("Q", answers(3), 3.4);
+    CHECK_FALSE(has(l.menu(3.5).added, Offer::ReturnedLesson, T)); // REM.15: P not learned
+    l.lesson("P", answers(2), 3.5);
+    CHECK(has(l.menu(3.6).added, Offer::ReturnedLesson, T));
+}
+
+TEST_CASE("LES.26, SPEED.7, SPEED.18, XP.22: the reducer keeps the question history, speed records and XP total")
+{
+    Session l({topic("A")});
+    l(QuestionAsked{"a-1"});
+    l(QuestionAsked{"a-2"});
+    CHECK(l.s.history == QuestionHistory{"a-1", "a-2"});
+    l.diagnoseNothing(0);
+    CHECK_FALSE(l.s.speed.topics[std::size_t(l.at("A"))]); // SPEED.7: diagnostic answers do not count
+    const int before = totalXp(l.s);
+    l.lesson("A", {{false, 30}, {true, 30}, {true, 30}}, 0.1);
+    REQUIRE(l.s.speed.topics[std::size_t(l.at("A"))]);
+    CHECK(l.s.speed.topics[std::size_t(l.at("A"))]->practice != BASELINE_ACCURACY);
+    CHECK(totalXp(l.s) == before + 4); // XP.11: full band, 1 wrong
+}
+
+TEST_CASE("REV.1, LES.22: a review needs a schedule and a task's run must have ended")
+{
+    Session l({topic("A")});
+    CHECK_THROWS_AS(l.review("A", answers(3), 0), std::invalid_argument);
+    CHECK_THROWS_AS(l.lesson("A", answers(1), 0), std::invalid_argument);
+    CHECK_THROWS_AS(l((LessonFinished{7, answers(2), 0})), std::invalid_argument);
+}

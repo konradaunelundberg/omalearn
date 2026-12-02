@@ -108,6 +108,14 @@ bool finishReview(Remediation &state, int topic, bool passed)
     return !passed && fromPlateau;
 }
 
+void dropRemedialReview(Remediation &state, int topic)
+{
+    // REM.31: a review needs a schedule; once dropped it holds back no waiting lesson (REM.15).
+    std::erase_if(state.reviews, [&](const RemedialReview &r) { return r.topic == topic; });
+    for (WaitingLesson &w : state.waiting)
+        std::erase(w.pendingReviews, topic);
+}
+
 void removeCredit(Schedules &schedules, std::vector<bool> &credited, int topic)
 {
     // REM.16: this topic only; topics built on it keep their credit.

@@ -1,0 +1,371 @@
+#include "omalearn/profile.h"
+
+#include "omalearn/rng.h"
+
+#include <algorithm>
+#include <stdexcept>
+#include <type_traits>
+
+namespace omalearn {
+namespace {
+
+using Index = std::size_t;
+
+void checkTopic(const Profile &s, int topic)
+{
+    if (topic < 0 || topic >= s.course->graph.size())
+        throw std::invalid_argument("apply: no such topic");
+}
+
+/** The learner's speed now, read after the task's answers are counted (SPEED.17, SPEED.18). */
+SpeedOf speedOf(Profile &s)
+{
+    return [&s](int t) { return topicSpeed(s.course->graph, s.speed, t, std::nullopt); };
+}
+
+/** The same without changing the learner, for predictions (SEL.10): each read on a copy. */
+SpeedOf predictedSpeedOf(const Profile &s)
+{
+    return [course = s.course, speed = s.speed](int t) {
+        SpeedState copy = speed;
+        return topicSpeed(course->graph, copy, t, std::nullopt);
+    };
+}
+
+std::vector<QuizGraph> quizGraphs(const Profile &s)
+{
+    return {QuizGraph{&s.course->graph, s.scheduledAt, s.course->masteryFloor}};
+}
+
+/** Counts one task's answers on its topic for speed, before its event (SPEED.7, SPEED.18). */
+void countAnswers(Profile &s, int topic, TaskKind kind, const std::vector<TaskAnswer> &answers)
+{
+    for (const TaskAnswer &a : answers)
+        countAnswer(s.course->graph, s.course->weights, s.speed, topic, kind, a.correct);
+}
+
+/** Settles a finished task's XP (XP.3) and counts it on the quiz clocks (QUIZ.6, QUIZ.8). */
+void earnXp(Profile &s, const FinishedTask &task, Day at)
+{
+    const TaskXp xp = settleTaskXp(s.penalty, task);
+    s.xp.push_back({at, xp.award, task.kind == TaskKind::Lesson});
+    countQuizXp(s.quiz, task.kind, xp.award);
+}
+
+/** Takes the finished or started task off the kept menu (SEL.22). */
+void takeOffMenu(Menu &menu, const std::vector<Offer> &offers, std::optional<int> topic)
+{
+    const auto done = [&](const MenuTask &t) {
+        return std::find(offers.begin(), offers.end(), t.offer) != offers.end() && (!topic || t.topic == *topic);
+    };
+    std::erase_if(menu.added, done);
+    std::erase_if(menu.lessons, done);
+    std::erase_if(menu.reviews, done);
+}
+
+/**
+ * Brings the schedule start times in line with the schedules after an event at `at`: a schedule
+ * made now began now (REP.5, QUIZ.10); a topic that lost its schedule drops its open remedial
+ * review, which no longer holds back a waiting lesson or the retake (REM.31, REM.15, QUIZ.28).
+ */
+void syncSchedules(Profile &s, Day at)
+{
+    for (int t = 0; t < s.course->graph.size(); t++) {
+        std::optional<Day> &began = s.scheduledAt[Index(t)];
+        const bool has = s.schedules[Index(t)].has_value();
+        if (has && !began)
+            began = at;
+        if (!has && began) {
+            began.reset();
+            dropRemedialReview(s.remediation, t);
+            remedialReviewDone(s.quiz, {0, t});
+        }
+    }
+}
+
+/** Ends the open quiz at `end` (QUIZ.22, QUIZ.23) and applies what its answers feed (QUIZ.26-34). */
+void endQuiz(Profile &s, Day end)
+{
+    const ProfileCourse &c = *s.course;
+    const OpenQuiz &open = *s.quiz.open;
+    const std::vector<GradedQuestion> graded = gradeQuiz(open);
+    std::vector<TaskAnswer> answers;
+    for (Index i = 0; i < open.answers.size(); i++)
+        answers.push_back({open.answers[i].correct, i < s.quizSeconds.size() ? s.quizSeconds[i] : 0});
+    const int unanswered = int(open.topics.size() - open.answers.size());
+    const int nominal = quizNominalXp(int(open.topics.size()));
+
+    // QUIZ.31, QUIZ.34: every answer counted for speed before any event; then the events in
+    // answer order with their flow and conditional credit (QUIZ.32, QUIZ.33).
+    countQuizAnswers(c.graph, c.weights, s.speed, graded, 0);
+    const QuizEvents events = applyQuizEvents(c.graph, c.weights, s.schedules, s.conditional, graded, 0, speedOf(s));
+    std::vector<QuizTopic> remedial;
+    for (int t : events.remedial)
+        remedial.push_back({0, t});
+    const QuizResult result = finishQuiz(s.quiz, end, remedial);
+    for (int t : events.remedial)
+        addRemedialReview(s.remediation, t, false); // QUIZ.26, REV.27, REM.13
+    s.quizSeconds.clear();
+
+    FinishedTask task{TaskKind::Quiz, nominal, result.passed, answers, unanswered};
+    earnXp(s, task, end);
+    s.reviewsSinceLesson = reviewsSinceLesson(s.reviewsSinceLesson, TaskKind::Quiz);
+    syncSchedules(s, end);
+}
+
+/**
+ * What the engine does whenever it is asked about the learner at `now`: an open quiz past its
+ * limit ends as of the limit (QUIZ.23); a due quiz is added at once (QUIZ.6, QUIZ.7, QUIZ.29); a
+ * waiting quiz or offered retake with nothing to ask leaves the menu (QUIZ.52).
+ */
+void settle(Profile &s, Day now)
+{
+    if (s.quiz.open)
+        if (const std::optional<Day> end = quizEnd(*s.quiz.open, now))
+            endQuiz(s, *end);
+    const std::vector<QuizGraph> graphs = quizGraphs(s);
+    if (isQuizDue(s.quiz, int(eligibleTopics(graphs, now).size())))
+        addQuiz(s.quiz);
+    withdrawUnaskable(s.quiz, graphs, now);
+}
+
+void finishLessonEvent(Profile &s, const LessonFinished &e)
+{
+    checkTopic(s, e.topic);
+    const ProfileCourse &c = *s.course;
+    const int kpCount = int(c.graph.topics[Index(e.topic)].knowledgePoints.size());
+    const LessonAttempt attempt = replayLessonAttempt(kpCount, e.answers);
+    if (attempt.verdict == RunVerdict::Continue)
+        throw std::invalid_argument("apply: the lesson attempt has not ended"); // LES.22
+    const bool passed = attempt.verdict == RunVerdict::Pass;
+
+    countAnswers(s, e.topic, TaskKind::Lesson, e.answers);
+    // REM.4-20: a pass ends the wait; a failure waits, a plateau brings remedial reviews.
+    finishLesson(c.graph, s.remediation, e.topic, attempt, e.at, s.schedules, c.masteryFloor);
+    if (passed) {
+        // REP.6, REM.19, FIRE.1-28: the event creates or moves the schedule and sends its flow.
+        applySourceEvent(c.weights, s.schedules, {e.topic, TaskKind::Lesson, *lessonEvent(attempt, e.at)}, speedOf(s));
+        s.lessonPassedAt[Index(e.topic)] = e.at;
+    } else {
+        // PLACE.28, PLACE.29: a failure on each key prerequisite of the failed KP (FIRE.11: no event).
+        for (int key : lessonFailureTopics(c.graph, e.topic, attempt.kp))
+            conditionalOutcome(c.graph, s.schedules, s.conditional, key, false);
+    }
+
+    earnXp(s, {TaskKind::Lesson, lessonNominalXp(kpCount), passed, e.answers, 0}, e.at);
+    s.reviewsSinceLesson = reviewsSinceLesson(s.reviewsSinceLesson, TaskKind::Lesson);
+    takeOffMenu(s.menu, {Offer::Lesson, Offer::ReturnedLesson, Offer::RemedialLesson}, e.topic);
+    syncSchedules(s, e.at);
+}
+
+void finishReviewEvent(Profile &s, const ReviewFinished &e)
+{
+    checkTopic(s, e.topic);
+    if (!s.schedules[Index(e.topic)])
+        throw std::invalid_argument("apply: a review needs a schedule"); // REV.1
+    const ProfileCourse &c = *s.course;
+    const ReviewRun run = replayReview(e.answers);
+    if (run.verdict == RunVerdict::Continue)
+        throw std::invalid_argument("apply: the review has not ended"); // REV.22
+    const bool passed = run.verdict == RunVerdict::Pass;
+
+    // REM.14, REV.19, SPEED.18: answers counted, then the one event with its flow.
+    countAnswers(s, e.topic, TaskKind::Review, e.answers);
+    applySourceEvent(c.weights, s.schedules, {e.topic, TaskKind::Review, *reviewEvent(run, e.at)}, speedOf(s));
+    // PLACE.28-30: then its effect on conditional credit.
+    conditionalOutcome(c.graph, s.schedules, s.conditional, e.topic, passed);
+    if (!passed)
+        s.reviewFailedAt[Index(e.topic)] = e.at; // SEL.9, REV.23
+    // REM.13, REM.15, REM.16: any review on the topic ends its remedial review; a failed one that
+    // serves a plateau then takes the credit. QUIZ.28: the retake no longer waits for it.
+    if (finishReview(s.remediation, e.topic, passed)) {
+        std::vector<bool> credited = creditedTopics(s);
+        removeCredit(s.schedules, credited, e.topic);
+    }
+    remedialReviewDone(s.quiz, {0, e.topic});
+
+    earnXp(s, {TaskKind::Review, REVIEW_NOMINAL_XP, passed, e.answers, 0}, e.at);
+    s.reviewsSinceLesson = reviewsSinceLesson(s.reviewsSinceLesson, TaskKind::Review);
+    takeOffMenu(s.menu, {Offer::Review, Offer::RemedialReview}, e.topic);
+    syncSchedules(s, e.at);
+}
+
+/** Ends the open diagnostic at `at` (PLACE.12): its credits (PLACE.21, PLACE.22) and its XP (XP.8). */
+void endDiagnostic(Profile &s, Day at)
+{
+    const ProfileCourse &c = *s.course;
+    const OpenDiagnostic &d = *s.diagnostic;
+    const std::vector<double> balances = diagnosticBalances(c.graph, c.weights, d.scope, d.answers);
+    for (const PlacementCredit &credit : diagnosticCredits(d.scope, balances, at)) {
+        s.schedules[Index(credit.topic)] = credit.schedule;
+        s.conditional[Index(credit.topic)] = credit.conditional;
+    }
+    FinishedTask task{TaskKind::Diagnostic, 0, false, {}, 0};
+    for (const DiagnosticAnswer &a : d.answers)
+        task.answers.push_back({a.right && !a.dontKnow, a.seconds});
+    earnXp(s, task, at);
+    s.diagnostic.reset();
+    s.diagnosticDue = false;
+    syncSchedules(s, at);
+}
+
+void startDiagnostic(Profile &s, Day at)
+{
+    if (!s.diagnosticDue || s.diagnostic)
+        return;
+    const ProfileCourse &c = *s.course;
+    // PLACE.6, Q20: the course's topics as listed, then its foundations by topic id.
+    const std::vector<bool> candidates = diagnosticCandidates(c.graph, c.topics, c.masteryFloor);
+    std::vector<int> ordered;
+    std::vector<bool> taken(candidates.size(), false);
+    for (int t : c.topics)
+        if (candidates[Index(t)] && !taken[Index(t)]) {
+            ordered.push_back(t);
+            taken[Index(t)] = true;
+        }
+    std::vector<int> foundations;
+    for (int t = 0; t < c.graph.size(); t++)
+        if (candidates[Index(t)] && !taken[Index(t)])
+            foundations.push_back(t);
+    std::sort(foundations.begin(), foundations.end(),
+              [&](int a, int b) { return c.graph.topics[Index(a)].id < c.graph.topics[Index(b)].id; });
+    ordered.insert(ordered.end(), foundations.begin(), foundations.end());
+
+    s.diagnostic = OpenDiagnostic{diagnosticScope(c.graph, c.topics, c.masteryFloor, creditedTopics(s)),
+                                  diagnosticPool(c.graph, ordered), {}};
+    if (!nextDiagnosticQuestion(s))
+        endDiagnostic(s, at); // PLACE.12: nothing to ask
+}
+
+void answerDiagnostic(Profile &s, const DiagnosticAnswered &e)
+{
+    if (!s.diagnostic)
+        return;
+    checkTopic(s, e.answer.topic);
+    s.diagnostic->answers.push_back(e.answer); // PLACE.15
+    if (!nextDiagnosticQuestion(s))
+        endDiagnostic(s, e.at); // PLACE.12
+}
+
+void startQuizEvent(Profile &s, const QuizStarted &e)
+{
+    Rng rng(e.seed);
+    const std::vector<QuizGraph> graphs = quizGraphs(s);
+    // QUIZ.9, QUIZ.27: started by the learner; refused or withdrawn by the quiz rules (QUIZ.52).
+    const bool started = e.retake ? startRetake(s.quiz, graphs, e.at, rng) : startQuiz(s.quiz, graphs, e.at, rng);
+    if (!started)
+        return;
+    s.quizSeconds.clear();
+    takeOffMenu(s.menu, {e.retake ? Offer::Retake : Offer::Quiz}, std::nullopt);
+}
+
+void answerQuizEvent(Profile &s, const QuizAnswered &e)
+{
+    if (!s.quiz.open || !answerQuiz(*s.quiz.open, e.correct, e.at))
+        return; // QUIZ.22: not accepted
+    s.quizSeconds.push_back(e.seconds);
+    const OpenQuiz &open = *s.quiz.open;
+    if (open.answers.size() >= open.topics.size())
+        endQuiz(s, *quizEnd(open, e.at)); // QUIZ.22: every question answered
+}
+
+/** The selection's view of the learner (SEL.3, SEL.25). */
+MenuState menuState(const Profile &s)
+{
+    const ProfileCourse &c = *s.course;
+    MenuState m;
+    m.graphs.push_back(MenuGraph{&c.graph, &c.weights, s.schedules, predictedSpeedOf(s), s.reviewFailedAt});
+    m.course = c.topics;
+    m.masteryFloor = c.masteryFloor;
+    m.credited = creditedTopics(s);
+    m.lessonPassedAt = s.lessonPassedAt;
+    m.remediation = s.remediation;
+    m.diagnosticPending = s.diagnosticDue; // PLACE.5
+    m.reviewsSinceLesson = s.reviewsSinceLesson;
+    return m;
+}
+
+void workOutMenu(Profile &s, Day at)
+{
+    const MenuState m = menuState(s);
+    const std::vector<MenuTask> added = addedTasks(m, s.quiz, eligibleTopics(quizGraphs(s), at), at);
+    s.menu = buildMenu(m, added, quizOnly(s.quiz), s.menu, at); // SEL.3, SEL.22, SEL.26, QUIZ.8
+}
+
+} // namespace
+
+std::shared_ptr<const ProfileCourse> profileCourse(Graph graph, std::vector<int> topics, std::vector<int> masteryFloor)
+{
+    auto course = std::make_shared<ProfileCourse>();
+    course->weights = effectiveWeights(graph);
+    course->graph = std::move(graph);
+    course->topics = std::move(topics);
+    course->masteryFloor = std::move(masteryFloor);
+    return course;
+}
+
+Profile newProfile(std::shared_ptr<const ProfileCourse> course)
+{
+    Profile s;
+    const Index n = Index(course->graph.size());
+    s.speed = newSpeedState(course->graph); // SPEED.27
+    s.course = std::move(course);
+    s.schedules.assign(n, std::nullopt); // REP.5
+    s.scheduledAt.assign(n, std::nullopt);
+    s.conditional.assign(n, false);
+    s.lessonPassedAt.assign(n, std::nullopt);
+    s.reviewFailedAt.assign(n, std::nullopt);
+    return s;
+}
+
+Profile apply(Profile state, const ProfileEvent &event)
+{
+    std::visit(
+        [&](const auto &e) {
+            using E = std::decay_t<decltype(e)>;
+            if constexpr (std::is_same_v<E, QuestionAsked>) {
+                state.history.push_back(e.question); // LES.26
+                return;
+            } else {
+                settle(state, e.at);
+                if constexpr (std::is_same_v<E, LessonFinished>)
+                    finishLessonEvent(state, e);
+                else if constexpr (std::is_same_v<E, ReviewFinished>)
+                    finishReviewEvent(state, e);
+                else if constexpr (std::is_same_v<E, DiagnosticStarted>)
+                    startDiagnostic(state, e.at);
+                else if constexpr (std::is_same_v<E, DiagnosticAnswered>)
+                    answerDiagnostic(state, e);
+                else if constexpr (std::is_same_v<E, QuizStarted>)
+                    startQuizEvent(state, e);
+                else if constexpr (std::is_same_v<E, QuizAnswered>)
+                    answerQuizEvent(state, e);
+                settle(state, e.at);
+                if constexpr (std::is_same_v<E, MenuAsked>)
+                    workOutMenu(state, e.at);
+            }
+        },
+        event);
+    return state;
+}
+
+std::optional<int> nextDiagnosticQuestion(const Profile &state)
+{
+    if (!state.diagnostic)
+        return std::nullopt;
+    const ProfileCourse &c = *state.course;
+    return nextDiagnosticTopic(c.graph, c.weights, state.diagnostic->scope, state.diagnostic->pool,
+                               state.diagnostic->answers);
+}
+
+std::vector<bool> creditedTopics(const Profile &state)
+{
+    std::vector<bool> out(state.schedules.size(), false);
+    for (Index t = 0; t < out.size(); t++)
+        out[t] = state.schedules[t].has_value();
+    return out;
+}
+
+int totalXp(const Profile &state) { return xpTotal(state.xp); }
+
+} // namespace omalearn

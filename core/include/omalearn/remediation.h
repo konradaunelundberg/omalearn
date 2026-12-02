@@ -82,6 +82,12 @@ void addRemedialReview(Remediation &state, int topic, bool fromPlateau);
 bool finishReview(Remediation &state, int topic, bool passed);
 
 /**
+ * Drops the open remedial review on `topic`, unrun, because the topic lost its schedule (REM.31):
+ * it leaves the menu and no waiting lesson waits for it any more (REM.15). Nothing else changes.
+ */
+void dropRemedialReview(Remediation &state, int topic);
+
+/**
  * Takes `topic`'s credit (REM.16): its schedule is deleted and it is no longer credited. Only that
  * topic; topics built on it keep theirs. Call it after the failed event has been applied.
  */
