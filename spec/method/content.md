@@ -87,7 +87,8 @@ lesson does not show. [book p. 74; book p. 219; book p. 464; jm:the-math-academy
 order, and difficulty rises only from one KP to the next. [book p. 74; gap: G-CONT.2]
 
 **CONT.12** When a task needs a question from a bank, it takes one at random, using the session
-seed, from the questions the rules of its area allow (LES.10, LES.24, REV.6, REV.7, QUIZ.15).
+seed, from the questions the rules of its area allow (LES.10, LES.24, REV.6, REV.7, QUIZ.15,
+PLACE.13, PLACE.41).
 [gap: G-CONT.3]
 
 **CONT.13** Each bank holds at least 10 questions (LES.4). The engine still runs a KP whose bank

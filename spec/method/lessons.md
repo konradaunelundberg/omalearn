@@ -142,7 +142,7 @@ enforces. [book p. 305; jm:the-math-academy-way-faq; jm:math-academy-podcast-4-p
 
 **LES.26** A question counts as asked of a learner once it has been shown to them in any task:
 a lesson attempt, a review, a quiz (original or retake), a diagnostic or a skip check (PLACE.47). LES.10, LES.24, REV.6,
-REV.7 and QUIZ.15 all read this one history, so a question seen on the diagnostic is not served
+REV.7, QUIZ.15, PLACE.13 and PLACE.41 all read this one history, so a question seen on the diagnostic is not served
 again in the lesson while its bank has others. [book p. 313; jm:the-math-academy-way-faq; gap: G-LES.9]
 
 ### Reference mode and flags
@@ -281,6 +281,8 @@ does nothing else with it. Why: the sources give the flag only one use, content 
   engine.
 - LES.26: given a question Q of T's last KP shown on the diagnostic and T's lesson later taken,
   then Q is not asked in that KP while its bank has another question.
+  Given a question Q of T's last KP shown in a skip check and a diagnostic later asking T, then the
+  diagnostic does not show Q while that bank has another question.
 - LES.27: given a learner in a lesson on T whose KP2 has key prerequisite K, then the lesson lists
   T's prerequisites and K, and opening K shows K's introduction and worked examples with no
   question, starts no attempt and leaves the record unchanged; during a quiz or diagnostic,

@@ -113,7 +113,7 @@ choice can be overturned here and the spec follows.
 | G-PLACE.4 | Pool = minimal cover (ancestor and descendant each within 3 links, else in pool), one removal pass in course order | A1 audit: kept. No algorithm given; true minimum is costly; fixed order is repeatable | 2026-12-01 |
 | G-PLACE.5 | Next question: smallest absolute balance among pool topics that can still inform a topic at 0; ties to best worst-case count, then course order; each topic once | A1 audit: kept. Later source: ask where most unsure; balance is the stated confidence | 2026-12-01 |
 | G-PLACE.6 | Stop when no question could inform a topic still at 0; no question cap | A1 audit: kept. Plain reading of "evidence for every topic"; a cap is a new number | 2026-12-01 |
-| G-PLACE.7 | Diagnostic question from the topic's last knowledge point | A1 audit: kept. Most advanced kind of problem; KPs rise in difficulty | 2026-12-01 |
+| G-PLACE.7 | Diagnostic question from the topic's last knowledge point, never-asked questions first, then the one asked longest ago (LES.24's rule) | A1 audit: kept. Most advanced kind of problem; KPs rise in difficulty. Q14: the instance rule is the one every other task uses; sources change questions on re-attempts and keep them different every time | 2026-12-01 |
 | G-PLACE.8 | "I don't know" = wrong answer of weight 1 | A1 audit: kept. Sources treat missed questions as not known | 2026-12-01 |
 | G-PLACE.9 | Propagated evidence at full weight at every distance, summed, once per topic per answer | A1 audit: kept. Plain reading of the balance; decay would be invented | 2026-12-01 |
 | G-PLACE.10 | Right answer weight 1 up to 180 s, then 180 / t; wrong answers never discounted | A1 audit: kept. 3 minutes is the only time in the sources | 2026-12-01 |

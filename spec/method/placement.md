@@ -108,8 +108,11 @@ and 40 to 60 for higher-grade ones, each answer informing about 10 topics on ave
 
 **PLACE.13** A diagnostic question on a topic comes from the topic's last knowledge point (its
 hardest kind of problem), so that a right answer shows the whole topic and exercises its
-prerequisites. The question is picked from that knowledge point's bank by CONT.12; the bank holds
-plain questions, not tricky ones (CONT.29), which limits slips. One question is asked per topic. [book p. 379; book p. 380–381; gap: G-PLACE.7]
+prerequisites. The question is picked from that knowledge point's bank by CONT.12 among the
+questions LES.24's rule allows: one never asked of the learner (LES.26) while the bank still has
+some, else the one asked longest ago. So a later diagnostic, or one after skip checks, does not
+repeat a question the learner has already seen while unseen ones remain. The bank holds plain
+questions, not tricky ones (CONT.29), which limits slips. One question is asked per topic. [book p. 379; book p. 380–381; book p. 313; book p. 464; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures; gap: G-PLACE.7]
 
 **PLACE.14** The learner may answer "I don't know" to any diagnostic question, and is asked to do
 so rather than guess or labour over it. This answer exists only on the diagnostic and counts as a
@@ -369,8 +372,15 @@ no cap. Why: the plain reading of the stated rule; a cap would be a new number. 
 
 **G-PLACE.7** Which question within a topic. Sources: the most advanced kind of problem, yet not
 the hardest instance. Default chosen: a question from the topic's last knowledge point; the choice
-within it follows the content area's question rules. Why: knowledge points rise in difficulty, so
-the last is the most advanced kind. (listed in decisions.md)
+within it follows the content area's question rules, with never-asked questions first and then
+the one asked longest ago, as for re-attempts, reviews, quizzes and skip checks (LES.24, REV.7,
+QUIZ.15, PLACE.41). Why: knowledge points rise in difficulty, so the last is the most advanced
+kind. The sources say nothing on which instance a repeated diagnostic shows, but they change the
+questions on a re-attempt (book p. 313), never repeat a lesson question in a review (book p. 464)
+and give the general aim that questions differ every time so answers cannot be memorised
+(jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures); a diagnostic retake is
+allowed any time (book p. 445–446), so the rule every other task uses applies here too rather than
+a new one. (Q14: extended.) (listed in decisions.md)
 
 **G-PLACE.8** How "I don't know" scores. Sources: missed questions are taken as not known; no
 weight given. Default chosen: a wrong answer of weight 1. Why: it is the learner saying they cannot
@@ -519,6 +529,9 @@ listed in decisions.md)
 - PLACE.12: given a chain A→B→C with pool {A, B, C}, when B is answered right and then C wrong, then the
   diagnostic ends after these two questions.
 - PLACE.13: given a topic with 3 knowledge points, then its diagnostic question comes from the third.
+  Given KP3's bank q1..q10 with q1..q9 shown before (q1 longest ago), when a diagnostic asks the
+  topic, then it shows q10; given all ten shown before, then it shows q1; given none shown, then
+  over many seeds every question is shown at some point.
 - PLACE.14: given "I don't know" on P, then the balances change exactly as for a wrong answer on P.
 - PLACE.15: given A→B, when B is answered right and A wrong, then A's balance is 0 and B's is 0.
 - PLACE.16: right in 120 s: weight 1; right in 360 s: weight 0.5; wrong in 600 s: weight 1.

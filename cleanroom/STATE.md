@@ -431,6 +431,13 @@ and I5.20 is the simulation.
   `spec/method/fire.md` (A at day 7: credit ≈ −0.293, `reps` ≈ 2.707, `memory` ≈ 0.414, due; at
   day 14: `reps` 2.5, `memory` 0). Test only; the flow code already follows FIRE.22. Depends on
   I5.7.
+- [ ] **I5.45** Diagnostic question picker (Q14): the diagnostic draws its question for a topic
+  from the topic's last KP (`diagnosticKp`, PLACE.13) with the same rule as re-attempts and skip
+  checks: never-asked questions first, then the one shown longest ago, the pick among those by the
+  session seed (CONT.12, LES.24, LES.26); the showing goes into the one shared question history.
+  Tests: the PLACE.13 cases (q10 when q1..q9 were shown; q1 when all ten were, q1 oldest; every
+  question at some seed when none were) and the new LES.26 case (a skip check's question is not
+  repeated by a later diagnostic). Depends on I5.8.
 
 ## Phase 6: Sweep (I)
 
@@ -544,7 +551,7 @@ by changing the spec and ticking the question.
   plus the full −0.5 at day 14; no gap changes. Code: no change; the FIRE.9 test should pin these
   values (I5.44).
 
-- [ ] Q14 (from I5.8) PLACE.13, CONT.12, LES.26: which questions may a diagnostic draw from the
+- [x] Q14 (from I5.8) PLACE.13, CONT.12, LES.26: which questions may a diagnostic draw from the
   last KP's bank? CONT.12 draws "from the questions the rules of its area allow" and lists no
   placement rule, so read literally the diagnostic draws from the whole bank; but LES.26 puts
   diagnostic showings in the one history, and PLACE.41 gives the skip check LES.24's rule
@@ -552,6 +559,14 @@ by changing the spec and ticking the question.
   were shown (a later diagnostic or one after skip checks). Does the diagnostic draw uniformly
   from the whole bank, or never-asked first like LES.24? I5.8 gives `diagnosticKp` (PLACE.13) and
   `pickQuestion` (never-asked first), but no diagnostic question picker until this is answered.
+  Answer: never-asked first, then oldest shown, like LES.24. The sources say nothing about which
+  instance a repeated diagnostic shows, but they change questions on a re-attempt (book p. 313),
+  keep review questions different from the lesson's (book p. 464), want questions different every
+  time (jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures) and allow a
+  diagnostic retake any time (book p. 445–446); so the rule every other task uses applies, not a
+  new one. PLACE.13 now states it with a test, LES.26 lists PLACE.13 and PLACE.41 as readers of the
+  history (new skip-check-then-diagnostic test), CONT.12 lists them; G-PLACE.7 extended, decisions
+  row updated. Code: I5.45.
 
 ## Owner
 
@@ -612,3 +627,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-02 I5.7 pure `flow` module (flow.h/.cpp, 27 tests named by FIRE.1-26, FIRE.28): applySourceEvent applies the source event then implicit credit/penalty through W, passes through unscheduled topics, speed < 1 blocks credit not penalties, partial credit caps a due topic's memory at 0.5, knock-outs reported; FIRE.27 left to I5.20; goldens unchanged; Q13 filed (FIRE.9 example vs early-fail discount) (bcc81a0)
 - 2026-12-02 Q13 answered: implicit penalties to a not-yet-due topic take its early discount (REP.16, FIRE.22; book p. 373 discounts any early rawDelta); FIRE.9 sentence added and example corrected (≈ −0.293, reps ≈ 2.707, memory ≈ 0.414); no gap change; I5.44 filed to pin the FIRE.9 test
 - 2026-12-02 I5.8 pure `taskrun` module (taskrun.h/.cpp, 32 tests named by LES.10-26, REV.6-19, QUIZ.15, PLACE.13, CONT.12, CONT.25): lesson attempt replay with reach, further progress and the pass event (q = right/asked), review pass/fail machine and event, one shared question history with never-asked-first then oldest-shown picking, review/quiz/diagnostic KP choice, per-question option order; no runtime change, goldens unchanged; Q14 filed (diagnostic question draw) (58dbead)
+- 2026-12-02 Q14 answered: a diagnostic picks from the last KP by LES.24's rule (never-asked first, then oldest shown, seeded among those allowed), not uniformly from the bank; PLACE.13, LES.26, CONT.12 updated, G-PLACE.7 extended (sources silent on repeat diagnostics; book p. 313, 464, 445-446, jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures); I5.45 filed (diagnostic question picker)
