@@ -1203,7 +1203,6 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
   (`takeOtherEvents`), missing or unreplayable packs skipped and shown (G-REP.11), asides during
   such a review routed to its graph; `progress` shading per topic (REP.27); contracts, CLI,
   desktop, web, i18n, tests. Goldens unchanged. Q58-Q66 filed.
-- 2026-12-02 job 93: Q58-Q66 answered (reviews across graphs). Q58: XP, goal, pace and league are
   the learner's across graphs, quiz clocks per graph (new XP.35, G-XP.17). Q59, Q60, Q62-Q64, Q66
   as built (SEL.8, SEL.15, SEL.19, G-SEL.7, G-REP.11 clarified). Q61: unfitting pack = missing.
   Q65: `mastered` state = progress 1, no separate fill (REP.27). New I5.51.

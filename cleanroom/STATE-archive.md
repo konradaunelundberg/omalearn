@@ -1050,3 +1050,9 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 job 92: I5.36 (I, 3a6856a): reviews across graphs: `otherGraphs` input, due topics of
+
+## Archived 2026-12-02 20:19
+
+### Log
+
+- 2026-12-02 job 93: Q58-Q66 answered (reviews across graphs). Q58: XP, goal, pace and league are
