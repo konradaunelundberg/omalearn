@@ -217,7 +217,11 @@ none has been), and the enrolled course holds a multistep they can take, meaning
 not finished (for a required one, not passed: CONT.51) whose linked topics are all learned
 (GRAPH.12). The first such multistep in the
 course's order is then added to the menu as an added task (SEL.26). A course with no multistep
-the learner can take serves none. [jm:the-future-of-multistep-tasks-on-math-academy;
+the learner can take serves none. Each course of a graph holds its own multisteps, as it holds its
+own topics: only the enrolled course's are served, and a required one counts toward the completion
+and progress of the course that holds it alone (CONT.49). After a promotion or a change of course,
+the new course's multisteps are served and the old course's are not, until the learner returns to
+it; one already on the menu stays there until finished (CONT.43). [jm:the-future-of-multistep-tasks-on-math-academy;
 jm:math-academy-podcast-1; gap: G-CONT.12]
 
 **CONT.43** A waiting multistep is an offer: the learner may do other tasks first, and nothing
@@ -678,7 +682,9 @@ task with no answers at all. Nothing new is added. (listed in decisions.md)
 - CONT.35: a course with multisteps M1 then M2, M1 linked to an unlearned topic, M2 to learned
   ones: at 99 XP no multistep is on the menu; at 100 XP M2 is added as an added task; a course
   with no takable multistep never adds one, and adds M1 once its topics are all learned and 100 XP
-  have been earned.
+  have been earned. Courses X (multistep MX) and Y (multistep MY, required), X naming Y: after
+  promotion to Y only MY is served; MY's pass counts in Y's progress and completion and not in X's,
+  and X can be complete with MY never taken.
 - CONT.36: a format-1 pack with a KP lacking a worked example loads with one warning naming it; the
   same pack in a later format fails to load; a format-1 KP whose only questions are self-graded
   fails to load; a format-2 pack with a tolerance or a not-to-be-reordered mark fails to load.

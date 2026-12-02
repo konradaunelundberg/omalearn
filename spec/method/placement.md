@@ -42,7 +42,10 @@ never asked about and never receive evidence. [book p. 79–80; book p. 303; boo
 **PLACE.5** A learner who enrols in a course in which they have learned no topic of the course
 itself, or whose profile a clean slate has just wiped (PLACE.38), gets a first diagnostic as their
 first task in it, and no lesson of that course is offered until the diagnostic is finished.
-Promotion to a next course (GRAPH.37) starts no diagnostic: the promoted learner goes on from the
+Whether it is owed is judged afresh each time the learner enters the course, by enrolling or by
+switching back to it: a learner who left before starting it and has since learned a topic of the
+course elsewhere (as a foundation or holistic topic of another course, say) owes none, while one
+who started it and paused it there resumes it (PLACE.33). Promotion to a next course (GRAPH.37) starts no diagnostic: the promoted learner goes on from the
 frontier their own work has reached. At any time a learner may ask for a refresher on their current
 course (PLACE.36), for instance after a long break, or for a clean slate (PLACE.38). Nothing else
 starts a diagnostic, except a supplemental one (PLACE.31). A diagnostic is put on the menu as an
@@ -212,7 +215,10 @@ more than a few questions. When it ends, or at once when PLACE.31 finds no quest
 scope topics are credited by PLACE.21 and PLACE.22 from their balances, except a topic that has lost
 credit since the first diagnostic (PLACE.29, PLACE.37, REM.16), which stays unlearned: the failure
 that took its credit came after the answers replayed. It has nothing to do with how well the
-learner is doing. [book p. 380; book p. 448–449; jm:the-math-academy-way-faq; gap: G-PLACE.17]
+learner is doing. Like a first diagnostic it is put on the menu as an added task (PLACE.5), and
+while it is owed or unfinished no lesson of the course is offered (SEL.5); it pauses, survives a
+course switch and resumes as PLACE.33 says. A topic learned before it starts has left its scope
+(PLACE.4) and is not asked. [book p. 380; book p. 448–449; jm:the-math-academy-way-faq; gap: G-PLACE.17]
 
 ### Running a diagnostic
 
@@ -342,7 +348,11 @@ remains for one who wants it. Q37: a diagnostic question shown and left unanswer
 counts as asked and is not kept open; the resumed diagnostic picks again. Sources: the learner works
 without outside help and answers quickly, slow answers earning little (book p. 443, p. 378), so a
 question seen across a pause would no longer measure present knowledge or its time; LES.26 already
-counts shown questions, and PLACE.33 keeps answers and asked questions, not an open one.
+counts shown questions, and PLACE.33 keeps answers and asked questions, not an open one. Q52:
+whether the first diagnostic is owed is judged each time the learner enters the course, so one not
+yet started is no longer owed once a course topic has been learned elsewhere, while a started one
+resumes (the sources have a learner quit a diagnostic part way, change course and come back); the
+reason is Q32's: the diagnostic finds the frontier of a learner with no profile on the course yet.
 (listed in decisions.md)
 
 **G-PLACE.2** How a later diagnostic combines with the profile. Sources: a triggered diagnostic is
@@ -450,7 +460,10 @@ answer and every assessment answer (QUIZ.51) on that graph since the first diagn
 clean slate), each weighed and propagated as a diagnostic answer; ask by the normal rules about
 topics never asked; then credit the scope by PLACE.21, except topics that lost credit since. Why:
 "assessment" is what the sources call quizzes and the diagnostic; lessons and reviews are not
-replayed; a later failure outweighs older answers. (listed in decisions.md)
+replayed; a later failure outweighs older answers. Q50: owed or unfinished, it holds back the
+course's lessons as a first diagnostic does: the sources give it to bring an out-of-date profile
+back up to date (book p. 380), their tutor assesses before teaching when the scope widens (book p.
+457), it runs by the rules of any diagnostic, and at a handful of questions the wait is short. (listed in decisions.md)
 
 **G-PLACE.18** Re-checking suspect answers. Sources: answers suspected of being scored wrongly are
 detected and assessed again, with no trigger or form given; the two conflicts the sources name are
@@ -532,7 +545,10 @@ the diagnostic (G-PLACE.1) and fact drills (G-FACT.11). (listed in decisions.md)
   are offered. Given an old (version 1) record enrolled without the placement test, then after
   replay of its enrolment alone the diagnostic is owed; after replay of a passed lesson on a course
   topic it is not, and still is not after that topic loses its credit; given such a record with only
-  failed lessons, then it is still owed.
+  failed lessons, then it is still owed. Given a learner who enrols in Y (no topic of Y learned),
+  switches to X before starting the diagnostic, learns topic T of Y there and switches back to Y,
+  then no diagnostic is owed; the same learner without T learned owes it again; one who answered a
+  question of it before switching resumes it on return, T learned or not.
 - PLACE.6: given two learners on the same course, then their pools are identical. Given a course
   listing B then A, foundations G and E, and floor topic D, then the diagnostic order is B, A, E, G
   and D is not in it.
@@ -606,6 +622,9 @@ the diagnostic (G-PLACE.1) and fact drills (G-FACT.11). (listed in decisions.md)
   given; given the new graph changes nothing the replay depends on, then none is given; given a
   right quiz answer since the diagnostic on a descendant of N, then N's replayed balance is that
   answer's weight and no supplemental is given for N.
+- PLACE.32: given a supplemental diagnostic owed on the enrolled course, then no lesson of that
+  course is offered until it ends, and after it ends lessons are offered again; given one with a
+  question asked and the learner switching course and back, then it resumes.
 - PLACE.32: given a supplemental diagnostic, then it never asks a topic asked on an earlier
   diagnostic, and it starts from the replayed balances; given an unlearned topic T with replayed
   balance 1 that lost conditional credit after the first diagnostic, then T stays unlearned; given a

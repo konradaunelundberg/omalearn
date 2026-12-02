@@ -99,7 +99,10 @@ and I5.20 is the simulation.
   menu and in the record, run by the ordinary review rules (REV.4-REV.18), priced as early events
   (REV.21), worth 4 XP (XP.6), and a failed one never brings back the lesson (REV.24). Screen for
   the mode switch; `spec/record-format.md`, `spec/screens.md`, both i18n folders, tests. Depends
-  on I5.37a. SEL.31 (review period) is I5.38a's.
+  on I5.37a. SEL.31 (review period) is I5.38a's. Q49: the switch takes any course the learner
+  could choose (not only the enrolled one; a promotion-only course they have not reached is
+  refused), and choosing a complete course with a next course does not promote while test-prep
+  mode is on for it (GRAPH.37, SEL.29 test lines).
 - [ ] **I5.37c** Non-interference (A1 audit, R1.6; SEL.24, G-SEL.10): close lessons (same module
   or `interferesWith`, against lessons on the menu or passed within 3 days) go last when places
   are filled. Selection and its tests only. Depends on I5.13.
@@ -156,7 +159,10 @@ and I5.20 is the simulation.
   the graph since the first diagnostic or last clean slate, weighed by PLACE.16; targets are
   never-asked scope topics at replayed 0; ask if a pool topic reaches a target; at the end (or at
   once with no question) credit by PLACE.21 except topics that lost credit since. Record:
-  assessment answers kept for replay, credit-loss times. Tests. Depends on I5.12, I5.38b, I5.39c.
+  assessment answers kept for replay, credit-loss times. Q50: an owed or unfinished supplemental
+  diagnostic is an added task and holds back the course's lessons as the first one does (SEL.5,
+  PLACE.32); it pauses across a course switch and resumes (PLACE.33); scope topics learned before
+  it starts are not asked. Tests (PLACE.32, SEL.5 test lines). Depends on I5.12, I5.38b, I5.39c.
 - [ ] **I5.40** Speed restored by the A1 audit (SPEED.3, SPEED.15-17, SPEED.25-27; QUIZ.35, README
   contract needs). Course pack (`spec/course-format.md`, old packs load): an optional difficulty
   figure per topic, strictly between 0 and 1, read into SPEED.15's slowdown; validation rejects
@@ -246,6 +252,16 @@ and I5.20 is the simulation.
   and blank options render as Markdown with math; a format-1 note whose `match` the format-1 rules
   grade right loads with a warning naming the item; add the CONT.40, CONT.41 (select notes in blank
   order) and CONT.42 (math blank and options) test lines as tests.
+- [ ] **I5.49** Per-course multisteps and the holistic offer (Q51, Q53; CONT.35, CONT.49, GRAPH.40):
+  (a) each entry of format-2 `courses:` may list its own `multisteps` (same fields as now);
+  top-level `multisteps` keep loading and belong to the first course, so old packs are unchanged.
+  Only the enrolled course's multisteps are served by CONT.35 and the CONT.51 immediate offer; a
+  required one counts only in its own course's completion, progress and estimate; one already on
+  the menu or under way stays until finished after a course change or promotion. (b) Holistic mode
+  is offered only when the course allows it and has at least one holistic topic; otherwise the
+  switch is not shown and the input is refused. `spec/course-format.md` (replace the "listed at
+  the top only, beside the first course" rule), `spec/screens.md` if the switch's presence changes,
+  fixture `tests/fixtures/sequence`, CLI, desktop and web, tests (CONT.35, GRAPH.40 test lines).
 
 ## Phase 6: Sweep (I)
 
@@ -787,21 +803,56 @@ by changing the spec and ticking the question.
   multistep never counts a question as unanswered (every one is asked; it resumes). CONT.45 (two
   sentences) and its test line, G-CONT.18 and its row changed. Code: no; I5.32b adds the CONT.45
   test (unfinished run moves no accuracy).
-- [ ] Q49 (from I5.34) GRAPH.37, GRAPH.38: choosing a course that is already complete and has a
+- [x] Q49 (from I5.34) GRAPH.37, GRAPH.38: choosing a course that is already complete and has a
   next course promotes the learner at once (built so). Intended, or may the learner stay in it?
-- [ ] Q50 (from I5.34) PLACE.31, PLACE.5: does an owed supplemental diagnostic block the course's
+  Answer: intended; the learner stays by test-prep mode. The sources make test-prep mode the way to
+  keep working in a finished course instead of being promoted (book p. 451), so a complete course
+  promotes unless that mode is on (or it is in its review period, SEL.31). For that to work on
+  going back, test-prep mode may be switched for any course the learner could choose, not only the
+  enrolled one, and is read when the course is chosen. GRAPH.37 (two sentences) and its test line,
+  SEL.29 (one sentence) and its test line, G-GRAPH.14, G-SEL.13 and their rows changed. Code: yes,
+  I5.37b widened.
+- [x] Q50 (from I5.34) PLACE.31, PLACE.5: does an owed supplemental diagnostic block the course's
   lessons as the first diagnostic does? Now only computed (`supplementalDue`), blocks nothing
   (running it is I5.39d).
-- [ ] Q51 (from I5.34) GRAPH.40: the holistic switch shows whenever the course allows it, even
+  Answer: yes. Sources silent on blocking; the supplemental is given to bring an out-of-date
+  profile back up to date (book p. 380), the tutor example assesses before teaching when holistic
+  mode widens the scope (book p. 457), it runs by the rules of any diagnostic (PLACE.32), and it is a
+  handful of questions. It is an added task; while owed or unfinished no lesson of the course is
+  offered; it pauses and resumes as PLACE.33; a topic learned before it starts is out of its scope.
+  PLACE.32 (three sentences) and its test line, SEL.5 (one sentence) and its test line, G-PLACE.17
+  and its row changed. Code: yes, I5.39d widened.
+- [x] Q51 (from I5.34) GRAPH.40: the holistic switch shows whenever the course allows it, even
   when the course has no holistic topics (no lower course). Should it be offered only when there
   are holistic topics?
-- [ ] Q52 (from I5.34) PLACE.5, PLACE.33: returning to a course whose first diagnostic is still
+  Answer: yes, only when the course has holistic topics. The sources define the mode only by the
+  lower-grade gaps it fills (book p. 457); with no holistic topics (no lower course, or lower
+  courses adding nothing beyond the course, foundations and floor) it would change nothing. It is
+  then not offered and cannot be switched on. GRAPH.40 (one sentence) and its test line, G-GRAPH.15
+  and its row changed. Code: yes, new I5.49.
+- [x] Q52 (from I5.34) PLACE.5, PLACE.33: returning to a course whose first diagnostic is still
   owed, after learning one of its topics elsewhere (e.g. holistic mode): still owed? Built: no,
   unless a diagnostic was paused there.
-- [ ] Q53 (from I5.34) GRAPH.37, CONT.49: in a package of several courses, which course do the
+  Answer: the build is right. PLACE.5 is judged each time the learner enters the course: an
+  unstarted first diagnostic is no longer owed once a course topic is learned anywhere (Q32's
+  reason: it finds the frontier of a learner with no profile on the course), while a started one
+  resumes on return (PLACE.33; the sources' learner quits a diagnostic part way, changes course and
+  comes back). PLACE.5 (one sentence) and its test line, G-PLACE.1 and its row changed. Code: no.
+- [x] Q53 (from I5.34) GRAPH.37, CONT.49: in a package of several courses, which course do the
   multisteps belong to? Built: the first (they hold back only its completion, count only in its
   progress, and are still offered in later courses). Should `courses[i]` list its own
   multisteps, or should they stop being offered once the learner moves on?
+  Answer: both. Each course holds its own multisteps (CONT.30: a course holds them; the sources
+  serve them in the courses that have them and tie required projects to one course,
+  jm:the-future-of-multistep-tasks-on-math-academy, jm:math-academy-podcast-1). Only the enrolled
+  course's are served (CONT.35); a required one counts in its own course's completion and progress
+  only; after promotion or a course change the old course's are no longer served until the learner
+  returns, but one already on the menu stays until finished (CONT.43). CONT.35 (three sentences)
+  and its test line changed; no gap. Code: yes, new I5.49.
+- [ ] Q54 (from Q49 answer, spec) PLACE.5, GRAPH.37: a podcast passage (4-1, about 1:13) says learners
+  promoted into a test-prep course place out of much of it. Re-read: does promotion start a diagnostic
+  in the new course (PLACE.5 now rules that out), or is it only credit already earned? Notes in
+  `cleanroom/notes/graph.md`.
 
 ## Owner
 
@@ -840,3 +891,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-02 I5.32b (I, 829f13f): web multistep screens (menu label/size, `multistep-context`, situation above questions with Open the lesson, step counter, required-not-passed summary note, nb strings); web and desktop tests drive optional failed, required failed (returns at question 1) and required passed runs on `tests/fixtures/multistep`; core tests for the widened CONT.51 (required multistep at once beside a waiting quiz) and CONT.45 (unfinished run moves no speed; finished, answers counted before events) lines. No golden change; bin/ci, web tests and check green.
 - 2026-12-02 I5.33 (I, ce77d31): core marks checked over the whole graph, floor and foundations included (GRAPH.35, GRAPH.30; format 2 error, format 1 warning); new `coreBalanceWarning` gives a format-2 check and load warning naming a course of two or more topics all of one kind (GRAPH.41); `spec/course-format.md` core row, validation list and warnings; five clean-course tests now mark a leaf supplemental; fixture `steps` (all core) now loads with the GRAPH.41 warning, left as specified. Rebased over I5.32b (course-format warnings line merged). No golden change; bin/ci, web tests and check green.
 - 2026-12-02 I5.34 (I, 5ec517b, b481eb4): course sequences: format-2 `courses:` (next, promotionOnly, holistic; one-course packs unchanged), next-link validation (no cycle, known course), promotion as a replayed reducer rule (held seam for test-prep, I5.37b), `set {course}` refusing promotion-only and mid-task changes, pausing a placement (PLACE.33), owed first diagnostic per course (PLACE.5); `lowerCourses`/`holisticTopics`, holistic mode per course widening foundations, PLACE.31 supplemental computed only; GRAPH.41 per course; multisteps tied to the first course; CLI/desktop/web course chooser, holistic switch, promotion line, nb; fixture `tests/fixtures/sequence`. Rebased once onto main (worktree started from an old base). Q49-Q53 filed. bin/ci green (one transient desktop failure, green on 3 reruns), web tests and check green.
+- 2026-12-02 Q49-Q53 answered (graph, placement, selection, content): complete course promotes at once unless test-prep mode is on for it, now switchable for any choosable course (GRAPH.37, SEL.29; I5.37b widened); an owed supplemental diagnostic blocks lessons like a first one (PLACE.32, SEL.5, G-PLACE.17; I5.39d widened); holistic mode offered only with holistic topics (GRAPH.40); owed first diagnostic re-checked on entering a course, current build right (PLACE.5); each course holds its own multisteps (CONT.35); new I5.49; Q54 filed (promotion and placement, podcast 4-1).

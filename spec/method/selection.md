@@ -39,7 +39,8 @@ carries over from the previous menu. [book p. 421; jm:the-math-academy-way-faq]
 to the enrolled course or to its foundations (GRAPH.34), minus every waiting lesson (REM.4 to
 REM.7, whether paused or returned), every topic whose lesson remediation has put on the menu as a
 remedial lesson (REM.17), and topics held back by SEL.7. While an automatic diagnostic on the
-enrolled course is unfinished, no topic of that course is a candidate (PLACE.5). A lesson is never offered on a topic beyond the
+enrolled course (a first one, PLACE.5, or a supplemental one, PLACE.32) is owed or unfinished, no
+topic of that course is a candidate. A lesson is never offered on a topic beyond the
 frontier, and never on a topic of another course, not even to knock out a due review. [book pp. 211–212; book p. 214; book pp. 314–315; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures; jm:how-to-compress-learning]
 
 **SEL.6** A topic on the mastery floor of the enrolled course is offered neither as a lesson nor
@@ -202,7 +203,9 @@ lesson places remain. The rest of the menu is built as before. [jm:math-academy-
 
 **SEL.29** Test-prep mode is a setting of a course for a learner, off until the learner switches
 it on, and switched off again only by the learner. It is meant for keeping a finished course fully
-fresh before an outside exam. While it is on for the enrolled course, the learner is not promoted
+fresh before an outside exam. The learner may switch it for any course they could choose (GRAPH.38),
+not only the enrolled one, so a learner going back to a finished course can switch it on first and
+stay there instead of being promoted onward (GRAPH.37). While it is on for the enrolled course, the learner is not promoted
 (GRAPH.37) and early reviews are offered (SEL.30); lessons are offered as usual. [book p. 409; book p. 451; jm:the-math-academy-way-faq; gap: G-SEL.13]
 
 **SEL.30** While test-prep mode is on for the enrolled course, or that course is in its review
@@ -325,9 +328,11 @@ property of the whole menu. (listed in decisions.md)
 course's content instead of being promoted and gets many early reviews for a few weeks, to be fully
 fresh for an outside exam; reviews are best picked among topics due or closest to due. Default
 chosen: per course, off until switched on, off only by the learner; free review places filled with
-early reviews of the enrolled course's learned topics, lowest memory first; lessons unchanged.
-Why: the book's own rule for picking review topics; the existing early discount prices the
-reviews; nothing in the sources stops lessons. (listed in decisions.md)
+early reviews of the enrolled course's learned topics, lowest memory first; lessons unchanged; it
+can be switched for any course the learner could choose, so it can be on before they go back to a
+finished course (Q49). Why: the book's own rule for picking review topics; the existing early
+discount prices the reviews; nothing in the sources stops lessons; the sources make it the way to
+stay in a finished course instead of promotion, which must then be possible on going back too. (listed in decisions.md)
 
 **G-SEL.14** The review period before a final exam. Sources: courses with a final exam get an
 instruction phase, then a pure review period, then the final, remediation and a retake below about
@@ -354,8 +359,8 @@ out at time `t`. "Knocks out" is computed with the stated `fire.md` credit.
 - SEL.5: given topic B whose only prerequisite A is not learned, B is never offered; given a topic
   of another course on the frontier that would knock out a due topic, it is not offered; given a
   topic paused after a failed attempt, it is not offered by this area (nor while returned or
-  offered as a remedial lesson); a foundation topic on the frontier is; while the automatic
-  diagnostic is unfinished, no course topic is offered.
+  offered as a remedial lesson); a foundation topic on the frontier is; while the automatic first
+  or supplemental diagnostic is owed or unfinished, no course topic is offered.
 - SEL.6: a topic on the mastery floor is offered neither as a lesson nor as a review, though it is
   learned.
 - SEL.7: A passed at time 10.0 is B's only prerequisite: at time 10.5 B is not a candidate; at
@@ -433,7 +438,9 @@ out at time `t`. "Knocks out" is computed with the stated `fire.md` credit.
   kept lesson K also withdrawn for the stretch: L, then K, then P1. Same, but a second due topic
   that no lesson knocks out: P1 stays skipped.
 - SEL.29: test-prep mode is off for a new learner; switched on for course C, C stays enrolled when
-  complete though it names a next course; switched off, promotion follows (GRAPH.37).
+  complete though it names a next course; switched off, promotion follows (GRAPH.37). Enrolled in
+  D, the learner switches it on for the complete course C (which names D as next) and then chooses
+  C: C stays enrolled.
 - SEL.30: test-prep mode on, nothing due, course topics A (memory 0.6), B (0.9), C (0.7), D
   (0.95) learned: the menu offers early reviews of A, C, B in that order. A topic of another course
   or a foundation topic is not offered early. With one backlog topic, it takes the first review

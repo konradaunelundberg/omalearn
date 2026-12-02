@@ -188,7 +188,10 @@ course of the same graph that a learner goes on to after this one. A course is c
 learner when every one of its topics is learned (GRAPH.12) and every required multistep it holds
 is passed (CONT.49), which is when its progress (XP.27) reaches the whole course. When the enrolled course becomes complete and names a next course, the
 learner is promoted: the next course becomes the enrolled course at once, and if it is complete
-too, promotion goes on along the sequence. Promotion keeps the whole profile: topics of the
+too, promotion goes on along the sequence. Choosing a course (GRAPH.38) that is already complete
+and names a next course promotes the learner in the same way, at once. A learner who wants to stay
+in a finished course, to keep it fresh, does so with test-prep mode, which they may switch on for
+that course before or as they choose it (SEL.29). Promotion keeps the whole profile: topics of the
 finished course stay learned and keep their schedules (REP.7). A complete course that names no
 next course stays the enrolled course. While the learner has test-prep mode on for the enrolled
 course (SEL.29), or the course is in its review period before a final exam (SEL.31), no promotion
@@ -211,7 +214,9 @@ and every ancestor of one, less the course's own topics, its foundations (GRAPH.
 floor (GRAPH.33). While holistic mode is on, the holistic topics count as foundations of the course
 wherever foundations are used: they are in the diagnostic's scope (PLACE.4), they can be lesson
 candidates (SEL.5), and they rank in the foundation tier (SEL.17). A course allows holistic mode
-unless its author marks it as not allowing it, as university-level courses are marked. Where it is
+unless its author marks it as not allowing it, as university-level courses are marked, or it has no
+holistic topics (no lower course, or lower courses that add nothing beyond the course, its
+foundations and floor): there the mode would change nothing, so it is not offered. Where it is
 allowed, the mode is off until the learner switches it on, and the learner may switch it on or off
 at any time. Switching it on widens the scope as a new graph version does, so PLACE.31 decides
 whether a supplemental diagnostic is needed. Switching it off takes the holistic topics out of the
@@ -322,7 +327,11 @@ each course may name one next course of the same graph; complete means every cou
 promotion is immediate and runs on while the next course is complete as well; with no next course
 the learner stays; a course may be marked promotion-only; next-course links form no cycle. Why:
 every passage speaks of a single next course; all topics learned is the one completion measure the
-method keeps (XP.27); a cycle would put a course below itself (GRAPH.39).
+method keeps (XP.27); a cycle would put a course below itself (GRAPH.39). Q49: choosing a course
+that is already complete promotes as completing it does, and staying is by test-prep mode: the
+sources make test-prep mode the way a learner keeps working in a finished course rather than
+moving on to the next (book p. 451), so promotion is what a complete course does unless that mode
+is on.
 
 **G-GRAPH.15** Holistic mode. Sources: in it a learner also closes gaps in earlier-grade material
 their current course does not rest on; university courses switch it off, and the sources' tutor
@@ -333,7 +342,9 @@ topics are treated exactly as foundations; allowed unless the course is marked o
 the learner switches it on; switching on runs PLACE.31's check. Why: the sources call the
 alternative the natural course of things and frame holistic filling as a request; the foundations
 already hold missing lower-grade knowledge a course rests on, so reusing them adds no mechanism; the
-floor stays out because its topics count as mastered for anyone in the course.
+floor stays out because its topics count as mastered for anyone in the course. Q51: a course with no
+holistic topics does not offer the mode: the sources define it only by the lower-grade gaps it
+fills, so where there are none it has nothing to do.
 
 **G-GRAPH.16** How the balance of core and supplemental topics is held. Sources: each standard
 course must have some of both, the book naming all-core and all-supplemental as the cases to avoid,
@@ -430,6 +441,9 @@ standard.
   of Y, when X becomes complete, then the enrolled course is Z.
 - GRAPH.37: given X naming no next course, when X becomes complete, then X stays enrolled; given X
   naming Y and test-prep mode on for X, when X becomes complete, then X stays enrolled.
+- GRAPH.37: given X naming Y, a learner enrolled in Y who already completed X, when they choose X,
+  then the enrolled course is Y again at once; given the same with test-prep mode switched on for X
+  first, then X stays enrolled.
 - GRAPH.37: given X naming Y and Y naming X, then the graph is rejected; X naming a course of another
   graph is rejected.
 - GRAPH.38: given Y marked promotion-only and X naming Y, then a learner cannot enrol in Y directly,
@@ -440,7 +454,9 @@ standard.
   and a topic N of X with no link to C, then N is a holistic topic, L and M are not (they are
   foundations of Y), and N can be a lesson candidate once ready; with the mode off it never is.
 - GRAPH.40: given X = {N} lower than Y and N on Y's mastery floor, then N is not a holistic topic.
-- GRAPH.40: given Y marked as not allowing holistic mode, then the mode cannot be switched on; given
+- GRAPH.40: given Y marked as not allowing holistic mode, or Y with no lower course, or Y whose only
+  lower course X holds only topics that are Y's own or its foundations, then the mode is not offered
+  and cannot be switched on; given
   a learner who learned holistic topic N and then switches the mode off, then N stays learned and
   keeps its schedule, and no lesson is offered on other holistic topics.
 - GRAPH.40: given a learner with a finished diagnostic on Y, when holistic mode is switched on, then
