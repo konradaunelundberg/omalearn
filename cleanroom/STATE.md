@@ -58,7 +58,7 @@ modules beside the old ones, with no runtime change, so goldens stay put. I5.14 
 switch the record, the runtime and the front ends over to them. I5.19 removes the old models,
 and I5.20 is the simulation.
 
-- [ ] **I5.37b** Test-prep mode and early reviews (A1 audit, R1.6; SEL.23, SEL.29, SEL.30,
+- [x] **I5.37b** Test-prep mode and early reviews (A1 audit, R1.6; SEL.23, SEL.29, SEL.30,
   GRAPH.37, G-SEL.13): record format 2 holds per course test-prep mode (off by default); v1
   records keep loading. Input: switch test-prep mode. Early reviews (enrolled course, lowest memory
   first) take the menu place after backlog reviews and before remaining lessons. No promotion
@@ -1057,3 +1057,10 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
   `{gravity:{topic,on}}` for the current course's topics, menu pulls marked topics and their
   unlearned ancestors (SEL.22, SEL.28, SEL.25, SEL.17, G-SEL.11); CLI `sooner`, desktop and web
   map marking, i18n, contracts, tests. Goldens unchanged. No questions.
+- 2026-12-02 job 97: I5.37b (I, a96943f): per-course test-prep mode in record format 2 (`test-prep`
+  event, off by default, v1 records load), `set {testPrep:{course,on}}` for any course but a
+  promotion-only one, no promotion while on (SEL.29, GRAPH.37); early reviews as a third review
+  kind, enrolled course, lowest memory first, after backlog reviews and before lessons, marked
+  `early`, 4 XP, a fail never brings back the lesson (SEL.23, SEL.30, G-SEL.13, REV.3/4/21/23/24,
+  XP.6); CLI `testprep`, desktop and web course switch, i18n, contracts, tests. Goldens unchanged.
+  No questions.
