@@ -594,3 +594,21 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 I5.12 pure quiz module (quiz.h/.cpp, 54 tests naming QUIZ.4, 6-15, 17-19, 21-35, 37, 38, REV.27): due rule and 30 XP window, eligible topics across graphs (missing pack skipped), module-spread draw, clock and expiry, scoring, time-per-question, remedial reviews and retakes (REM.31 included), conditional loss; QUIZ.16/20 go to screens (I5.16), QUIZ.36 to I5.13; record needs schedule-start times (noted in I5.15); Q25-Q28 filed; 3fe5a90
+
+## Archived 2026-12-02 07:11
+
+### Phase 5: Implementation (I; filled in by I4.1)
+
+- [x] **I5.18a** (I5.18 leftovers) Desktop front end gaps: (1) 26 `tr()` strings in
+  `apps/desktop/claude/ingest.cpp`, `claude/claude.cpp`, `claude/drafter.cpp`, `study.cpp`,
+  `app.cpp` lack `apps/desktop/i18n/nb.json` entries, and no desktop test checks translations are
+  complete (the web has one): add both (AGENTS.md rule). (2) `apps/desktop/claude/draft.md` line 13
+  asks the drafter for `selfrated` items, which format 2 refuses (CONT.21) and the runtime never
+  serves (CONT.38): drafts fail validation; fix the prompt. (3) Desktop tests never reach a
+  review, the reference screen, a stepped item or a quiz timeout (fixture has no stepped items,
+  real clock): add a small stepped item to a desktop fixture and drive those screens (REV.10,
+  CONT.27, QUIZ.23). Files: `apps/desktop/`, `tests/desktop/`, `tests/fixtures/`.
+
+### Log
+
+- 2026-12-02 Q25-Q28 answered (quizzes): Q25 a wrong quiz answer on a conditionally placed topic sends its failed event and penalty first, then the credit goes (QUIZ.33 rewritten to match PLACE.29, CONT.45 tests explicit, G-PLACE.15); Q26 a retake asks only the original topics still eligible (QUIZ.27, G-QUIZ.10); Q27 a quiz starts with however few eligible topics, and one with none leaves the menu unrun (QUIZ.14, new QUIZ.52, G-QUIZ.3); Q28 built reading confirmed, pending retake dropped when the next quiz is due (QUIZ.29). Code: Q25-Q27 fixes noted under I5.14.
