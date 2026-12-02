@@ -170,8 +170,9 @@ hole, and gets lessons on foundation topics only where they missed that topic or
 rests on. [book p. 445–447; jm:the-math-academy-way-faq]
 
 **PLACE.26** A diagnostic measures a stricter edge than lessons do: a learner who passed a course's
-lessons may still place lower on that course's diagnostic. This is expected and not corrected for.
-[book p. 379–380]
+lessons may still place lower on that course's diagnostic. This is expected and not corrected for:
+a refresher (PLACE.36) lowers or removes a learned topic's credit as PLACE.37 gives, with nothing
+added back for the lessons passed. [book p. 379–380; gap: G-PLACE.19]
 
 **PLACE.27** If a placed learner meets a lesson whose prerequisite they do not in fact know, they
 can open that prerequisite's lesson for reference; viewing it changes no state. [book p. 447–448; jm:the-math-academy-way-faq]
@@ -257,7 +258,9 @@ can place a learner further, as a rusty learner's returning memory allows, and i
 frontier back after forgetting. [book p. 441; book p. 446; jm:the-math-academy-way-faq; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures; gap: G-PLACE.19]
 
 **PLACE.37** When a refresher ends, each scope topic's new value is v = (r + b) / 2: the average of
-its `reps` before the refresher (r, 0 for an unlearned topic) and its final balance (b). With v above
+its `reps` as the refresher ends (r, 0 for a topic unlearned then) and its final balance (b). Work done
+while the refresher waited paused (PLACE.33) is in r: a review or lesson passed meanwhile counts
+toward it, and a credit lost meanwhile leaves r at 0. With v above
 0 the topic is credited as by PLACE.21 and PLACE.22 with v in place of b: its schedule becomes
 `reps` = v, `memory` = 1, `last` = the end of the refresher, replacing any earlier schedule, and it
 is placed when v is at least 1 and conditionally placed below that, replacing any earlier mark.
@@ -488,10 +491,13 @@ decisions.md)
 
 **G-PLACE.19** How a refresher is averaged in. Sources: a triggered diagnostic is averaged into the
 profile; a diagnostic credits a topic with repetitions equal to its balance. Default chosen: scope
-includes learned topics; at the end v = (reps before + final balance) / 2 per scope topic, credited
+includes learned topics; at the end v = (reps at its end + final balance) / 2 per scope topic, credited
 as a diagnostic credit when above 0, credit removed when 0 or below. Why: the plain mean of the
 old and the new value, both measured in repetitions by the sources' own rule; no other formula is
-given. (listed in decisions.md)
+given. Q81: r is the topic's `reps` when the refresher ends, not when it started. Sources: the
+diagnostic is averaged into the profile the learner has; that profile includes reviews and lessons
+done while the refresher waited, and taking the starting value would throw that evidence away when
+the refresher's credit replaces the schedule. (listed in decisions.md)
 
 **G-PLACE.20** What a clean slate wipes. Sources: it wipes the existing profile and has the learner
 take a diagnostic to recalibrate. Default chosen: every topic state of the course's graph, with what
@@ -616,8 +622,10 @@ the diagnostic (G-PLACE.1) and fact drills (G-FACT.11). (listed in decisions.md)
   follows PLACE.37.
 - PLACE.25: given A→B with B answered right and A answered wrong, then neither is credited and A's
   lesson is offered.
-- PLACE.26: given every course topic learned by lesson, when the learner asks for a diagnostic, then
-  no course topic is in its scope and none of their states changes.
+- PLACE.26: given every course topic learned by lesson, T among them at reps 1, when the learner asks
+  for a refresher and its only answer on T is wrong (b = −1), then T loses its credit (v = 0) and its
+  lesson is offered again; given the same learner when a supplemental diagnostic runs, then no learned
+  topic is in its scope and none of their states changes.
 - PLACE.27: given a placed learner opening a prerequisite's lesson for reference, then no state
   changes.
 - PLACE.28: given A→X with A placed and X conditionally placed, when a review on A is failed, then X
@@ -661,7 +669,8 @@ the diagnostic (G-PLACE.1) and fact drills (G-FACT.11). (listed in decisions.md)
 - PLACE.37: at the end of a refresher, reps 3 and balance 1 give reps 2, placed; unlearned and balance 2
   give reps 1, placed; reps 1 and balance −1 give 0, the topic loses its credit; conditionally placed
   with reps 0.5 and balance 1 give 0.75, conditionally placed; in every credited case memory is 1 and
-  last is the refresher's end.
+  last is the refresher's end; given T at reps 3 when a refresher starts, paused while a review on T
+  passes and leaves reps 4, and b = 1 at its end, then v = 2.5 (not 2).
 - PLACE.38: given a learner with learned topics in graph G and in graph H, when they ask for a clean
   slate on a course of G, then every topic of G is unlearned with no schedule, H is unchanged, XP is
   unchanged, and the next task is a first diagnostic on the course.

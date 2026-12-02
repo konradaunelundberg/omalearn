@@ -226,8 +226,8 @@ and I5.20 is the simulation.
   finals, never progress = 1. Midterm markers keep reading progress. Tests name XP.27 (final-on
   figures), GRAPH.37 (all learned, progress 97%, phase done), SEL.31 (reviews raise progress in
   the period), QUIZ.46 (pass gives 100%). `bin/golden` only if goldens use a final-on course.
-- [ ] **I5.55** The Q77-Q80 answers (QUIZ.48, QUIZ.49, QUIZ.50, G-QUIZ.18, PLACE.35,
-  G-PLACE.18). (a) QUIZ.48: the 500 XP practice-test count runs only while the marked course is enrolled and is kept across a
+- [ ] **I5.55** The Q77-Q82 answers (QUIZ.48, QUIZ.49, QUIZ.50, G-QUIZ.18, PLACE.35,
+  G-PLACE.18, PLACE.26, PLACE.37, G-PLACE.19). (a) QUIZ.48: the 500 XP practice-test count runs only while the marked course is enrolled and is kept across a
   change of course (no reset on enrolment); a test due when the learner moves away stays due, off
   the menu, and is back on return. Record replay follows the same rule. Tests: 300 XP in the marked
   course, 400 in another, back: 199 more give no test, 200 give one; a due test leaves the menu on a
@@ -236,7 +236,12 @@ and I5.20 is the simulation.
   topic is eligible; QUIZ.50 replaying a record after the author changes the table value shows the
   new value, and with the mark removed the progress share. (c) Q80, test only, as built: PLACE.35
   with a one-question last knowledge point on A: A wrong, then a descendant right, re-asks A with
-  that same question, and its new answer replaces the old. `bin/golden` only if goldens change.
+  that same question, and its new answer replaces the old. (d) Q81, test only, as built: PLACE.37
+  r is the reps at the refresher's end (T at reps 3 at its start, a review passed during the pause
+  leaving reps 4, b = 1 gives 2.5). (e) Q82, test only, as built: PLACE.26 a refresher with every
+  course topic learned by lesson and T (reps 1) answered wrong once removes T's credit and offers
+  its lesson again; its supplemental half (no learned topic in scope) lands with I5.39d.
+  `bin/golden` only if goldens change.
 
 ## Phase 6: Sweep (I)
 
@@ -1071,15 +1076,30 @@ by changing the spec and ticking the question.
   exhausted bank reuses the question asked longest ago (G-PLACE.7, G-LES.5, G-REV.4), so the
   re-assessment uses PLACE.13's rule and is never skipped for want of a fresh question. PLACE.35
   sentence and test line, G-PLACE.18 text and row. Code: test only (I5.55).
-- [ ] Q81 (from I5.39b) PLACE.37: r is the topic's reps "before the refresher", but lessons and
+- [x] Q81 (from I5.39b) PLACE.37: r is the topic's reps "before the refresher", but lessons and
   reviews can run while a refresher waits paused on the menu (SEL.5 holds back lessons only for
   an automatic diagnostic). As built, r is the reps the topic holds at the refresher's end, so
   work done meanwhile counts. Should it be the reps held when the refresher started?
-- [ ] Q82 (from I5.39b) PLACE.26, PLACE.36: PLACE.26's test line says a diagnostic the learner
+  Answer: as built, the reps at the end. The sources average the new diagnostic into the profile
+  the learner has (book p. 441; FAQ), and that profile holds the reviews and lessons done while the
+  refresher waited; the refresher's credit replaces the schedule, so taking the starting value
+  would throw that evidence away. A topic that lost its credit meanwhile has r = 0, one learned
+  meanwhile has its new reps. PLACE.37 sentence and test line (reps 3, a review to 4, b = 1 gives
+  2.5), G-PLACE.19 text and row. Code: test only (I5.55).
+- [x] Q82 (from I5.39b) PLACE.26, PLACE.36: PLACE.26's test line says a diagnostic the learner
   asks for with every course topic learned has no course topic in scope and changes no state,
   but a refresher (the diagnostic a learner asks for) puts learned topics in scope (PLACE.36) and
   can lower them (PLACE.37). As built, the refresher follows PLACE.36/37 and PLACE.26's test is
   left as it was. Does PLACE.26's test line mean a supplemental diagnostic only?
+  Answer: no; the test line was stale, written before the A1 audit gave the learner's own
+  diagnostic learned topics (G-PLACE.2 reversed). The diagnostic a learner asks for is the
+  refresher, and PLACE.26 is the book's point (p. 379-380) that a learner who passed a course's
+  lessons may place lower on its diagnostic, expected and not corrected for: the refresher lowers
+  or removes a learned topic as PLACE.37 gives, nothing added back for the passed lessons. A
+  supplemental diagnostic still never touches learned topics (PLACE.4, PLACE.24). PLACE.26
+  sentence and test line rewritten (refresher: T at reps 1 answered wrong loses its credit; a
+  supplemental one changes no learned topic). Code: test only (I5.55; supplemental half with
+  I5.39d).
 
 ## Owner
 
