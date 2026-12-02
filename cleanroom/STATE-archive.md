@@ -841,3 +841,21 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 Q43 answered (content): stepped questions stay in quizzes, course exams and the diagnostic and unfold as CONT.27 (next part after a right one, end at the first wrong); no part marked and no solution until the quiz ends (none in the diagnostic); "I don't know" on a diagnostic part ends it wrong (G-CONT.27); CONT.27, QUIZ.20, PLACE.13, decisions.md, screens.md changed; no record change; code: core none (I5.17 already does this), front-end marks to I5.18.
+
+## Archived 2026-12-02 11:44
+
+### Phase 5: Implementation (I; filled in by I4.1)
+
+- [x] **I5.37a** Gravity and pulled lessons (A1 audit, R1.6; SEL.14, SEL.17, SEL.18, SEL.22,
+  SEL.25, SEL.27, SEL.28, G-SEL.11): record format 2 holds per course gravity marks (at most 5,
+  refused beyond, kept across course switches); v1 records keep loading. Inputs: add/remove a
+  gravity mark. Menu order: kept tasks, pulled lessons (gravity topics and their unlearned
+  ancestors on the frontier, under the SEL.7 hold and the review stretch), covering lessons,
+  backlog reviews, remaining lessons. Screen for marking topics; `spec/record-format.md`,
+  `spec/screens.md`, both i18n folders, tests. Depends on I5.10, I5.13, I5.34.
+  Note (I5.14a): the pure pulled-lesson part of SEL.28 is built (`MenuState::gravity`, the course's
+  marks); reuse it, and add the record, mark inputs, 5-mark limit, screen and i18n.
+
+### Log
+
+- 2026-12-02 I5.18 (I, 674f8f2): desktop and web on screens 2: selfrate, confidence, ratings and second opinion removed (Runtime::secondOpinion, claude/opinion.*, SelfrateCard.qml); "Don't know" only in the diagnostic (Q41); stepped parts unmarked on quiz/placement questions (Q43, CONT.27); openLesson and reference back (REV.10); quiz deadline sends `{answer:""}` (QUIZ.23, screens.md); summary band/blownOff, menu goal/pace/progress/completion with UTC offset (XP.10, XP.17, XP.22, XP.24-27); `begin({kind:"start"})` throws (Q35); calibration/prediction gone from status and CLI (Q38); new web screens tests; leftovers queued as I5.18a and in I5.19.

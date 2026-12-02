@@ -58,15 +58,6 @@ modules beside the old ones, with no runtime change, so goldens stay put. I5.14 
 switch the record, the runtime and the front ends over to them. I5.19 removes the old models,
 and I5.20 is the simulation.
 
-- [x] **I5.37a** Gravity and pulled lessons (A1 audit, R1.6; SEL.14, SEL.17, SEL.18, SEL.22,
-  SEL.25, SEL.27, SEL.28, G-SEL.11): record format 2 holds per course gravity marks (at most 5,
-  refused beyond, kept across course switches); v1 records keep loading. Inputs: add/remove a
-  gravity mark. Menu order: kept tasks, pulled lessons (gravity topics and their unlearned
-  ancestors on the frontier, under the SEL.7 hold and the review stretch), covering lessons,
-  backlog reviews, remaining lessons. Screen for marking topics; `spec/record-format.md`,
-  `spec/screens.md`, both i18n folders, tests. Depends on I5.10, I5.13, I5.34.
-  Note (I5.14a): the pure pulled-lesson part of SEL.28 is built (`MenuState::gravity`, the course's
-  marks); reuse it, and add the record, mark inputs, 5-mark limit, screen and i18n.
 - [ ] **I5.37b** Test-prep mode and early reviews (A1 audit, R1.6; SEL.23, SEL.29, SEL.30,
   GRAPH.37, G-SEL.13): record format 2 holds per course test-prep mode (off by default); v1
   records keep loading. Input: switch test-prep mode. Early reviews (enrolled course, lowest memory
@@ -1022,7 +1013,6 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 
 ## Log
 
-- 2026-12-02 I5.18 (I, 674f8f2): desktop and web on screens 2: selfrate, confidence, ratings and second opinion removed (Runtime::secondOpinion, claude/opinion.*, SelfrateCard.qml); "Don't know" only in the diagnostic (Q41); stepped parts unmarked on quiz/placement questions (Q43, CONT.27); openLesson and reference back (REV.10); quiz deadline sends `{answer:""}` (QUIZ.23, screens.md); summary band/blownOff, menu goal/pace/progress/completion with UTC offset (XP.10, XP.17, XP.22, XP.24-27); `begin({kind:"start"})` throws (Q35); calibration/prediction gone from status and CLI (Q38); new web screens tests; leftovers queued as I5.18a and in I5.19.
 - 2026-12-02 I5.19 (I, 8c3005b): old models removed (belief, calibration, credit, engine, ladder, learner incl. mixWith, mastery, memory, planner; 22 files, -24404 lines incl. golden); graph's old credit reach and 0.05 cutoff gone too (FIRE.7: no cutoff); `CourseDef` moved to course.h; rng and valid graph cases moved from engine_tests.cpp (deleted) to method_rng/graph/golden tests; Q42 replay test (CONT.38, G-CONT.26) added; goldens: only snapshots of removed code dropped, every kept value identical
 - 2026-12-02 I5.18a (I, 63b754e): desktop: 26 missing nb.json strings added and `everyStringIsTranslated` test (tr/qsTr vs nb.json, plurals); `draft.md` asks for format 2 items only (no selfrated, CONT.21/CONT.38), fake-claude's first draft is refused and retried; `Study::now()` with a test-only clock skew (QML quiz timer uses it), new `tests/fixtures/steps` (5 topics, one stepped item); tests `steppedQuestionAndReference` (CONT.27, REV.10) and `quizTimesOut` (QUIZ.6, QUIZ.22, QUIZ.23); flaky `placementLessonSummary` fixed. Not done: open menu does not refresh by itself as time passes.
 - 2026-12-02 I5.30 (I, d44d0d9): daily goal and leagues: record events `goal`, `leagues`, `league-settled` (optional; old records load as goal 40, taking part, tier 1); `set({goal}|{leagues})` and `settle(others)` inputs; `status` gives `xp.goalMet` and `league {takingPart, tier, weekXp, leaderboard}`; other league members are passed in by the front end as `[{name, weekXp}]` (contract choice in record-format.md; none yet, so a league of one never moves, XP.32); CLI `goal`/`leagues`, desktop and web goal field and league block, nb strings; tests name XP.24, XP.29-33. Rebased over I5.18a (nb.json conflict merged); bin/ci, web tests, check green.
