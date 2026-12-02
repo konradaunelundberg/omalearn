@@ -30,6 +30,7 @@ step() {
 step cmake -S "$ROOT" -B "$BUILD" $generator -DOMALEARN_BUILD_TESTS=ON -DOMALEARN_BUILD_DESKTOP=$desktop
 step cmake --build "$BUILD" --parallel
 step "$ROOT/tools/cleanroom/check"
+step env OMALEARN="$BUILD/apps/cli/omalearn" python3 "$ROOT/tools/course/test_gate.py"
 step ctest --test-dir "$BUILD" --output-on-failure
 [ "$desktop" = ON ] || echo "bin/ci: Qt 6 not found, so the desktop app was not built (see bin/setup)."
 tail -n 3 "$LOG"

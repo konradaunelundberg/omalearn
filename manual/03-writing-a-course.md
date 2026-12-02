@@ -129,3 +129,7 @@ omalearn course build tests/fixtures/course colours.json # the pack every app op
 
 Add the folder or the pack on the Courses page, or drop it on the web page. To share a
 course, publish the pack, or host the folder and link `?course=https://…/your-course/`.
+
+Before you publish, `tools/course/gate your-course/` checks the questions for the usual
+item-writing faults, and `studio/README.md` describes the whole process, from fitting a course to
+a time budget to fixing it after release.

@@ -69,6 +69,8 @@ struct Config
     int dailyXp = 40;
     /** Answers the diagnostic at `p` (a learner who knows the course); otherwise "I don't know" throughout. */
     bool diagnostic = false;
+    /** Stop on the first day that begins with the course complete (GRAPH.37), for study-time estimates. */
+    bool untilComplete = false;
 };
 
 struct Result
@@ -98,6 +100,11 @@ struct Result
     // FIRE.18
     int creditOffers = 0, creditBlocked = 0, nearOne = 0, nearOneBlocked = 0, flips = 0;
     double receiverSpeeds = 0; // summed over credit offers
+    // Study time: XP earned (one XP is about a minute of focused work, XP.1), by task kind
+    // (lesson, review, quiz, multistep), and the learners who completed the course with their days.
+    int xp = 0;
+    std::array<int, 4> xpBy{};
+    int completed = 0, daysToComplete = 0;
 
     Result &operator+=(const Result &o)
     {
@@ -134,6 +141,11 @@ struct Result
         nearOneBlocked += o.nearOneBlocked;
         flips += o.flips;
         receiverSpeeds += o.receiverSpeeds;
+        xp += o.xp;
+        for (std::size_t k = 0; k < xpBy.size(); ++k)
+            xpBy[k] += o.xpBy[k];
+        completed += o.completed;
+        daysToComplete += o.daysToComplete;
         return *this;
     }
 
@@ -201,6 +213,9 @@ public:
             for (const json &kp : t["knowledgePoints"])
                 for (const json &i : kp["items"])
                     items_[t["id"].get<std::string>() + "/" + i["id"].get<std::string>()] = i;
+        for (const json &m : pack_.value("multisteps", json::array()))
+            for (const json &q : m["questions"])
+                items_[m["id"].get<std::string>() + "/" + q["id"].get<std::string>()] = q;
         cause_.assign(std::size_t(loaded_.graph.size()), Cause::Natural);
         blocked_.assign(std::size_t(loaded_.graph.size()), std::nullopt);
         attempts_.assign(std::size_t(loaded_.graph.size()), {});
@@ -212,6 +227,11 @@ public:
         place();
         for (int day = 0; day < config_.days; ++day) {
             now_ = 100.75 + day;
+            if (config_.untilComplete && rt_.status(now_).value("complete", false)) {
+                ++r_.completed;
+                r_.daysToComplete += day;
+                break;
+            }
             const int due = rt_.status(now_)["due"].get<int>();
             r_.peakDue = std::max(r_.peakDue, due);
             r_.dueDays += due;
@@ -225,6 +245,9 @@ public:
                     break;
                 const json summary = doTask(next);
                 xp += summary.value("xp", 0);
+                r_.xp += summary.value("xp", 0);
+                const std::string k = next["kind"];
+                r_.xpBy[k == "lesson" ? 0 : k == "review" ? 1 : k == "quiz" ? 2 : 3] += summary.value("xp", 0);
                 reviews += next["kind"] == "review";
             }
             r_.peakReviewsPerDay = std::max(r_.peakReviewsPerDay, reviews);
@@ -274,26 +297,55 @@ private:
     json input(bool right) const
     {
         const json &shown = screen_["item"];
-        std::string topic = screen_.contains("task") ? screen_["task"].value("topic", "") : "";
+        const json task = screen_.value("task", json::object());
+        // A multistep's questions are kept under its id, a lesson's or review's under its topic.
+        const std::string prefix = task.contains("required") ? task.value("id", "") : task.value("topic", "");
         const std::string id = shown["id"];
         const json *item = nullptr;
         for (const auto &[key, value] : items_)
-            if ((topic.empty() || key.rfind(topic + "/", 0) == 0) && key.substr(key.find('/') + 1) == id)
+            if ((prefix.empty() || key.rfind(prefix + "/", 0) == 0) && key.substr(key.find('/') + 1) == id)
                 item = &value;
         if (!item)
             throw std::runtime_error("sim: no item " + id);
-        const std::string kind = (*item)["kind"];
-        if (kind == "number")
-            return {{"answer", right ? (*item)["value"].dump() : "999999"}};
+        return {{"answer", answerOf(*item, shown, right)}};
+    }
+
+    /** An answer to `item` as `shown` (spec/screens.md, "Item"): an item, or a stepped item's part. */
+    static json answerOf(const json &item, const json &shown, bool right)
+    {
+        const std::string kind = item["kind"];
+        if (kind == "number") {
+            const json &v = item["value"];
+            return right ? (v.is_string() ? v.get<std::string>() : v.dump()) : "999999";
+        }
         if (kind == "text")
-            return {{"answer", right ? (*item)["accept"][0].get<std::string>() : "no idea"}};
-        if (kind == "choice") {
-            const json &correct = (*item)["options"][(*item)["correct"].get<std::size_t>()];
-            for (std::size_t k = 0; k < shown["options"].size(); ++k)
-                if ((shown["options"][k] == correct) == right)
-                    return {{"answer", int(k)}};
+            return right ? item["accept"][0].get<std::string>() : "no idea";
+        if (kind == "expression")
+            return right ? item["value"].get<std::string>() : "999999";
+        if (kind == "choice")
+            return shownIndex(item["options"], item["correct"], shown["options"], right);
+        if (kind == "select") {
+            json out = json::array();
+            for (std::size_t b = 0; b < item["blanks"].size(); ++b)
+                out.push_back(shownIndex(item["blanks"][b]["options"], item["blanks"][b]["correct"],
+                                         shown["blanks"][b]["options"], right || b > 0));
+            return out;
+        }
+        if (kind == "stepped") {
+            const std::size_t part = shown["part"];
+            return answerOf(item["parts"][part], shown["parts"][part], right);
         }
         throw std::runtime_error("sim: cannot answer an item of kind " + kind);
+    }
+
+    /** The shown index of the right option (a format-1 pack writes `correct` as a list), or of a wrong one. */
+    static int shownIndex(const json &options, const json &correct, const json &shown, bool right)
+    {
+        const json &key = options[(correct.is_array() ? correct[0] : correct).get<std::size_t>()];
+        for (std::size_t k = 0; k < shown.size(); ++k)
+            if ((shown[k] == key) == right)
+                return int(k);
+        throw std::runtime_error("sim: no option to choose");
     }
 
     bool draw() { return rng_.uniform() < config_.p; }

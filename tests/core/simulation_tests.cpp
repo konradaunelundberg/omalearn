@@ -61,3 +61,18 @@ TEST_CASE("simulation: reviews per topic meet FIRE.27's yardstick, and are fewer
     CHECK(weighted.reviewsPerLessonWhileLearning() < bare.reviewsPerLessonWhileLearning());
     CHECK(weighted.reviews < bare.reviews);
 }
+
+TEST_CASE("simulation: study time to completion, as tools/course/studytime reports it")
+{
+    for (const char *dir : {SIM_FIXTURE_DIR, MULTISTEP_FIXTURE_DIR}) {
+        CAPTURE(dir);
+        const sim::json pack = omalearn::buildPack(sim::packageFiles(dir));
+        sim::Config c;
+        c.days = 365;
+        c.untilComplete = true;
+        const sim::Result r = sim::simulateMany(pack, c, 3);
+        CHECK(r.completed == 3); // GRAPH.37: every learner completes the course
+        CHECK(r.xpBy[0] > 0);    // lessons earn XP (XP.1: about a minute each)
+        CHECK(r.xp == r.xpBy[0] + r.xpBy[1] + r.xpBy[2] + r.xpBy[3]);
+    }
+}

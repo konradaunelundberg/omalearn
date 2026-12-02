@@ -1,0 +1,21 @@
+#!/bin/sh
+# How long a course takes (studio/README.md, "Scope"): builds the package's pack and runs seeded
+# simulated learners through the real runtime until the course is complete.
+#
+#   tools/course/studytime PACKAGE_DIR [learners] [p] [xp-a-day] [max-days]
+#
+# Defaults: 20 learners, right 80% of the time, 40 XP a day, at most 730 days. Prints the mean
+# minutes (XP) per learner split into lessons, reviews, quizzes and multisteps, the hours and the
+# days. Needs a build (bin/ci). Exit 2 if some learner did not complete the course in time.
+set -eu
+ROOT=$(cd "$(dirname "$0")/../.." && pwd)
+[ $# -ge 1 ] || { echo 'usage: tools/course/studytime PACKAGE_DIR [learners] [p] [xp-a-day] [max-days]' >&2; exit 2; }
+OMALEARN=${OMALEARN:-$ROOT/build/apps/cli/omalearn}
+SIM=$ROOT/build/tests/omalearn_studytime
+[ -x "$SIM" ] || { echo "studytime: $SIM is not built (run bin/ci)" >&2; exit 2; }
+pack=$(mktemp)
+trap 'rm -f "$pack"' EXIT
+dir=$1
+shift
+"$OMALEARN" course build "$dir" "$pack"
+"$SIM" "$pack" "$@"

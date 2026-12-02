@@ -43,6 +43,10 @@ add_executable(omalearn_sim sim/main.cpp)
 target_link_libraries(omalearn_sim PRIVATE omalearn::core)
 target_compile_definitions(omalearn_sim PRIVATE SIM_FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/sim")
 
+# How long a course takes to complete, for the studio's scope step (tools/course/studytime).
+add_executable(omalearn_studytime sim/studytime.cpp)
+target_link_libraries(omalearn_studytime PRIVATE omalearn::core)
+
 add_executable(cli_tests cli/cli_tests.cpp)
 target_link_libraries(cli_tests PRIVATE omalearn::core)
 target_include_directories(cli_tests PRIVATE third_party)

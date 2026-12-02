@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+"""The release gate for a course package (studio/README.md, "The gate").
+
+    tools/course/gate [--all] PACKAGE_DIR
+
+Runs `omalearn course check`, builds the pack and runs the deterministic item checks. Prints each
+finding as `<topic>/<item>: <check>: <detail>` and exits 1 if any finding is not waived in the
+package's gate.yaml, 0 otherwise. --all also prints the waived findings and unused waivers.
+The omalearn command is $OMALEARN, else build/apps/cli/omalearn, else omalearn on the PATH.
+"""
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gatelib  # noqa: E402
+
+
+def main(argv):
+    show_all = "--all" in argv
+    args = [a for a in argv if a != "--all"]
+    if len(args) != 1 or not os.path.isfile(os.path.join(args[0], "course.yaml")):
+        print(__doc__.strip(), file=sys.stderr)
+        return 2
+    package = args[0]
+    omalearn = gatelib.find_omalearn()
+    try:
+        gate = gatelib.read_gate_file(package)
+        findings, passed = gatelib.course_check(package, omalearn)
+        if passed:
+            findings += gatelib.check_pack(gatelib.build_pack(package, omalearn), gate, package)
+    except (gatelib.GateError, OSError) as e:
+        print(f"gate: {e}", file=sys.stderr)
+        return 2
+    genre = gate["genre"] or gatelib.DEFAULT_GENRE
+    if genre not in gatelib.known_genres():
+        findings.append(("course/*", "genre", f"no studio/genres/{genre}.md"))
+    open_, waived, unused = gatelib.apply_waivers(findings, gate["waivers"])
+    for f in sorted(open_):
+        print(gatelib.fmt(f))
+    if show_all:
+        for f in sorted(waived):
+            print("waived: " + gatelib.fmt(f))
+        for w in unused:
+            print(f"unused waiver: {w['check']} {w['item']}")
+    print(f"gate: {len(open_)} finding(s), {len(waived)} waived", file=sys.stderr)
+    return 1 if open_ else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

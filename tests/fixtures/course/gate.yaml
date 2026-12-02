@@ -1,0 +1,17 @@
+# The release gate's file for this package (tools/course/gate, studio/README.md "The gate").
+# The test course is made up and small on purpose: many tests depend on its exact shape and
+# wording, so its findings are waived rather than fixed.
+genre: mathematics
+waivers:
+  - check: course-warning
+    item: "*"
+    reason: a tiny test course; tests rely on its one-point lessons, short banks, three options and the format-1 self-rated items
+  - check: no-source
+    item: "*"
+    reason: made-up test content with no source to cite
+  - check: negated-stem
+    item: primaries/p2
+    reason: tests read this prompt as written
+  - check: negated-stem
+    item: primaries/p4
+    reason: tests read this prompt as written

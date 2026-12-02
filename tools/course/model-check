@@ -1,0 +1,212 @@
+#!/usr/bin/env python3
+"""Model checks for a course package (studio/README.md, "Model checks"). Opt-in and paid: never
+run by bin/ci.
+
+    tools/course/model-check [--checks options-only,solve,source] [--trials N] [--limit N]
+                             [--max-budget-usd X] [--budget X] PACKAGE_DIR
+
+Each question goes to a fresh `claude -p` session, run in an empty folder with no tools, so the
+model never sees the lesson, the course files or an earlier answer:
+
+- options-only: the options of each choice item, shuffled, without the stem. A model that picks
+  the right option in every one of --trials tries (default 2) flags the item as a giveaway; the
+  whole course is flagged when its hits are well above chance (one-sided binomial p < 0.01).
+- solve: the stem and the shuffled options. Picking a wrong option, or calling two defensible
+  (or none right), flags the item: an ambiguous or wrong key.
+- source: each knowledge point's text with the source passage gate.yaml names for it
+  (`sources:`, a file path relative to the package). A claim the passage does not support flags
+  the point.
+
+Findings print as the gate's (`<topic>/<item>: <check>: <detail>`), gate.yaml's waivers apply,
+and the exit status is 1 on any finding not waived, 3 if the --budget (USD in total, default 2)
+ran out first. --max-budget-usd (default 0.10) caps each call. The claude command is
+$OMALEARN_CLAUDE (the tests point it at a stub), else `claude`.
+"""
+import json
+import math
+import os
+import random
+import re
+import subprocess
+import sys
+import tempfile
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gatelib  # noqa: E402
+
+LETTERS = "ABCDEFGHIJ"
+
+
+class Budget(Exception):
+    pass
+
+
+class Model:
+    def __init__(self, per_call, total):
+        self.command = os.environ.get("OMALEARN_CLAUDE", "claude")
+        self.per_call, self.total, self.spent, self.calls = per_call, total, 0.0, 0
+
+    def ask(self, prompt):
+        if self.spent >= self.total:
+            raise Budget()
+        with tempfile.TemporaryDirectory() as empty:
+            run = subprocess.run(
+                [self.command, "-p", "--output-format", "json", "--max-budget-usd", str(self.per_call),
+                 "--no-session-persistence", "--tools", "", "--strict-mcp-config"],
+                input=prompt, capture_output=True, text=True, cwd=empty)
+        self.calls += 1
+        if run.returncode != 0:
+            raise gatelib.GateError(f"{self.command} failed: {run.stderr.strip()[:200]}")
+        try:
+            out = json.loads(run.stdout)
+            self.spent += float(out.get("total_cost_usd", 0) or 0)
+            return str(out.get("result", ""))
+        except (ValueError, AttributeError):
+            return run.stdout
+
+
+def shuffled(loc, options, trial):
+    """The options in an order drawn from the item and the trial: (shown, shown index of each)."""
+    order = list(range(len(options)))
+    random.Random(f"{loc}#{trial}").shuffle(order)
+    return [options[i] for i in order], order
+
+
+def lettered(options):
+    return "\n".join(f"{LETTERS[i]}. {o}" for i, o in enumerate(options))
+
+
+def letter_of(reply, n):
+    m = re.search(r"\b([A-%s])\b" % LETTERS[n - 1], reply)
+    return LETTERS.index(m.group(1)) if m else None
+
+
+def binomial_tail(k, n, p):
+    """P(X >= k) for X ~ Binomial(n, p)."""
+    return sum(math.comb(n, i) * p ** i * (1 - p) ** (n - i) for i in range(k, n + 1))
+
+
+def options_only(model, items, trials):
+    findings, hits, tries, chance = [], 0, 0, 0.0
+    for loc, t, kp, it, stem, key in items:
+        right = 0
+        for trial in range(trials):
+            shown, order = shuffled(loc, it["options"], trial)
+            reply = model.ask(
+                "Below are the answer options of a multiple-choice question. The question itself is "
+                "hidden. Guess which option is the right answer. Reply with the letter only.\n\n"
+                + lettered(shown))
+            pick = letter_of(reply, len(shown))
+            right += pick is not None and order[pick] == key
+            chance += 1 / len(shown)
+        hits, tries = hits + right, tries + trials
+        if right == trials:
+            findings.append((loc, "options-only", f"picked the right option without the stem in {right} of {trials} tries"))
+    if tries:
+        p = binomial_tail(hits, tries, chance / tries)
+        if p < 0.01:
+            findings.append(("course/*", "options-only",
+                             f"right without the stem in {hits} of {tries} tries, chance {chance:.1f} (p = {p:.2g})"))
+    return findings
+
+
+def solve(model, items):
+    findings = []
+    for loc, t, kp, it, stem, key in items:
+        shown, order = shuffled(loc, it["options"], 0)
+        reply = model.ask(
+            "Answer this multiple-choice question. Reply on the first line with ANSWER: and the letter "
+            "of the right option. If more than one option is defensible, or none is right, reply instead "
+            "AMBIGUOUS: and the letters, then one sentence why.\n\n" + stem + "\n\n" + lettered(shown))
+        first = reply.strip().splitlines()[0] if reply.strip() else ""
+        if first.upper().startswith("AMBIGUOUS"):
+            findings.append((loc, "solve", "called ambiguous: " + " ".join(reply.split())[:160]))
+            continue
+        pick = letter_of(first.split(":", 1)[-1], len(shown))
+        if pick is None:
+            findings.append((loc, "solve", "no answer: " + " ".join(reply.split())[:160]))
+        elif order[pick] != key:
+            findings.append((loc, "solve", f"picked \"{gatelib.plain(shown[pick]).strip()[:60]}\", "
+                                           f"not the key \"{gatelib.plain(it['options'][key]).strip()[:60]}\""))
+    return findings
+
+
+def kp_text(kp):
+    ex = kp.get("example") or {}
+    parts = [f"Title: {kp.get('title', '')}", kp.get("explanation", ""),
+             "Worked example: " + ex.get("problem", "")] + [s.get("text", "") for s in ex.get("steps", [])]
+    parts.append("Answer: " + ex.get("answer", ""))
+    for it in kp.get("items", []):
+        answer = "; ".join(gatelib.answers(it))
+        parts.append(f"Question: {it.get('prompt', '')}\nAnswer: {answer}\nSolution: {it.get('solution', '')}")
+    return "\n\n".join(p for p in parts if p.strip())
+
+
+def source(model, pack, gate, package):
+    findings = []
+    for t in pack.get("topics", []):
+        for kp in t.get("knowledgePoints", []):
+            loc = f"{t['id']}/{kp['id']}"
+            path = gate["sources"].get(loc)
+            if not path or not os.path.exists(os.path.join(package, path)):
+                continue  # the gate's no-source check reports it
+            with open(os.path.join(package, path), encoding="utf-8") as f:
+                passage = f.read()
+            reply = model.ask(
+                "Check every claim of fact in the LESSON against the SOURCE passage. Reply on the first "
+                "line SUPPORTED if the passage supports every claim; otherwise UNSUPPORTED, then each "
+                "claim the passage contradicts or does not support, one per line.\n\nSOURCE:\n" + passage
+                + "\n\nLESSON:\n" + kp_text(kp))
+            first = reply.strip().splitlines()[0].strip().upper() if reply.strip() else ""
+            if not first.startswith("SUPPORTED"):
+                findings.append((loc, "source", f"against {path}: " + " ".join(reply.split())[:200]))
+    return findings
+
+
+def main(argv):
+    opts = {"--checks": "options-only,solve,source", "--trials": "2", "--limit": "0",
+            "--max-budget-usd": "0.10", "--budget": "2"}
+    args = []
+    it = iter(argv)
+    for a in it:
+        if a in opts:
+            opts[a] = next(it, "")
+        else:
+            args.append(a)
+    if len(args) != 1 or not os.path.isfile(os.path.join(args[0], "course.yaml")):
+        print(__doc__.strip(), file=sys.stderr)
+        return 2
+    package = args[0]
+    checks = set(opts["--checks"].split(","))
+    model = Model(float(opts["--max-budget-usd"]), float(opts["--budget"]))
+    findings, stopped = [], False
+    try:
+        gate = gatelib.read_gate_file(package)
+        pack = gatelib.build_pack(package, gatelib.find_omalearn())
+        items = list(gatelib.choices(pack))
+        if int(opts["--limit"]) > 0:
+            items = items[:int(opts["--limit"])]
+        if "options-only" in checks:
+            findings += options_only(model, items, int(opts["--trials"]))
+        if "solve" in checks:
+            findings += solve(model, items)
+        if "source" in checks:
+            findings += source(model, pack, gate, package)
+    except Budget:
+        stopped = True
+    except (gatelib.GateError, OSError) as e:
+        print(f"model-check: {e}", file=sys.stderr)
+        return 2
+    open_, waived, unused = gatelib.apply_waivers(findings, gate["waivers"])
+    for f in sorted(open_):
+        print(gatelib.fmt(f))
+    print(f"model-check: {len(open_)} finding(s), {len(waived)} waived, {model.calls} call(s), "
+          f"${model.spent:.2f}", file=sys.stderr)
+    if stopped:
+        print(f"model-check: the budget of ${model.total:.2f} ran out before every check was done", file=sys.stderr)
+        return 3
+    return 1 if open_ else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
