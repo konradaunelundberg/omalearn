@@ -461,3 +461,21 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 R1.3 (tools, ad7821e): `tools/cleanroom/check` now also fails on undefined cited ids (range ends included) in spec/, STATE.md, core/, tests/, apps/; uncited or unretired gaps; gaps without exactly one decisions row; statements without a test line; method TEST_CASEs naming no id; source citations in code. All pass; info lines list ids not yet named in tests per area (e.g. SEL 31/31, REM 30/30, FACT 24/24 unbuilt).
+
+## Archived 2026-12-02 05:28
+
+### Phase 5: Implementation (I; filled in by I4.1)
+
+- [x] **I5.16a** Switch the runtime to the reducer, part 1 (R1.6): menu from I5.13, lesson and
+  review flows from I5.8, XP from I5.9, resume from the record. Then rerun `bin/golden` and check
+  every changed value against the cited statements. Files: `core/src/runtime/*.cpp`,
+  `core/include/omalearn/runtime.h`, `core/include/omalearn/engine.h`,
+  `tests/core/runtime_tests.cpp`, `tests/golden/engine.json`. Screens keep their version-1 shapes:
+  inputs the method drops, such as `confidence`, are accepted and ignored. Desktop and CLI tests
+  that assert old lesson or review behaviour are updated here. Q32: replay of a version-1 record
+  enrolled without `placement` clears the owed first diagnostic once a course topic becomes
+  learned (passed lesson), for good (`spec/record-format.md`, Version 1; PLACE.5 test line).
+
+### Log
+
+- 2026-12-02 R1.4 (tests, 0bcb6d7): golden snapshots for the pure modules in `tests/core/method_golden_tests.cpp` (schedule, flow, speed, xp, taskrun; seeded tables, cases name their REP/FIRE/SPEED/XP/LES/REV ids); shared `golden.h/.cpp` helper moved out of engine_tests so both files write one engine.json; bin/golden added 5 keys, no existing value changed.

@@ -55,15 +55,6 @@ modules beside the old ones, with no runtime change, so goldens stay put. I5.14 
 switch the record, the runtime and the front ends over to them. I5.19 removes the old models,
 and I5.20 is the simulation.
 
-- [x] **I5.16a** Switch the runtime to the reducer, part 1 (R1.6): menu from I5.13, lesson and
-  review flows from I5.8, XP from I5.9, resume from the record. Then rerun `bin/golden` and check
-  every changed value against the cited statements. Files: `core/src/runtime/*.cpp`,
-  `core/include/omalearn/runtime.h`, `core/include/omalearn/engine.h`,
-  `tests/core/runtime_tests.cpp`, `tests/golden/engine.json`. Screens keep their version-1 shapes:
-  inputs the method drops, such as `confidence`, are accepted and ignored. Desktop and CLI tests
-  that assert old lesson or review behaviour are updated here. Q32: replay of a version-1 record
-  enrolled without `placement` clears the owed first diagnostic once a course topic becomes
-  learned (passed lesson), for good (`spec/record-format.md`, Version 1; PLACE.5 test line).
 - [ ] **I5.16b** Switch the runtime to the reducer, part 2 (R1.6): diagnostic and quiz flows from
   I5.10 and I5.12 on the reducer, version-1 screen shapes kept; rerun `bin/golden` and check every
   changed value; desktop and CLI tests that assert old diagnostic or quiz behaviour updated.
@@ -732,7 +723,6 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 
 ## Log
 
-- 2026-12-02 R1.4 (tests, 0bcb6d7): golden snapshots for the pure modules in `tests/core/method_golden_tests.cpp` (schedule, flow, speed, xp, taskrun; seeded tables, cases name their REP/FIRE/SPEED/XP/LES/REV ids); shared `golden.h/.cpp` helper moved out of engine_tests so both files write one engine.json; bin/golden added 5 keys, no existing value changed.
 - 2026-12-02 R1.6 (orchestrator, STATE.md only): split I5.16 into a (menu, lesson/review flows, XP, resume, goldens), b (diagnostic and quiz flows), c (CONT.38 serving, selfrate tests); I5.37 into a (gravity, pulled lessons), b (test-prep mode, early reviews), c (non-interference); I5.38 into a (course exams, review period), b (practice tests); I5.39 into a (kinds, re-assessment), b (refresher), c (clean slate), d (supplemental replay); I5.44 and I5.45 paired into one job; dependents repointed.
 - 2026-12-02 R1.7 (orchestrator, STATE.md and gap-analysis.md): record format 2 stays open for additive optional fields until I5.18 (I5.15 and gap-analysis say so); I5.14 tests go to a new `method_profile_tests.cpp`; I5.19 moves engine_tests' rng and graph cases into the method files and deletes it; each gap-analysis area lists the later I5 tasks that track it.
 - 2026-12-02 R1.8 (docs, 58f53f0): `docs/ARCHITECTURE.md` has an interim "Models" section: `schedule` (REP), `flow` (FIRE), `speed` (SPEED), `xp` (XP), `taskrun` (LES/REV) with their ids; `belief`, `calibration`, `ladder`, `credit`, `planner` and old parts of `mastery`/`learner`/`engine` marked removed in I5.19; I6.1 still rewrites it.
