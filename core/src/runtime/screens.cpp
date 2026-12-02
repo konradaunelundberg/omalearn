@@ -109,6 +109,8 @@ json Runtime::State::screen(Day now) const
     json s = {{"kind", stage}};
     if (active->kind != ActiveKind::Placement)
         s["task"] = taskScreen();
+    else if (active->refresher)
+        s["refresher"] = true; // PLACE.36
     if (stage == Stage::PlacementQuestion) {
         s["number"] = active->answered + 1;
         s["item"] = itemScreen(itemJson(active->itemTopic, active->item));

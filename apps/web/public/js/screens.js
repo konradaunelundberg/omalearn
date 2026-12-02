@@ -178,7 +178,8 @@ export function taskLabel(task) {
     case 'exam': return [task.retake ? (task.exam === 'final' ? t('Final exam retake') : t('Midterm exam retake')) : examName(task.exam),tn('%n question(s)', task.questions)];
     // QUIZ.48: the course's practice test.
     case 'practice': return [t('Practice test'), tn('%n question(s)', task.questions)];
-    case 'placement': return [t('Placement'), t('Find out where I should start')];
+    // PLACE.36: a refresher the learner asked for.
+    case 'placement': return task.refresher ? [t('Refresher'), t('Bring my place up to date')] : [t('Placement'), t('Find out where I should start')];
     // CONT.43, CONT.49: one longer task in steps; a required one counts toward finishing the course.
     case 'multistep': return [task.required ? t('Required multistep task') : t('Multistep task'), task.title];
     default: return ['', task.title];
@@ -259,6 +260,10 @@ function courses(st, app) {
         ? [' ', h('label', { class: 'final-exam' },
             h('input', { type: 'checkbox', checked: !!c.exams?.final, onchange: (e) => app.set({ exams: { course: c.id, final: e.target.checked } }) }),
             ' ', t('Final exam: end the course with a review period and an exam'))]
+        : null,
+      // PLACE.36: the learner asks for a refresher on the course; it goes on the menu.
+      st.enrolled && c.enrolled && !st.placing
+        ? [' ', h('button', { type: 'button', class: 'refresher', onclick: () => app.set({ refresher: true }) }, t('Take a refresher test'))]
         : null))),
     st.enrolled && current?.holisticAllowed
       ? h('label', { class: 'holistic' },
@@ -317,7 +322,7 @@ export const screens = {
 
   // PLACE.14: only the diagnostic has "I don't know"; PLACE.33: it can be stopped.
   'placement-question': (s, app) => {
-    const bar = h('div', { class: 'taskbar' }, h('span', { class: 'tag' }, t('Placement')),
+    const bar = h('div', { class: 'taskbar' }, h('span', { class: 'tag' }, s.refresher ? t('Refresher') : t('Placement')),
       h('span', { class: 'title' }, t('Question %1', s.number)), h('span', { class: 'progress' }, t('Answer what you can; skip what you don\'t know.')));
     return asking(s, app, {
       cls: 'placement', bar,
@@ -327,7 +332,7 @@ export const screens = {
 
   'placed': (s, app) =>
     onward('placed', 'Continue', app,
-      h('h1', {}, t('Placement done')), promoted(s),
+      h('h1', {}, s.refresher ? t('Refresher done') : t('Placement done')), promoted(s),
       h('p', { class: 'lead' }, s.learned ? t('You know %1 of %2 topics already: %3% of the course. They count as learned.', s.learned, s.topics, Math.round((s.progress ?? 0) * 100)) : t('You start at the beginning.')),
       s.ready?.length ? h('div', {}, h('h3', {}, t('Ready to learn')), h('ul', { class: 'plain' }, s.ready.map((r) => h('li', {}, r.title)))) : null),
 

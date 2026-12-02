@@ -266,6 +266,27 @@ TEST_CASE("cli: topics wanted sooner, at most 5 per course (SEL.27)")
     CHECK(record.find(R"("type":"gravity")") != std::string::npos);
 }
 
+TEST_CASE("cli: the learner asks for a refresher (PLACE.36, PLACE.37, PLACE.5)")
+{
+    const fs::path data = WORK / "refresher";
+    fs::remove_all(data);
+    const std::string opts = " --data " + q(data);
+    CHECK(run("refresher" + opts + " --course " + COURSE).status != 0); // not enrolled yet
+    REQUIRE(run("study" + opts + " --course " + COURSE, "1\n?\nq\n").status == 0);
+    const Run asked = run("refresher" + opts);
+    CHECK(asked.status == 0);
+    CHECK(asked.out == "A refresher test is on the menu: omalearn study\n");
+    const Run again = run("refresher" + opts); // PLACE.5: one diagnostic at a time
+    CHECK(again.status != 0);
+    CHECK(again.err.find("placement test on the menu") != std::string::npos);
+    const Run study = run("study" + opts, "1\n?\nq\n");
+    CHECK(study.status == 0);
+    CHECK(study.out.find("Refresher question 1") != std::string::npos);
+    CHECK(study.out.find("Refreshed: ") != std::string::npos);
+    const std::string record = read(data / "study" / "test.colours" / "record.jsonl");
+    CHECK(record.find(R"("kind":"refresher")") != std::string::npos);
+}
+
 TEST_CASE("cli: test-prep mode for a course the learner could choose (SEL.29, GRAPH.38)")
 {
     const fs::path data = WORK / "testprep";

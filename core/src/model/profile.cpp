@@ -415,15 +415,27 @@ void finishReviewEvent(Profile &s, const ReviewFinished &e)
     syncSchedules(s, e.at);
 }
 
-/** Ends the open diagnostic at `at` (PLACE.12): its credits (PLACE.21, PLACE.22) and its XP (XP.8). */
+/**
+ * Ends the open diagnostic at `at` (PLACE.12): its credits (PLACE.21, PLACE.22; a refresher's by
+ * PLACE.37) and its XP (XP.8).
+ */
 void endDiagnostic(Profile &s, Day at)
 {
     const ProfileCourse &c = *s.course;
     const OpenDiagnostic &d = *s.diagnostic;
     const std::vector<double> balances = diagnosticBalances(c.graph, c.weights, d.scope, d.answers);
-    for (const PlacementCredit &credit : diagnosticCredits(d.scope, balances, at)) {
-        s.schedules[Index(credit.topic)] = credit.schedule;
-        s.conditional[Index(credit.topic)] = credit.conditional;
+    if (d.kind == DiagnosticKind::Refresher) {
+        // PLACE.37: each scope topic averaged with the reps it holds now; credit replaced, or
+        // removed (schedule and mark, as PLACE.29) at 0 or below. No flow.
+        for (const RefresherResult &r : refresherResults(d.scope, balances, s.schedules, at)) {
+            s.schedules[Index(r.topic)] = r.credited ? std::optional<Schedule>(r.schedule) : std::nullopt;
+            s.conditional[Index(r.topic)] = r.conditional;
+        }
+    } else {
+        for (const PlacementCredit &credit : diagnosticCredits(d.scope, balances, at)) {
+            s.schedules[Index(credit.topic)] = credit.schedule;
+            s.conditional[Index(credit.topic)] = credit.conditional;
+        }
     }
     FinishedTask task{TaskKind::Diagnostic, 0, false, {}, 0};
     for (const DiagnosticAnswer &a : d.answers) // XP.8: every answer given, a re-assessment's too
@@ -441,22 +453,27 @@ void endDiagnostic(Profile &s, Day at)
     syncSchedules(s, at);
 }
 
-OpenDiagnostic newDiagnostic(const Profile &s);
+OpenDiagnostic newDiagnostic(const Profile &s, DiagnosticKind kind = DiagnosticKind::First);
 
 void startDiagnostic(Profile &s, const DiagnosticStarted &e)
 {
-    // PLACE.5: the owed first diagnostic. Refreshers (PLACE.36) and supplemental diagnostics
-    // (PLACE.32) are not run yet.
-    if (e.kind != DiagnosticKind::First || !s.diagnosticDue || s.diagnostic)
+    // One diagnostic at a time. PLACE.5: the owed first diagnostic; PLACE.36: a refresher, only
+    // while none is owed. Supplemental diagnostics (PLACE.32) are not run yet.
+    if (s.diagnostic || e.kind == DiagnosticKind::Supplemental)
         return;
-    s.diagnostic = newDiagnostic(s);
+    if (e.kind == DiagnosticKind::First ? !s.diagnosticDue : s.diagnosticDue)
+        return;
+    s.diagnostic = newDiagnostic(s, e.kind);
     s.diagnostic->reassess = e.reassess;
     if (!nextDiagnosticQuestion(s))
         endDiagnostic(s, e.at); // PLACE.12: nothing to ask
 }
 
-/** A diagnostic on the enrolled course: its scope (PLACE.4) and its pool in the order of PLACE.6. */
-OpenDiagnostic newDiagnostic(const Profile &s)
+/**
+ * A diagnostic of `kind` on the enrolled course: its scope (PLACE.4; a refresher's holds the
+ * learned topics too, PLACE.36) and its pool in the order of PLACE.6.
+ */
+OpenDiagnostic newDiagnostic(const Profile &s, DiagnosticKind kind)
 {
     const ProfileCourse &c = *s.course;
     const GraphCourse &course = enrolledCourse(s);
@@ -479,7 +496,9 @@ OpenDiagnostic newDiagnostic(const Profile &s)
     ordered.insert(ordered.end(), foundations.begin(), foundations.end());
 
     OpenDiagnostic d;
-    d.scope = diagnosticScope(c.graph, course.topics, course.masteryFloor, creditedTopics(s), holistic);
+    d.kind = kind;
+    d.scope = kind == DiagnosticKind::Refresher ? candidates // PLACE.36: learned or not, never the floor
+                                                : diagnosticScope(c.graph, course.topics, course.masteryFloor, creditedTopics(s), holistic);
     d.pool = diagnosticPool(c.graph, ordered);
     return d;
 }

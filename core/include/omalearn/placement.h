@@ -2,13 +2,13 @@
 // which question comes next, which answer is re-assessed and when it stops, how answers become
 // balances, what a balance credits, and how conditional credit is later taken back or made firm.
 // Specification: spec/method/placement.md (PLACE.4, PLACE.6-12, PLACE.14-25, PLACE.28-30,
-// PLACE.33-35) and the check of PLACE.31.
+// PLACE.33-37) and the check of PLACE.31.
 //
 // Pure functions on values. A running diagnostic is its scope and its answers, both kept by the
 // caller, so pausing and resuming is keeping them (PLACE.33). Sets over the graph are flags by
 // topic index; lists of topics are indices. The question within a topic is `diagnosticKp` and
-// the shared question picker (`taskrun.h`, PLACE.13). How refreshers and supplemental diagnostics
-// end, and clean slates (PLACE.32, PLACE.37, PLACE.38), build on these and are not here yet.
+// the shared question picker (`taskrun.h`, PLACE.13). How supplemental diagnostics end, and clean
+// slates (PLACE.32, PLACE.38), build on these and are not here yet.
 #pragma once
 
 #include "omalearn/flow.h"
@@ -150,6 +150,26 @@ struct PlacementCredit
  * scope topic with a balance above 0, in topic order. Nothing else changes: no speed, no flow.
  */
 std::vector<PlacementCredit> diagnosticCredits(const std::vector<bool> &scope, const std::vector<double> &balances, Day end);
+
+/** What a refresher's end does to one scope topic (PLACE.37). */
+struct RefresherResult
+{
+    int topic = 0;
+    /** v = (reps before, 0 when unlearned, + final balance) / 2. */
+    double value = 0;
+    /** v above 0: the topic is credited with `schedule`, replacing any earlier one; else it has none. */
+    bool credited = false;
+    /** Conditionally placed: v above 0 and below 1. */
+    bool conditional = false;
+    Schedule schedule;
+};
+
+/**
+ * The end of a refresher at `end` (PLACE.37, G-PLACE.19): one result for each scope topic, in
+ * topic order, from its `reps` in `before` and its balance. Nothing outside the scope, no flow.
+ */
+std::vector<RefresherResult> refresherResults(const std::vector<bool> &scope, const std::vector<double> &balances,
+                                              const Schedules &before, Day end);
 
 /**
  * The topics a lesson attempt failing at knowledge point `kp` (index from 0) of `topic` counts

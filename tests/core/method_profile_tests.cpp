@@ -159,7 +159,7 @@ TEST_CASE("PLACE.35: I don't know is not re-asked, and a diagnostic recorded wit
     }
 }
 
-TEST_CASE("PLACE.5: only a first diagnostic is run for now; a refresher or supplemental start changes nothing")
+TEST_CASE("PLACE.5, PLACE.36: while the first diagnostic is owed a refresher start changes nothing; a supplemental one is not run yet")
 {
     Session l({topic("A"), topic("B", {w("A", 1)})});
     l(DiagnosticStarted{0, DiagnosticKind::Refresher});
@@ -170,6 +170,128 @@ TEST_CASE("PLACE.5: only a first diagnostic is run for now; a refresher or suppl
     l(DiagnosticStarted{0});
     REQUIRE(l.s.diagnostic);
     CHECK(l.s.diagnostic->kind == DiagnosticKind::First);
+}
+
+namespace {
+
+/** F (mastery floor) → A → B → C, the course listing A, B, C; F counts as learned (GRAPH.33). */
+Session refresherLearner()
+{
+    Session l({topic("F")});
+    Graph graph = buildGraph({topic("F"), topic("A", {bare("F")}), topic("B", {bare("A")}), topic("C", {bare("B")})});
+    const auto at = [&](const char *id) { return *graph.find(id); };
+    const std::vector<int> topics{at("A"), at("B"), at("C")};
+    const std::vector<int> floor{at("F")};
+    l.s = newProfile(profileCourse(std::move(graph), topics, floor));
+    return l;
+}
+
+} // namespace
+
+TEST_CASE("PLACE.36, PLACE.4, PLACE.5, SEL.5: a refresher's scope holds learned topics but never the floor, and blocks no lesson")
+{
+    Session l = refresherLearner();
+    l.diagnoseNothing(0);
+    l.lesson("A", answers(2), 1);
+    REQUIRE(l.learned("A"));
+    l(DiagnosticStarted{2, DiagnosticKind::Refresher});
+    REQUIRE(l.s.diagnostic);
+    CHECK(l.s.diagnostic->kind == DiagnosticKind::Refresher);
+    CHECK(l.s.diagnostic->reassess);      // PLACE.36: it runs like a first diagnostic (PLACE.35)
+    CHECK(l.s.diagnostic->answers.empty()); // PLACE.36: from balance 0
+    const std::vector<bool> &scope = l.s.diagnostic->scope;
+    CHECK(scope[std::size_t(l.at("A"))]); // learned, and in scope
+    CHECK(scope[std::size_t(l.at("B"))]);
+    CHECK(scope[std::size_t(l.at("C"))]);
+    CHECK_FALSE(scope[std::size_t(l.at("F"))]); // PLACE.4: never the floor
+    const std::vector<int> &pool = l.s.diagnostic->pool;
+    CHECK(std::find(pool.begin(), pool.end(), l.at("F")) == pool.end());
+    CHECK(std::find(pool.begin(), pool.end(), l.at("A")) != pool.end()); // A may be asked
+    // PLACE.5: a refresher is asked for, not owed; SEL.5: it holds back no lesson.
+    CHECK_FALSE(l.s.diagnosticDue);
+    CHECK(has(l.menu(2).lessons, Offer::Lesson, l.at("B")));
+    // One diagnostic at a time: asking again while it is open changes nothing.
+    l(DiagnosticAnswered{{*nextDiagnosticQuestion(l.s), true, 30}, 2.1});
+    l(DiagnosticStarted{2.5, DiagnosticKind::Refresher});
+    REQUIRE(l.s.diagnostic);
+    CHECK(l.s.diagnostic->answers.size() == 1);
+}
+
+namespace {
+
+/**
+ * Runs a refresher from `t`, answering right exactly on the topics in `right`, and checks its end
+ * against PLACE.37 from the balances its answers give (PLACE.15). Returns the end time.
+ */
+Day refresh(Session &l, Day t, const std::vector<const char *> &right)
+{
+    const Schedules before = l.s.schedules;
+    const std::size_t awards = l.s.xp.size();
+    l(DiagnosticStarted{t, DiagnosticKind::Refresher});
+    REQUIRE(l.s.diagnostic);
+    const std::vector<bool> scope = l.s.diagnostic->scope;
+    std::vector<DiagnosticAnswer> given;
+    while (const std::optional<int> next = nextDiagnosticQuestion(l.s)) {
+        const bool r = std::any_of(right.begin(), right.end(), [&](const char *id) { return l.at(id) == *next; });
+        given.push_back({*next, r, 30});
+        t += 0.001;
+        l(DiagnosticAnswered{given.back(), t});
+    }
+    CHECK_FALSE(l.s.diagnostic);
+    CHECK_FALSE(l.s.diagnosticDue);
+    const std::vector<double> balances = diagnosticBalances(l.s.course->graph, l.s.course->weights, scope, given);
+    for (int i = 0; i < l.s.course->graph.size(); i++) {
+        const std::size_t x = std::size_t(i);
+        if (!scope[x]) {
+            CHECK_FALSE(l.s.schedules[x]); // PLACE.24: the floor topic keeps having no schedule
+            continue;
+        }
+        const double v = ((before[x] ? before[x]->reps : 0) + balances[x]) / 2;
+        if (v > 0) {
+            REQUIRE(l.s.schedules[x]);
+            CHECK(l.s.schedules[x]->reps == doctest::Approx(v)); // replacing the schedule before
+            CHECK(l.s.schedules[x]->memory == 1);
+            CHECK(l.s.schedules[x]->last == t);
+            CHECK(l.s.conditional[x] == (v < 1));
+        } else {
+            CHECK_FALSE(l.s.schedules[x]); // REP.5: the credit is removed, or never given
+            CHECK_FALSE(l.s.conditional[x]);
+        }
+    }
+    REQUIRE(l.s.xp.size() == awards + 1);
+    CHECK(l.s.xp.back().award == int(given.size())); // XP.8: 1 per question
+    return t;
+}
+
+} // namespace
+
+TEST_CASE("PLACE.37, PLACE.24, PLACE.22, G-PLACE.19, REP.5, GRAPH.11, XP.8: a refresher averages each scope topic's reps with its balance")
+{
+    Session l = refresherLearner();
+    l.diagnoseNothing(0);
+    l.lesson("A", answers(2), 1);
+    l.lesson("B", answers(2), 2);
+    const double a = l.s.schedules[std::size_t(l.at("A"))]->reps;
+    const double b = l.s.schedules[std::size_t(l.at("B"))]->reps;
+    REQUIRE(a > 1);
+    REQUIRE(b > 1);
+    REQUIRE(b < 2);
+
+    // A right and C wrong; B is covered and never asked, so its balance stays 0 (PLACE.8).
+    Day t = refresh(l, 10, {"A"});
+    CHECK(l.s.schedules[std::size_t(l.at("A"))]->reps == doctest::Approx((a + 1) / 2)); // placed
+    CHECK_FALSE(l.s.conditional[std::size_t(l.at("A"))]);
+    CHECK(l.s.schedules[std::size_t(l.at("B"))]->reps == doctest::Approx(b / 2)); // halved: conditionally placed
+    CHECK(l.s.conditional[std::size_t(l.at("B"))]);
+    CHECK_FALSE(l.learned("C")); // unlearned, and wrong: stays unlearned
+
+    // A second refresher, every answer wrong, peels the frontier back: B's credit is removed and
+    // its lesson is offered again (GRAPH.11); A keeps a little.
+    t = refresh(l, t + 30, {});
+    CHECK(l.learned("A"));
+    CHECK(l.s.conditional[std::size_t(l.at("A"))]);
+    CHECK_FALSE(l.learned("B"));
+    CHECK(has(l.menu(t).lessons, Offer::Lesson, l.at("B")));
 }
 
 TEST_CASE("PLACE.6, PLACE.8, PLACE.11: the pool follows the diagnostic order, course as listed then foundations by id")

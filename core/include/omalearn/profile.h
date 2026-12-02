@@ -101,7 +101,7 @@ struct OtherGraph
     SpeedState speed;
 };
 
-/** A course's first diagnostic while the learner is enrolled elsewhere: still owed, or paused part way (PLACE.5, PLACE.33). */
+/** A course's diagnostic while the learner is enrolled elsewhere: the first still owed, or one paused part way (PLACE.5, PLACE.33). */
 struct CourseDiagnostic
 {
     bool due = false;
@@ -270,9 +270,10 @@ struct TaskAnswered
 };
 
 /**
- * A diagnostic of `kind` is started (PLACE.4, PLACE.5): the owed first diagnostic. Refreshers and
- * supplemental diagnostics (PLACE.32, PLACE.36) are not run yet; starting one changes nothing.
- * `reassess` false runs it without re-assessment (PLACE.35), as it was recorded before that was built.
+ * A diagnostic of `kind` is started (PLACE.4, PLACE.5): the owed first diagnostic, or a refresher
+ * the learner asked for on the enrolled course (PLACE.36), which needs no diagnostic owed or open.
+ * Supplemental diagnostics (PLACE.32) are not run yet; starting one changes nothing. `reassess`
+ * false runs it without re-assessment (PLACE.35), as it was recorded before that was built.
  */
 struct DiagnosticStarted
 {

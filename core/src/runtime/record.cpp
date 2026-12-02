@@ -25,6 +25,8 @@ void to_json(json &j, const Active &a)
         j["exam"] = a.exam;
     if (a.practice)
         j["practice"] = true;
+    if (a.refresher)
+        j["refresher"] = true;
     if (!a.promoted.empty())
         j["promoted"] = a.promoted;
     if (a.pending)
@@ -61,6 +63,7 @@ void from_json(const json &j, Active &a)
     a.multistep = j.value("multistep", 0); // added with multisteps
     a.exam = j.value("exam", "");          // added with course exams
     a.practice = j.value("practice", false); // added with practice tests
+    a.refresher = j.value("refresher", false); // added with refreshers
     a.promoted = j.value("promoted", ""); // added with course sequences
     if (j.contains("pending"))
         a.pending = j["pending"].get<Pending>();

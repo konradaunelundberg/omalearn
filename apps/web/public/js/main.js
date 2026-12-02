@@ -65,6 +65,7 @@ function settingIssue(input, issue) {
       : t('Only a topic of this course can be wanted sooner.');
   }
   if (issue === 'Finish the open task first.') return t('Finish the open task first.');
+  if ('refresher' in input) return t('Finish the placement test on the menu first.'); // PLACE.5
   return t('This course is reached only by finishing the one before it.');
 }
 

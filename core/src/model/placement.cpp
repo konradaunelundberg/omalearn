@@ -289,6 +289,24 @@ std::vector<PlacementCredit> diagnosticCredits(const std::vector<bool> &scope, c
     return credits;
 }
 
+std::vector<RefresherResult> refresherResults(const std::vector<bool> &scope, const std::vector<double> &balances,
+                                              const Schedules &before, Day end)
+{
+    std::vector<RefresherResult> results;
+    for (std::size_t i = 0; i < scope.size() && i < balances.size(); i++) {
+        if (!scope[i])
+            continue; // PLACE.24: nothing outside the scope
+        // PLACE.37, G-PLACE.19: the mean of the reps before (0 when unlearned) and the balance.
+        const double r = i < before.size() && before[i] ? before[i]->reps : 0;
+        const double v = (r + balances[i]) / 2;
+        RefresherResult result{int(i), v, v > 0, v > 0 && v < 1, {}};
+        if (result.credited)
+            result.schedule = placedSchedule(v, end); // as PLACE.21, PLACE.22 with v for b
+        results.push_back(result);
+    }
+    return results;
+}
+
 std::vector<int> lessonFailureTopics(const Graph &graph, int topic, int kp)
 {
     // PLACE.28: a failure on each key prerequisite (GRAPH.15) of the failed knowledge point.

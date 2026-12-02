@@ -590,3 +590,41 @@ TEST_CASE("PLACE.12, PLACE.35: the stop rule waits for a pending re-assessment")
     CHECK(e.next({"A", "B"}) == e.at("A"));
     CHECK(e.next({"A", "B"}, false) == std::nullopt); // a diagnostic recorded without re-assessment
 }
+
+TEST_CASE("PLACE.37, G-PLACE.19: a refresher's end averages the reps before with the final balance")
+{
+    // Topics 0-4: reps 3 and balance 1; unlearned and balance 2; reps 1 and balance −1; reps 0.5
+    // and balance 1 (conditionally placed before); unlearned and balance −1. Topic 5 is out of scope.
+    Schedules before(6);
+    before[0] = Schedule{3, 0.4, 1};
+    before[2] = Schedule{1, 0.9, 2};
+    before[3] = Schedule{0.5, 1, 3};
+    before[5] = Schedule{2, 0.5, 4};
+    const std::vector<bool> scope{true, true, true, true, true, false};
+    const std::vector<RefresherResult> results = refresherResults(scope, {1, 2, -1, 1, -1, 3}, before, 30);
+    REQUIRE(results.size() == 5); // one per scope topic, in topic order; nothing outside the scope
+    for (int i = 0; i < 5; i++)
+        CHECK(results[std::size_t(i)].topic == i);
+
+    CHECK(results[0].value == 2); // (3 + 1) / 2, placed
+    CHECK(results[0].credited);
+    CHECK_FALSE(results[0].conditional);
+    CHECK(results[1].value == 1); // (0 + 2) / 2, placed
+    CHECK(results[1].credited);
+    CHECK_FALSE(results[1].conditional);
+    CHECK(results[2].value == 0); // (1 − 1) / 2: the credit is removed
+    CHECK_FALSE(results[2].credited);
+    CHECK(results[3].value == 0.75); // (0.5 + 1) / 2, conditionally placed
+    CHECK(results[3].credited);
+    CHECK(results[3].conditional);
+    CHECK(results[4].value == -0.5); // stays unlearned
+    CHECK_FALSE(results[4].credited);
+
+    // PLACE.37, PLACE.22: every credited case gets reps = v, memory 1, last = the refresher's end.
+    for (const RefresherResult &r : results)
+        if (r.credited) {
+            CHECK(r.schedule.reps == r.value);
+            CHECK(r.schedule.memory == 1);
+            CHECK(r.schedule.last == 30);
+        }
+}

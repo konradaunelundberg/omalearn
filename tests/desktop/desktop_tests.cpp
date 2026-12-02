@@ -539,6 +539,23 @@ private slots:
         }
         QVERIFY(promoted);
         QCOMPARE(enrolledIn()["id"].toString(), QString("test.sequence.three"));
+
+        // PLACE.36: the learner asks for a refresher from the course row; it goes on the menu,
+        // first, and a second one is refused while it is there (PLACE.5).
+        for (int i = 0; i < 20 && app.study().screen()["kind"].toString() != "menu"; ++i)
+            step(app);
+        QCOMPARE(app.study().screen()["kind"].toString(), QString("menu"));
+        QTest::qWait(50);
+        QVERIFY2(showing(app.window()->contentItem(), "refresherButton", "refresher"), "no way to ask for a refresher");
+        app.study().set({{"refresher", true}});
+        QVERIFY2(app.study().error().isEmpty(), qPrintable(app.study().error()));
+        QVERIFY(app.study().status()["placing"].toBool());
+        const QVariantMap first = app.study().screen()["tasks"].toList().value(0).toMap();
+        QCOMPARE(first["kind"].toString(), QString("placement"));
+        QVERIFY(first["refresher"].toBool());
+        app.study().set({{"refresher", true}});
+        QCOMPARE(app.study().error(), QString("Finish the placement test on the menu first."));
+        app.study().clearError();
         window = nullptr;
     }
 

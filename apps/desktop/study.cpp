@@ -328,6 +328,8 @@ void Study::set(const QVariantMap &input)
                 fail(tr("This course has no holistic mode."));
             else if (issue == "Finish the open task first.")
                 fail(tr("Finish the open task first."));
+            else if (input.contains("refresher")) // PLACE.5: one diagnostic at a time
+                fail(tr("Finish the placement test on the menu first."));
             else
                 fail(tr("This course is reached only by finishing the one before it."));
         }

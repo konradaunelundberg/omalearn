@@ -38,6 +38,8 @@ const char *const USAGE = R"(usage:
   omalearn enrol COURSE              study another course of the package (its id)
   omalearn holistic on|off           holistic mode in the course being studied
   omalearn sooner TOPIC on|off       want a topic of the course sooner (at most 5 marked), or not
+  omalearn refresher                 ask for a refresher test in the course being studied, to
+                                     bring what counts as learned up to date (after a break)
   omalearn testprep on|off [COURSE]  test-prep mode: stay in a course and review it all early
                                      (default: the course being studied)
   omalearn final on|off [COURSE]     end a course in a final exam after a review period, or not
@@ -45,8 +47,8 @@ const char *const USAGE = R"(usage:
                                      course learned (0.5 = half way); 0 for none
   omalearn examwindow FROM UNTIL [COURSE]  due exams can be started only from FROM until UNTIL
                                      (dates, YYYY-MM-DD, both included); `none` for any time
-options for status, study, goal, leagues, enrol, holistic, sooner, testprep, final, midterms
-and examwindow:
+options for status, study, goal, leagues, enrol, holistic, sooner, refresher, testprep, final,
+midterms and examwindow:
   --data DIR     the data folder (default ~/.local/share/omalearn); spec/record-format.md
   --course PACK  the course: a built pack or a package directory (kept in DIR/courses);
                  without it, the course studied last
@@ -664,7 +666,7 @@ int study(const std::string &dataDir, const std::string &course)
         } else if (kind == "placement-question" || kind == "question" || kind == "quiz-question") {
             const json &item = screen["item"];
             if (kind == "placement-question")
-                std::cout << "\nPlacement question " << screen["number"] << " (? if you don't know, stop to finish)";
+                std::cout << (screen.value("refresher", false) ? "\nRefresher question " : "\nPlacement question ") << screen["number"] << " (? if you don't know, stop to finish)";
             else if (kind == "quiz-question" && screen["task"].value("practice", false))
                 std::cout << "\nPractice test question " << screen["task"]["question"] << " of " << screen["task"]["questions"];
             else if (kind == "quiz-question")
@@ -738,7 +740,8 @@ int study(const std::string &dataDir, const std::string &course)
             if (!proceed())
                 return 0;
         } else if (kind == "placed") {
-            std::cout << "\nPlaced: " << screen["learned"] << " of " << screen["topics"] << " topics known already.\n";
+            std::cout << (screen.value("refresher", false) ? "\nRefreshed: " : "\nPlaced: ") << screen["learned"] << " of " << screen["topics"]
+                      << " topics known already.\n"; // PLACE.37: a refresher may also take some back
             if (screen.contains("promoted")) // GRAPH.37
                 std::cout << "Course finished. On to " << text(screen["promoted"], "title") << ".\n";
             if (!proceed())
@@ -925,6 +928,10 @@ int courseSetting(const std::string &dataDir, const std::string &course, const j
             }
         return 0;
     }
+    if (input.contains("refresher")) { // PLACE.36: it waits on the menu
+        std::cout << "A refresher test is on the menu: omalearn study\n";
+        return 0;
+    }
     if (input.contains("testPrep")) {
         for (const json &c : st["courses"])
             if (c["id"] == input["testPrep"]["course"])
@@ -996,6 +1003,8 @@ int run(std::vector<std::string> args)
                 return c["id"].get<std::string>();
         throw Failure{"start the course first: omalearn study"};
     };
+    if (n == 1 && rest[0] == "refresher")
+        return courseSetting(dataDir, course, {{"refresher", true}});
     if ((n == 2 || n == 3) && rest[0] == "testprep" && (rest[1] == "on" || rest[1] == "off"))
         return courseSetting(dataDir, course, {{"testPrep", {{"course", courseId(2)}, {"on", rest[1] == "on"}}}});
     // QUIZ.39, QUIZ.43: course exam settings (spec/screens.md, `set` `{exams}`).

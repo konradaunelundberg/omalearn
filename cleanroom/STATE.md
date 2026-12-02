@@ -1077,6 +1077,15 @@ by changing the spec and ticking the question.
   exhausted bank reuses the question asked longest ago (G-PLACE.7, G-LES.5, G-REV.4), so the
   re-assessment uses PLACE.13's rule and is never skipped for want of a fresh question. PLACE.35
   sentence and test line, G-PLACE.18 text and row. Code: test only (I5.55).
+- [ ] Q81 (from I5.39b) PLACE.37: r is the topic's reps "before the refresher", but lessons and
+  reviews can run while a refresher waits paused on the menu (SEL.5 holds back lessons only for
+  an automatic diagnostic). As built, r is the reps the topic holds at the refresher's end, so
+  work done meanwhile counts. Should it be the reps held when the refresher started?
+- [ ] Q82 (from I5.39b) PLACE.26, PLACE.36: PLACE.26's test line says a diagnostic the learner
+  asks for with every course topic learned has no course topic in scope and changes no state,
+  but a refresher (the diagnostic a learner asks for) puts learned topics in scope (PLACE.36) and
+  can lower them (PLACE.37). As built, the refresher follows PLACE.36/37 and PLACE.26's test is
+  left as it was. Does PLACE.26's test line mean a supplemental diagnostic only?
 
 ## Owner
 

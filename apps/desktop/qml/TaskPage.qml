@@ -23,7 +23,7 @@ Column {
         case "multistep": return qsTr("Multistep task")
         }
         // LES.27: a learned topic read from the menu, outside any task.
-        return screen.kind === "reference" ? qsTr("Reference") : qsTr("Placement test")
+        return screen.kind === "reference" ? qsTr("Reference") : screen.refresher ? qsTr("Refresher test") : qsTr("Placement test")
     }
 
     Kicker {

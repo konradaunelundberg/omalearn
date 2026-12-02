@@ -27,7 +27,7 @@ Column {
 
     function label(task) {
         switch (task.kind) {
-        case "placement": return qsTr("Find out where I should start")
+        case "placement": return task.refresher ? qsTr("Refresher test") : qsTr("Find out where I should start")
         case "quiz": return task.retake ? qsTr("Quiz retake") : qsTr("Quiz")
         case "multistep": return task.title
         // QUIZ.40, QUIZ.41, QUIZ.45: a course exam, or its retake.
@@ -43,7 +43,9 @@ Column {
     function detail(task) {
         switch (task.kind) {
         // XP.4-7: the effort shown is the XP; QUIZ.17: a quiz's time limit.
-        case "placement": return qsTr("A short test, usually 10–30 questions. You get no answers along the way.")
+        case "placement": return task.refresher
+                                 ? qsTr("A short test on what you have learned, to bring your place up to date. You get no answers along the way.")
+                                 : qsTr("A short test, usually 10–30 questions. You get no answers along the way.")
         case "lesson": return (task.remedial ? qsTr("Lesson again") : qsTr("Lesson")) + " · " + qsTr("%1 XP").arg(task.xp || 0)
         // REP.7: a review of another course names it.
         // SEL.30: an early review, while test-prep mode is on.
@@ -236,6 +238,13 @@ Column {
                     text: qsTr("Final exam: end the course with a review period and an exam")
                     checked: !!modelData.exams && modelData.exams.final
                     onToggled: study.set({ exams: { course: modelData.id, final: checked } })
+                }
+                Button {
+                    objectName: "refresherButton"
+                    // PLACE.36: the learner asks for a refresher on the course; it goes on the menu.
+                    visible: !!page.status.enrolled && modelData.enrolled && !page.status.placing
+                    text: qsTr("Take a refresher test")
+                    onClicked: study.set({ refresher: true })
                 }
             }
         }

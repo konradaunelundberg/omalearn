@@ -155,8 +155,10 @@ its time limit (QUIZ.22, QUIZ.23), and a multistep at its last answer.
 
 A diagnostic begins (PLACE.4, PLACE.5). `kind`: `first`, `refresher` (PLACE.36) or
 `supplemental` (PLACE.31); missing, it is `first`, or `supplemental` when an earlier record wrote
-`supplemental: true`. Only the owed first diagnostic is run yet; a start of another kind changes
-nothing. `reassess` (boolean): the diagnostic re-assesses suspect answers (PLACE.35); missing, as
+`supplemental: true`. The owed first diagnostic starts when the learner begins it; a refresher
+when the learner asks for one (written then, so it waits paused on the menu until begun), and
+only while no diagnostic is owed or open on the course; it ends by PLACE.37, from the `reps` the
+topics hold at its end. A supplemental start is not run yet and changes nothing. `reassess` (boolean): the diagnostic re-assesses suspect answers (PLACE.35); missing, as
 in records written before re-assessment, it runs without, as it did then. A paused diagnostic
 (PLACE.33) is rebuilt from it and the answers after it.
 

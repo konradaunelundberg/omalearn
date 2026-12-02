@@ -28,7 +28,7 @@ is refused outside the diagnostic; the summary has the XP band and a quiz's scor
 `status` takes the learner's UTC offset and gives the daily goal, pace, completion, progress
 and the league, and no longer reports confidence or predictions; `set` and `settle` are added
 (the goal and leagues; added within version 2), and so are the courses of a package (`courses` in
-`status`, `set` `{course}` and `{holistic}`, `promoted`), gravity marks (`set` `{gravity}`, `topics` and `gravity` in `courses`), test-prep mode and early reviews (`set` `{testPrep}`, `testPrep` in `courses`, `early` on reviews), course exams (`exam` tasks, `exam` on a quiz's `task`, `set` `{exams}`, `exams` in `courses`), practice tests (`practice` tasks, `practice` on a quiz's `task` and summary, `estimate` on the summary and in `status`), reviews of other graphs (`course` on reviews and their `task`, `otherGraphs`,
+`status`, `set` `{course}` and `{holistic}`, `promoted`), gravity marks (`set` `{gravity}`, `topics` and `gravity` in `courses`), test-prep mode and early reviews (`set` `{testPrep}`, `testPrep` in `courses`, `early` on reviews), course exams (`exam` tasks, `exam` on a quiz's `task`, `set` `{exams}`, `exams` in `courses`), practice tests (`practice` tasks, `practice` on a quiz's `task` and summary, `estimate` on the summary and in `status`), refreshers (`set` `{refresher}`, `refresher` on the placement task and its screens), reviews of other graphs (`course` on reviews and their `task`, `otherGraphs`,
 `takeOtherEvents`, `graphs` in `status`) and the topics' `progress`; reference mode, a lesson's prerequisites, look-back and flags
 (below; added within version 2); there is no `secondOpinion` call and no `start`
 task; menu lessons and reviews carry no `minutes`. The front ends speak version 2 since I5.18. A
@@ -124,7 +124,9 @@ course's notation (or a JSON number). A version-1 list of indices is read as bef
 
 - `placement`: the first diagnostic (PLACE.5). Before enrolling it is the only task; beginning
   it enrols the learner. After that it is offered first while the diagnostic is owed or paused
-  (PLACE.33), beside the other tasks. Beginning `{kind: "start"}`, the version-1 way in without
+  (PLACE.33), beside the other tasks. A refresher the learner asked for (`set` `{refresher}`,
+  PLACE.36) is offered the same way, with `refresher: true` and the title `Refresher`, until it
+  ends; it holds back no lesson (SEL.5). Beginning `{kind: "start"}`, the version-1 way in without
   placement, throws like any task not on the menu: the method has no way into a course's lessons
   that skips the diagnostic (PLACE.5).
 - `lesson`, `review`: `topic` (id), `topicTitle`, `xp` (the nominal XP: XP.4 to XP.6). A
@@ -185,14 +187,15 @@ goes to its first question.
 
 `number` (from 1), `item`. Inputs: `{answer}`, `{dontKnow: true}` (PLACE.14), `{stop: true}`
 (pause: back to the menu, which offers the test again; PLACE.33). No feedback. A stepped item's
-next part is the same question: `number` stays.
+next part is the same question: `number` stays. `refresher: true` in a refresher (PLACE.36).
 
 ### `placed`
 
 `learned` (topics taken as known), `topics` (topics the course teaches), `progress` (the placement
 as course progress, 0 to 1, as in `status`: PLACE.39, XP.27; the share of answers right is not
 given), `ready`: list of `{topic, title}` that can be learned next, and `promoted` as on
-`summary`. `proceed()` goes to the menu.
+`summary`. `refresher: true` after a refresher, whose end may also have taken credit back
+(PLACE.37). `proceed()` goes to the menu.
 
 ### `lesson-intro`
 
@@ -290,7 +293,7 @@ course and the learner was promoted into the next one (GRAPH.37): the course the
   other members of the learner's league as `{name, weekXp}` (see `spec/record-format.md`, "The
   other members of a league"); without it the learner is alone in their league.
   `replay(lines, now, utcOffset)` returns the same, without others. Fields: `course {id, title,
-  version, contentVersion}` (the package's), `courses` (below), `enrolled`, `placing`, `xp {total, today, goal, goalMet}` (`total`
+  version, contentVersion}` (the package's), `courses` (below), `enrolled`, `placing` (a diagnostic on the course is owed or unfinished, a refresher included), `xp {total, today, goal, goalMet}` (`total`
   sums every award; `today` is the local day's; `goal` the daily goal, 40 until the learner sets
   one; `goalMet` whether `today` reaches it: XP.22, XP.24), `league` (below), `pace` (XP per
   weekday, XP.25); the XP, goal, pace and league are the learner's, read from this record and
@@ -355,12 +358,18 @@ course and the learner was promoted into the next one (GRAPH.37): the course the
   `window` `{from, until}` (days, both included) or null for none. What is left out stays. A
   marker the course's progress has reached already gives no midterm (QUIZ.40); switching the
   final on for a complete course starts its review period, and off ends it, promoting when the
-  course names a next course (QUIZ.46, GRAPH.37). Returns `status`. Refused with `issue` and nothing recorded: a goal
+  course names a next course (QUIZ.46, GRAPH.37). `{refresher: true}` asks for a refresher on
+  the course the learner is in (PLACE.36), for instance after a long break: a diagnostic over the
+  course and its foundations, learned topics included, whose end averages each topic's
+  repetitions with its new evidence and can lower or remove credit as well as add it (PLACE.37).
+  It is put on the menu at once (paused, `placing` true) and begun from there. Returns `status`.
+  Refused with `issue` and nothing recorded: a goal
   that is not a whole number of XP, 1 or more; a promotion-only course; a course while a lesson,
   review or quiz is open; holistic mode on in a course marked not to have it; a gravity mark on a
   topic that is not one of the course's own, or a sixth on the course (SEL.27); test-prep mode for
   a promotion-only course the learner is not in (GRAPH.38); a midterm marker not above 0 and below
-  1, or a window that ends before it begins. Setting what
+  1, or a window that ends before it begins; a refresher while a lesson, review or quiz is open,
+  or while a diagnostic is owed or open on the course. Setting what
   already holds records nothing. Throws before enrolling (except `{course}`), for a course id
   the package does not have, a topic id the course does not have, and for any other input.
 - `settle(others, now, utcOffset)`: settles the league of the learner's last local week (the one

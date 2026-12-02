@@ -62,8 +62,8 @@ json Runtime::State::set(const json &input, Day now, Day utcOffset)
 {
     if (!input.is_object() || input.size() != 1 ||
         !(input.contains("goal") || input.contains("leagues") || input.contains("course") || input.contains("holistic") ||
-          input.contains("gravity") || input.contains("testPrep") || input.contains("exams")))
-        throw misuse("set takes {goal}, {leagues}, {course}, {holistic}, {gravity}, {testPrep} or {exams}");
+          input.contains("gravity") || input.contains("testPrep") || input.contains("exams") || input.contains("refresher")))
+        throw misuse("set takes {goal}, {leagues}, {course}, {holistic}, {gravity}, {testPrep}, {exams} or {refresher}");
     if (input.contains("course"))
         return chooseCourse(input["course"], now, utcOffset);
     if (!enrolled)
@@ -76,6 +76,8 @@ json Runtime::State::set(const json &input, Day now, Day utcOffset)
         return setTestPrep(input["testPrep"], now, utcOffset);
     if (input.contains("exams"))
         return setExams(input["exams"], now, utcOffset);
+    if (input.contains("refresher"))
+        return askRefresher(input["refresher"], now, utcOffset);
     const Profile &p = learner();
     if (input.contains("goal")) {
         // XP.24: a whole number of XP, 1 or more, holding at once; whoever sets it.
@@ -183,6 +185,23 @@ json Runtime::State::setTestPrep(const json &mode, Day now, Day utcOffset)
         emit({{"type", "test-prep"}, {"course", id}, {"on", on}}, now);
         offerMenu(now); // SEL.30: early reviews come or go; GRAPH.37: switched off, promotion follows
     }
+    return status(now, utcOffset, nullptr);
+}
+
+json Runtime::State::askRefresher(const json &ask, Day now, Day utcOffset)
+{
+    if (!ask.is_boolean() || !ask.get<bool>())
+        throw misuse("refresher is true: ask for a refresher on the course");
+    if (elsewhere || (active && !active->finished && active->stage != detail::Stage::Placed && active->kind != detail::ActiveKind::Placement))
+        return withIssue(status(now, utcOffset, nullptr), "Finish the open task first.");
+    // PLACE.5: one diagnostic at a time; a first one owed or paused is taken first.
+    const Profile &p = learner();
+    if (p.diagnostic || p.diagnosticDue)
+        return withIssue(status(now, utcOffset, nullptr), "Finish the placement test on the menu first.");
+    // PLACE.36: asked for at any time on the current course; it waits on the menu as an added
+    // task (PLACE.5, SEL.26) and runs, as the first diagnostic does, with re-assessment (PLACE.35).
+    emit({{"type", "diagnostic-started"}, {"kind", "refresher"}, {"reassess", true}}, now);
+    offerMenu(now);
     return status(now, utcOffset, nullptr);
 }
 

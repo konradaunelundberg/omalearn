@@ -15,7 +15,7 @@ Card {
 
     Text {
         width: parent.width
-        text: card.placed ? qsTr("You are placed")
+        text: card.placed ? (card.screen.refresher ? qsTr("Your place is up to date") : qsTr("You are placed"))
               : card.quiz ? qsTr("%1 of %2 right").arg(card.screen.right).arg(card.screen.questions.length)
               : card.screen.passed ? qsTr("Well done") : qsTr("Not this time")
         color: theme.text

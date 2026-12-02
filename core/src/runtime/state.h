@@ -115,6 +115,8 @@ struct Active
     std::string exam;
     /** Quizzes: a practice test (QUIZ.49). */
     bool practice = false;
+    /** The diagnostic: a refresher the learner asked for (PLACE.36). */
+    bool refresher = false;
     Stage stage = Stage::PlacementQuestion;
     /** The KP on screen (index from 0); in a multistep, its question on screen (index from 0). */
     int point = 0;
@@ -351,6 +353,7 @@ struct Runtime::State
     json setHolistic(const json &on, Day now, Day utcOffset);
     json setGravity(const json &mark, Day now, Day utcOffset);
     json setTestPrep(const json &mode, Day now, Day utcOffset);
+    json askRefresher(const json &ask, Day now, Day utcOffset);
     json setExams(const json &input, Day now, Day utcOffset);
     json coursesJson() const;
     json settle(const json &others, Day now, Day utcOffset);

@@ -20,7 +20,12 @@ bool sameMenu(const Menu &a, const Menu &b)
 bool isLessonOffer(Offer o) { return o == Offer::Lesson || o == Offer::ReturnedLesson || o == Offer::RemedialLesson; }
 bool isReviewOffer(Offer o) { return o == Offer::Review || o == Offer::RemedialReview || o == Offer::EarlyReview; } // REV.3
 
-json placementTask() { return {{"kind", "placement"}, {"title", "Placement test"}}; }
+json placementTask(bool refresher = false)
+{
+    if (refresher) // PLACE.36: one the learner asked for
+        return {{"kind", "placement"}, {"title", "Refresher"}, {"refresher", true}};
+    return {{"kind", "placement"}, {"title", "Placement test"}};
+}
 
 bool isExamOffer(Offer o)
 {
@@ -58,8 +63,8 @@ json Runtime::State::menuJson(const Profile &p, Day now) const
         tasks.push_back(placementTask()); // PLACE.5: the first diagnostic is the first task
         return tasks;
     }
-    if (p.diagnostic || p.diagnosticDue)
-        tasks.push_back(placementTask()); // PLACE.5, SEL.26: an added task
+    if (p.diagnostic || p.diagnosticDue) // PLACE.5, PLACE.36, SEL.26: an added task
+        tasks.push_back(placementTask(p.diagnostic && p.diagnostic->kind == DiagnosticKind::Refresher));
     const std::vector<QuizGraph> graphs = {QuizGraph{&graph(), p.scheduledAt, enrolledCourse(learner()).masteryFloor}};
     for (const MenuTask &t : shownTasks(p.menu)) { // SEL.2, QUIZ.8
         if (t.offer == Offer::Quiz || t.offer == Offer::Retake) {
@@ -188,6 +193,7 @@ json Runtime::State::begin(const json &request, Day now)
         active = Active();
         active->kind = ActiveKind::Placement;
         active->answered = learner().diagnostic ? int(learner().diagnostic->answers.size()) : 0;
+        active->refresher = learner().diagnostic && learner().diagnostic->kind == DiagnosticKind::Refresher; // PLACE.36
         return placementNext(now); // PLACE.33: a paused one goes on where it stopped
     }
     if (!enrolled)

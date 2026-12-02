@@ -237,6 +237,92 @@ TEST_CASE("runtime: a suspect diagnostic answer is re-asked with a new question 
     CHECK(was["xp"]["total"] == 3);
 }
 
+TEST_CASE("runtime: the learner asks for a refresher (PLACE.5, PLACE.36, PLACE.37, SEL.5, SEL.26, XP.8)")
+{
+    Learner l;
+    CHECK_THROWS_AS(l.rt.set({{"refresher", true}}, l.now), std::invalid_argument); // enrol first
+    l.begin({{"kind", "placement"}});
+    l.answer({{"stop", true}});
+    // One diagnostic at a time: not while the first one is owed or paused (PLACE.5).
+    std::size_t lines = l.record.size();
+    CHECK(l.rt.set({{"refresher", true}}, l.now).contains("issue"));
+    l.keep(l.rt.screen(l.now));
+    CHECK(l.record.size() == lines);
+    l.place();
+
+    // Not while a lesson is open.
+    const json lesson = l.task("lesson");
+    REQUIRE(!lesson.is_null());
+    const std::string topic = lesson["topic"];
+    l.begin(lesson);
+    lines = l.record.size();
+    CHECK(l.rt.set({{"refresher", true}}, l.now).contains("issue"));
+    l.keep(l.rt.screen(l.now));
+    CHECK(l.record.size() == lines);
+    l.finish();
+    REQUIRE(l.screen["passed"] == true);
+    l.proceed();
+    REQUIRE(l.topicStatus(topic)["state"] == "learned");
+    l.now += 2; // the lesson's review is due
+    const json due = l.rt.menu(l.now);
+
+    CHECK_THROWS_AS(l.rt.set({{"refresher", false}}, l.now), std::invalid_argument); // only true asks
+    const json asked = l.rt.set({{"refresher", true}}, l.now);
+    l.keep(l.rt.screen(l.now));
+    CHECK(!asked.contains("issue"));
+    CHECK(asked["placing"] == true);
+    // PLACE.5, PLACE.35, PLACE.36: the refresher's start is recorded with its kind.
+    const json started = events(l, "diagnostic-started").back();
+    CHECK(started["kind"] == "refresher");
+    CHECK(started["reassess"] == true);
+    // SEL.26: it is on the menu as an added task, first, beside the tasks offered before it.
+    const json menu = l.rt.menu(l.now);
+    REQUIRE(menu.size() == due.size() + 1);
+    CHECK(menu[0]["kind"] == "placement");
+    CHECK(menu[0]["title"] == "Refresher");
+    CHECK(menu[0]["refresher"] == true);
+    for (std::size_t i = 0; i < due.size(); ++i)
+        CHECK(menu[i + 1] == due[i]);
+    lines = l.record.size();
+    CHECK(l.rt.set({{"refresher", true}}, l.now).contains("issue")); // one is open already
+    l.keep(l.rt.screen(l.now));
+    CHECK(l.record.size() == lines);
+
+    // PLACE.36: it runs like the first diagnostic; PLACE.37: every answer right keeps the topic learned.
+    l.begin(menu[0]);
+    REQUIRE(l.screen["kind"] == "placement-question");
+    CHECK(l.screen["refresher"] == true);
+    CHECK(l.screen["number"] == 1);
+    int answered = 1;
+    l.answer(l.input(true));
+    // PLACE.33: paused, it waits on the menu and resumes where it stopped.
+    l.answer({{"stop", true}});
+    REQUIRE(l.screen["kind"] == "menu");
+    CHECK(l.screen["tasks"][0]["refresher"] == true);
+    {
+        Runtime again(l.pack);
+        CHECK(again.replay(l.record, l.now)["placing"] == true);
+        CHECK(again.menu(l.now)[0]["refresher"] == true);
+    }
+    l.begin(l.screen["tasks"][0]);
+    CHECK(l.screen["refresher"] == true);
+    CHECK(l.screen["number"] == 2);
+    for (int guard = 0; guard < 60 && l.screen["kind"] == "placement-question"; ++guard, ++answered)
+        l.answer(l.input(true));
+    REQUIRE(l.screen["kind"] == "placed");
+    CHECK(l.screen["refresher"] == true);
+    CHECK(l.topicStatus(topic)["state"] == "learned");
+    const json status = l.rt.status(l.now);
+    CHECK(status["placing"] == false);
+    CHECK(l.screen["learned"] == status["learned"]);
+    CHECK(events(l, "placement-answered").size() > std::size_t(answered)); // the first diagnostic's too
+    Runtime again(l.pack);
+    CHECK(again.replay(l.record, l.now) == status);
+    l.proceed();
+    CHECK(l.screen["kind"] == "menu");
+    CHECK(l.task("placement").is_null());
+}
+
 TEST_CASE("runtime: a lesson with a miss (LES.2, LES.7, LES.12, XP.5, XP.10, XP.11)")
 {
     Learner l;
