@@ -814,3 +814,9 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 I5.16c (I, e7ba1f6): runtime serves no format-1 selfrated or multi-answer item anywhere (one `pickItem` over `served()`, CONT.38); diagnostic rating input, `selfrate` stage/screen (and the quiz model-answer leak), `{keep}` and rating/opinion fields removed; `secondOpinion()` a no-op until I5.19; old records/saves on unserved items re-ask from the same KP or are dropped; core, desktop, web tests check no selfrated/multiple item is ever served; goldens unchanged. Q42 filed (v1 replay of answers on unserved items); leftovers noted on I5.17, I5.18, I5.19.
+
+## Archived 2026-12-02 11:01
+
+### Log
+
+- 2026-12-02 Q42 answered (content): answers a record already holds on items no longer served (self-graded, several-right) stand on replay: question history, task answers, speed, recorded outcome and XP (G-CONT.26); CONT.38 and its test line, decisions.md, record-format.md changed; no record change; code: no.
