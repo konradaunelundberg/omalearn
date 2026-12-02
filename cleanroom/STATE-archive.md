@@ -958,3 +958,24 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 I5.32 (I, 4edf8b5, a8217c1): multistep tasks: pure `multistep.h/.cpp`; pack `multisteps` (CONT.30/31, load errors), reducer events MultistepStarted/Answered, due rule on the positive-XP clock (XP.23), menu `multistep` added task knocking out nothing (CONT.46, SEL.26, SEL.19), run with context screen, solution after each, open the lesson, resume; end applied as a quiz (QUIZ.31-33), speed at the end, pass at 80 percent, XP 1.5 per question; required multisteps (CONT.49-52, XP.26/27, GRAPH.37) in completion, progress, estimate, immediate offer when no lesson or review is selected, fresh rerun until passed; record v2 additive `multistep` fields, screens and course-format contracts; CLI; desktop screens and nb strings; fixture `tests/fixtures/multistep`; no golden change, bin/ci and check green. Branch rebased over Q44-Q46 (STATE.md conflict merged). Q47, Q48 filed; web and run tests left as I5.32b.
+
+## Archived 2026-12-02 13:28
+
+### Phase 5: Implementation (I; filled in by I4.1)
+
+- [x] **I5.39a** Diagnostic kinds and re-assessment (A1 audit, R1.6; PLACE.4, PLACE.5,
+  PLACE.10-12, PLACE.24, PLACE.29, PLACE.33-35, PLACE.39, G-PLACE.1, G-PLACE.2, G-PLACE.18;
+  GRAPH.12, REP.5, REM.21, XP.27 aligned). Diagnostic kinds first / refresher / supplemental.
+  First diagnostic automatic on enrolling in a course with no course topic learned and after a
+  clean slate, never on promotion (Q54: the PLACE.5 and GRAPH.37
+  promotion test lines, shared topics learned in the new course); a paused diagnostic survives a course switch and resumes on
+  return. Re-assessment (PLACE.35): a wrong answer (not "I don't know") on A while a right answer
+  on a descendant of A stands is re-asked once, before anything else, with an unasked question;
+  the new answer replaces the old and balances are recomputed from standing answers; the stop rule
+  waits for it. Placement shown as progress (PLACE.39); no accuracy score. Only conditional-marked
+  topics are removed by PLACE.28-29. Record (`spec/record-format.md`, old records load): diagnostic
+  kind, replaced answers. Tests. Depends on I5.10, I5.34.
+
+### Log
+
+- 2026-12-02 Q47-Q48 (S): Q47 confirmed, added tasks (waiting quiz, remedial lesson, owed diagnostic) do not hold back a required multistep when selection's own menu is empty (CONT.51, G-CONT.23); Q48 confirmed, a multistep's answers count for speed at its end, in order, before its events, and never as unanswered (CONT.45, G-CONT.18). Code: no; I5.32b widened with the two tests. check green.

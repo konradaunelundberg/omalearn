@@ -58,18 +58,6 @@ modules beside the old ones, with no runtime change, so goldens stay put. I5.14 
 switch the record, the runtime and the front ends over to them. I5.19 removes the old models,
 and I5.20 is the simulation.
 
-- [x] **I5.39a** Diagnostic kinds and re-assessment (A1 audit, R1.6; PLACE.4, PLACE.5,
-  PLACE.10-12, PLACE.24, PLACE.29, PLACE.33-35, PLACE.39, G-PLACE.1, G-PLACE.2, G-PLACE.18;
-  GRAPH.12, REP.5, REM.21, XP.27 aligned). Diagnostic kinds first / refresher / supplemental.
-  First diagnostic automatic on enrolling in a course with no course topic learned and after a
-  clean slate, never on promotion (Q54: the PLACE.5 and GRAPH.37
-  promotion test lines, shared topics learned in the new course); a paused diagnostic survives a course switch and resumes on
-  return. Re-assessment (PLACE.35): a wrong answer (not "I don't know") on A while a right answer
-  on a descendant of A stands is re-asked once, before anything else, with an unasked question;
-  the new answer replaces the old and balances are recomputed from standing answers; the stop rule
-  waits for it. Placement shown as progress (PLACE.39); no accuracy score. Only conditional-marked
-  topics are removed by PLACE.28-29. Record (`spec/record-format.md`, old records load): diagnostic
-  kind, replaced answers. Tests. Depends on I5.10, I5.34.
 - [ ] **I5.39b** Refresher diagnostic (A1 audit, R1.6; PLACE.36, PLACE.37, G-PLACE.19): learner
   input; scope includes learned topics (floor excluded); at its end each scope topic gets v = (reps
   before, 0 if unlearned, + final balance) / 2; v > 0 sets reps v, memory 1, last = end, placed at
@@ -1099,7 +1087,6 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 
 ## Log
 
-- 2026-12-02 Q47-Q48 (S): Q47 confirmed, added tasks (waiting quiz, remedial lesson, owed diagnostic) do not hold back a required multistep when selection's own menu is empty (CONT.51, G-CONT.23); Q48 confirmed, a multistep's answers count for speed at its end, in order, before its events, and never as unanswered (CONT.45, G-CONT.18). Code: no; I5.32b widened with the two tests. check green.
 - 2026-12-02 I5.32b (I, 829f13f): web multistep screens (menu label/size, `multistep-context`, situation above questions with Open the lesson, step counter, required-not-passed summary note, nb strings); web and desktop tests drive optional failed, required failed (returns at question 1) and required passed runs on `tests/fixtures/multistep`; core tests for the widened CONT.51 (required multistep at once beside a waiting quiz) and CONT.45 (unfinished run moves no speed; finished, answers counted before events) lines. No golden change; bin/ci, web tests and check green.
 - 2026-12-02 I5.33 (I, ce77d31): core marks checked over the whole graph, floor and foundations included (GRAPH.35, GRAPH.30; format 2 error, format 1 warning); new `coreBalanceWarning` gives a format-2 check and load warning naming a course of two or more topics all of one kind (GRAPH.41); `spec/course-format.md` core row, validation list and warnings; five clean-course tests now mark a leaf supplemental; fixture `steps` (all core) now loads with the GRAPH.41 warning, left as specified. Rebased over I5.32b (course-format warnings line merged). No golden change; bin/ci, web tests and check green.
 - 2026-12-02 I5.34 (I, 5ec517b, b481eb4): course sequences: format-2 `courses:` (next, promotionOnly, holistic; one-course packs unchanged), next-link validation (no cycle, known course), promotion as a replayed reducer rule (held seam for test-prep, I5.37b), `set {course}` refusing promotion-only and mid-task changes, pausing a placement (PLACE.33), owed first diagnostic per course (PLACE.5); `lowerCourses`/`holisticTopics`, holistic mode per course widening foundations, PLACE.31 supplemental computed only; GRAPH.41 per course; multisteps tied to the first course; CLI/desktop/web course chooser, holistic switch, promotion line, nb; fixture `tests/fixtures/sequence`. Rebased once onto main (worktree started from an old base). Q49-Q53 filed. bin/ci green (one transient desktop failure, green on 3 reruns), web tests and check green.
