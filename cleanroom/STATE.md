@@ -257,6 +257,19 @@ and I5.20 is the simulation.
   (as I5.35 built; add the test). `spec/screens.md` (flag input on these screens),
   `spec/record-format.md` if a flag's item naming needs the new item kinds, CLI, desktop and web,
   both i18n folders if text changes, tests (LES.27 and LES.28 test lines).
+- [ ] **I5.51** Learner-wide XP and full mastery (Q58-Q60, Q64, Q65; XP.35, G-XP.17, SEL.8,
+  SEL.15, SEL.19, REP.27): (a) XP, the daily goal, pace and the league are the learner's: `status`
+  reads the `xp` of every `finished`, and the `goal`, `leagues` and `league-settled` events, from
+  this record and every record given to `otherGraphs` (skipped ones too), merged by `at` (this
+  record first at equal times): `xp.total`, `today`, `goalMet`, `pace`, the league's `weekXp`,
+  tier and opt-out, and `settle`'s "settled already", all across graphs; new events still go to
+  this record; the quiz clocks (QUIZ.6, QUIZ.8, QUIZ.48) count only this record's awards. A lone
+  record is unchanged. (b) Topic state `mastered` is the mastery floor or progress 1 (`reps` ≥ 5),
+  not a 30-day interval; front ends show no separate mastered fill (`manual/02-studying.md` too);
+  run `bin/golden` and check each changed state. (c) Tests for the XP.35, SEL.8 (pre-enrolment and
+  owed diagnostic), SEL.15 (another graph's due topic starts a stretch) and SEL.19 (counts per
+  menu) test lines, and the REP.27 test line on `reps` 4. `spec/record-format.md`,
+  `spec/screens.md` as changed; CLI, desktop and web; i18n if text changes.
 
 ## Phase 6: Sweep (I)
 
@@ -888,26 +901,72 @@ by changing the spec and ticking the question.
   the control. What matters is that giving an answer always returns the result and solution screen,
   never the next question. LES.8 (two sentences) and its test line changed; no gap. Code: no.
 
-- [ ] Q58 (from I5.36) REP.7: a review of another graph begun from this course's menu writes to
+- [x] Q58 (from I5.36) REP.7: a review of another graph begun from this course's menu writes to
   that graph's record, so its XP counts only there. Should it count toward this course's daily goal
   and league?
-- [ ] Q59 (from I5.36) SEL.19: does a finished review of another graph count in this course's
+  Answer: yes. The sources tie XP, the daily target, pace and the weekly leagues to the student
+  (book pp. 152-153, 309-310, 387) and never split them by course; they assume one graph. So XP,
+  the goal, pace and the league standing are the learner's, across every graph, whichever menu a
+  task was begun from; a goal change, opt-out and settled week hold for all graphs. Only the quiz
+  clocks stay per graph, so one piece of work brings at most one quiz due. New XP.35 and test
+  line, new G-XP.17 (text and row); `spec/record-format.md` (the runtime reads `xp`, `goal`,
+  `leagues`, `league-settled` from every `otherGraphs` record, skipped ones too, merged by `at`;
+  new events still go to the studied course's record; a lone record is unchanged) and
+  `spec/screens.md` (`status` xp, pace, league). Code: yes (I5.51 (a)).
+- [x] Q59 (from I5.36) SEL.19: does a finished review of another graph count in this course's
   review stretch? Built: yes ("every finished review task of any kind").
-- [ ] Q60 (from I5.36) SEL.15, SEL.18: is another graph's due topic part of this course's backlog,
+  Answer: yes. The forced lesson every ~3 reviews (book p. 406) counts the learner's reviews on the
+  dashboard they use, and the review served this menu's backlog. The sources have one dashboard,
+  so the gap is only whose count: each course's menu counts its own graph's tasks plus reviews of
+  other graphs begun from it (also counted in their own graph); tasks begun from another graph's
+  own menu do not count here. SEL.19 (one sentence) and its test line, G-SEL.7 text and row
+  changed. Code: test only (I5.51 (c)).
+- [x] Q60 (from I5.36) SEL.15, SEL.18: is another graph's due topic part of this course's backlog,
   so it can start a review stretch that holds back new lessons? Built: yes, and a learner who skips
   that review sees no new lessons.
-- [ ] Q61 (from I5.36) G-REP.11: should a record that no longer replays with its present pack be
+  Answer: yes. Selection works over the whole profile (book pp. 409-410, FAQ), due work no lesson
+  can knock out gets its explicit review at once (p. 421), and lessons are forced only every ~3
+  reviews (p. 406); a topic of another graph is like one accepting no implicit credit (SEL.13).
+  Holding lessons back until the review is done is the method's intent (tasks are not left to be
+  avoided, p. 422). SEL.15 (two sentences) and its test line, G-REP.11 text and row. Code: test
+  only (I5.51 (c)).
+- [x] Q61 (from I5.36) G-REP.11: should a record that no longer replays with its present pack be
   skipped like a missing pack? Built: yes.
-- [ ] Q62 (from I5.36) SEL.8: which graphs count as the learner's? Built: every other course with a
+  Answer: yes. Sources silent. A pack that cannot rebuild the record means the content learned is
+  not there to ask about, the same case as a missing pack; skipping keeps this course usable and
+  changes nothing in that record. Its XP and league events still count (XP.35), needing no pack.
+  G-REP.11 text and row, `spec/screens.md` (`graphs` `missing`). Code: no (beyond I5.51 (a)).
+- [x] Q62 (from I5.36) SEL.8: which graphs count as the learner's? Built: every other course with a
   record in the data folder; unenrolled ones have no schedules, so they add nothing.
-- [ ] Q63 (from I5.36) G-REP.11: should the learner be told that a graph is skipped? Built: a
+  Answer: as built. A record is one learner's (`spec/record-format.md`), and the sources review
+  everything learned on the system (book p. 409, FAQ); a record with nothing learned has no
+  schedule and adds no review. G-REP.11 text. Code: no.
+- [x] Q63 (from I5.36) G-REP.11: should the learner be told that a graph is skipped? Built: a
   notice on the menu and in `status`.
-- [ ] Q64 (from I5.36) REP.7: may a review of another graph be begun before the learner enrolls in
+  Answer: yes, as built. Sources silent; the sourced promise is that every learned topic keeps
+  being reviewed (FAQ), and only the learner can bring the content back, so they must know it is
+  broken for that graph. Nothing else changes. G-REP.11 text, `spec/screens.md` (`graphs`). Code:
+  no.
+- [x] Q64 (from I5.36) REP.7: may a review of another graph be begun before the learner enrolls in
   this course? Built: no; the menu shows only the diagnostic then (PLACE.5).
-- [ ] Q65 (from I5.36) REP.27: front ends now shade topics by `progress` instead of the earlier
+  Answer: as built. The diagnostic is the first task in a course (PLACE.5), and before enrolment
+  the learner has not moved to it; the reviews stay on their own graphs' menus. From enrolment on,
+  with the diagnostic owed or paused, they are offered beside it (PLACE.5 blocks only lessons;
+  REV.10, book p. 464). SEL.8 (one sentence) and its test line, G-REP.11 text. Code: test only
+  (I5.51 (c)).
+- [x] Q65 (from I5.36) REP.27: front ends now shade topics by `progress` instead of the earlier
   learned and mastered fills. Should "mastered" still be shown separately?
-- [ ] Q66 (from I5.36) SEL.22: may a `menu` event in this course's record list another graph's
+  Answer: no. The sources give one shade, light just after the lesson to dark at full mastery,
+  which is months of repetitions in (book p. 404, FAQ); REP.25 has no mastery flag. Full mastery
+  is the dark end, progress 1. The contract's `mastered` state used a 30-day interval (`reps` 4),
+  a threshold no source gives; it now means the mastery floor or progress 1, so state and shade
+  agree. REP.27 (one sentence) and test line, G-REP.10 row, `spec/screens.md` (Topic states).
+  Code: yes (I5.51 (b)).
+- [x] Q66 (from I5.36) SEL.22: may a `menu` event in this course's record list another graph's
   review (with `course`)? Built: yes, for reading only (`spec/record-format.md`).
+  Answer: yes, as built. Such a review is offered on this menu (SEL.8) and kept like any task
+  (SEL.22, book p. 422), so the menu as offered lists it; replay works the menu out again and
+  never acts on `tasks`, so nothing depends on it. No change. Code: no.
 
 ## Owner
 
@@ -959,3 +1018,7 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
   (`takeOtherEvents`), missing or unreplayable packs skipped and shown (G-REP.11), asides during
   such a review routed to its graph; `progress` shading per topic (REP.27); contracts, CLI,
   desktop, web, i18n, tests. Goldens unchanged. Q58-Q66 filed.
+- 2026-12-02 job 93: Q58-Q66 answered (reviews across graphs). Q58: XP, goal, pace and league are
+  the learner's across graphs, quiz clocks per graph (new XP.35, G-XP.17). Q59, Q60, Q62-Q64, Q66
+  as built (SEL.8, SEL.15, SEL.19, G-SEL.7, G-REP.11 clarified). Q61: unfitting pack = missing.
+  Q65: `mastered` state = progress 1, no separate fill (REP.27). New I5.51.

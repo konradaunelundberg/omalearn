@@ -143,6 +143,8 @@ progress from baseline to full mastery: progress = min(1, max(0, (`reps` − 1) 
 at `reps` 1 or below, 1 (dark) at `reps` 5 or above, straight-line between. It follows `reps`
 both ways, so failures that lower `reps` lighten it. A topic on the enrolled course's mastery
 floor (GRAPH.33) is shown at full mastery, since the method treats it as completely mastered.
+Full mastery is the dark end of this one shade, progress 1; no other threshold and no separate
+mark or fill singles out mastered topics (REP.25).
 [book p. 404; jm:the-math-academy-way-faq; gap: G-REP.10]
 
 ## Gaps
@@ -227,6 +229,16 @@ reviews (and by implicit credit inside their own graph); a graph whose content t
 longer has cannot be asked about and is skipped until it is back. Why: it keeps the sourced
 promise that nothing learned stops being reviewed; separate graphs only lose the knock-outs that
 links would give, which the sources already expect for courses with few encompassings.
+Which graphs (Q62): every other course the learner has a record of; one never enrolled in or with
+nothing learned has no schedule and adds nothing. Content gone (Q61): a graph counts as missing
+both when its course pack is gone and when the pack present can no longer rebuild the record (the
+course changed in a way the record cannot follow); either way its topics cannot be asked about, so
+it is skipped until a pack that fits is back, and nothing in its record is changed. Its XP, goal
+and league events still count (XP.35), since reading them needs no content. Telling the learner
+(Q63): the learner is shown which graphs are skipped, since the promise that learned topics keep
+being reviewed is broken for them until the content returns and only the learner can restore it.
+Before enrolment (Q64): a course not yet enrolled in offers only its diagnostic (PLACE.5, SEL.8);
+the other graphs' reviews stay on their own menus and appear here from enrolment on.
 
 ## Tests
 
@@ -289,4 +301,5 @@ Unless stated, speed 1, `reps` and `memory` from the stated state, times in days
   only.
 - REP.27: progress is 0 at `reps` 0.6 and at 1, 0.5 at `reps` 3, 1 at `reps` 5 and at 8; a topic at
   `reps` 3 that fails back to 2 drops from 0.5 to 0.25; a mastery-floor topic with no schedule
-  shows 1.
+  shows 1. A topic at `reps` 4 (a 30-day interval) is not yet at full mastery: progress 0.75;
+  a topic at `reps` 5 and a mastery-floor topic are the only ones shown as fully mastered.

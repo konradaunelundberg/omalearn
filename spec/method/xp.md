@@ -142,6 +142,15 @@ lesson in 10; they are read from the task history (REM.29). [book p. 431–432; 
 and has no floor. A local day's XP is the sum of the awards of the tasks finished on that local
 day. [book p. 309; book p. 387; jm:timescales-for-tracking; gap: G-XP.9]
 
+**XP.35** XP belongs to the learner, not to a course or graph. A learner who studies several
+graphs (REP.7) has one XP total, one local day's XP, one pace, one week XP, one daily goal and
+one league standing: each counts or holds across all of their graphs, whichever course's menu a
+task was begun from, so a review of another graph begun from this course's menu counts toward
+the daily goal (XP.24), pace (XP.25) and week XP (XP.31) shown in this course, as in its own. A
+change of goal, an opt-out or opt-in and a settled week hold for every graph. The quiz clocks
+(XP.23) are the exception: each graph's clocks count only the awards of its own tasks, wherever
+begun. [book p. 152–153; book p. 309; book p. 310; book p. 387; gap: G-XP.17]
+
 **XP.23** XP counted by other areas as a clock (the 100 XP of QUIZ.6, the 30 XP of QUIZ.8 and the
 500 XP of QUIZ.48)
 is the sum of the positive awards in the span concerned; penalties neither add to nor take from
@@ -359,6 +368,15 @@ question left unanswered at a pause earns nothing. Why: the check is the diagnos
 evidence on one topic (PLACE.44), so the diagnostic's own price, answered questions only
 (G-XP.2), is the figure the sources give closest to it. (listed in decisions.md)
 
+**G-XP.17** XP across graphs (Q58). Sources: students earn XP for their work; parents, teachers
+and the learner set one daily target; students, not courses, are grouped in weekly leagues; pace
+is what the learner does per weekday. They assume one graph and never split a learner's XP by
+course. Default chosen: XP, the daily goal, pace and the league are the learner's, across every
+graph (XP.35); only the quiz clocks stay with each graph. Why: every sourced use of XP is about
+the learner's work, and a review of another graph is work the sources would credit like a review
+of an earlier course; keeping the clocks per graph means one piece of work brings at most one
+quiz due, on the menu of the graph it credited (REP.7). (listed in decisions.md)
+
 ## Tests
 
 - XP.1: given any course, then no rule converts XP to time for a single task; a task's award is
@@ -421,6 +439,12 @@ evidence on one topic (PLACE.44), so the diagnostic's own price, answered questi
   their menus, credit and awards are identical.
 - XP.22: given a day with awards 12, 4, -10, then the day's XP is 6; a learner with total 5 who
   gets -10 has total -5; a task finished at 23:50 local time counts on that local day.
+- XP.35: given a learner with graphs A and B, 20 XP today from a lesson in A and a 10-XP review of
+  B begun from A's menu, then A and B each show today's XP as 30, and the week XP and pace count
+  both awards; given a goal of 50 set while in B, then A shows the goal 50; given a week settled
+  while in A, then B shows the new tier and that week is not settled again; given 95 XP of A's
+  own work since A's last quiz and then a 10-XP review of B begun from A's menu, then A's quiz
+  clock still reads 95 and B's rises by 10.
 - XP.23: given 95 XP of positive awards since the last quiz and then a -10 penalty and a 4-XP
   review, then the quiz clock reads 99 and the quiz becomes due only after the next positive
   award (with enough eligible topics).

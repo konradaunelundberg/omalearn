@@ -266,7 +266,8 @@ course and the learner was promoted into the next one (GRAPH.37): the course the
   version, contentVersion}` (the package's), `courses` (below), `enrolled`, `placing`, `xp {total, today, goal, goalMet}` (`total`
   sums every award; `today` is the local day's; `goal` the daily goal, 40 until the learner sets
   one; `goalMet` whether `today` reaches it: XP.22, XP.24), `league` (below), `pace` (XP per
-  weekday, XP.25),
+  weekday, XP.25); the XP, goal, pace and league are the learner's, read from this record and
+  every record given to `otherGraphs` (XP.35, `spec/record-format.md`),
   `completion` (the local day number, counted from 1970-01-01, the course should be done on at
   that pace, or null without an estimate, the required multisteps not passed counted in: XP.26),
   `progress` (the share of the course's topics learned and required multisteps passed, 0 to 1:
@@ -278,8 +279,9 @@ course and the learner was promoted into the next one (GRAPH.37): the course the
   states](#topic-states), `progress` the knowledge profile's shading of a learned topic, 0 to 1
   (REP.27: from its repetitions; a topic of the mastery floor 1; none for a topic not learned).
   `graphs` lists the learner's other graphs (`otherGraphs`) by id, each `{id, title, due,
-  missing}`: `due` its topics due now, `missing` that it is skipped (G-REP.11; its `title` is
-  then the id). Version 1 also gave `calibration` and `prediction`, read from the
+  missing}`: `due` its topics due now, `missing` that it is skipped, its pack gone or no longer
+  fitting its record (G-REP.11; its `title` is then the id); front ends show the learner which
+  graphs are skipped. Version 1 also gave `calibration` and `prediction`, read from the
   confidences and predictions of version-1 records; the method neither asks for nor reports
   either (LES.7), so version 2 drops them. A version-1 record still loads: its `confidence` and
   `predicted` are never read.
@@ -354,7 +356,7 @@ course and the learner was promoted into the next one (GRAPH.37): the course the
 
 | state | when |
 |---|---|
-| `mastered` | the course assumes the topic (`masteryFloor`, GRAPH.33), or the learner knows it and its next review interval (REP.8) is at least 30 days |
+| `mastered` | the course assumes the topic (`masteryFloor`, GRAPH.33), or the learner knows it and its `progress` is 1 (`reps` 5 or more: full mastery, REP.27) |
 | `learned` | the learner knows it: its lesson was passed, or placement took it as known |
 | `in-progress` | its lesson is open now, or was failed and not yet passed |
 | `not-started` | anything else |

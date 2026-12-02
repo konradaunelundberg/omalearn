@@ -42,6 +42,16 @@ that course's pack from `courses/` or null when it is gone (`otherGraphs`, `spec
 Such a review is written to its own course's record (`takeOtherEvents`), never to the record of
 the course it was begun from, and the open task of the course it was begun from holds it.
 
+XP, the daily goal and the league are the learner's, not a graph's (XP.35). So besides its own
+record the runtime reads every record in `otherGraphs`, a skipped one too (G-REP.11; this needs
+no pack), for the `xp` of each `finished` (the total, the local day's XP, pace and week XP) and for
+the `goal`, `leagues` and `league-settled` events. Those three are taken from all the records
+together in order of `at` (this record's first at equal times): the latest `goal` and the latest
+`leagues` hold, and each week is settled by the first `league-settled` for it in any record.
+New events are written, as before, to the record of the course being studied. The quiz clocks
+(XP.23) still count only this record's awards. With no other records, as for every record made
+before, nothing changes.
+
 ## Header
 
 Line 1 is `{"record":"omalearn","version":2}` (version 1 records keep `"version":1`). A reader
@@ -213,7 +223,8 @@ ended too. A league is settled only when such a list is given, and `league-settl
 week XP it was given so that replay does not need it again. Until a front end has a source of
 other members (none has yet), the learner is alone in their league: the leaderboard lists them
 alone and every week settles with no move (XP.32), so the tier stays 1. The daily goal and
-the league standing live in each course's record, like the XP they are about.
+the league standing are written to the record of the course being studied and read across all the
+learner's records, like the XP they are about (see "Where the files live").
 
 ## Version 1
 
