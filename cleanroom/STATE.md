@@ -55,7 +55,7 @@ modules beside the old ones, with no runtime change, so goldens stay put. I5.14 
 switch the record, the runtime and the front ends over to them. I5.19 removes the old models,
 and I5.20 is the simulation.
 
-- [ ] **I5.17** Screens version 2 (`spec/screens.md`) in the core and CLI: inputs, the menu
+- [x] **I5.17** Screens version 2 (`spec/screens.md`) in the core and CLI: inputs, the menu
   kinds, `summary` XP band, `status()` goal, pace, completion and progress, the review
   reference (REV.10), and the local UTC offset. Stepped items are shown part by part and join
   the uniform pick of their bank like any other question (CONT.12, CONT.27), dropping the interim
@@ -64,7 +64,7 @@ and I5.20 is the simulation.
   refused with `issue` (only the diagnostic takes it), with the tests that send it. I5.16c leftovers: drop `multiple` from the item screen and `guessChance`'s several-right branch; the CLI's `multiple` handling and "how sure?" prompt. Other old inputs stay accepted until I5.18, so
   `bin/ci` stays green. Files: `spec/screens.md`,
   `core/src/runtime/screens.cpp`, `apps/cli/main.cpp`, `tests/cli/`.
-- [ ] **I5.18** (I5.16a leftovers: the CLI still asks "how sure?" (ignored); web `taskLabel` and i18n
+- [ ] **I5.18** (I5.17 leftovers: desktop and web still offer "Don't know" on lesson, review and quiz questions (now an `issue`); no `openLesson` button (REV.10), no stepped part-by-part rendering, no summary band/blownOff, no status goal, pace, completion, progress, and no UTC offset passed to `status`/`replay`; the web quiz timer still sends `{dontKnow}` at the deadline (send a deadline input instead). I5.16a leftovers: web `taskLabel` and i18n
   still handle `start` and `mixWith`; I5.16b: desktop `MenuPage.qml` still labels `practice` and `mixWith`, which the runtime no longer sends. Q35: once no front end sends it, `begin({kind: "start"})`
   throws. Q38: `status()` drops `calibration` and `prediction`, with their displays. Q41: no "I don't know" button outside the diagnostic. I5.16c: dead selfrate/second-opinion UI: `SelfrateCard.qml`, `QuestionCard.qml` selfrated branch, `FeedbackCard.qml`, `claude/opinion.*`, `Study::secondOpinion`; web ratings UI in `apps/web/public/js/screens.js` and the rating i18n strings.) Front ends on screens 2: desktop QML (drop confidence, selfrate and the
   Claude second opinion; add the reference, stepped and expression items, and the XP goal
@@ -837,3 +837,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-02 Q41 answered (quizzes): `dontKnow` is refused with `issue` on `quiz-question` and `question` now, nothing marked, no staging (book p. 464–465, p. 427; QUIZ.19, LES.9, REV.9); QUIZ.19 and its test line, screens.md changed; no record change; code in I5.17 (core, CLI) and I5.18 (front ends).
 - 2026-12-02 I5.16c (I, e7ba1f6): runtime serves no format-1 selfrated or multi-answer item anywhere (one `pickItem` over `served()`, CONT.38); diagnostic rating input, `selfrate` stage/screen (and the quiz model-answer leak), `{keep}` and rating/opinion fields removed; `secondOpinion()` a no-op until I5.19; old records/saves on unserved items re-ask from the same KP or are dropped; core, desktop, web tests check no selfrated/multiple item is ever served; goldens unchanged. Q42 filed (v1 replay of answers on unserved items); leftovers noted on I5.17, I5.18, I5.19.
 - 2026-12-02 Q42 answered (content): answers a record already holds on items no longer served (self-graded, several-right) stand on replay: question history, task answers, speed, recorded outcome and XP (G-CONT.26); CONT.38 and its test line, decisions.md, record-format.md changed; no record change; code: no.
+- 2026-12-02 I5.17 (I, ac96317): screens 2 in core and CLI: stepped items in the uniform pick, shown part by part everywhere (CONT.12, CONT.27; Q10 interim rule and note gone); `multiple` and several-right guess chance gone (CONT.24, CONT.38); `dontKnow` refused on `question`/`quiz-question` (Q41; LES.9, REV.9, QUIZ.19); review `reference` screen via `openLesson` (REV.10, LES.27); menu `xp`, `remedial`; summary `band`, `blownOff`, quiz `right`/share `score`/QUIZ.24 `passed`; `status(now, utcOffset)` with goal 40, today, pace, completion, progress (XP.22, XP.24-27); CLI to match; goldens unchanged. Front-end leftovers moved to I5.18. Q43 filed (stepped parts reveal right/wrong in quizzes and the diagnostic).
