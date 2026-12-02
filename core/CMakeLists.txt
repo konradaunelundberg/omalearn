@@ -5,6 +5,7 @@ add_library(omalearn_core STATIC
   src/model/schedule.cpp
   src/model/speed.cpp
   src/model/flow.cpp
+  src/model/taskrun.cpp
   src/model/ladder.cpp
   src/model/belief.cpp
   src/model/mastery.cpp

@@ -544,6 +544,15 @@ by changing the spec and ticking the question.
   plus the full −0.5 at day 14; no gap changes. Code: no change; the FIRE.9 test should pin these
   values (I5.44).
 
+- [ ] Q14 (from I5.8) PLACE.13, CONT.12, LES.26: which questions may a diagnostic draw from the
+  last KP's bank? CONT.12 draws "from the questions the rules of its area allow" and lists no
+  placement rule, so read literally the diagnostic draws from the whole bank; but LES.26 puts
+  diagnostic showings in the one history, and PLACE.41 gives the skip check LES.24's rule
+  (never-asked first) explicitly. A learner can meet the diagnostic after questions of that bank
+  were shown (a later diagnostic or one after skip checks). Does the diagnostic draw uniformly
+  from the whole bank, or never-asked first like LES.24? I5.8 gives `diagnosticKp` (PLACE.13) and
+  `pickQuestion` (never-asked first), but no diagnostic question picker until this is answered.
+
 ## Owner
 
 Nothing here needs the owner. The A1 fidelity audit of all twelve areas is complete (the sources
