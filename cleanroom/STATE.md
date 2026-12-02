@@ -244,6 +244,15 @@ and I5.20 is the simulation.
   finals, never progress = 1. Midterm markers keep reading progress. Tests name XP.27 (final-on
   figures), GRAPH.37 (all learned, progress 97%, phase done), SEL.31 (reviews raise progress in
   the period), QUIZ.46 (pass gives 100%). `bin/golden` only if goldens use a final-on course.
+- [ ] **I5.55** The Q77-Q79 answers (QUIZ.48, QUIZ.49, QUIZ.50, G-QUIZ.18). (a) QUIZ.48: the
+  500 XP practice-test count runs only while the marked course is enrolled and is kept across a
+  change of course (no reset on enrolment); a test due when the learner moves away stays due, off
+  the menu, and is back on return. Record replay follows the same rule. Tests: 300 XP in the marked
+  course, 400 in another, back: 199 more give no test, 200 give one; a due test leaves the menu on a
+  change of course and returns, still due, on coming back. (b) Tests only, as built: QUIZ.49 a due
+  test with no eligible topic is off the menu and refused, then on it with 1 question once one
+  topic is eligible; QUIZ.50 replaying a record after the author changes the table value shows the
+  new value, and with the mark removed the progress share. `bin/golden` only if goldens change.
 
 ## Phase 6: Sweep (I)
 
@@ -1038,20 +1047,36 @@ by changing the spec and ticking the question.
   new period or final). The review period runs from the end of the instruction phase (SEL.31);
   choosing a course in its review period does not promote. GRAPH.37, SEL.31, QUIZ.46, glossary,
   G-GRAPH.14 and tests. Code: yes (I5.53).
-- [ ] Q77 (from I5.38b) QUIZ.48, QUIZ.49: a practice test can be due while no topic of the course
+- [x] Q77 (from I5.38b) QUIZ.48, QUIZ.49: a practice test can be due while no topic of the course
   or its lower courses is eligible yet (QUIZ.10: a schedule at least 24 hours old), and QUIZ.49 then
   gives it no question. As built it stays due but is not shown on the menu until a topic is
   eligible. Is that right, or should it be shown (and
   refused), or not become due at all until a topic is eligible?
-- [ ] Q78 (from I5.38b) QUIZ.48: the count runs "since the course became the enrolled course". As
+  Answer: as built. The sources are silent; the course exam rule (QUIZ.42) is reused: a due
+  practice test is never withdrawn, waits off the menu and cannot be started while no topic of the
+  course or its lower courses is eligible, and is back with one question per eligible topic once
+  one is. In practice rare, since the test-prep course is reached after its lower course (FAQ;
+  podcast 7-1). QUIZ.49 sentence and test line, G-QUIZ.18 text and row. Code: test only (I5.55).
+- [x] Q78 (from I5.38b) QUIZ.48: the count runs "since the course became the enrolled course". As
   built a practice test waiting when the learner moves to another course is dropped, and coming
   back starts the count from 0 again, so 500 XP are needed again. Is a waiting test meant to go
   with the change of course, or to wait there for the learner's return?
-- [ ] Q79 (from I5.38b) QUIZ.47, QUIZ.50: the record keeps no estimate; replay computes each
+  Answer: it waits. "Every 500 XP" is the course's own cadence (FAQ), so the count is of XP (XP.23)
+  earned on other tasks while that course is enrolled, since its last practice test ended; time
+  in another course neither adds to it nor resets it, and the count goes on from where it stood on
+  return. A test due when the learner moves away stays due, off the menu, until the course is
+  enrolled again, as a course exam does (QUIZ.43). QUIZ.48 sentences and test line (300 + 200 XP
+  around 400 in another course), G-QUIZ.18 text and row, README state list. Code: yes (I5.55).
+- [x] Q79 (from I5.38b) QUIZ.47, QUIZ.50: the record keeps no estimate; replay computes each
   practice test's estimate from the course's `practiceTest` mark in the current pack, so an author
   who changes the score table (or the full count) changes past estimates too, and a mark removed
   leaves no estimate (status then has none, as for an unmarked course). Is that intended, or should
   the record keep the estimated score as it was given?
+  Answer: as built, intended. The estimate is a display read from the recorded number right and
+  number of questions through the course's current mark, as progress is read from state through
+  the current graph; only right or wrong per question is kept, a corrected table gives a better
+  estimate, and a course whose mark is removed shows its progress share like any unmarked course.
+  QUIZ.50 sentence and test line, G-QUIZ.18 text and row. Code: test only (I5.55).
 
 ## Owner
 
@@ -1129,3 +1154,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-02 Q70-Q76 (spec): answered the I5.38a exam questions. As built: Q70 (period ends with a lost topic, restarts fresh; new: a running final still counts), Q71 (window per course until changed), Q72 (exam with no eligible topic stays due, hidden), Q73 (enrolled course only), Q74 (markers), Q75 (no rebuild). Q76 changed: `complete` waits for a passed final (instruction phase vs complete, GRAPH.37, SEL.31, QUIZ.46); passed final kept for good (G-GRAPH.14, G-QUIZ.16). I5.53 added to build it.
 - 2026-12-02 job 101: I5.38b (I, a2dea42): practice tests: pack mark `practiceTest {questions, minutes, scores}` (QUIZ.47, format 2), due after 500 XP of other tasks, reset on test end or course change, never forced (QUIZ.48, XP.23); one question per topic from the course and lower courses with the module draw, time scaled when fewer topics (QUIZ.49); no pass or retake, misses to remedial reviews, estimate scaled and rounded half up shown in place of progress, "no estimate yet" before (QUIZ.50); shared assessment slot, 1.5 XP per question (QUIZ.51, XP.10); `practice.h`, `PracticeStarted`, menu task `practice`; contracts, CLI, desktop, web, nb i18n; 10 core tests plus desktop and web. Estimate recomputed on replay, not stored (Q79). Goldens unchanged; bin/ci, web tests and check green. Q77-Q79 filed.
 - 2026-12-02 job 102: R20261202-13.1 (S): progress with the final exam on is 0.97 x instruction share + 0.02 x review-period share (QUIZ.41 coverage), 100% on a passed final (XP.27, new gap G-XP.18); instruction phase done no longer reads progress (GRAPH.37, SEL.31, QUIZ.46). I5.54 added to build it. Open: XP.26 completion estimate ignores the review period (possible follow-up finding).
+- 2026-12-02 job 103: Q77-Q79 (spec): answered the I5.38b practice-test questions. Q77 as built (due test with no eligible topic waits off the menu, QUIZ.49); Q78 changed: the 500 XP count runs only while the course is enrolled and survives a change of course, a due test waits for return (QUIZ.48); Q79 as built (estimate read through the current mark, QUIZ.50). G-QUIZ.18 text and row. I5.55 added.

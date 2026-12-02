@@ -69,7 +69,9 @@ Record, per learner:
   which markers are spent (QUIZ.39, QUIZ.40); when the review period began and which course topics
   have had a passed event since (QUIZ.41); a due exam with its start window (QUIZ.43); pending
   midterm and final retakes (QUIZ.45); whether the final is passed (QUIZ.46); the XP since the last
-  practice test and the latest estimated score (QUIZ.48, QUIZ.50). Open assessments of every kind
+  practice test counted while the course was enrolled, whether one is due, and the latest
+  practice test's number right and number of questions, from which the estimated score is read
+  (QUIZ.48, QUIZ.50). Open assessments of every kind
   are kept like an open quiz (QUIZ.51).
 - Diagnostics: kind (first, refresher, supplemental), every answer with its time and "I don't know"
   (PLACE.16), which answers a re-assessment replaced (PLACE.35), asked topics, paused state (PLACE.33,

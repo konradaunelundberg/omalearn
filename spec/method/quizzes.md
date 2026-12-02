@@ -265,25 +265,34 @@ turns a number right out of the full number into an estimated score on that exam
 [jm:math-academy-podcast-7-part-1; jm:math-academy-podcast-6-part-3; jm:the-math-academy-way-faq; gap: G-QUIZ.18]
 
 **QUIZ.48** While a course with practice tests is the enrolled course, a practice test becomes due
-each time the learner has earned 500 XP (XP.23) on tasks other than practice tests since the last
-practice test of that course ended, or since the course last became the enrolled course if none
-has ended since. It is added to the menu and waits there until started, the menu never being
-reduced to it; no practice test becomes due while another is on the menu or in progress.
-[jm:the-math-academy-way-faq; gap: G-QUIZ.18]
+each time the learner has earned 500 XP (XP.23) on tasks other than practice tests while that
+course was enrolled, counted since the last practice test of that course ended, or from the first
+time it was enrolled if none has ended. XP earned while another course is enrolled does not count,
+and a change of course neither drops the count nor starts it again: it goes on from where it stood
+when the course is enrolled again. A due practice test is added to the menu and waits there until
+started, the menu never being reduced to it; no practice test becomes due while another is due or
+in progress. One due when the learner moves to another course stays due, off the menu, until the
+course is enrolled again, as a course exam does (QUIZ.43). [jm:the-math-academy-way-faq; gap: G-QUIZ.18]
 
 **QUIZ.49** A practice test asks one question on each of its topics (QUIZ.13), drawn by QUIZ.37
 from the eligible topics (QUIZ.10) of the course and of its lower courses (GRAPH.39), so its
 questions spread over the modules; questions come by QUIZ.15. It has the marked number of questions,
 or one per available topic when fewer are available, and then its time limit is the marked one
 scaled by the same fraction. It runs under QUIZ.16 to QUIZ.23, and neither uses nor changes the time
-per question. [jm:math-academy-podcast-6-part-3; jm:math-academy-podcast-7-part-1; gap: G-QUIZ.18]
+per question. A due practice test is never withdrawn for lack of eligible topics: while none of the
+course's or its lower courses' topics is eligible, it stays due, off the menu, and cannot be
+started; it is back on the menu as soon as one is, as for a course exam (QUIZ.42).
+[jm:math-academy-podcast-6-part-3; jm:math-academy-podcast-7-part-1; gap: G-QUIZ.18]
 
 **QUIZ.50** A practice test has no pass or fail and no retake. Its missed questions get remedial
 reviews (QUIZ.26). Its estimated score is the table value for its number right, first scaled to the
 full number of questions and rounded to the nearest whole number, halves up, when the test was
 shorter. While the course is enrolled, the latest estimated score is shown in place of the
 course's progress share (XP.27), and before the first practice test the place says there is no
-estimate yet. [jm:math-academy-podcast-7-part-1; jm:math-academy-podcast-6-part-3; book p. 400; gap: G-QUIZ.18]
+estimate yet. The estimate is a reading of the test's number right and number of questions through
+the course's current mark, as progress is a reading of the learner's state through the current
+graph: a mark changed by its author changes the estimates shown for earlier tests too, and a course
+whose mark is removed shows its progress share like any course without practice tests. [jm:math-academy-podcast-7-part-1; jm:math-academy-podcast-6-part-3; book p. 400; gap: G-QUIZ.18]
 
 ### What every assessment shares
 
@@ -474,6 +483,15 @@ passed at the quiz line (QUIZ.47 to QUIZ.50, XP.7, XP.10). Why: length, time and
 to the outside exam, so the author supplies them; 500 XP is the stated cadence; lower courses hold
 the fundamentals the outside exam also covers; the follow-up reviews are the method's answer to any
 missed timed question; nothing in the sources forces, passes or retakes a practice test.
+Silent too on leaving the course, on a due test with no eligible topic, and on a changed score
+table (Q77-Q79). Chosen: the 500 XP count is of work done while the course is enrolled and pauses
+while another course is, and a due test waits off the menu, as a course exam does (QUIZ.43); a due
+test with no eligible topic waits off the menu, as a course exam does (QUIZ.42); the estimate is
+read from the recorded number right through the current mark, so nothing beyond right or wrong per
+question is kept. Why: "every 500 XP" is the course's own cadence, so time spent elsewhere neither
+earns nor erases a test; both exam rules are already in the spec, so no new mechanism is added;
+the estimate is a display drawn from right-or-wrong answers, like progress, and a corrected table
+gives the learner a better estimate.
 
 ## Tests
 
@@ -598,13 +616,19 @@ missed timed question; nothing in the sources forces, passes or retakes a practi
 - QUIZ.47: a course with no practice-test mark never offers a practice test.
 - QUIZ.48: in a marked course, 499 XP from any tasks other than practice tests (lessons, reviews,
   quizzes, multisteps, fact drills) since enrolment give no practice test, 500 give one; XP from
-  that practice test does not count toward the next 500; the menu with a practice test waiting still offers other tasks after 100 XP.
+  that practice test does not count toward the next 500; the menu with a practice test waiting still
+  offers other tasks after 100 XP. 300 XP in the marked course, 400 XP in another course, then back:
+  200 more XP make a test due, 199 do not. A test due when the learner moves to another course is
+  not on the menu while the other course is enrolled, and is back on it, still due, on return.
 - QUIZ.49: a mark of 44 questions in 70 minutes with 60 eligible topics in the course and its lower
   courses gives 44 questions over as many modules as possible; with 22 eligible topics it gives 22
-  questions in 35 minutes; a topic of a course outside the sequence is never on it.
+  questions in 35 minutes; a topic of a course outside the sequence is never on it. A test due
+  while no topic of the course or its lower courses is eligible is not on the menu and cannot be
+  started; once one topic is eligible it is on the menu with 1 question.
 - QUIZ.50: a 22-question test with 20 right scales to 40 of 44 and shows the table value for 40 in
   place of the progress share; no retake follows; the 2 misses get remedial reviews; before any test
-  the place says there is no estimate yet.
+  the place says there is no estimate yet. After the author changes the table value for 40, the
+  same record shows the new value; with the mark removed it shows the progress share.
 - QUIZ.51: a wrong midterm answer gives its topic a failed repetition event and a wrong assessment
   answer for speed; review, final exam, review gives a reviews-since-lesson count of 2; while a
   practice test is in progress no quiz can be started.
