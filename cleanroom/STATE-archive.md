@@ -272,3 +272,16 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 A1 audit remediation: remedial reviews served at once, never held by REV.23's 24-hour wait (REM.13, G-REM.8 changed, REV.23/G-REV.5 aligned); task history for learners and adults to read the misuse signs (REM.29, G-REM.10) and authors' content report at topic/KP/question level (REM.30, G-REM.11) restored; G-REM.1-7 and 9 kept; glossary plateau wording fixed. I5.11 widened, I5.41 filed. A1 area audit complete (A1.facts remains); Owner section summarised.
+
+## Archived 2026-12-02 02:30
+
+### R1 Review (recurring job, 2026-12-02)
+
+- [x] **R1.11** (S) Gap texts that carry audit history: G-CONT.19 still argues required projects
+  are unreleased while CONT.49-52 specify them; restate it as the current choice only (optional
+  multisteps, 80% pass, no retake or remedial review) and move the history to the decisions "Why"
+  column. Same pass over other "(A1 audit: ...)" asides (G-QUIZ.18, G-REP.10). No rule changes.
+
+### Log
+
+- 2026-12-02 A1.facts: timed fact practice specced as new area `facts` (FACT.1-24, G-FACT.1-14): per-topic fact sets, timed askings (5 s default), misses re-asked spaced until right, one schedule per fact under REP rules, review-before-introducing drills as one added task, 1 XP, no topic effects; SAT rapid-fire practice runs as fact drills (G-FACT.3); CONT.34 reconciled, LES.7, SEL.1, REM.29, PLACE.38, SPEED.7, XP.15, REP.13 aligned; 6 jm sources added; I5.42 and A1.skip filed.
