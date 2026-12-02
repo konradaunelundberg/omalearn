@@ -59,7 +59,9 @@ and I5.20 is the simulation.
   I5.10 and I5.12 on the reducer, version-1 screen shapes kept; rerun `bin/golden` and check every
   changed value; desktop and CLI tests that assert old diagnostic or quiz behaviour updated.
   Depends on I5.16a. Note from I5.16a: the diagnostic and quiz were already ported minimally onto the
-  reducer there (the record is shared); check them fully against I5.10/I5.12 here. The old practice
+  reducer there (the record is shared); check them fully against I5.10/I5.12 here. Q37: a shown
+  diagnostic question writes `asked` (`task: "diagnostic"`), joins the question history on replay,
+  and a resumed diagnostic picks its next question afresh (PLACE.33). The old practice
   quiz and mixed/contrast reviews are gone from the runtime (REV.1); practice tests come back in I5.38b.
 - [ ] **I5.16c** Serving (R1.6; CONT.38, Q6): from here the runtime serves no format-1 selfrated or
   multi-answer item (via `served()`); the core, desktop and web tests that drive selfrating are
@@ -73,7 +75,8 @@ and I5.20 is the simulation.
   `bin/ci` stays green. Files: `spec/screens.md`,
   `core/src/runtime/screens.cpp`, `apps/cli/main.cpp`, `tests/cli/`.
 - [ ] **I5.18** (I5.16a leftovers: the CLI still asks "how sure?" (ignored); web `taskLabel` and i18n
-  still handle `start` and `mixWith`.) Front ends on screens 2: desktop QML (drop confidence, selfrate and the
+  still handle `start` and `mixWith`. Q35: once no front end sends it, `begin({kind: "start"})`
+  throws. Q38: `status()` drops `calibration` and `prediction`, with their displays.) Front ends on screens 2: desktop QML (drop confidence, selfrate and the
   Claude second opinion; add the reference, stepped and expression items, and the XP goal
   and pace), web JS, and i18n strings. Files: `apps/desktop/`, `apps/web/`,
   `apps/desktop/i18n/`, `apps/web/public/i18n/`, `tests/desktop/`.
@@ -685,26 +688,61 @@ by changing the spec and ticking the question.
   dropping it would discard answers (question history, LES.26; speed) and an award (XP.22) that
   happened. Record-format v1 bullet gives the reasons; G-REP.1, its row and the REP.5 test line
   extended. Built: yes (question history included, as the record format already said).
-- [ ] Q35 (from I5.16a) PLACE.5: version-1 front ends offer a `start` task ("begin without
+- [x] Q35 (from I5.16a) PLACE.5: version-1 front ends offer a `start` task ("begin without
   placement"). Built: before enrolling the menu offers only `placement`, and beginning
   `{kind: "start"}` begins the first diagnostic like `placement` (`spec/screens.md`, menu). Is
   that right, or should `start` be refused now that the method has no way in without the
   diagnostic?
-- [ ] Q36 (from I5.16a) SEL.22, SEL.26: the runtime writes a `menu` event when the menu worked out
+  Answer: right for now (confirmed), refused with screens version 2. The method has no way into a
+  course's lessons past the first diagnostic (PLACE.5; book p. 79, p. 214: every new learner is
+  placed on joining), and taking `start` as an old spelling of `placement` keeps that: it never
+  skips, it only keeps version-1 front ends working. It is never offered. `spec/screens.md` menu
+  bullet says so. No method statement changed. Code: yes, later: I5.18 makes `begin({kind:
+  "start"})` throw (a task not on the menu) once the front ends no longer send it (note added).
+- [x] Q36 (from I5.16a) SEL.22, SEL.26: the runtime writes a `menu` event when the menu worked out
   at `now` (MenuAsked) differs from the reducer's last menu. The reducer lays the menu out again
   itself when a task finishes, so a finished task is followed by no `menu` event; one is written
   only when time alone changed what is offered (a review come due, SEL.7's 24 hours passed), at
   the next `begin`, `proceed` to the menu or `resume`. `spec/record-format.md` says `menu` is
   written "whenever what is offered changes". Is a change made by a finished task meant to be
   written too (it would be for reading only, since replay re-lays it the same)?
-- [ ] Q37 (from I5.16a) PLACE.33, LES.26: a diagnostic question shown and then paused with
+  Answer: no; as built (contract clarified). The record keeps what the learner did and was
+  offered and derives the rest on replay; a menu laid out again at an event that ends a task is
+  derived from that event, so writing it adds nothing, and the `at` of a `menu` event matters only
+  where time alone changed the offer (SEL.22 keeps what was on the previous menu). A redundant
+  `menu` event would be harmless. Sources silent (a record matter, not the method); SEL.22 and
+  SEL.26 unchanged. `spec/record-format.md` `menu` rewritten to say this. Code: no.
+- [x] Q37 (from I5.16a) PLACE.33, LES.26: a diagnostic question shown and then paused with
   `{stop: true}` writes no event (version 2 has no `asked` for diagnostic questions), so it is
   not in the question history and the resumed diagnostic shows the same question again. Should a
   shown diagnostic question count as asked (LES.26: "shown to them in any task"), which needs an
   event for it?
-- [ ] Q38 (from I5.16a) LES.7: `status()` still reports `calibration` (by confidence) and
+  Answer: yes, it counts as asked, and the resumed diagnostic picks again rather than showing it
+  once more (spec clarified). LES.26 counts a question shown in a diagnostic; PLACE.33 keeps
+  answers and asked questions, not an open question, so PLACE.11 and PLACE.13 pick afresh and the
+  history steers PLACE.13 to another question of the topic while its bank has one. This rests on
+  the diagnostic being done without outside help and with quick, timed answers (book p. 443,
+  p. 378, PLACE.16): a question seen across a pause would measure neither. Record: `asked` takes
+  `task: "diagnostic"` (version 2, an added value; older v2 records count answered diagnostic
+  questions by `placement-answered` as before). PLACE.33 and its test line, PLACE.46 wording (the
+  skip check keeps its shown question, as G-PLACE.25 chose), G-PLACE.1 and its row,
+  `spec/record-format.md` `asked` changed. Code: yes, in I5.16b (note added): write `asked` for a
+  shown diagnostic question, replay it into the history, re-pick on resume.
+- [x] Q38 (from I5.16a) LES.7: `status()` still reports `calibration` (by confidence) and
   `prediction`, read only from version-1 records' `confidence` and `predicted`; the method records
   neither. Keep them for old records until screens version 2 (I5.17), or drop them now?
+  Answer: keep them until screens version 2, then drop them (confirmed staging). The method asks
+  for no confidence and makes no prediction for the learner to see: only right or wrong, plus
+  time, counts (LES.7; the sources' learner data). The report is not a teaching decision, so
+  keeping it a little longer changes nothing in the method, and dropping it breaks no old record:
+  the reducer never reads `confidence` or `predicted`, which stay unread fields of version 1.
+  `spec/screens.md` `status()` and the `spec/record-format.md` v1 note say so. Code: yes, I5.18
+  drops `calibration` and `prediction` from `status()` with the front ends' displays of them (note
+  added), and I5.19 removes the old `calibration` model as already planned.
+- [ ] Q39 (from the Q37 answer) PLACE.46, G-PLACE.25: a paused skip check keeps a shown question
+  as the question asked, while a paused diagnostic now counts it as asked and picks afresh (Q37,
+  on the timing argument of book p. 443, p. 378). Does the same reasoning apply to the skip check,
+  or do the sources support keeping its question open?
 
 ## Owner
 
@@ -743,3 +781,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-02 I5.15 (I, 25407ec): record format 2 in `spec/record-format.md` (events `menu`, `started`, `asked`, `diagnostic-started`; optional fields default); `RecordReader`/`replayRecord` (`record.h`, `replay.cpp`) read v1 and v2 into the reducer; reducer gains open task (`TaskStarted`/`TaskAnswered`), `DiagnosticEnded`, `QuizEnded`, `RecordedQuiz`, v1 `RecordedResult` kept over replayed answers, `Profile::scheduledAt` (QUIZ.10); v1 fixture `tests/fixtures/records/v1-colours.jsonl`; 412 core cases, goldens unchanged; Q32-Q34 filed; supplemental `diagnostic-started` (PLACE.31) left to I5.39d, runtime switch to I5.16a.
 - 2026-12-02 Q32-Q34 answered (v1 replay): Q32 corrected, a v1 record without placement stops owing the first diagnostic for good once a course topic is learned (book p. 79, 214; G-PLACE.1; code in I5.16a); Q33 confirmed, a failing v1 quiz earns its retake (QUIZ.27-29); Q34 confirmed, a v1 review on an unscheduled topic gives no schedule but keeps its answers and XP (REV.1, REP.5, XP.22); record-format v1 bullets, G-QUIZ.10, G-REP.1 and rows extended.
 - 2026-12-02 I5.16a (I, b251018 + 9d31198): runtime on the reducer: every record replayed through `RecordReader`, runtime writes v2 (continued v1 gets a second header), menu from selection (placement only before enrolling, PLACE.5), lessons LES.2-26 (confidence accepted and ignored, LES.7), reviews REV.8-17, XP.3-14 on `finished`, resume from the record (LES.22, REV.22, QUIZ.18), `mastered` by REP.8, `belief` gone; diagnostic/quiz minimally ported (rest in I5.16b); Q32 built; quiz time-up summary bug fixed; mixed/contrast reviews and old practice quiz removed (REV.1; practice tests in I5.38b); runtime_tests rewritten (18 whole sessions), CLI/web tests updated, seed-dependent CLI check fixed on review; 414 core cases, goldens unchanged (golden does not drive Runtime); Q33/Q34 ticked; Q35-Q38 filed. The agent once ran desktop_tests outside ctest, which may have called a real `claude` binary once.
+- 2026-12-02 Q35-Q38 answered (I5.16a follow-ups): Q35 `start` is an old spelling of `placement`, never skips the diagnostic, refused in I5.18 (PLACE.5; screens.md); Q36 no `menu` event for a change an ending task makes, replay derives it (record-format clarified; code no); Q37 a shown diagnostic question counts as asked (`asked` with `task: "diagnostic"`) and a resumed diagnostic picks afresh (PLACE.33, PLACE.46 wording, G-PLACE.1, book p. 443, p. 378; code in I5.16b); Q38 calibration/prediction status kept until screens 2, dropped in I5.18 (LES.7; old records unaffected).

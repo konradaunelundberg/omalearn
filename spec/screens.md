@@ -57,7 +57,9 @@ when `multiple`; text, a string; number, a string in the course's notation (or a
 - `placement`: the first diagnostic (PLACE.5). Before enrolling it is the only task; beginning
   it enrols the learner. After that it is offered first while the diagnostic is owed or paused
   (PLACE.33), beside the other tasks. Beginning `{kind: "start"}`, the version-1 way in without
-  placement, now begins it too.
+  placement, begins the diagnostic too: the method has no way into a course's lessons that skips
+  it (PLACE.5), so `start` is only an old spelling of `placement`, never offered. It is accepted
+  while version-1 front ends may send it; screens version 2 refuses it as a task not on the menu.
 - `lesson`, `review`: `topic` (id), `topicTitle`, `minutes`; a remedial review has
   `remedial: true` (REM.13). A review is on one topic (REV.1): there are no contrast or mixed
   reviews.
@@ -151,7 +153,9 @@ solution, correct}`. `proceed()` goes to the menu.
   `guessing` each `{answers, wrong}`, and `sureWrongRate` (null before any `sure` answer);
   `prediction`: `{answers, logLoss, brier, bins: [{from, to, answers, predicted, correct}]}`,
   scores null before any answer. Both are read from the confidences and predictions of
-  version-1 records only; the method records neither (LES.7).
+  version-1 records only; the method neither asks for nor reports a confidence or a prediction
+  (LES.7), so both go with screens version 2. Dropping them changes no loading: the reducer never
+  reads a version-1 `confidence` or `predicted`.
 - `graph()`: `topics` [{id, title, strand, module, level, state}], `links` [{from, to, weight}].
   `state` as in [Topic states](#topic-states).
 - `active()`: the open task as an opaque object with `contentVersion`, or null. Front ends keep

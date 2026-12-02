@@ -63,9 +63,13 @@ the course owes a first diagnostic (PLACE.5). Replaying into a course with anoth
 
 ### `menu`
 
-`tasks`: the menu as offered, whenever what is offered changes (SEL.22, SEL.26). Replay works the
-menu out again at `at`, so a replayed menu does not depend on when front ends asked for it.
-`tasks` is for reading.
+`tasks`: the menu as offered, written when the menu worked out as the learner asks for it differs
+from the last menu replay already lays out (SEL.22, SEL.26). Replay works the menu out again at
+`at`, so a replayed menu does not depend on when front ends asked for it. Replay also lays the
+menu out again at every event that ends a task (such as `finished`), so a change made by that event
+is not written again; a `menu` event marks a change made otherwise, as by time alone (a review come
+due, a wait of SEL.7 over). Writing one where none was needed changes nothing on replay. `tasks` is
+for reading.
 
 ### `started`
 
@@ -77,8 +81,10 @@ QUIZ.23); a later `started` replaces an unfinished lesson or review.
 
 ### `asked`
 
-A question is shown. `task` (`lesson`, `review`, `quiz`), `topic`, `item`. These are the
-question history (LES.26).
+A question is shown. `task` (`lesson`, `review`, `quiz`, `diagnostic`), `topic`, `item`. These
+are the question history (LES.26). A diagnostic question shown and paused unanswered stays in the
+history and is not reopened: the resumed diagnostic picks again (PLACE.33). Records written before
+diagnostic questions had `asked` events still count each answered one through `placement-answered`.
 
 ### `answered`
 
@@ -125,8 +131,8 @@ Version 1 was written by the old engine. Its events, as read now:
 - `placed`: the placement test ended.
 - `answered`: `task`, `topic`, `item`, `correct` (as it counted), `seconds`, `response`, and in
   some records `confidence`, `misconception`, `selfRating`, `rating`, `secondOpinion`, `kept`,
-  `predicted`, none of which the reducer reads (the old engine reads `confidence` and
-  `predicted` for calibration).
+  `predicted`, none of which the reducer reads (only the old `status()` report of calibration
+  and prediction reads `confidence` and `predicted`, until screens version 2).
 - `finished`: `xp` and `outcome`: lesson `{kind: "lesson", topic, passed, grade?, stuckAt?}`
   (`stuckAt`: the index, from 0, of the knowledge point a failed lesson stopped at); review
   `{kind: "review", topic, passed, ...}`, one per topic of a mixed review; quiz

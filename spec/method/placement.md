@@ -218,7 +218,10 @@ learner is doing. [book p. 380; book p. 448–449; jm:the-math-academy-way-faq; 
 **PLACE.33** A diagnostic can be paused and resumed; balances, answers and the questions already
 asked are kept. The learner is advised to finish it within one or two days, but no limit is
 enforced. A learner who switches to another course part way through leaves the diagnostic paused;
-it resumes when they come back to that course. [book p. 443; jm:the-math-academy-way-faq; jm:math-academy-podcast-5-part-1; gap: G-PLACE.1]
+it resumes when they come back to that course. A question shown and left unanswered at the pause
+counts as asked (LES.26) but gives no evidence; it is not held open, so on resuming the next
+question is picked afresh by PLACE.11 and PLACE.13, and the history steers that pick to another
+question of the same knowledge point while the bank has one. [book p. 443; jm:the-math-academy-way-faq; jm:math-academy-podcast-5-part-1; gap: G-PLACE.1]
 
 **PLACE.34** Apart from the one re-assessment of PLACE.35, an answer once given is final: no topic
 is asked again, and answers are not checked any other way. [book p. 376; gap: G-PLACE.18]
@@ -306,8 +309,8 @@ changes, no flow, no failure on any topic (so neither PLACE.28 nor any remediati
 triggered), and it is not a lesson attempt. Instead, an attempt of the topic's lesson starts at
 once and runs as any attempt does. [book p. 447; gap: G-PLACE.25]
 
-**PLACE.46** A skip check can be paused and resumed like a diagnostic (PLACE.33): a question already
-shown stays the question asked, and an answer given stands. While it is paused its lesson stays on
+**PLACE.46** A skip check can be paused and resumed like a diagnostic (PLACE.33), except that a
+question already shown stays the question asked, and an answer given stands. While it is paused its lesson stays on
 the menu and resuming it is the only choice there. [gap: G-PLACE.25]
 
 **PLACE.47** A skip check leaves these traces and no others: its questions count as asked (LES.26);
@@ -331,7 +334,12 @@ test owes the first diagnostic only until replay leaves a course topic learned b
 then it is no longer owed, for good. The diagnostic exists to find the frontier of a learner with
 no knowledge profile yet (book p. 79, p. 214), the estimate then improves as lessons are done
 (p. 214), and PLACE.5 owes none to a learner with a course topic learned; the refresher (PLACE.36)
-remains for one who wants it. (listed in decisions.md)
+remains for one who wants it. Q37: a diagnostic question shown and left unanswered at a pause
+counts as asked and is not kept open; the resumed diagnostic picks again. Sources: the learner works
+without outside help and answers quickly, slow answers earning little (book p. 443, p. 378), so a
+question seen across a pause would no longer measure present knowledge or its time; LES.26 already
+counts shown questions, and PLACE.33 keeps answers and asked questions, not an open one.
+(listed in decisions.md)
 
 **G-PLACE.2** How a later diagnostic combines with the profile. Sources: a triggered diagnostic is
 averaged into the existing profile, it can place a rusty learner further and it peels back the
@@ -592,7 +600,9 @@ credit; diagnostic answers are treated the same way (SPEED.7, SEL.19). (listed i
   new topic with replayed balance 1 and no question needed, then it is placed at once.
 - PLACE.33: given a diagnostic paused after 5 answers and resumed two days later, then the next
   question is the one PLACE.11 picks from the 5 kept answers; given a switch to another course and
-  back, then the same diagnostic resumes.
+  back, then the same diagnostic resumes. Given question q on topic T shown and the diagnostic
+  paused unanswered, then q counts as asked, no balance moved, and on resuming T is asked with
+  another question of its bank (q again only if the bank holds no other).
 - PLACE.34: given a right answer on P, then P is never asked again in that diagnostic, whatever
   later answers show.
 - PLACE.35: given A→D, when A is answered wrong and then D right, then the next question is on A, with
