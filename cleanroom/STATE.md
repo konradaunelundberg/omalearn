@@ -232,15 +232,17 @@ and I5.20 is the simulation.
   finals, never progress = 1. Midterm markers keep reading progress. Tests name XP.27 (final-on
   figures), GRAPH.37 (all learned, progress 97%, phase done), SEL.31 (reviews raise progress in
   the period), QUIZ.46 (pass gives 100%). `bin/golden` only if goldens use a final-on course.
-- [ ] **I5.55** The Q77-Q79 answers (QUIZ.48, QUIZ.49, QUIZ.50, G-QUIZ.18). (a) QUIZ.48: the
-  500 XP practice-test count runs only while the marked course is enrolled and is kept across a
+- [ ] **I5.55** The Q77-Q80 answers (QUIZ.48, QUIZ.49, QUIZ.50, G-QUIZ.18, PLACE.35,
+  G-PLACE.18). (a) QUIZ.48: the 500 XP practice-test count runs only while the marked course is enrolled and is kept across a
   change of course (no reset on enrolment); a test due when the learner moves away stays due, off
   the menu, and is back on return. Record replay follows the same rule. Tests: 300 XP in the marked
   course, 400 in another, back: 199 more give no test, 200 give one; a due test leaves the menu on a
   change of course and returns, still due, on coming back. (b) Tests only, as built: QUIZ.49 a due
   test with no eligible topic is off the menu and refused, then on it with 1 question once one
   topic is eligible; QUIZ.50 replaying a record after the author changes the table value shows the
-  new value, and with the mark removed the progress share. `bin/golden` only if goldens change.
+  new value, and with the mark removed the progress share. (c) Q80, test only, as built: PLACE.35
+  with a one-question last knowledge point on A: A wrong, then a descendant right, re-asks A with
+  that same question, and its new answer replaces the old. `bin/golden` only if goldens change.
 
 ## Phase 6: Sweep (I)
 
@@ -1065,10 +1067,16 @@ by changing the spec and ticking the question.
   the current graph; only right or wrong per question is kept, a corrected table gives a better
   estimate, and a course whose mark is removed shows its progress share like any unmarked course.
   QUIZ.50 sentence and test line, G-QUIZ.18 text and row. Code: test only (I5.55).
-- [ ] Q80 (from I5.39a) PLACE.35: a re-assessment is asked "with a question not yet asked". When
+- [x] Q80 (from I5.39a) PLACE.35: a re-assessment is asked "with a question not yet asked". When
   the topic's bank holds only one item that can be served, no such question exists. As built, the
   history picker shows that same item again (it was shown longest ago). Should the re-assessment
   be skipped instead, so the first answer stands?
+  Answer: as built, re-ask. The sources give only "detect and re-assess" and name slips as the
+  risk; a slip is caught by a second try of the same question just as well, since the diagnostic
+  shows no answer or solution (PLACE.2), while skipping leaves the conflict standing. Every other
+  exhausted bank reuses the question asked longest ago (G-PLACE.7, G-LES.5, G-REV.4), so the
+  re-assessment uses PLACE.13's rule and is never skipped for want of a fresh question. PLACE.35
+  sentence and test line, G-PLACE.18 text and row. Code: test only (I5.55).
 
 ## Owner
 
@@ -1146,3 +1154,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-02 job 102: R20261202-13.1 (S): progress with the final exam on is 0.97 x instruction share + 0.02 x review-period share (QUIZ.41 coverage), 100% on a passed final (XP.27, new gap G-XP.18); instruction phase done no longer reads progress (GRAPH.37, SEL.31, QUIZ.46). I5.54 added to build it. Open: XP.26 completion estimate ignores the review period (possible follow-up finding).
 - 2026-12-02 job 103: Q77-Q79 (spec): answered the I5.38b practice-test questions. Q77 as built (due test with no eligible topic waits off the menu, QUIZ.49); Q78 changed: the 500 XP count runs only while the course is enrolled and survives a change of course, a due test waits for return (QUIZ.48); Q79 as built (estimate read through the current mark, QUIZ.50). G-QUIZ.18 text and row. I5.55 added.
 - 2026-12-02 job 104: I5.39a (I, c9033d1): diagnostic kind recorded (first, refresher, supplemental; only first runs until I5.39b/d), first diagnostic automatic on enrolling with no course topic learned, never on promotion (fixed: return after promotion revived an owed diagnostic); PLACE.35 re-assessment (wrong answer under a standing right descendant re-asked once, first, new answer replaces, stop rule waits); placed screen carries `progress` (PLACE.39); record `kind`, `reassess`, `replaces`, old records replay as run. Rebased onto main (SummaryCard.qml conflict with the QUIZ.50 estimate merged). Goldens unchanged; bin/ci (one flaky desktop failure, green on rerun), web tests, check green. Q80 filed.
+- 2026-12-02 job 105: Q80 (spec): answered the I5.39a question as built: a re-assessment with no fresh question re-asks the one asked longest ago, even the same one, never skipped (PLACE.35 via PLACE.13; slip is the named risk and no answer was shown, PLACE.2; same reuse as G-PLACE.7, G-LES.5, G-REV.4). PLACE.35 sentence and test line, G-PLACE.18 text and row. Code: test only, added to I5.55 (c).

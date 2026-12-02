@@ -239,8 +239,10 @@ is asked again, and answers are not checked any other way. [book p. 376; gap: G-
 topic A is suspect while a right answer on a descendant of A stands in the same diagnostic: that
 question exercised A (PLACE.13), so the two conflict, and the method names a slip on the simpler
 question as the risk. An "I don't know" answer is never suspect; it is the learner's own statement.
-A topic with a suspect answer is asked once more, with a question not yet asked, before any other
-question (PLACE.11); when several are suspect, the one answered first goes first. The new answer
+A topic with a suspect answer is asked once more, before any other question (PLACE.11), with the
+question PLACE.13's rule picks: one not yet asked while the bank has one, else the one asked
+longest ago, which may be the very question answered wrong (no answer was shown, PLACE.2), so the
+re-assessment is never skipped for want of a fresh question; when several are suspect, the one answered first goes first. The new answer
 replaces the old one: the balances are those that the standing answers give by PLACE.15 to
 PLACE.20. Each topic is re-assessed at most once per diagnostic, and a re-assessed answer is never
 suspect again. [book p. 376; book p. 380–381; book p. 443; book p. 447; gap: G-PLACE.18]
@@ -475,9 +477,13 @@ back up to date (book p. 380), their tutor assesses before teaching when the sco
 detected and assessed again, with no trigger or form given; the two conflicts the sources name are
 an advanced topic right with a simpler one wrong, and right but slow; silly mistakes are the risk
 they name. Default chosen: a wrong answer (not "I don't know") on a topic with a right answer on a
-descendant is asked once more, first, with a new question, the new answer replacing the old; slow
+descendant is asked once more, first, with a new question (else the one asked longest ago, as
+everywhere else, even the same one), the new answer replacing the old; slow
 answers are left to their weight (PLACE.16). Why: the only conflict that can mark a single answer as
-false from right/wrong data; the replacement reads "re-assessing" literally. (listed in
+false from right/wrong data; the replacement reads "re-assessing" literally. Q80: a one-question
+bank re-asks that question rather than skipping, because the named risk is a slip, which a second
+try of the same question still catches (no answer was shown), and an exhausted bank reuses the
+oldest question in every other task (G-PLACE.7, G-LES.5, G-REV.4). (listed in
 decisions.md)
 
 **G-PLACE.19** How a refresher is averaged in. Sources: a triggered diagnostic is averaged into the
@@ -647,7 +653,9 @@ the diagnostic (G-PLACE.1) and fact drills (G-FACT.11). (listed in decisions.md)
 - PLACE.35: given A→D, when A is answered wrong and then D right, then the next question is on A, with
   a question not asked before; when that answer is right, then the balances are those of D right and
   A right alone (A at +2, D at +1), and A is never asked a third time; given A answered "I don't
-  know" and D right, then A is not asked again.
+  know" and D right, then A is not asked again; given A's last knowledge point holds a single
+  question, when A is answered wrong and then D right, then A is asked again with that same
+  question, and its new answer replaces the old.
 - PLACE.36: given a learner with topic T learned by lesson, when they ask for a refresher, then T is in
   its scope and may be asked; given T on the mastery floor, then it is not.
 - PLACE.37: at the end of a refresher, reps 3 and balance 1 give reps 2, placed; unlearned and balance 2
