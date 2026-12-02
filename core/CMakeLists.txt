@@ -2,6 +2,7 @@
 add_library(omalearn_core STATIC
   src/model/rng.cpp
   src/model/graph.cpp
+  src/model/schedule.cpp
   src/model/ladder.cpp
   src/model/belief.cpp
   src/model/mastery.cpp
