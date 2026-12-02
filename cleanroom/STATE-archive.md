@@ -204,3 +204,16 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 
 - 2026-12-01 A1 audit fire: knock-outs need W = 1 and partial credit leaves a due topic due (FIRE.25, new FIRE.28, G-FIRE.8; book p. 413); FIRE.10 covers every REP.13 event (G-FIRE.5 widened); G-FIRE.1-7 kept; SEL.10/11/16 tests and REP.20 aligned; I5.7, I5.13 widened
 - 2026-12-01 A1 audit selection: gravity (SEL.27-28, G-SEL.11 reversed), test-prep mode (SEL.29-30, G-SEL.13), review period before final exams (SEL.31, G-SEL.14, inactive until quizzes audit), non-interference by module/confusion marks over 3 days (SEL.24, G-SEL.10 changed); SEL.14/17/18/22/23/25 widened, GRAPH.37 holds; G-SEL.1-9/12 kept with sourced reasons. I5.37 filed.
+
+## Archived 2026-12-02 02:14
+
+### R1 Review (recurring job, 2026-12-02)
+
+- [x] **R1.4** (I) Golden snapshots for the new pure modules (`schedule`, `flow`, `speed`, `xp`,
+  `taskrun`): seeded tables in a new `tests/core/method_golden_tests.cpp`, cases named `golden*`
+  so `bin/golden` picks them up; one `bin/golden` that only adds keys. The old-model goldens go
+  with I5.19, leaving the new engine otherwise unsnapshotted. After R1.1.
+
+### Log
+
+- 2026-12-01 A1 audit reviews: early reviews of test-prep mode and the review period made a third review kind under the same rules (REV.2-4, REV.21, REV.24; G-REV.6-7 widened; glossary, XP.6 aligned); G-REV.1-5/9-11 kept with sourced reasons; no source mixes confusable topics inside a review. I5.37 widened.
