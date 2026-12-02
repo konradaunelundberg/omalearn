@@ -952,3 +952,9 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 Q44-Q46 (S, 28d388b): `[[n]]` kept (counted from 1, may sit inside TeX math), blank options now Markdown with math (CONT.42); all notes of wrong blanks shown in blank order (G-CONT.5); format-1 note on a right answer loads with a warning, never shown, format 2 refuses (CONT.40, G-CONT.16); every format-2 kind allowed in format 1. New I5.48 for the code. check green.
+
+## Archived 2026-12-02 13:11
+
+### Log
+
+- 2026-12-02 I5.32 (I, 4edf8b5, a8217c1): multistep tasks: pure `multistep.h/.cpp`; pack `multisteps` (CONT.30/31, load errors), reducer events MultistepStarted/Answered, due rule on the positive-XP clock (XP.23), menu `multistep` added task knocking out nothing (CONT.46, SEL.26, SEL.19), run with context screen, solution after each, open the lesson, resume; end applied as a quiz (QUIZ.31-33), speed at the end, pass at 80 percent, XP 1.5 per question; required multisteps (CONT.49-52, XP.26/27, GRAPH.37) in completion, progress, estimate, immediate offer when no lesson or review is selected, fresh rerun until passed; record v2 additive `multistep` fields, screens and course-format contracts; CLI; desktop screens and nb strings; fixture `tests/fixtures/multistep`; no golden change, bin/ci and check green. Branch rebased over Q44-Q46 (STATE.md conflict merged). Q47, Q48 filed; web and run tests left as I5.32b.
