@@ -89,9 +89,12 @@ struct Pending
     std::string response;
     double seconds = 0;
     bool committed = false;
+    /** CONT.41: the wrong-answer note the answer matched, or "". */
+    std::string note;
 };
 
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Pending, correct, response, seconds, committed)
+// A save from before notes has no `note`.
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Pending, correct, response, seconds, committed, note)
 
 /**
  * The open task, as saved to active.json. The record has the task too (its `started`, `asked`
@@ -201,6 +204,7 @@ struct Runtime::State
     // Showing items, and the diagnostic (placement.cpp)
     const json &pickItem(int topic, int point, Rng &r) const;
     std::vector<int> orderOf(const json &item, int topic, int part) const;
+    std::vector<std::vector<int>> blankOrdersOf(const json &item, int topic, int part) const;
     void show(const json &item, int topic, int point, Day now);
     /** How an answer to the question on screen was read: unreadable, a stepped item's part right with more to come, or the whole question. */
     enum class Reading { Issue, NextPart, Whole };
@@ -235,7 +239,7 @@ struct Runtime::State
         return screen;
     }
     json itemScreen(const json &item) const;
-    json partScreen(const json &part, const std::vector<int> &order) const;
+    json partScreen(const json &part, const std::vector<int> &order, const std::vector<std::vector<int>> &blankOrders) const;
     json taskScreen() const;
     json screen(Day now) const;
     std::string topicState(int t) const;

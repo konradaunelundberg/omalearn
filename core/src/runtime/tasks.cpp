@@ -251,6 +251,7 @@ json Runtime::State::answer(const json &input, Day now)
     }
     p.correct = c.correct;
     p.response = c.response;
+    p.note = c.correct ? "" : c.note; // CONT.41: only a wrong answer gets a note
     active->pending = p;
     if (active->kind == ActiveKind::Quiz)
         return commit(now);
@@ -264,13 +265,18 @@ json Runtime::State::commit(Day now)
     Pending &p = *active->pending;
     p.committed = true;
     const PenaltyState before = learner().penalty;
-    emit({{"type", "answered"}, {"task", nameOf(active->kind)}, {"topic", idOf(active->itemTopic)}, {"item", active->item},
-          {"correct", p.correct}, {"seconds", p.seconds}, {"response", p.response}},
-         now);
+    json answered = {{"type", "answered"}, {"task", nameOf(active->kind)}, {"topic", idOf(active->itemTopic)},
+                     {"item", active->item},   {"correct", p.correct},      {"seconds", p.seconds},
+                     {"response", p.response}};
+    if (!p.note.empty())
+        answered["misconception"] = p.note; // CONT.41: the note shown, for reading
+    emit(answered, now);
     ++active->answered;
     if (active->kind == ActiveKind::Quiz) {
         active->quizLog.push_back({{"topic", active->itemTopic}, {"item", active->item}, {"response", p.response},
                                    {"correct", p.correct}, {"seconds", p.seconds}});
+        if (!p.note.empty())
+            active->quizLog.back()["misconception"] = p.note; // CONT.41: shown at the quiz's end (QUIZ.20)
         if (!learner().quiz.open) {
             finishQuiz(before, now); // QUIZ.22: ended at its last answer
             return screen(now);

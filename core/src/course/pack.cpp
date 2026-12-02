@@ -23,8 +23,9 @@ json normalItem(json item, int format)
     const std::string kind = item["kind"];
     if (format == 2) {
         if (kind == "text") {
+            // CONT.26: letter case counts unless the author sets it aside (format 1: CONT.48).
             if (!item.contains("caseSensitive"))
-                item["caseSensitive"] = false;
+                item["caseSensitive"] = true;
             if (!item.contains("normalize"))
                 item["normalize"] = {"whitespace"};
         } else if (kind == "stepped") {
@@ -41,6 +42,7 @@ json normalItem(json item, int format)
         if (!item.contains("shuffle"))
             item["shuffle"] = true;
     } else if (kind == "text") {
+        // CONT.48: format 1 set letter case aside unless the author said otherwise.
         if (!item.contains("caseSensitive"))
             item["caseSensitive"] = false;
         if (!item.contains("normalize"))
@@ -157,7 +159,7 @@ void embedMedia(json &value, const PackageFiles &files)
 
 /**
  * The content rules a pack is held to when it loads (CONT.31, CONT.36): errors in format 2;
- * in format 1 load warnings naming the item (CONT.37, CONT.38, CONT.40), except a knowledge
+ * in format 1 load warnings naming the item (CONT.37, CONT.38), except a knowledge
  * point with no question that can be asked, which fails in any format.
  */
 std::vector<Issue> contentProblems(const json &topic, int format)
@@ -181,9 +183,8 @@ std::vector<Issue> contentProblems(const json &topic, int format)
             if (!detail::served(item))
                 report(iw, "never asked: graded by the learner or not exactly one right option (CONT.38)");
             if (item.value("solution", "").find_first_not_of(" \t\r\n") == std::string::npos)
-                report(iw, "no solution, so only right or wrong and the right answer are shown (CONT.37)");
-            if (!item.value("misconceptions", json::array()).empty())
-                report(iw, "misconception notes are never shown (CONT.40)");
+                report(iw, "no solution, so only right or wrong, the right answer and a matching note are shown (CONT.37)");
+            // CONT.40: format-1 misconception notes are wrong-answer notes, loaded without a warning.
         }
         if (!asked)
             out.push_back({true, file, w + ".items", "no question that can be asked (CONT.31, CONT.36)"});

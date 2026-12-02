@@ -49,6 +49,24 @@ std::vector<int> Runtime::State::orderOf(const json &item, int topic, int part) 
     return order;
 }
 
+/**
+ * The one order of each blank's options of a select question `item`, or of part `part` of a
+ * stepped one (CONT.25, CONT.42), from the question's identity, the part's place and the
+ * blank's. Empty for anything but a select question.
+ */
+std::vector<std::vector<int>> Runtime::State::blankOrdersOf(const json &item, int topic, int part) const
+{
+    const bool stepped = item["kind"] == "stepped";
+    const json &shown = stepped ? item["parts"][size_t(part)] : item;
+    std::vector<std::vector<int>> orders;
+    if (shown["kind"] != "select")
+        return orders;
+    const QuestionId id = questionId(idOf(topic), item["id"]) + (stepped ? "#" + std::to_string(part) : "");
+    for (size_t k = 0; k < shown["blanks"].size(); ++k)
+        orders.push_back(optionOrder(id + "@" + std::to_string(k), int(shown["blanks"][k]["options"].size())));
+    return orders;
+}
+
 /** Puts `item` on screen: its first part if stepped, options in their one order (CONT.25), its time from now (XP.13). */
 void Runtime::State::show(const json &item, int topic, int point, Day now)
 {
@@ -73,10 +91,11 @@ Runtime::State::Reading Runtime::State::readAnswer(const json &input, Checked &o
     const json &item = itemJson(active->itemTopic, active->item);
     const json answer = input.value("answer", json());
     if (item["kind"] != "stepped") {
-        out = checkAnswer(item, answer, active->order, comma);
+        out = checkAnswer(item, answer, active->order, comma, blankOrdersOf(item, active->itemTopic, 0));
         return out.readable ? Reading::Whole : Reading::Issue;
     }
-    const Checked c = checkPart(item, size_t(active->part), answer, active->order, comma);
+    const Checked c = checkPart(item, size_t(active->part), answer, active->order, comma,
+                                blankOrdersOf(item, active->itemTopic, active->part));
     if (!c.readable) {
         out = c;
         return Reading::Issue;
@@ -90,6 +109,7 @@ Runtime::State::Reading Runtime::State::readAnswer(const json &input, Checked &o
     }
     out = Checked();
     out.correct = step.correct;
+    out.note = c.note; // CONT.41: the notes of a stepped question are its parts'
     for (const std::string &r : active->partResponses)
         out.response += (out.response.empty() ? "" : "; ") + r;
     return Reading::Whole;

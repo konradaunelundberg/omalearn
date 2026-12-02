@@ -18,6 +18,11 @@ struct Checked
     std::string issue;
     /** The answer as the learner gave it, as text (chosen options by their text). */
     std::string response;
+    /**
+     * CONT.41: the wrong-answer note a wrong answer matches, or "". A select question's notes of
+     * the blanks it got wrong are joined with a blank line.
+     */
+    std::string note;
 };
 
 /** Does the course's language write decimals with a comma (nb, de, fr, ...)? */
@@ -30,15 +35,24 @@ bool decimalComma(const std::string &language);
 bool served(const json &item);
 
 /**
- * Checks `answer` against a choice, text, number or expression item, or one part of a
+ * Checks `answer` against a choice, select, text, number or expression item, or one part of a
  * stepped item (CONT.22). For a choice it is an index or a list of indices into the options
- * as shown, which are `order` (shown position to authored index). No answer brings a note of
- * its own: the item's one solution is the feedback (CONT.18, CONT.40).
+ * as shown, which are `order` (shown position to authored index); for a select question a list
+ * of one index per blank into that blank's options as shown, `blankOrders` (CONT.42). Empty
+ * orders mean the written order. A wrong answer may bring a note (CONT.41).
  */
-Checked checkAnswer(const json &item, const json &answer, const std::vector<int> &order, bool comma);
+Checked checkAnswer(const json &item, const json &answer, const std::vector<int> &order, bool comma,
+                    const std::vector<std::vector<int>> &blankOrders = {});
 
 /** Part `part` of a stepped item, checked as an item of its own (CONT.27). */
-Checked checkPart(const json &item, size_t part, const json &answer, const std::vector<int> &order, bool comma);
+Checked checkPart(const json &item, size_t part, const json &answer, const std::vector<int> &order, bool comma,
+                  const std::vector<std::vector<int>> &blankOrders = {});
+
+/**
+ * The blank markers of a select question's prompt (CONT.42), `[[1]]`, `[[2]]`, ..., by their
+ * numbers (from 1) in the order they appear.
+ */
+std::vector<int> blankMarkers(const std::string &prompt);
 
 /** Where a stepped question stands after a part was answered (CONT.27). */
 struct Step

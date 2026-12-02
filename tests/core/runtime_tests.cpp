@@ -84,7 +84,19 @@ struct Learner
             a = right ? i["accept"][0].get<std::string>() : "no idea";
         else if (kind == "number")
             a = right ? i["value"].dump() : "999";
-        else
+        else if (kind == "select") {
+            // CONT.42: an index into each blank's options as shown, found by their text.
+            a = json::array();
+            for (size_t b = 0; b < i["blanks"].size(); ++b) {
+                const json &blank = i["blanks"][b];
+                const json &options = shown["blanks"][b]["options"];
+                for (size_t k = 0; k < options.size(); ++k)
+                    if ((options[k] == blank["options"][blank["correct"].get<size_t>()]) == right) {
+                        a.push_back(int(k));
+                        break;
+                    }
+            }
+        } else
             FAIL("an item of kind " << kind << " was served (CONT.38)");
         return {{"answer", a}};
     }
@@ -347,7 +359,7 @@ TEST_CASE("runtime: a lesson with a miss (LES.2, LES.7, LES.12, XP.5, XP.10, XP.
     CHECK(l.screen["correct"] == false);
     CHECK(!l.screen["solution"].get<std::string>().empty());
     CHECK(!l.screen["expected"].get<std::string>().empty());
-    CHECK(!l.screen.contains("misconception")); // CONT.40
+    CHECK(!l.screen.contains("misconception")); // CONT.41: the fixture has no note for this answer
     l.questions = 1;
     l.finish();
 
@@ -692,7 +704,8 @@ namespace {
 
 /** A made-up course of `topics` independent topics, three knowledge points each: enough for quizzes. */
 /** `unserved`: each point also has a self-rated item and a choice with two right options (CONT.38). */
-json quizCourse(int topics = 8, bool unserved = false)
+/** `notes`: the wrong answer 999 has a note (CONT.41), and each point has a select question too (CONT.42). */
+json quizCourse(int topics = 8, bool unserved = false, bool notes = false)
 {
     std::string list;
     omalearn::PackageFiles files;
@@ -706,7 +719,12 @@ json quizCourse(int topics = 8, bool unserved = false)
             for (int i = 0; i < 4; ++i)
                 yaml += "      - {id: " + id + "k" + std::to_string(k) + "i" + std::to_string(i) +
                         ", kind: number, prompt: What is " + std::to_string(i) + " + " + std::to_string(k) +
-                        "?, value: " + std::to_string(i + k) + ", solution: Add.}\n";
+                        "?, value: " + std::to_string(i + k) + ", solution: Add." +
+                        (notes ? ", misconceptions: [{match: 999, feedback: Far too big.}]" : "") + "}\n";
+            if (notes)
+                yaml += "      - {id: " + id + "k" + std::to_string(k) + "sel, kind: select, prompt: \"[[1]] + 1 = [[2]]\", solution: Add.,"
+                        " blanks: [{options: [one, two], correct: 0, misconceptions: [{match: 1, feedback: Not two.}]},"
+                        " {options: [two, three], correct: 0}]}\n";
             if (unserved)
                 yaml += "      - {id: " + id + "k" + std::to_string(k) + "self, kind: selfrated, prompt: Explain., answer: A., solution: S.}\n" +
                         "      - {id: " + id + "k" + std::to_string(k) + "two, kind: choice, prompt: Pick., options: [a, b, c]," +
@@ -833,6 +851,83 @@ TEST_CASE("runtime: a quiz gives no feedback until it is over (QUIZ.6, QUIZ.19, 
             CHECK(screen["task"]["question"] == 2);
         }
     }
+}
+
+TEST_CASE("runtime: a wrong answer's note comes after grading, beside the solution, and is recorded (CONT.41, CONT.42)")
+{
+    const json pack = quizCourse(8, false, true);
+    std::set<std::string> kinds;
+    for (int seed = 1; seed <= 12; ++seed) {
+        Learner l({{"seed", seed}}, pack);
+        l.place();
+        l.begin(l.rt.menu(l.now)[0]);
+        while (l.screen["kind"] != "question")
+            l.proceed();
+        const json &shown = l.screen["item"];
+        CHECK(!l.screen.contains("misconception")); // not before grading
+        const std::string kind = shown["kind"];
+        kinds.insert(kind);
+        if (kind == "select") {
+            // CONT.42: the blanks with their drop-downs, all at once.
+            REQUIRE(shown["blanks"].size() == 2);
+            CHECK(shown["blanks"][0]["options"].size() == 2);
+            CHECK(shown["prompt"] == "[[1]] + 1 = [[2]]");
+        }
+        l.answer(l.input(false));
+        REQUIRE(l.screen["kind"] == "feedback");
+        CHECK(l.screen["correct"] == false);
+        CHECK(l.screen["solution"] == "Add.");
+        const std::string note = kind == "select" ? "Not two." : "Far too big.";
+        CHECK(l.screen["misconception"] == note);
+        CHECK(events(l, "answered").back()["misconception"] == note);
+        if (kind == "select")
+            CHECK(events(l, "answered").back()["response"] == "two; three");
+
+        // After a restart, from the record alone or with the save, the same feedback.
+        Runtime back(pack);
+        back.replay(l.record, l.now);
+        CHECK(back.resume(nullptr, l.now) == l.screen);
+        json saved = l.rt.active();
+        Runtime again(pack);
+        again.replay(l.record, l.now);
+        CHECK(again.resume(saved, l.now) == l.screen);
+        // A save from before notes has none: it still loads.
+        saved["pending"].erase("note");
+        Runtime old(pack);
+        old.replay(l.record, l.now);
+        const json screen = old.resume(saved, l.now);
+        CHECK(screen["kind"] == "feedback");
+        CHECK(!screen.contains("misconception"));
+
+        // A right answer has no note.
+        l.proceed();
+        while (l.screen["kind"] != "question" && l.screen["kind"] != "summary")
+            l.proceed();
+        if (l.screen["kind"] == "question") {
+            l.answer(l.input(true));
+            CHECK(!l.screen.contains("misconception"));
+            CHECK(!events(l, "answered").back().contains("misconception"));
+        }
+    }
+    CHECK(kinds == std::set<std::string>{"number", "select"});
+}
+
+TEST_CASE("runtime: a quiz gives its notes with the solutions at the end (CONT.41, QUIZ.20)")
+{
+    Learner l({{"seed", 4}}, quizCourse(8, false, true));
+    l.place();
+    const json quiz = studyUntilQuiz(l);
+    REQUIRE(!quiz.is_null());
+    l.begin(quiz);
+    l.questions = 0;
+    l.finish({0});
+    REQUIRE(l.screen["kind"] == "summary");
+    const json &rows = l.screen["questions"];
+    CHECK(rows[0]["correct"] == false);
+    CHECK((rows[0]["misconception"] == "Far too big." || rows[0]["misconception"] == "Not two."));
+    for (size_t k = 1; k < rows.size(); ++k)
+        CHECK(!rows[k].contains("misconception"));
+    CHECK(events(l, "answered")[events(l, "answered").size() - rows.size()]["misconception"] == rows[0]["misconception"]);
 }
 
 TEST_CASE("runtime: over many seeds and tasks only served items are asked (CONT.38)")

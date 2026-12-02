@@ -539,16 +539,65 @@ bool sameValue(const std::string &expected, const std::string &answer, bool comm
     return used > 0;
 }
 
-/** An expression as written, for comparing with an author's listed forms: no spaces, one sign for each operation. */
-std::string written(const std::string &text)
+/**
+ * CONT.26: text as written, for matching an author's listed forms and answers: spacing and how
+ * an operator sign is typed are set aside, a multiplication sign written or left out included.
+ * A multiplication sign between two digits, or before a sign, stays: 2*3 does not read as 23,
+ * nor x*-2 as x-2.
+ */
+std::string written(std::string_view text)
 {
-    std::u32string out;
+    std::u32string s;
     for (char32_t c : decode(text)) {
         if (isSpace(c))
             continue;
-        out += c == 0x2212 ? U'-' : (c == 0xB7 || c == 0xD7 || c == 0x22C5) ? U'*' : c == 0xF7 ? U'/' : c;
+        s += c == 0x2212 || c == 0x2013 ? U'-' : (c == 0xB7 || c == 0xD7 || c == 0x22C5) ? U'*' : c == 0xF7 ? U'/' : c;
+    }
+    auto digit = [](char32_t c) { return (c >= '0' && c <= '9') || c == '.' || c == ','; };
+    std::u32string out;
+    for (size_t i = 0; i < s.size(); ++i) {
+        const bool kept =
+            i > 0 && i + 1 < s.size() && ((digit(s[i - 1]) && digit(s[i + 1])) || s[i + 1] == '-' || s[i + 1] == '+');
+        if (s[i] != '*' || kept)
+            out += s[i];
     }
     return encode(out);
+}
+
+/**
+ * A typed answer with no value, ready to match (CONT.26): as written, with letter case,
+ * punctuation or accents also set aside where the item says so (CONT.26; format 1: CONT.48).
+ */
+std::string textKey(std::string_view text, const json &item)
+{
+    const bool caseSensitive = item.value("caseSensitive", true);
+    const auto rules = item.value("normalize", std::set<std::string>());
+    return written(normalised(text, caseSensitive, rules));
+}
+
+/** CONT.41: the feedback of the first of `notes` whose `match` satisfies `matches`, or "". */
+template <class Match>
+std::string noteFor(const json &notes, Match matches)
+{
+    if (!notes.is_array())
+        return "";
+    for (const json &n : notes)
+        if (n.is_object() && n.contains("match") && n.contains("feedback") && n["feedback"].is_string() && matches(n["match"]))
+            return n["feedback"].get<std::string>();
+    return "";
+}
+
+bool isIndexList(const json &v)
+{
+    return v.is_number_integer() ||
+           (v.is_array() && !v.empty() && std::all_of(v.begin(), v.end(), [](const json &x) { return x.is_number_integer(); }));
+}
+
+/** CONT.41: the note that a wrong pick (authored indices, sorted) of a choice or a blank matches. */
+std::string optionNote(const json &shown, const std::vector<int> &picked)
+{
+    return noteFor(shown.value("misconceptions", json::array()),
+                   [&](const json &m) { return isIndexList(m) && chosen(m) == picked; });
 }
 
 } // namespace
@@ -585,7 +634,8 @@ bool served(const json &item)
     return true;
 }
 
-Checked checkAnswer(const json &item, const json &answer, const std::vector<int> &order, bool comma)
+Checked checkAnswer(const json &item, const json &answer, const std::vector<int> &order, bool comma,
+                    const std::vector<std::vector<int>> &blankOrders)
 {
     Checked out;
     const std::string kind = item.value("kind", "");
@@ -594,10 +644,11 @@ Checked checkAnswer(const json &item, const json &answer, const std::vector<int>
         out.issue = issue;
         return out;
     };
+    auto inRange = [](const json &x, size_t count) { return x.is_number_integer() && x.get<int>() >= 0 && x.get<int>() < int(count); };
     if (kind == "choice") {
         const json &options = item["options"];
         std::vector<int> picked;
-        auto index = [&](const json &x) { return x.is_number_integer() && x.get<int>() >= 0 && x.get<int>() < int(options.size()); };
+        auto index = [&](const json &x) { return inRange(x, options.size()); };
         const bool ok = answer.is_array() ? !answer.empty() && std::all_of(answer.begin(), answer.end(), index) : index(answer);
         if (!ok)
             return unreadable("choose an option");
@@ -607,6 +658,32 @@ Checked checkAnswer(const json &item, const json &answer, const std::vector<int>
         for (int p : picked)
             out.response += (out.response.empty() ? "" : "; ") + options[size_t(p)].get<std::string>();
         out.correct = picked == chosen(item["correct"]);
+        if (!out.correct)
+            out.note = optionNote(item, picked); // CONT.41
+        return out;
+    }
+    if (kind == "select") {
+        // CONT.42: one option chosen in every blank; right only when every blank holds its right option.
+        const json &blanks = item["blanks"];
+        if (!answer.is_array() || answer.size() != blanks.size())
+            return unreadable("choose an option in every blank");
+        for (size_t k = 0; k < blanks.size(); ++k)
+            if (!inRange(answer[k], blanks[k]["options"].size()))
+                return unreadable("choose an option in every blank");
+        out.correct = true;
+        for (size_t k = 0; k < blanks.size(); ++k) {
+            const json &blank = blanks[k];
+            const int shown = answer[k];
+            const int picked = k < blankOrders.size() && !blankOrders[k].empty() ? blankOrders[k][size_t(shown)] : shown;
+            out.response += (k == 0 ? "" : "; ") + blank["options"][size_t(picked)].get<std::string>();
+            if (std::vector<int>{picked} == chosen(blank["correct"]))
+                continue;
+            out.correct = false;
+            // CONT.41: the note of each blank answered wrong, in the order of the blanks.
+            const std::string note = optionNote(blank, {picked});
+            if (!note.empty())
+                out.note += (out.note.empty() ? "" : "\n\n") + note;
+        }
         return out;
     }
     if (kind == "stepped")
@@ -614,15 +691,17 @@ Checked checkAnswer(const json &item, const json &answer, const std::vector<int>
     if (!answer.is_string() && !(kind == "number" && answer.is_number()))
         return unreadable("type an answer");
     if (kind == "text") {
+        // CONT.26: a typed answer with no value matches one the author listed, read as written.
         const std::string typed = answer;
         out.response = trim(typed);
         if (out.response.empty())
             return unreadable("type an answer");
-        const bool caseSensitive = item.value("caseSensitive", false);
-        const auto rules = item.value("normalize", std::set<std::string>{"whitespace"});
-        const std::string mine = normalised(typed, caseSensitive, rules);
+        const std::string mine = textKey(typed, item);
         for (const json &a : item["accept"])
-            out.correct = out.correct || normalised(a.get<std::string>(), caseSensitive, rules) == mine;
+            out.correct = out.correct || textKey(a.get<std::string>(), item) == mine;
+        if (!out.correct) // CONT.41
+            out.note = noteFor(item.value("misconceptions", json::array()),
+                               [&](const json &m) { return m.is_string() && textKey(m.get<std::string>(), item) == mine; });
         return out;
     }
     if (kind == "number") {
@@ -633,13 +712,18 @@ Checked checkAnswer(const json &item, const json &answer, const std::vector<int>
         if (!x)
             return unreadable(issue);
         out.response = answer.is_number() ? numberText(x->value, comma) : trim(answer.get<std::string>());
-        // A format-1 item keeps its tolerance; otherwise the value must be the same exactly (CONT.26).
-        if (item.contains("tolerance") || item.contains("relTolerance")) {
-            out.correct = near(x->value, item, item["value"].get<double>());
-        } else {
-            const std::optional<Ratio> expected = exactValue(item["value"]);
-            out.correct = x->exact && expected && *x->exact == *expected;
-        }
+        // CONT.48: a format-1 item keeps the tolerance its author set; otherwise the value must be
+        // the same exactly (CONT.26). A note's value is matched the same way (CONT.41).
+        const bool tolerant = item.contains("tolerance") || item.contains("relTolerance");
+        auto same = [&](const json &value) {
+            if (tolerant)
+                return value.is_number() && near(x->value, item, value.get<double>());
+            const std::optional<Ratio> expected = exactValue(value);
+            return x->exact && expected && *x->exact == *expected;
+        };
+        out.correct = same(item["value"]);
+        if (!out.correct)
+            out.note = noteFor(item.value("misconceptions", json::array()), same);
         return out;
     }
     if (kind == "expression") {
@@ -654,15 +738,20 @@ Checked checkAnswer(const json &item, const json &answer, const std::vector<int>
         if (out.correct && item.contains("forms")) {
             bool listed = false;
             for (const json &form : item["forms"])
-                listed = listed || written(form) == written(typed);
+                listed = listed || written(form.get<std::string>()) == written(typed);
             out.correct = listed;
         }
+        // CONT.41: a note matches an answer of its value.
+        if (!out.correct)
+            out.note = noteFor(item.value("misconceptions", json::array()),
+                               [&](const json &m) { return m.is_string() && sameValue(m.get<std::string>(), typed, comma); });
         return out;
     }
     return unreadable("this item is not checked by rule");
 }
 
-Checked checkPart(const json &item, size_t part, const json &answer, const std::vector<int> &order, bool comma)
+Checked checkPart(const json &item, size_t part, const json &answer, const std::vector<int> &order, bool comma,
+                  const std::vector<std::vector<int>> &blankOrders)
 {
     const json &parts = item.value("parts", json::array());
     if (part >= parts.size()) {
@@ -671,7 +760,21 @@ Checked checkPart(const json &item, size_t part, const json &answer, const std::
         out.issue = "this question has no such part";
         return out;
     }
-    return checkAnswer(parts[part], answer, order, comma);
+    return checkAnswer(parts[part], answer, order, comma, blankOrders);
+}
+
+std::vector<int> blankMarkers(const std::string &prompt)
+{
+    // CONT.42: a blank is written [[n]], n a whole number from 1.
+    std::vector<int> out;
+    for (size_t at = prompt.find("[["); at != std::string::npos; at = prompt.find("[[", at + 2)) {
+        size_t end = at + 2;
+        while (end < prompt.size() && end < at + 6 && prompt[end] >= '0' && prompt[end] <= '9')
+            ++end;
+        if (end > at + 2 && prompt.compare(end, 2, "]]") == 0)
+            out.push_back(std::stoi(prompt.substr(at + 2, end - at - 2)));
+    }
+    return out;
 }
 
 Step stepAfter(const json &item, size_t part, bool correct)
@@ -703,6 +806,13 @@ std::string expectedText(const json &item, bool comma)
         std::string out;
         for (int i : chosen(item["correct"]))
             out += (out.empty() ? "" : "; ") + item["options"][size_t(i)].get<std::string>();
+        return out;
+    }
+    if (kind == "select") { // CONT.42: the right option of each blank
+        std::string out;
+        for (const json &blank : item["blanks"])
+            for (int i : chosen(blank["correct"]))
+                out += (out.empty() ? "" : "; ") + blank["options"][size_t(i)].get<std::string>();
         return out;
     }
     if (kind == "text")

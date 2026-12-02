@@ -239,11 +239,11 @@ TEST_CASE("CONT.31 format 2: a worked example and a full solution are required")
     json pack = buildPack(package(2, SOLID));
     pack["topics"][0]["knowledgePoints"][0].erase("example");
     CHECK(has(loadErrors(pack), "knowledgePoints[0]: no worked example"));
-    // Self-rated items and misconception notes are not part of format 2 (CONT.21, CONT.40).
+    // Self-rated items are not part of format 2 (CONT.21); wrong-answer notes are (CONT.41).
     CHECK(has(errors(package(2, SOLID + "      - {id: q, kind: selfrated, prompt: P, answer: A, solution: S}\n")), "CONT.21"));
-    CHECK(has(errors(package(2, SOLID + "      - {id: q, kind: choice, prompt: P, options: [x, y], correct: 0, solution: S,"
-                                        " misconceptions: [{match: 1, feedback: F}]}\n")),
-              "misconceptions: unknown field"));
+    CHECK(texts(package(2, SOLID + "      - {id: q, kind: choice, prompt: P, options: [x, y], correct: 0, solution: S,"
+                                   " misconceptions: [{match: 1, feedback: F}]}\n"))
+              .empty());
 }
 
 TEST_CASE("CONT.36 a format-1 pack loads with warnings naming each violation; format 2 does not load")
@@ -293,15 +293,215 @@ TEST_CASE("CONT.38 self-rated and multi-answer items load but are never asked")
     CHECK(served(json::parse(R"j({"kind": "text"})j")));
 }
 
-TEST_CASE("CONT.40 format-1 misconception notes load with a warning and are dropped")
+TEST_CASE("CONT.40 format-1 misconception notes are wrong-answer notes and load without a warning")
 {
-    const auto files = package(1, SOLID + "      - {id: c, kind: choice, prompt: P, options: [x, y], correct: 0, solution: S,"
-                                          " misconceptions: [{match: 1, feedback: F}]}\n");
-    CHECK(has(texts(files), "items[3].misconceptions: never shown: the solution is the feedback for every answer"));
-    CHECK(has(loadWarnings(buildPack(files)), "items[3]: misconception notes are never shown (CONT.40)"));
-    // No answer brings a note: the check has nothing to give but right or wrong.
-    const detail::Checked c = checkAnswer(itemOf(buildPack(files), "c"), 1, {}, false);
+    const auto files = package(1, SOLID + "      - {id: c, kind: choice, prompt: P, options: [x, y, z], correct: 0, solution: S,"
+                                          " misconceptions: [{match: 1, feedback: F}]}\n"
+                                          "      - {id: n, kind: number, prompt: P, value: 4, solution: S,"
+                                          " misconceptions: [{match: 5, feedback: G}]}\n");
+    CHECK(texts(files).empty());
+    const json pack = buildPack(files);
+    CHECK(loadWarnings(pack).empty());
+    const json c = itemOf(pack, "c");
+    CHECK(checkAnswer(c, 1, {}, false).note == "F");
+    CHECK(checkAnswer(c, 2, {}, false).note.empty()); // a wrong answer that matches no note
+    CHECK(checkAnswer(c, 0, {}, false).note.empty());
+    CHECK(checkAnswer(itemOf(pack, "n"), "5", {}, false).note == "G");
+}
+
+TEST_CASE("CONT.41 wrong-answer notes match a wrong option or a typed value, in format 2 too")
+{
+    const json choice = json::parse(R"j({"kind": "choice", "options": ["a", "b", "c"], "correct": 0,
+        "misconceptions": [{"match": 2, "feedback": "C"}]})j");
+    // The answer is an index as shown; the note belongs to the option, wherever it is shown.
+    CHECK(checkAnswer(choice, 0, {2, 0, 1}, false).note == "C");
+    CHECK(checkAnswer(choice, 2, {2, 0, 1}, false).note.empty());
+    const json text = json::parse(R"j({"kind": "text", "accept": ["Oslo"], "caseSensitive": true,
+        "misconceptions": [{"match": "Bergen", "feedback": "B"}]})j");
+    CHECK(checkAnswer(text, " Ber gen", {}, false).note == "B"); // by the rule of CONT.26: spacing set aside
+    CHECK(checkAnswer(text, "bergen", {}, false).note.empty());   // letter case counts here
+    const json number = json::parse(R"j({"kind": "number", "value": "1/2",
+        "misconceptions": [{"match": "1/3", "feedback": "T"}, {"match": 2, "feedback": "U"}]})j");
+    CHECK(checkAnswer(number, "2/6", {}, false).note == "T"); // the same value, written another way
+    CHECK(checkAnswer(number, "2", {}, false).note == "U");
+    CHECK(checkAnswer(number, "0.333", {}, false).note.empty());
+    const json expression = json::parse(R"j({"kind": "expression", "value": "x^2+2x", "forms": ["x(x+2)"],
+        "misconceptions": [{"match": "x^2+2x", "feedback": "F"}, {"match": "x^2+2", "feedback": "E"}]})j");
+    CHECK(checkAnswer(expression, "x*x+2*x", {}, false).note == "F"); // right value, not the asked form
+    CHECK(checkAnswer(expression, "2+x^2", {}, false).note == "E");
+    CHECK(checkAnswer(expression, "x(x+2)", {}, false).note.empty()); // right: no note
+    // Notes belong to the parts of a stepped question.
+    const json stepped = json::parse(R"j({"kind": "stepped", "parts": [{"kind": "number", "value": 2,
+        "misconceptions": [{"match": 3, "feedback": "P"}]}, {"kind": "text", "accept": ["b"]}]})j");
+    CHECK(checkPart(stepped, 0, "3", {}, false).note == "P");
+
+    // Validation: a list of {match, feedback}, each match a wrong answer of the question's form.
+    const std::string ok = "      - {id: q1, kind: choice, prompt: P, options: [x, y], correct: 0, solution: S,"
+                           " misconceptions: [{match: 1, feedback: F}]}\n"
+                           "      - {id: q2, kind: number, prompt: P, value: 2, solution: S, misconceptions: [{match: \"1/2\", feedback: F}]}\n"
+                           "      - {id: q3, kind: text, prompt: P, accept: [a], solution: S, misconceptions: [{match: b, feedback: F}]}\n"
+                           "      - {id: q4, kind: expression, prompt: P, value: \"2x\", solution: S, misconceptions: [{match: \"x^2\", feedback: F}]}\n"
+                           "      - {id: q5, kind: stepped, prompt: P, solution: S, parts: [{kind: number, prompt: A, value: 2,"
+                           " misconceptions: [{match: 3, feedback: F}]}, {kind: text, prompt: B, accept: [b]}]}\n";
+    CHECK(texts(package(2, SOLID + ok)).empty());
+    CHECK(has(errors(package(2, SOLID + "      - {id: q, kind: choice, prompt: P, options: [x, y], correct: 0, solution: S,"
+                                        " misconceptions: [{match: 0, feedback: F}]}\n")),
+              "option 0 is right: a note is for a wrong answer (CONT.41)"));
+    CHECK(has(errors(package(2, SOLID + "      - {id: q, kind: choice, prompt: P, options: [x, y], correct: 0, solution: S,"
+                                        " misconceptions: [{match: 2, feedback: F}]}\n")),
+              "option 2 is out of range"));
+    CHECK(has(errors(package(2, SOLID + "      - {id: q, kind: text, prompt: P, accept: [a], solution: S,"
+                                        " misconceptions: [{match: \" a\", feedback: F}]}\n")),
+              "is right: a note is for a wrong answer (CONT.41)"));
+    CHECK(has(errors(package(2, SOLID + "      - {id: q, kind: number, prompt: P, value: 0.5, solution: S,"
+                                        " misconceptions: [{match: \"1/2\", feedback: F}]}\n")),
+              "is right: a note is for a wrong answer (CONT.41)"));
+    CHECK(has(errors(package(2, SOLID + "      - {id: q, kind: number, prompt: P, value: 1, solution: S,"
+                                        " misconceptions: [{match: two, feedback: F}]}\n")),
+              "expected a number or a fraction"));
+    CHECK(has(errors(package(2, SOLID + "      - {id: q, kind: expression, prompt: P, value: \"x\", solution: S,"
+                                        " misconceptions: [{match: \"x+\", feedback: F}]}\n")),
+              "expected an expression"));
+    CHECK(has(errors(package(2, SOLID + "      - {id: q, kind: text, prompt: P, accept: [a], solution: S,"
+                                        " misconceptions: [{match: b}]}\n")),
+              "feedback: missing"));
+    // A stepped question has its notes on its parts.
+    CHECK(has(errors(package(2, SOLID + "      - {id: q, kind: stepped, prompt: P, solution: S, misconceptions: [],"
+                                        " parts: [{kind: number, prompt: A, value: 2}, {kind: text, prompt: B, accept: [b]}]}\n")),
+              "misconceptions: unknown field"));
+}
+
+namespace {
+
+/** A select question with two blanks, the second with a note on a wrong option. */
+const std::string SELECT = "      - {id: d, kind: select, prompt: \"Red and [[1]] make [[2]].\", solution: S, blanks: ["
+                           "{options: [yellow, blue], correct: 0}, {options: [green, orange, purple], correct: 1,"
+                           " misconceptions: [{match: 0, feedback: Green needs blue.}]}]}\n";
+
+} // namespace
+
+TEST_CASE("CONT.42 a select question has drop-down blanks in its text, answered at once and graded as one")
+{
+    const auto files = package(2, SOLID + SELECT);
+    CHECK(texts(files).empty());
+    const json pack = buildPack(files);
+    CHECK(loadWarnings(pack).empty());
+    const json d = itemOf(pack, "d");
+    CHECK(served(d));
+    // Right only when every blank holds its right option.
+    detail::Checked c = checkAnswer(d, json::array({0, 1}), {}, false);
+    CHECK(c.readable);
+    CHECK(c.correct);
+    CHECK(c.response == "yellow; orange");
+    CHECK(c.note.empty());
+    c = checkAnswer(d, json::array({0, 0}), {}, false);
     CHECK(!c.correct);
+    CHECK(c.response == "yellow; green");
+    CHECK(c.note == "Green needs blue."); // CONT.41: the note of the blank answered wrong
+    CHECK(!checkAnswer(d, json::array({1, 1}), {}, false).correct);
+    // Indices are into each blank's options as shown.
+    CHECK(checkAnswer(d, json::array({1, 2}), {}, false, {{1, 0}, {2, 0, 1}}).correct);
+    // Every blank needs an answer.
+    CHECK(!checkAnswer(d, json::array({0}), {}, false).readable);
+    CHECK(!checkAnswer(d, json::array({0, 3}), {}, false).readable);
+    CHECK(!checkAnswer(d, 0, {}, false).readable);
+    CHECK(detail::expectedText(d, false) == "yellow; orange");
+    CHECK(detail::blankMarkers("a [[2]] b [[1]] [x] [[y]]") == std::vector<int>{2, 1});
+
+    // Validation: each blank marked once, at least 2 options, one right option (CONT.24).
+    auto bad = [](const std::string &select) { return errors(package(2, SOLID + select)); };
+    CHECK(has(bad("      - {id: d, kind: select, prompt: \"[[1]]\", solution: S, blanks: []}\n"), "at least 1 blank (CONT.42)"));
+    CHECK(has(bad("      - {id: d, kind: select, prompt: \"[[1]] [[1]]\", solution: S, blanks: [{options: [a, b], correct: 0}]}\n"),
+              "mark each blank once where it belongs, [[1]] to [[1]] (CONT.42)"));
+    CHECK(has(bad("      - {id: d, kind: select, prompt: \"no blank\", solution: S, blanks: [{options: [a, b], correct: 0}]}\n"),
+              "prompt: mark each blank once"));
+    CHECK(has(bad("      - {id: d, kind: select, prompt: \"[[1]] [[3]]\", solution: S, blanks: [{options: [a, b], correct: 0},"
+                  " {options: [a, b], correct: 0}]}\n"),
+              "[[1]] to [[2]]"));
+    CHECK(has(bad("      - {id: d, kind: select, prompt: \"[[1]]\", solution: S, blanks: [{options: [a], correct: 0}]}\n"),
+              "a blank needs at least 2 options (CONT.24)"));
+    CHECK(has(bad("      - {id: d, kind: select, prompt: \"[[1]]\", solution: S, blanks: [{options: [a, b], correct: [0, 1]}]}\n"),
+              "expected the index of the one right option (CONT.24)"));
+    CHECK(has(bad("      - {id: d, kind: select, prompt: \"[[1]]\", solution: S, blanks: [{options: [a, b], correct: 2}]}\n"),
+              "out of range"));
+    CHECK(has(bad("      - {id: d, kind: select, prompt: \"[[1]]\", solution: S, blanks: [{options: [a, b], correct: 0,"
+                  " misconceptions: [{match: 0, feedback: F}]}]}\n"),
+              "option 0 is right: a note is for a wrong answer (CONT.41)"));
+    CHECK(has(bad("      - {id: d, kind: select, prompt: \"[[1]]\", solution: S, blanks: [{options: [a, b], correct: 0}],"
+                  " misconceptions: []}\n"),
+              "misconceptions: unknown field"));
+    // Format 1 took notes anywhere; on a select question itself they are never shown (CONT.40).
+    CHECK(has(texts(package(1, SOLID + "      - {id: d, kind: select, prompt: \"[[1]]\", solution: S, blanks: [{options: [a, b], correct: 0}],"
+                                       " misconceptions: [{match: 1, feedback: F}]}\n")),
+              "misconceptions: never shown: the notes of a select question belong to its blanks"));
+    // CONT.27: a select answer may be a part of a stepped question.
+    CHECK(texts(package(2, SOLID + "      - {id: t, kind: stepped, prompt: P, solution: S, parts: [{kind: number, prompt: A, value: 2},"
+                                   " {kind: select, prompt: \"x [[1]]\", blanks: [{options: [a, b], correct: 1}]}]}\n"))
+              .empty());
+}
+
+TEST_CASE("CONT.26 a listed form or answer reads the same once spacing and sign typing are set aside, nothing else")
+{
+    const json factored = json::parse(R"j({"kind": "expression", "value": "x^2+2x", "forms": ["x(x+2)"]})j");
+    CHECK(right(factored, "x*(x+2)"));  // a multiplication sign written
+    CHECK(right(factored, "x·(x + 2)")); // or typed another way
+    CHECK(!right(factored, "(x+2)x"));  // order counts
+    CHECK(!right(factored, "(x)(x+2)")); // brackets count
+    const json product = json::parse(R"j({"kind": "expression", "value": "6x", "forms": ["2*3x"]})j");
+    CHECK(right(product, "2×3x"));
+    CHECK(!right(product, "23x")); // a sign between two numbers is not left out
+    const json minus = json::parse(R"j({"kind": "expression", "value": "3-x", "forms": ["3-x"]})j");
+    CHECK(right(minus, "3 − x")); // the minus sign typed another way
+    // A typed answer with no value is matched against the listed answers by the same rule: in
+    // format 2, letter case counts unless the author sets it aside.
+    const auto files = package(2, SOLID + "      - {id: w, kind: text, prompt: P, accept: [New York], solution: S}\n"
+                                          "      - {id: v, kind: text, prompt: P, accept: [Oslo], caseSensitive: false,"
+                                          " normalize: [punctuation], solution: S}\n");
+    CHECK(texts(files).empty());
+    const json pack = buildPack(files);
+    CHECK(right(itemOf(pack, "w"), "New York"));
+    CHECK(right(itemOf(pack, "w"), "NewYork"));
+    CHECK(!right(itemOf(pack, "w"), "new york"));
+    CHECK(right(itemOf(pack, "v"), "oslo!"));
+    CHECK(!right(itemOf(pack, "v"), "Osló"));
+}
+
+TEST_CASE("CONT.48 format 1 keeps its tolerances and its letter-case leeway; format 2 refuses tolerances")
+{
+    const auto files = package(1, SOLID + "      - {id: w, kind: text, prompt: P, accept: [Oslo], solution: S}\n"
+                                          "      - {id: r, kind: number, prompt: P, value: 200, relTolerance: 0.01, solution: S}\n"
+                                          "      - {id: a, kind: number, prompt: P, value: 2.5, tolerance: 0.1, solution: S}\n"
+                                          "      - {id: e, kind: number, prompt: P, value: 2.5, solution: S}\n");
+    CHECK(texts(files).empty());
+    const json pack = buildPack(files);
+    CHECK(loadWarnings(pack).empty());
+    CHECK(right(itemOf(pack, "w"), "oslo"));
+    CHECK(right(itemOf(pack, "w"), "O slo"));
+    CHECK(right(itemOf(pack, "r"), "201.5"));
+    CHECK(!right(itemOf(pack, "r"), "203"));
+    CHECK(right(itemOf(pack, "a"), "2.59"));
+    CHECK(!right(itemOf(pack, "a"), "2.65"));
+    CHECK(right(itemOf(pack, "e"), "5/2")); // no tolerance: exactly (CONT.26)
+    CHECK(!right(itemOf(pack, "e"), "2.51"));
+    // CONT.36: format 2 holds number questions to CONT.26 in full.
+    CHECK(has(errors(package(2, SOLID + "      - {id: n, kind: number, prompt: P, value: 1, relTolerance: 0.1, solution: S}\n")),
+              "relTolerance: unknown field"));
+}
+
+TEST_CASE("CONT.25 format 1 keeps a question marked not to be reordered; format 2 has no such mark")
+{
+    const std::string fixed = "      - {id: f, kind: choice, prompt: P, options: [a, b, c, d, e], correct: 4, shuffle: false, solution: S}\n";
+    const json pack = buildPack(package(1, fixed + fixed.substr(0, 13) + "g" + fixed.substr(14) + SOLID));
+    for (int seed = 1; seed <= 5; ++seed) {
+        Runtime rt(pack, {{"seed", seed}});
+        json s = rt.begin({{"kind", "placement"}}, 100);
+        for (int guard = 0; guard < 10 && s["kind"] == "placement-question"; ++guard) {
+            if (s["item"]["id"] == "f" || s["item"]["id"] == "g")
+                CHECK(s["item"]["options"] == json::array({"a", "b", "c", "d", "e"}));
+            s = rt.answer({{"dontKnow", true}}, 100);
+        }
+    }
+    CHECK(has(errors(package(2, SOLID + fixed)), "shuffle: unknown field"));
 }
 
 namespace {

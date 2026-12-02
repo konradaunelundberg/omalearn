@@ -84,12 +84,12 @@ TEST_CASE("course: a valid package has no issues")
 {
     CHECK(texts(small()).empty());
     // The test course is format 1: it warns of a KP without key prerequisites (CONT.39), two
-    // self-rated items never asked (CONT.38) and a misconception note never shown (CONT.40).
+    // self-rated items never asked (CONT.38); its misconception note is a wrong-answer note (CONT.40).
     const auto issues = texts(fixture::package());
-    REQUIRE(issues.size() == 4);
+    REQUIRE(issues.size() == 3);
     CHECK(has(issues, "warning: topics/secondaries.yaml: knowledge point \"name\" lists no key prerequisites"));
     CHECK(has(issues, "warning: topics/mixing.yaml: knowledgePoints[0].items[0]: graded by the learner, so never asked (CONT.38)"));
-    CHECK(has(issues, "warning: topics/mixing.yaml: knowledgePoints[0].items[2].misconceptions: never shown"));
+    CHECK(!has(issues, "misconceptions"));
 }
 
 TEST_CASE("course: errors")

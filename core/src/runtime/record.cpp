@@ -155,9 +155,12 @@ void Runtime::State::rebuildActive(Day now)
     for (const json &e : openEvents) {
         if (e["type"] == "asked" && a.kind == ActiveKind::Review)
             a.kps.push_back(pointOf(indexOf(e["topic"]), e["item"]));
-        if (e["type"] == "answered" && a.kind == ActiveKind::Quiz)
+        if (e["type"] == "answered" && a.kind == ActiveKind::Quiz) {
             a.quizLog.push_back({{"topic", indexOf(e["topic"])}, {"item", e["item"]}, {"response", e.value("response", "")},
                                  {"correct", e["correct"]}, {"seconds", e.value("seconds", 0.0)}});
+            if (version >= 2 && e.contains("misconception") && e["misconception"].is_string() && !e.value("correct", false))
+                a.quizLog.back()["misconception"] = e["misconception"]; // CONT.41
+        }
         if (e["type"] == "asked" || e["type"] == "answered")
             last = &e;
     }
@@ -193,6 +196,8 @@ void Runtime::State::rebuildActive(Day now)
     done.correct = (*last)["correct"];
     done.response = (*last).value("response", "");
     done.seconds = (*last).value("seconds", 0.0);
+    if (version >= 2 && (*last).contains("misconception") && (*last)["misconception"].is_string() && !done.correct)
+        done.note = (*last)["misconception"]; // CONT.41: the note shown with it
     done.committed = true;
     active->pending = done;
     active->stage = Stage::Feedback;

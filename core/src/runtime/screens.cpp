@@ -12,13 +12,23 @@ using json = nlohmann::json;
 using namespace detail;
 
 /** A question or one part of a stepped one: kind, prompt and what answering it needs. */
-json Runtime::State::partScreen(const json &part, const std::vector<int> &order) const
+json Runtime::State::partScreen(const json &part, const std::vector<int> &order, const std::vector<std::vector<int>> &blankOrders) const
 {
     json j = {{"kind", part["kind"]}, {"prompt", part.value("prompt", "")}};
     if (part["kind"] == "choice") {
         j["options"] = json::array();
         for (int i : order)
             j["options"].push_back(part["options"][size_t(i)]);
+    }
+    if (part["kind"] == "select") {
+        // CONT.42: every blank's drop-down at once, each in its one order (CONT.25).
+        j["blanks"] = json::array();
+        for (size_t k = 0; k < part["blanks"].size(); ++k) {
+            json options = json::array();
+            for (int i : blankOrders[k])
+                options.push_back(part["blanks"][k]["options"][size_t(i)]);
+            j["blanks"].push_back({{"options", options}});
+        }
     }
     if (part["kind"] == "number") {
         j["decimalMark"] = comma ? "," : ".";
@@ -31,7 +41,7 @@ json Runtime::State::partScreen(const json &part, const std::vector<int> &order)
 json Runtime::State::itemScreen(const json &item) const
 {
     if (item["kind"] != "stepped") {
-        json j = partScreen(item, active->order);
+        json j = partScreen(item, active->order, blankOrdersOf(item, active->itemTopic, 0));
         j["id"] = item["id"];
         return j;
     }
@@ -41,7 +51,8 @@ json Runtime::State::itemScreen(const json &item) const
     const int answered = int(active->partResponses.size());
     json j = {{"id", item["id"]}, {"kind", "stepped"}, {"prompt", item["prompt"]}, {"part", active->part}, {"parts", json::array()}};
     for (int k = 0; k <= active->part && k < int(parts.size()); ++k) {
-        json p = partScreen(parts[size_t(k)], k == active->part ? active->order : orderOf(item, active->itemTopic, k));
+        json p = partScreen(parts[size_t(k)], k == active->part ? active->order : orderOf(item, active->itemTopic, k),
+                            blankOrdersOf(item, active->itemTopic, k));
         if (k < answered) {
             p["response"] = active->partResponses[size_t(k)];
             if (active->pending)
@@ -120,7 +131,9 @@ json Runtime::State::screen(Day now) const
         s["correct"] = p.correct;
         s["response"] = p.response;
         s["expected"] = expectedText(item, comma);
-        s["solution"] = item["solution"]; // CONT.40: the one solution is the feedback
+        s["solution"] = item["solution"]; // CONT.18: the one solution, whatever the answer
+        if (!p.note.empty())
+            s["misconception"] = p.note; // CONT.41, CONT.40: beside the solution (CONT.37: or the right answer)
     } else if (stage == Stage::Reference) {
         // REV.10, LES.27: the topic's lesson for reading: its introduction and every KP's worked example.
         const json &t = topicJson(active->topic);
@@ -151,6 +164,8 @@ json Runtime::State::screen(Day now) const
                     row["expected"] = expectedText(item, comma);
                     row["solution"] = item["solution"];
                 }
+                if (!q.value("misconception", "").empty())
+                    row["misconception"] = q["misconception"]; // CONT.41: with the solutions at the end (QUIZ.20)
                 s["questions"].push_back(row);
             }
             s["right"] = right;

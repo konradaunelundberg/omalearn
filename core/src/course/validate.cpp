@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <cmath>
 #include <functional>
+#include <numeric>
 #include <optional>
 #include <regex>
 #include <set>
@@ -112,6 +113,55 @@ struct TopicRefs
 };
 
 /**
+ * Checks the wrong-answer notes (CONT.41) of `shown`, an item or part of `kind`, or a select
+ * question's blank (`kind` "blank"): a list of `{match, feedback}`, each match an answer of the
+ * question's form and, in format 2, a wrong one. `choiceAnswer` checks option indices.
+ */
+template <class ChoiceAnswer>
+void checkNotes(Checker &c, const json &shown, const std::string &mw, const std::string &kind, int format, bool comma,
+                ChoiceAnswer choiceAnswer)
+{
+    const json &list = shown["misconceptions"];
+    if (!list.is_array()) {
+        c.error(mw, "expected a list of {match, feedback}");
+        return;
+    }
+    const size_t options = shown.contains("options") && shown["options"].is_array() ? shown["options"].size() : 0;
+    const std::string wrong = "is right: a note is for a wrong answer (CONT.41)";
+    for (size_t m = 0; m < list.size(); ++m) {
+        const std::string ww = at(mw, m);
+        if (!c.object(list[m], ww, {{"match", Type::Other, true}, {"feedback", Type::String, true}}) || !list[m].contains("match"))
+            continue;
+        const json &match = list[m]["match"];
+        const std::string mt = at(ww, "match");
+        if (kind == "choice" || kind == "blank") {
+            const size_t before = c.issues.size();
+            choiceAnswer(match, mt, options);
+            if (c.issues.size() != before || format == 1)
+                continue;
+            if (!isIndex(match))
+                c.error(mt, "expected the index of one wrong option (CONT.41)");
+            else if (shown.contains("correct") && shown["correct"] == match)
+                c.error(mt, "option " + match.dump() + " " + wrong);
+            continue;
+        }
+        auto isFraction = [](const json &v) { return v.is_string() && std::regex_match(v.get<std::string>(), FRACTION); };
+        // The item reads well enough to check the match against it.
+        const bool sound = kind == "text"     ? shown.contains("accept") && isStringList(shown["accept"])
+                           : kind == "number" ? shown.contains("value") && (shown["value"].is_number() || isFraction(shown["value"]))
+                                              : shown.contains("value") && shown["value"].is_string() && detail::expressionIssue(shown, comma).empty();
+        if (kind == "text" && !match.is_string())
+            c.error(mt, "expected text, the same form as the answer");
+        else if (kind == "number" && !match.is_number() && (format == 1 || !isFraction(match)))
+            c.error(mt, format == 1 ? "expected a number, the same form as the answer" : "expected a number or a fraction such as 1/3");
+        else if (kind == "expression" && !(match.is_string() && detail::expressionIssue({{"value", match}}, comma).empty()))
+            c.error(mt, "expected an expression, the same form as the answer");
+        else if (format == 2 && sound && detail::checkAnswer(shown, match, {}, comma).correct)
+            c.error(mt, match.dump() + " " + wrong);
+    }
+}
+
+/**
  * Checks an item, or with `ids` null one part of a stepped item (CONT.27), which has no id,
  * solution or parts of its own and is held to format 2. `comma`: the course writes decimals with a comma.
  */
@@ -128,11 +178,16 @@ void checkItem(Checker &c, const json &item, const std::string &w, std::set<std:
     std::vector<Field> fields = {{"kind", Type::String, true}, {"prompt", Type::String, true}};
     if (!part)
         fields.insert(fields.end(), {{"id", Type::String, true}, {"solution", Type::String, format == 2}});
-    // Format 1 only: misconception notes (dropped, CONT.40), choice `shuffle` (CONT.25 always
-    // draws the order), number tolerances (CONT.26 compares exactly) and self-graded items (CONT.21).
-    if (format == 1)
+    // CONT.41: wrong-answer notes on a question with one answer to match (a select question has
+    // them on its blanks, a stepped one on its parts); format 1 allowed them anywhere (CONT.40).
+    // Format 1 only: choice `shuffle` (CONT.25 draws the order), number tolerances (CONT.26
+    // compares exactly; CONT.48) and self-graded items (CONT.21).
+    const bool noted = kind == "choice" || kind == "text" || kind == "number" || kind == "expression";
+    if (format == 1 || noted)
         fields.push_back({"misconceptions", Type::Other, false});
-    if (kind == "choice") {
+    if (kind == "select") {
+        fields.push_back({"blanks", Type::Other, true});
+    } else if (kind == "choice") {
         fields.insert(fields.end(), {{"options", Type::StringList, true}, {"correct", Type::Other, true}});
         if (format == 1)
             fields.push_back({"shuffle", Type::Bool, false});
@@ -153,8 +208,8 @@ void checkItem(Checker &c, const json &item, const std::string &w, std::set<std:
         else
             c.warn(w, "graded by the learner, so never asked (CONT.38)" + std::string(FORMAT_1_NOTE));
     } else if (item.contains("kind")) {
-        c.error(at(w, "kind"), "unknown kind \"" + item["kind"].dump() + (part ? "\"; a part is choice, text, number or expression"
-                                                                              : "\"; expected choice, text, number, expression or stepped"));
+        c.error(at(w, "kind"), "unknown kind \"" + item["kind"].dump() + (part ? "\"; a part is choice, select, text, number or expression"
+                                                                              : "\"; expected choice, select, text, number, expression or stepped"));
     }
 
     for (const auto &[key, value] : item.items()) {
@@ -185,9 +240,11 @@ void checkItem(Checker &c, const json &item, const std::string &w, std::set<std:
     else if (!part && blank)
         c.error(at(w, "solution"), "empty: every question has a full solution (CONT.31)");
 
-    // Is `v` a valid answer of this item's form? Used for `correct` and misconception matches.
-    const size_t options = item.contains("options") && item["options"].is_array() ? item["options"].size() : 0;
-    auto choiceAnswer = [&](const json &v, const std::string &where) {
+    // Is `v` a valid answer of this item's form (or a blank's, with `options` its option count)?
+    // Used for `correct` and wrong-answer note matches.
+    auto optionCount = [](const json &x) { return x.contains("options") && x["options"].is_array() ? x["options"].size() : 0; };
+    const size_t options = optionCount(item);
+    auto choiceAnswer = [&](const json &v, const std::string &where, size_t options) {
         std::vector<json> list = v.is_array() ? std::vector<json>(v.begin(), v.end()) : std::vector<json>{v};
         if (list.empty())
             c.error(where, "expected an option index or a list of them");
@@ -210,7 +267,7 @@ void checkItem(Checker &c, const json &item, const std::string &w, std::set<std:
             c.error(at(w, "options"), "a choice needs at least 2 options (CONT.24)");
         if (item.contains("correct")) {
             const json &correct = item["correct"];
-            choiceAnswer(correct, at(w, "correct"));
+            choiceAnswer(correct, at(w, "correct"), options);
             if (format == 2 && !isIndex(correct))
                 c.error(at(w, "correct"), "expected the index of the one right option (CONT.24)");
             else if (format == 1 && correct.is_array() && correct.size() > 1)
@@ -253,29 +310,44 @@ void checkItem(Checker &c, const json &item, const std::string &w, std::set<std:
             for (size_t i = 0; i < parts.size(); ++i)
                 checkItem(c, parts[i], at(at(w, "parts"), i), nullptr, 2, comma);
     }
-    if (format == 1 && item.contains("misconceptions")) {
-        const json &list = item["misconceptions"];
-        const std::string mw = at(w, "misconceptions");
-        if (!list.is_array()) {
-            c.error(mw, "expected a list of {match, feedback}");
-        } else if (kind == "selfrated") {
-            c.error(mw, "a selfrated item has no misconceptions: its answer is not checked");
+    if (kind == "select" && item.contains("blanks")) {
+        // CONT.42: one or more blanks, each marked once in the prompt where it belongs, each a
+        // drop-down of at least 2 options with one right option (CONT.24).
+        const json &blanks = item["blanks"];
+        if (!blanks.is_array() || blanks.empty()) {
+            c.error(at(w, "blanks"), "expected a list of at least 1 blank (CONT.42)");
         } else {
-            if (!list.empty())
-                c.warn(mw, "never shown: the solution is the feedback for every answer (CONT.18, CONT.40)" + std::string(FORMAT_1_NOTE));
-            for (size_t m = 0; m < list.size(); ++m) {
-                const std::string ww = at(mw, m);
-                if (!c.object(list[m], ww, {{"match", Type::Other, true}, {"feedback", Type::String, true}}) || !list[m].contains("match"))
+            for (size_t b = 0; b < blanks.size(); ++b) {
+                const json &blank = blanks[b];
+                const std::string bw = at(at(w, "blanks"), b);
+                if (!c.object(blank, bw, {{"options", Type::StringList, true}, {"correct", Type::Other, true}, {"misconceptions", Type::Other, false}}))
                     continue;
-                const json &match = list[m]["match"];
-                if (kind == "choice")
-                    choiceAnswer(match, at(ww, "match"));
-                else if (kind == "text" && !match.is_string())
-                    c.error(at(ww, "match"), "expected text, the same form as the answer");
-                else if (kind == "number" && !match.is_number())
-                    c.error(at(ww, "match"), "expected a number, the same form as the answer");
+                if (optionCount(blank) == 1 || (blank.contains("options") && blank["options"].is_array() && blank["options"].empty()))
+                    c.error(at(bw, "options"), "a blank needs at least 2 options (CONT.24)");
+                if (blank.contains("correct")) {
+                    if (!isIndex(blank["correct"]))
+                        c.error(at(bw, "correct"), "expected the index of the one right option (CONT.24)");
+                    else
+                        choiceAnswer(blank["correct"], at(bw, "correct"), optionCount(blank));
+                }
+                if (blank.contains("misconceptions"))
+                    checkNotes(c, blank, at(bw, "misconceptions"), "blank", format, comma, choiceAnswer);
             }
+            std::vector<int> marked = c.str(item, "prompt") ? detail::blankMarkers(item["prompt"]) : std::vector<int>();
+            std::sort(marked.begin(), marked.end());
+            std::vector<int> expected(blanks.size());
+            std::iota(expected.begin(), expected.end(), 1);
+            if (c.str(item, "prompt") && marked != expected)
+                c.error(at(w, "prompt"), "mark each blank once where it belongs, [[1]] to [[" + std::to_string(blanks.size()) + "]] (CONT.42)");
         }
+    }
+    if (item.contains("misconceptions")) {
+        if (kind == "selfrated")
+            c.error(at(w, "misconceptions"), "a selfrated item has no misconceptions: its answer is not checked");
+        else if (noted)
+            checkNotes(c, item, at(w, "misconceptions"), kind, format, comma, choiceAnswer);
+        else if (kind == "stepped" || kind == "select") // format 1 only
+            c.warn(at(w, "misconceptions"), "never shown: the notes of a " + kind + " question belong to its " + (kind == "select" ? "blanks" : "parts") + " (CONT.41)" + std::string(FORMAT_1_NOTE));
     }
 }
 
