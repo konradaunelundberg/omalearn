@@ -1,6 +1,6 @@
 // A whole study session on the fixture course, through the same Session the page uses:
-// placement, a lesson with a miss, a review days later, a quiz, a self-rated answer; then
-// the record replays to the same learner.
+// placement, a lesson with a miss, a review days later, a self-rated answer; then the record
+// replays to the same learner. (The fixture course is too small for a quiz, QUIZ.6.)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore, readPackage, fixture } from './node.mjs';
@@ -25,7 +25,7 @@ function memoryStore(seed) {
 const items = new Map(pack.topics.flatMap((t) => t.knowledgePoints.flatMap((kp) => kp.items)).map((i) => [i.id, i]));
 
 /** The right (or a wrong) answer to the item on screen, as the page would send it. */
-function input(screen, right, confidence = 'sure') {
+function input(screen, right) {
   const shown = screen.item;
   const i = items.get(shown.id);
   let answer;
@@ -35,10 +35,28 @@ function input(screen, right, confidence = 'sure') {
   } else if (i.kind === 'text') answer = right ? i.accept[0] : 'no idea';
   else if (i.kind === 'number') answer = right ? String(i.value) : '999';
   else answer = right ? i.answer : 'something';
-  return screen.kind === 'placement-question' ? { answer } : { answer, confidence };
+  return { answer };
 }
 
 const task = (s, kind, topic) => s.rt.menu(s.clock()).find((t) => t.kind === kind && (!topic || t.topic === topic));
+
+/** The task, waiting a day at a time for it (SEL.7: not on the day a prerequisite's lesson passed). */
+function awaitTask(s, kind, topic) {
+  let t = task(s, kind, topic);
+  for (let day = 0; day < 3 && !t; day++) {
+    s.time += 1;
+    t = task(s, kind, topic);
+  }
+  return t;
+}
+
+/** PLACE.5: the first diagnostic, answered "I don't know" throughout (PLACE.14). */
+async function place(s) {
+  await s.begin(task(s, 'placement'));
+  while (s.screen.kind === 'placement-question') await s.answer({ dontKnow: true });
+  assert.equal(s.screen.kind, 'placed');
+  await s.proceed();
+}
 
 /** Plays the open task to its summary; misses the questions whose numbers are listed. */
 async function finish(s, misses = [], seen = new Set()) {
@@ -71,7 +89,7 @@ test('a whole session, and its record replays to the same learner', async () => 
   const store = memoryStore(11);
   const s = await open(store, 100);
   assert.equal(s.screen.kind, 'menu');
-  assert.deepEqual(s.screen.tasks.map((t) => t.kind), ['placement', 'start']);
+  assert.deepEqual(s.screen.tasks.map((t) => t.kind), ['placement']);
 
   // Placement: knows nothing, says so.
   await s.begin(task(s, 'placement'));
@@ -91,20 +109,10 @@ test('a whole session, and its record replays to the same learner', async () => 
   await s.proceed();
   assert.equal(s.status.topics.find((t) => t.id === 'primaries').state, 'learned');
 
-  // An unreadable answer is not marked.
-  await s.begin(task(s, 'lesson', 'secondaries'));
-  while (s.screen.kind !== 'question') await s.proceed();
-  const before = store.record().length;
-  const again = await s.answer({ answer: 7, confidence: 'sure' });
-  assert.ok(again.issue);
-  assert.equal(store.record().length, before);
-  await finish(s);
-  await s.proceed();
-
   // A review, days later.
   let review = null;
   for (let day = 1; day <= 120 && !review; day++) {
-    s.time = 100 + day;
+    s.time += 1;
     review = task(s, 'review');
   }
   assert.ok(review, 'a review comes due');
@@ -114,20 +122,18 @@ test('a whole session, and its record replays to the same learner', async () => 
   await finish(s);
   await s.proceed();
 
-  // A quiz: no feedback until the summary.
-  const quiz = task(s, 'quiz');
-  assert.ok(quiz, 'a quiz is offered');
-  await s.begin(quiz);
-  assert.equal(s.screen.kind, 'quiz-question');
-  assert.ok(s.screen.task.deadline > s.time);
-  const quizSeen = await finish(s, [0]);
-  assert.ok(!quizSeen.has('feedback'));
-  assert.ok(s.screen.questions.length >= 2);
-  assert.ok(s.screen.questions.every((q) => q.solution));
+  // An unreadable answer is not marked.
+  await s.begin(awaitTask(s, 'lesson', 'secondaries'));
+  while (s.screen.kind !== 'question') await s.proceed();
+  const before = store.record().length;
+  const again = await s.answer({ answer: 7 });
+  assert.ok(again.issue);
+  assert.equal(store.record().length, before);
+  await finish(s);
   await s.proceed();
 
   // Self-rated answers in the mixing lesson.
-  await s.begin(task(s, 'lesson', 'mixing'));
+  await s.begin(awaitTask(s, 'lesson', 'mixing'));
   const mixSeen = await finish(s);
   assert.ok(mixSeen.has('selfrate'));
   await s.proceed();
@@ -154,7 +160,7 @@ test('a whole session, and its record replays to the same learner', async () => 
 test('an open task survives a reload', async () => {
   const store = memoryStore(3);
   const s = await open(store, 100);
-  await s.begin(task(s, 'start'));
+  await place(s);
   await s.begin(task(s, 'lesson', 'primaries'));
   await s.proceed();
   const shown = s.screen;

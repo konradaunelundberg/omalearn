@@ -22,8 +22,8 @@ class Runtime
 public:
     /**
      * `pack`: a built course pack. `learner`: what only the learner knows:
-     * `{"seed": number, "level": number}`, both optional. The seed is used when the
-     * learner enrols; afterwards the record's seed is the one that counts.
+     * `{"seed": number}`, optional (a version-1 `level` is accepted and ignored). The seed is
+     * used when the learner enrols; afterwards the record's seed is the one that counts.
      * Throws `CourseError` if the pack cannot be loaded.
      */
     explicit Runtime(const nlohmann::json &pack, const nlohmann::json &learner = {});
@@ -33,7 +33,7 @@ public:
 
     /** Rebuilds the learner from their whole record and returns `status(now)`. Throws std::runtime_error on a bad record. */
     nlohmann::json replay(std::span<const std::string> recordLines, Day now);
-    /** Progress, XP, mastery per topic, due reviews and confidence calibration. */
+    /** Progress, XP, each topic's state and schedule, due reviews; version-1 calibration. */
     nlohmann::json status(Day now) const;
     /** The tasks on offer now, best first. */
     nlohmann::json menu(Day now) const;
@@ -52,7 +52,11 @@ public:
     nlohmann::json screen(Day now) const;
     /** The open task, for the front end to keep beside the record (active.json); null if none. */
     nlohmann::json active() const;
-    /** Reopens a task saved with `active()`, after `replay`. A stale one is dropped. Returns the current screen. */
+    /**
+     * After `replay`: the record has rebuilt any open task already; a task saved with `active()`
+     * that fits it puts back the screen it was on, and one that does not is dropped. Returns
+     * the current screen.
+     */
     nlohmann::json resume(const nlohmann::json &active, Day now);
     /** Topics, prerequisites and each topic's state, for drawing. */
     nlohmann::json graph() const;

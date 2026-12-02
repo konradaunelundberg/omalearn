@@ -1,17 +1,19 @@
 // The runtime's state, shared by its parts: runtime.cpp (the public calls and course lookups),
-// record.cpp (record events and the saved open task), placement.cpp, tasks.cpp (lessons,
-// reviews and quizzes) and screens.cpp (screens and status).
+// record.cpp (the record and the saved open task), placement.cpp (showing items, and the
+// diagnostic), tasks.cpp (the menu, lessons, reviews and quizzes) and screens.cpp (screens and
+// status).
 //
-// Every change to what is known about the learner goes through a record event: the live
-// path emits the event and applies it with the same function replay uses, so replaying
-// the record always rebuilds the same learner.
+// The learner is the learner reducer's state (profile.h), read from the record by the record
+// reader (record.h). Every change to it goes through a record event: the live path emits the
+// event and reads it with the same reader replay uses, so replaying the record always rebuilds
+// the same learner.
 #pragma once
 
 #include "omalearn/runtime.h"
 
 #include "omalearn/calibration.h"
 #include "omalearn/course.h"
-#include "omalearn/engine.h"
+#include "omalearn/record.h"
 #include "omalearn/rng.h"
 
 #include <cstdlib>
@@ -28,18 +30,17 @@ namespace detail {
 
 using json = nlohmann::json;
 
-constexpr int RECORD_VERSION = 1;
+/** The record version the runtime writes (spec/record-format.md). */
+constexpr int RECORD_VERSION = RECORD_FORMAT_VERSION;
+/** The saved open task's layout (active.json); a save without it, or with another, is dropped. */
+constexpr int ACTIVE_FORMAT = 2;
 constexpr double SECONDS_PER_DAY = 86400;
-/** A learner this likely to know a topic already tries its questions before seeing the examples. */
-constexpr double TRY_FIRST_BELIEF = 0.7;
-/** A practice quiz, taken when none is due: at most this many questions. */
-constexpr int PRACTICE_QUIZ_QUESTIONS = 8;
-/** A practice quiz is offered once this many topics are learned. */
-constexpr int PRACTICE_QUIZ_MIN_TOPICS = 2;
 /** A second opinion this many rating steps from the learner's replaces it, unless they keep theirs. */
 constexpr int OPINION_STEPS = 2;
-/** A topic is mastered once its memory is trusted to hold this many days between reviews. */
+/** Topic state `mastered`: a repetition interval (REP.8) of at least this many days. */
 constexpr double MASTERED_DAYS = 30;
+/** The menu's `minutes` for a review: a label for front ends only. */
+constexpr double REVIEW_MENU_MINUTES = 3.5;
 
 // --- Names -------------------------------------------------------------------------------
 // Each enum has one table of the names it is written with, in enumerator order. The names
@@ -50,49 +51,35 @@ constexpr double MASTERED_DAYS = 30;
 enum class ActiveKind { Placement, Lesson, Review, Quiz };
 /** The screen the open task is on. */
 enum class Stage { PlacementQuestion, Placed, LessonIntro, Example, Question, Selfrate, Feedback, Summary };
-/** How sure the learner said they were. None for "I don't know". */
-enum class Confidence { None, Sure, Unsure, Guessing };
 
 constexpr const char *ACTIVE_KINDS[] = {"placement", "lesson", "review", "quiz"};
 constexpr const char *STAGES[] = {"placement-question", "placed", "lesson-intro", "example",
                                   "question",           "selfrate", "feedback",   "summary"};
-constexpr const char *CONFIDENCES[] = {"", "sure", "unsure", "guessing"};
+/** Confidences, as version-1 records hold them; read for `status().calibration` only. */
+constexpr const char *CONFIDENCES[] = {"sure", "unsure", "guessing"};
 /** Self-ratings 1 to 4. */
 constexpr const char *RATINGS[] = {"again", "hard", "good", "easy"};
+/** XP bands (XP.10), in `XpBand` order. */
+constexpr const char *XP_BANDS[] = {"bonus", "full", "most", "little", "zero", "penalty"};
 
 constexpr std::span<const char *const> names(ActiveKind) { return ACTIVE_KINDS; }
 constexpr std::span<const char *const> names(Stage) { return STAGES; }
-constexpr std::span<const char *const> names(Confidence) { return CONFIDENCES; }
 
 template <class E> const char *nameOf(E e) { return names(e)[size_t(e)]; }
 
-template <class E> std::optional<E> parseName(const std::string &name)
+template <class E> E fromName(const std::string &name)
 {
     const auto list = names(E{});
     for (size_t i = 0; i < list.size(); ++i)
         if (name == list[i])
             return E(i);
-    return std::nullopt;
-}
-
-template <class E> E fromName(const std::string &name)
-{
-    if (const auto e = parseName<E>(name))
-        return *e;
     throw std::runtime_error("unknown name \"" + name + "\"");
 }
 
 inline void to_json(json &j, ActiveKind e) { j = nameOf(e); }
 inline void to_json(json &j, Stage e) { j = nameOf(e); }
-inline void to_json(json &j, Confidence e) { j = nameOf(e); }
 inline void from_json(const json &j, ActiveKind &e) { e = fromName<ActiveKind>(j.get<std::string>()); }
 inline void from_json(const json &j, Stage &e) { e = fromName<Stage>(j.get<std::string>()); }
-inline void from_json(const json &j, Confidence &e) { e = fromName<Confidence>(j.get<std::string>()); }
-
-inline ActiveKind activeKindOf(TaskKind kind)
-{
-    return kind == TaskKind::Lesson ? ActiveKind::Lesson : kind == TaskKind::Review ? ActiveKind::Review : ActiveKind::Quiz;
-}
 
 /** A rating by name or as 1 to 4; 0 if it is neither. */
 int ratingOf(const json &v);
@@ -101,34 +88,11 @@ inline std::invalid_argument misuse(const std::string &message) { return std::in
 
 // --- State -------------------------------------------------------------------------------
 
-struct Placement
-{
-    Belief belief;
-    std::vector<int> asked;
-};
-
-struct Profile
-{
-    bool enrolled = false;
-    double seed = 0;
-    std::optional<Placement> placement;
-    std::optional<LearnerState> learner;
-    int xp = 0;
-    double xpDay = 0;
-    int xpToday = 0;
-    /** Per confidence: answers given with it, and how many of those were wrong. */
-    std::map<Confidence, std::pair<int, int>> confidence;
-    /** The engine's predictions on review and quiz questions, against how they went. */
-    Calibration predictions;
-};
-
 /** The answer on screen, between the learner giving it and it counting. */
 struct Pending
 {
     bool correct = false;
     std::string response;
-    std::string misconception;
-    Confidence confidence = Confidence::None;
     double seconds = 0;
     int selfRating = 0;
     int secondOpinion = 0;
@@ -141,46 +105,39 @@ struct Pending
         const bool replaced = secondOpinion && !kept && std::abs(secondOpinion - selfRating) >= OPINION_STEPS;
         return replaced ? secondOpinion : selfRating;
     }
-    bool unsure() const { return confidence == Confidence::Unsure || confidence == Confidence::Guessing; }
 };
 
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Pending, correct, response, misconception, confidence, seconds, selfRating,
-                                   secondOpinion, reason, kept, committed)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Pending, correct, response, seconds, selfRating, secondOpinion, reason, kept, committed)
 
-/** One topic of a mixed review: its own review, and the verdict once there is one. */
-struct Part
-{
-    ReviewProgress progress;
-    std::optional<bool> passed;
-    PassGrade grade = GRADE::good;
-};
-
-/** The open task, as saved to active.json (spec/record-format.md). `stage` names the screen it is on. */
+/**
+ * The open task, as saved to active.json. The record has the task too (its `started`, `asked`
+ * and `answered` events); this adds only where on screen it is. `stage` names the screen.
+ */
 struct Active
 {
     ActiveKind kind = ActiveKind::Placement;
-    Task task;
+    /** Lessons and reviews. */
+    int topic = 0;
+    /** Reviews: a remedial review (REM.13). Quizzes: a retake (QUIZ.27). */
+    bool remedial = false;
+    bool retake = false;
     Stage stage = Stage::PlacementQuestion;
+    /** The KP on screen (index from 0). */
     int point = 0;
     std::string item;
     int itemTopic = 0;
+    /** The order the item's options are shown in (CONT.25). */
     std::vector<int> order;
-    std::vector<std::string> seen;
     Day shownAt = 0;
-    std::optional<LessonProgress> lesson;
-    std::optional<ReviewProgress> review;
-    std::vector<QuizAnswer> answers;
-    /** Lessons and reviews: each counted answer, on the topic its question came from. */
-    std::vector<QuizAnswer> marks;
-    /** Lessons and reviews: topics of answers that were wrong while the learner was sure. */
-    std::vector<int> sureMisses;
-    /** Mixed reviews: one part per topic of `task.topics`. */
-    std::vector<Part> parts;
+    /** Answers recorded in this task; the record's open task has as many. */
+    int answered = 0;
+    /** Reviews: the KP of each question asked so far (REV.8). */
+    std::vector<int> kps;
+    /** Quizzes: `{topic, item, response, correct, seconds}` per question, for the summary. */
     json quizLog = json::array();
+    int questions = 0;
     Day deadline = 0;
     bool timeUp = false;
-    bool tryFirst = false;
-    std::optional<int> exampleFor;
     std::optional<Pending> pending;
     bool passed = false;
     int xp = 0;
@@ -189,6 +146,17 @@ struct Active
 
 void to_json(json &j, const Active &a);
 void from_json(const json &j, Active &a);
+
+/** What `status()` reads of the record beside the learner: version-1 confidences and predictions, failed lessons. */
+struct Tally
+{
+    /** Per confidence name: answers given with it, and how many of those were wrong. */
+    std::map<std::string, std::pair<int, int>> confidence;
+    /** The old engine's predictions on review and quiz answers, against how they went. */
+    Calibration predictions;
+    /** By topic: a lesson attempt on it failed (topic state `in-progress`). */
+    std::vector<bool> failedLesson;
+};
 
 } // namespace detail
 
@@ -199,22 +167,32 @@ struct Runtime::State
     using Pending = detail::Pending;
 
     LoadedCourse course;
-    EngineConfig config;
-    Engine engine;
+    /** The course as the learner reducer reads it. */
+    std::shared_ptr<const ProfileCourse> method;
+    /** By topic: a topic of the course itself (GRAPH.31), and on the mastery floor (GRAPH.33). */
+    std::vector<bool> taught;
+    std::vector<bool> floor;
     bool comma = false;
     double learnerSeed = 0;
-    std::optional<double> learnerLevel;
 
-    detail::Profile profile;
+    /** The record as read so far, and the learner in it. */
+    std::optional<RecordReader> reader;
+    /** The record's version: 0 before its header. */
+    int version = 0;
+    bool enrolled = false;
+    double seed = 0;
+    detail::Tally tally;
+    /** The open task's record events, from its `started` on (resume from the record). */
+    std::vector<json> openEvents;
+
     std::optional<Active> active;
-    /** Record lines known: replayed or emitted. */
-    size_t lines = 0;
     std::vector<std::string> pending;
 
     State(const json &pack, const json &learner);
 
     // Course lookups (runtime.cpp)
     const Graph &graph() const { return course.graph; }
+    const Profile &learner() const { return reader->profile(); }
     const json &topicJson(int topic) const { return course.topics[size_t(topic)]; }
     std::string idOf(int topic) const { return graph().topics[size_t(topic)].id; }
     std::string titleOf(int topic) const { return topicJson(topic).value("title", idOf(topic)); }
@@ -222,49 +200,39 @@ struct Runtime::State
     const json &pointJson(int topic, int point) const { return topicJson(topic)["knowledgePoints"][size_t(point)]; }
     int indexOf(const std::string &id) const;
     const json &itemJson(int topic, const std::string &id) const;
-    Rng rng(const std::string &key) const { return Rng(toUint32(profile.seed)).fork(key); }
-    bool learned(int topic) const { return profile.learner && profile.learner->memory[size_t(topic)].has_value(); }
-    std::vector<int> learnedTaught() const;
-    double lowestLevel() const;
+    /** The KP (index from 0) of item `id` of `topic`. */
+    int pointOf(int topic, const std::string &id) const;
+    Rng rng(const std::string &key) const { return Rng(toUint32(seed)).fork(key); }
+    bool learned(int topic) const { return learner().schedules[size_t(topic)].has_value(); }
 
     // The record (record.cpp)
+    void startRecord();
+    void read(const std::string &line);
     void emit(json event, Day at);
-    void apply(const json &e);
-    json logged(const Outcome &o) const;
-    Outcome outcomeOf(const json &o, Day at) const;
-    int earned(const Outcome &o) const;
+    void rebuildActive(Day now);
+    bool fitsRecord(const Active &a) const;
 
-    // Showing items (placement.cpp)
-    struct Candidate
-    {
-        int point;
-        const json *item;
-    };
-    Candidate pick(int topic, int point, bool keepPoint, bool checkableFirst, bool inOrder, Rng &r) const;
-    void show(const json &item, int topic, int point, Day now, const std::string &key);
-
-    // Placement (placement.cpp)
+    // Showing items, and the diagnostic (placement.cpp)
+    const json &pickItem(int topic, int point, bool checkableFirst, Rng &r) const;
+    void show(const json &item, int topic, int point, Day now);
     json placementNext(Day now);
     json placementDone(Day now);
     json placementAnswer(const json &input, Day now);
 
-    // Lessons, reviews, quizzes (tasks.cpp)
-    json taskJson(const Task &t, double minutes) const;
-    std::string mixedTitle(const Task &t) const;
-    double quizMinutes(size_t questions) const { return double(questions) * QUIZ_QUESTION_MINUTES; }
-    std::optional<Task> practiceQuiz() const;
-    json menu(Day now) const;
+    // The menu, lessons, reviews, quizzes (tasks.cpp)
+    Profile menuProfile(Day now) const;
+    json menuJson(const Profile &p, Day now) const;
+    json menu(Day now) const { return menuJson(menuProfile(now), now); }
+    void offerMenu(Day now);
     json begin(const json &request, Day now);
-    int ownTopic() const;
+    int lessonPoint() const;
     json question(Day now);
-    int nextMixedTopic() const;
     json example(int point, Day now);
     bool hasExample(int point) const;
     json answer(const json &input, Day now);
     json commit(Day now);
-    void judgeMarks(Outcome &outcome) const;
-    void finish(const Outcome &outcome, Day now) { finish(std::vector<Outcome>{outcome}, now); }
-    void finish(const std::vector<Outcome> &outcomes, Day now);
+    void finishTask(Day now);
+    void finishQuiz(const PenaltyState &before, Day now);
     json quizTimeUp(Day now);
     json proceed(Day now);
     json secondOpinion(const json &opinion, Day now);

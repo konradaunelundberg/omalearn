@@ -124,7 +124,7 @@ RankedTask composeQuiz(const Fixed &f, const LearnerState &state)
     }
 
     RankedTask quiz;
-    quiz.kind = TaskKind::Quiz;
+    quiz.kind = PlanTaskKind::Quiz;
     quiz.topics = topics;
     quiz.score = std::numeric_limits<double>::infinity();
     quiz.minutes = size * QUIZ_QUESTION_MINUTES;
@@ -140,7 +140,7 @@ std::vector<RankedTask> mixReviews(const Fixed &f, const std::vector<RankedTask>
     std::vector<bool> fold(menu.size(), false);
     int count = 0;
     for (std::size_t i = 0; i < menu.size(); i++)
-        if (menu[i].kind == TaskKind::Review && !menu[i].mixWith && count < f.params.mixedReviewMax) {
+        if (menu[i].kind == PlanTaskKind::Review && !menu[i].mixWith && count < f.params.mixedReviewMax) {
             fold[i] = true;
             count++;
         }
@@ -243,7 +243,7 @@ std::vector<RankedTask> plan(const Fixed &f, const LearnerState &state, Day now,
     /** The share of each topic's debt that passing the task would clear. */
     const auto coverage = [&](const Task &task) {
         std::vector<Link> covered;
-        if (task.kind == TaskKind::Review)
+        if (task.kind == PlanTaskKind::Review)
             covered.push_back({task.topic, 1.0});
         for (const Link &link : graph.encompassed[task.topic]) {
             const double weight = std::min(1.0, f.credit.downGain * link.weight) * share[link.topic];
@@ -256,7 +256,7 @@ std::vector<RankedTask> plan(const Fixed &f, const LearnerState &state, Day now,
     std::vector<Candidate> candidates;
     for (const int topic : lessons) {
         Candidate c;
-        c.task.kind = TaskKind::Lesson;
+        c.task.kind = PlanTaskKind::Lesson;
         c.task.topic = topic;
         c.minutes = graph.topics[topic].lessonMinutes;
         c.progress = progressOf(topic);
@@ -271,7 +271,7 @@ std::vector<RankedTask> plan(const Fixed &f, const LearnerState &state, Day now,
             if (state.memory[other])
                 mate.push_back(other);
         Candidate c;
-        c.task.kind = TaskKind::Review;
+        c.task.kind = PlanTaskKind::Review;
         c.task.topic = topic;
         if (!mate.empty() && unit(seed, topic, state.tasks) < params.contrastShare)
             c.task.mixWith = mate[static_cast<int>(std::floor(unit(seed, topic + 7919, state.tasks) * double(mate.size())))];
@@ -307,13 +307,13 @@ std::vector<RankedTask> plan(const Fixed &f, const LearnerState &state, Day now,
             const Candidate &candidate = candidates[k];
             if (taken[k])
                 continue;
-            if (picked.empty() && lessonFirst && candidate.task.kind != TaskKind::Lesson)
+            if (picked.empty() && lessonFirst && candidate.task.kind != PlanTaskKind::Lesson)
                 continue;
             double cleared = 0;
             for (const Link &link : candidate.covered)
                 cleared += clearedDebt(link.topic, link.weight);
             // A review must be worth doing in itself, not merely the best of nothing.
-            if (candidate.task.kind == TaskKind::Review && cleared + candidate.remedial < params.minReviewValue)
+            if (candidate.task.kind == PlanTaskKind::Review && cleared + candidate.remedial < params.minReviewValue)
                 continue;
             // Value per minute. A lesson has to be done sooner or later anyway, so the
             // reviews it clears on the way cost no extra time: they are valued at the rate

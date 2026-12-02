@@ -61,19 +61,19 @@ void forgive(std::vector<FollowUp> &followUps, int topic)
 
 // --- JSON -------------------------------------------------------------------------------
 
-std::string taskKindName(TaskKind kind)
+std::string taskKindName(PlanTaskKind kind)
 {
     switch (kind) {
-    case TaskKind::Lesson: return "lesson";
-    case TaskKind::Review: return "review";
-    case TaskKind::Quiz: return "quiz";
+    case PlanTaskKind::Lesson: return "lesson";
+    case PlanTaskKind::Review: return "review";
+    case PlanTaskKind::Quiz: return "quiz";
     }
     return std::string();
 }
 
-TaskKind taskKindFromName(const std::string &name)
+PlanTaskKind taskKindFromName(const std::string &name)
 {
-    for (const TaskKind k : {TaskKind::Lesson, TaskKind::Review, TaskKind::Quiz})
+    for (const PlanTaskKind k : {PlanTaskKind::Lesson, PlanTaskKind::Review, PlanTaskKind::Quiz})
         if (taskKindName(k) == name)
             return k;
     throw std::range_error("unknown task kind \"" + name + "\"");
@@ -82,7 +82,7 @@ TaskKind taskKindFromName(const std::string &name)
 Outcome Outcome::lessonPassed(int topic, Day at, PassGrade grade)
 {
     Outcome o;
-    o.kind = TaskKind::Lesson;
+    o.kind = PlanTaskKind::Lesson;
     o.topic = topic;
     o.at = at;
     o.passed = true;
@@ -93,7 +93,7 @@ Outcome Outcome::lessonPassed(int topic, Day at, PassGrade grade)
 Outcome Outcome::lessonFailed(int topic, Day at, int stuckAt)
 {
     Outcome o;
-    o.kind = TaskKind::Lesson;
+    o.kind = PlanTaskKind::Lesson;
     o.topic = topic;
     o.at = at;
     o.passed = false;
@@ -104,7 +104,7 @@ Outcome Outcome::lessonFailed(int topic, Day at, int stuckAt)
 Outcome Outcome::reviewPassed(int topic, Day at, PassGrade grade, std::optional<int> mixedWith)
 {
     Outcome o;
-    o.kind = TaskKind::Review;
+    o.kind = PlanTaskKind::Review;
     o.topic = topic;
     o.at = at;
     o.passed = true;
@@ -116,7 +116,7 @@ Outcome Outcome::reviewPassed(int topic, Day at, PassGrade grade, std::optional<
 Outcome Outcome::reviewFailed(int topic, Day at, std::optional<int> mixedWith)
 {
     Outcome o;
-    o.kind = TaskKind::Review;
+    o.kind = PlanTaskKind::Review;
     o.topic = topic;
     o.at = at;
     o.passed = false;
@@ -127,7 +127,7 @@ Outcome Outcome::reviewFailed(int topic, Day at, std::optional<int> mixedWith)
 Outcome Outcome::quiz(Day at, const std::vector<QuizAnswer> &answers)
 {
     Outcome o;
-    o.kind = TaskKind::Quiz;
+    o.kind = PlanTaskKind::Quiz;
     o.at = at;
     o.answers = answers;
     return o;
@@ -136,14 +136,14 @@ Outcome Outcome::quiz(Day at, const std::vector<QuizAnswer> &answers)
 json Task::toJson() const
 {
     json out{{"kind", taskKindName(kind)}};
-    if (kind == TaskKind::Quiz) {
+    if (kind == PlanTaskKind::Quiz) {
         out["topics"] = detail::intsToJson(topics);
         return out;
     }
     out["topic"] = topic;
     if (mixedReview())
         out["topics"] = detail::intsToJson(topics);
-    if (kind == TaskKind::Review && mixWith)
+    if (kind == PlanTaskKind::Review && mixWith)
         out["mixWith"] = *mixWith;
     return out;
 }
@@ -245,7 +245,7 @@ LearnerState applyOutcome(const LearnerContext &ctx, const LearnerState &state, 
     LearnerState next = state;
     next.tasks = tasks;
 
-    if (outcome.kind == TaskKind::Quiz) {
+    if (outcome.kind == PlanTaskKind::Quiz) {
         MemoryStates memory = state.memory;
         Belief belief = state.belief;
         for (const QuizAnswer &answer : outcome.answers) {
@@ -272,7 +272,7 @@ LearnerState applyOutcome(const LearnerContext &ctx, const LearnerState &state, 
             if (out.memory[missed])
                 owe(out.followUps, missed, at, tasks);
     };
-    if (outcome.kind == TaskKind::Review) {
+    if (outcome.kind == PlanTaskKind::Review) {
         next.reviewsSinceLesson = state.reviewsSinceLesson + 1;
         next.workSinceQuiz = state.workSinceQuiz + REVIEW_MINUTES;
         forgive(next.followUps, topic);

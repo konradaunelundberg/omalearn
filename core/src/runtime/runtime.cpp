@@ -1,5 +1,6 @@
-// The study flow: enrolling, the placement test, the menu, lessons, reviews and quizzes.
-// This file holds the public calls and the course lookups; state.h says where the rest is.
+// The study flow: enrolling, the diagnostic, the menu, lessons, reviews and quizzes, on the
+// learner reducer. This file holds the public calls and the course lookups; state.h says where
+// the rest is.
 #include "state.h"
 
 #include "check.h"
@@ -24,13 +25,33 @@ int ratingOf(const json &v)
 
 } // namespace detail
 
-Runtime::State::State(const json &pack, const json &learner)
-    : course(loadPack(pack)), engine(createEngine(course.graph, compileCourse(course.graph, course.course), config))
+namespace {
+
+std::vector<int> indices(const Graph &graph, const std::vector<TopicId> &ids)
 {
+    std::vector<int> out;
+    for (const TopicId &id : ids)
+        if (const auto t = graph.find(id))
+            out.push_back(*t);
+    return out;
+}
+
+} // namespace
+
+Runtime::State::State(const json &pack, const json &learner) : course(loadPack(pack))
+{
+    const std::vector<int> topics = indices(graph(), course.course.topics);
+    const std::vector<int> floorTopics = indices(graph(), course.course.masteryFloor);
+    // GRAPH.33: the floor is its topics and every ancestor of them.
+    floor = learnedTopics(graph(), std::vector<bool>(size_t(graph().size()), false), floorTopics);
+    taught.assign(size_t(graph().size()), false);
+    for (int t : topics)
+        taught[size_t(t)] = !floor[size_t(t)];
+    method = profileCourse(course.graph, topics, floorTopics);
+    reader.emplace(method, course.course.id);
+    tally.failedLesson.assign(size_t(graph().size()), false);
     comma = detail::decimalComma(pack.value("language", "en"));
     learnerSeed = learner.is_object() ? learner.value("seed", 0.0) : 0.0;
-    if (learner.is_object() && learner.contains("level") && learner["level"].is_number())
-        learnerLevel = learner["level"].get<double>();
 }
 
 int Runtime::State::indexOf(const std::string &id) const
@@ -50,25 +71,13 @@ const json &Runtime::State::itemJson(int topic, const std::string &id) const
     throw std::runtime_error("no item \"" + id + "\" in topic \"" + idOf(topic) + "\"");
 }
 
-std::vector<int> Runtime::State::learnedTaught() const
+int Runtime::State::pointOf(int topic, const std::string &id) const
 {
-    std::vector<int> out;
-    for (int t = 0; t < graph().size(); ++t)
-        if (engine.course.taught[size_t(t)] && learned(t))
-            out.push_back(t);
-    return out;
-}
-
-double Runtime::State::lowestLevel() const
-{
-    double low = 0;
-    bool any = false;
-    for (int t = 0; t < graph().size(); ++t)
-        if (engine.course.taught[size_t(t)]) {
-            low = any ? std::min(low, graph().topics[size_t(t)].level) : graph().topics[size_t(t)].level;
-            any = true;
-        }
-    return low;
+    for (int k = 0; k < points(topic); ++k)
+        for (const json &item : pointJson(topic, k)["items"])
+            if (item["id"] == id)
+                return k;
+    throw std::runtime_error("no item \"" + id + "\" in topic \"" + idOf(topic) + "\"");
 }
 
 // --- The public calls ------------------------------------------------------------------------
@@ -79,36 +88,10 @@ Runtime::~Runtime() = default;
 
 json Runtime::replay(std::span<const std::string> recordLines, Day now)
 {
-    m->profile = detail::Profile();
-    m->active.reset();
-    m->pending.clear();
-    m->lines = 0;
-    bool header = false;
-    for (const std::string &line : recordLines) {
-        ++m->lines;
-        if (line.find_first_not_of(" \t\r") == std::string::npos)
-            continue;
-        const std::string where = "record line " + std::to_string(m->lines) + ": ";
-        json e;
-        try {
-            e = json::parse(line);
-        } catch (const json::exception &) {
-            throw std::runtime_error(where + "not JSON");
-        }
-        if (!header) {
-            header = true;
-            if (e.value("record", "") != "omalearn" || !e.contains("version") || !e["version"].is_number_integer())
-                throw std::runtime_error(where + "not an OmaLearn record header");
-            if (e["version"].get<int>() > detail::RECORD_VERSION)
-                throw std::runtime_error(where + "the record is from a newer OmaLearn (version " + e["version"].dump() + ")");
-            continue;
-        }
-        try {
-            m->apply(e);
-        } catch (const std::exception &x) {
-            throw std::runtime_error(where + x.what());
-        }
-    }
+    m->startRecord();
+    for (const std::string &line : recordLines)
+        m->read(line);
+    m->rebuildActive(now);
     return m->status(now);
 }
 
@@ -131,17 +114,20 @@ json Runtime::active() const
 
 json Runtime::resume(const json &saved, Day now)
 {
-    m->active.reset();
-    if (saved.is_object() && saved.value("contentVersion", json()) == m->course.pack["contentVersion"] && m->profile.enrolled) {
+    // The record rebuilt the open task already (LES.22, REV.22, QUIZ.18); the save adds where on
+    // screen it was. One that does not fit the record is dropped: the record has everything else.
+    if (saved.is_object() && saved.value("contentVersion", json()) == m->course.pack["contentVersion"] &&
+        saved.value("format", 0) == detail::ACTIVE_FORMAT) {
         try {
             const auto a = saved.get<detail::Active>();
-            // A placement belongs to a learner being placed, a task to one who is placed.
-            if ((a.kind == detail::ActiveKind::Placement) == m->profile.placement.has_value())
+            if (m->fitsRecord(a))
                 m->active = a;
         } catch (const std::exception &) {
-            // A damaged save loses only the open task; the record has everything else.
+            // A damaged save loses only the screen it was on.
         }
     }
+    if (!m->active)
+        m->offerMenu(now);
     return m->screen(now);
 }
 

@@ -6,7 +6,7 @@ render the fields below and send back one of the **inputs** listed for that kind
 Markdown, as in the course (`spec/course-format.md`). Times are days, as passed in.
 
 Any screen may carry `issue` (text): the input could not be read (a choice not on the list, a
-number in the wrong notation, a missing confidence). Nothing was marked; show the same screen
+number in the wrong notation, a self-rating that is not one of the four). Nothing was marked; show the same screen
 again with the issue.
 
 Screens inside a task carry `task`:
@@ -14,8 +14,7 @@ Screens inside a task carry `task`:
 | field | type | |
 |---|---|---|
 | `kind` | `lesson` \| `review` \| `quiz` | |
-| `topic`, `title` | text | lessons and reviews (a mixed review: `title` only) |
-| `topics` | list of ids | mixed reviews: the topics reviewed; which one a question tests is not shown |
+| `topic`, `title` | text | lessons and reviews |
 | `point`, `points` | integer | lessons: knowledge point index (from 0) and count |
 | `question`, `questions`, `deadline` | integer, integer, day | quizzes: this question (from 1), how many, when time is up |
 
@@ -55,17 +54,15 @@ when `multiple`; text, a string; number, a string in the course's notation (or a
 
 `tasks`: list, best first. Each task has `kind` and `title`, and by kind:
 
-- `placement` (before enrolling, or while a placement is unfinished): may carry `level`
-  (number), the learner's own idea of their level.
-- `start` (before enrolling): begin at the start, without placement.
-- `lesson`, `review`: `topic` (id), `topicTitle`, `minutes`; a contrast review has `mixWith`
-  (id) and `mixWithTitle`.
-- A **mixed review** is a `review` that also has `topics` (2 to 4 ids) and `topicTitles`; `topic`
-  is the first of them. Its questions come from all of them in shuffled order and each topic is
-  judged by its own review rule (docs/models/selection.md). Begin it with the task as given: a
-  plain review of the same `topic` is a different task.
-- `quiz`: `minutes`, `questions` (count), and `topics` (ids) when planned, or `practice: true`
-  when offered because no quiz is due.
+- `placement`: the first diagnostic (PLACE.5). Before enrolling it is the only task; beginning
+  it enrols the learner. After that it is offered first while the diagnostic is owed or paused
+  (PLACE.33), beside the other tasks. Beginning `{kind: "start"}`, the version-1 way in without
+  placement, now begins it too.
+- `lesson`, `review`: `topic` (id), `topicTitle`, `minutes`; a remedial review has
+  `remedial: true` (REM.13). A review is on one topic (REV.1): there are no contrast or mixed
+  reviews.
+- `quiz`: `minutes` (its time limit), `questions` (count); a retake has `retake: true`
+  (QUIZ.27). Its topics are drawn when it begins (QUIZ.14); there is no practice quiz.
 
 `title` is a ready-made label in English (or the topic's title, in the course language). Front
 ends build their own label, in the learner's language, from `kind` and the parameters, and fall
@@ -78,7 +75,8 @@ Input: `begin(task)`. An empty list means nothing is to be done now.
 
 `number` (from 1), `item`; for a selfrated item also `answer` (the model answer) and `rubric`
 (list of text), as on `selfrate`. Inputs: `{answer}`, `{rating}` for a selfrated item (after showing
-its model answer), `{dontKnow: true}`, `{stop: true}` (end the test now). No feedback.
+its model answer), `{dontKnow: true}` (PLACE.14), `{stop: true}` (pause: back to the menu, which
+offers the test again; PLACE.33). No feedback.
 
 ### `placed`
 
@@ -92,17 +90,16 @@ its model answer), `{dontKnow: true}`, `{stop: true}` (end the test now). No fee
 ### `example`
 
 `title`, `explanation`, `example` (optional): `{problem, steps: [{goal?, text}], answer}`.
-`proceed()` goes to the question. Shown before each knowledge point's questions, unless the
-learner is likely to know the topic already (then they try first, and see the example after a
-miss), or on request.
+`proceed()` goes to the question. Shown before each knowledge point's questions (LES.2), and
+on request.
 
 ### `question`
 
 A lesson or review question: `item`; lessons also `canShowExample`. Inputs:
 
-- `{answer, confidence}`, `confidence` one of `sure`, `unsure`, `guessing` (asked before the
-  answer is revealed);
-- `{dontKnow: true}` (counts as wrong, records no confidence);
+- `{answer}`; a `confidence` sent with it, as version-1 front ends do, is accepted and ignored
+  (LES.7: only right or wrong counts);
+- `{dontKnow: true}` (counts as wrong);
 - `{showExample: true}` (lessons, when `canShowExample`): the knowledge point's `example`.
 
 A selfrated item's answer is free text; the next screen is `selfrate`. Otherwise `feedback`.
@@ -143,23 +140,25 @@ moves on. Checked answers count when given; self-rated ones on `proceed()`.
 
 `passed` (boolean; a quiz always passes), `xp` (integer). Quizzes also: `score` (right
 answers), `timeUp` (boolean), `questions`: list of `{topic, prompt, response, expected,
-solution, correct}`. A mixed review: `passed` when every topic passed, and `results`: list of
-`{topic, title, passed}`. `proceed()` goes to the menu.
+solution, correct}`. `proceed()` goes to the menu.
 
 ## Other calls
 
 - `status(now)`: `course {id, title, version, contentVersion}`, `enrolled`, `placing`,
   `xp {total, today}`, `tasks` (done), `learned`, `taught`, `due` (reviews due), `topics`: list
-  of `{id, title, state, belief?, retrievability?, dueAt?}`, `state` as in [Topic
-  states](#topic-states); `calibration`: `sure`, `unsure`, `guessing` each `{answers,
-  wrong}`, and `sureWrongRate` (null before any `sure` answer); `prediction`: how well the
-  engine predicted review and quiz answers, `{answers, logLoss, brier, bins: [{from, to,
-  answers, predicted, correct}]}`, scores null before any answer (docs/models/calibration.md).
+  of `{id, title, state, retrievability?, dueAt?}` (REP.9, REP.10), `state` as in [Topic
+  states](#topic-states); `xp` sums every award (XP.22). `calibration`: `sure`, `unsure`,
+  `guessing` each `{answers, wrong}`, and `sureWrongRate` (null before any `sure` answer);
+  `prediction`: `{answers, logLoss, brier, bins: [{from, to, answers, predicted, correct}]}`,
+  scores null before any answer. Both are read from the confidences and predictions of
+  version-1 records only; the method records neither (LES.7).
 - `graph()`: `topics` [{id, title, strand, module, level, state}], `links` [{from, to, weight}].
   `state` as in [Topic states](#topic-states).
 - `active()`: the open task as an opaque object with `contentVersion`, or null. Front ends keep
-  it in `active.json` and hand it to `resume(active, now)` after `replay`; a task saved under
-  other course content is dropped.
+  it in `active.json` and hand it to `resume(active, now)` after `replay`. The record alone
+  rebuilds an unfinished lesson, review or quiz (LES.22, REV.22, QUIZ.18) at its last question;
+  the saved task only adds where on screen it was, and one that does not fit the record (other
+  course content, an older save, another task) is dropped.
 
 ## Topic states
 
@@ -167,7 +166,7 @@ solution, correct}`. A mixed review: `passed` when every topic passed, and `resu
 
 | state | when |
 |---|---|
-| `mastered` | the course assumes the topic (`masteryFloor`), or the learner knows it and its memory is trusted to hold at least 30 days between reviews (`dueAt` at the planner's target retrievability, minus the time of the last review) |
+| `mastered` | the course assumes the topic (`masteryFloor`, GRAPH.33), or the learner knows it and its next review interval (REP.8) is at least 30 days |
 | `learned` | the learner knows it: its lesson was passed, or placement took it as known |
 | `in-progress` | its lesson is open now, or was failed and not yet passed |
 | `not-started` | anything else |

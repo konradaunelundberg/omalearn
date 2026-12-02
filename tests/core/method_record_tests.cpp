@@ -399,7 +399,7 @@ TEST_CASE("REP.12, LES.16, LES.19: a version-1 lesson keeps its recorded result 
 
     CHECK(p.history.size() == 6); // LES.26: every question answered
     CHECK(totalXp(p) == 3);       // XP.22: the recorded awards
-    CHECK(p.diagnosticDue);       // PLACE.5: enrolled without a placement test
+    CHECK_FALSE(p.diagnosticDue); // Q32: owed (PLACE.5) until a course topic was learned, here A
 }
 
 TEST_CASE("XP.22, REV.1: a version-1 review on a topic the rebuilt schedules do not hold keeps only its XP")
@@ -504,4 +504,39 @@ TEST_CASE("XP.22, LES.26, PLACE.21, REP.5: the version-1 fixture record keeps re
     for (std::size_t t = 0; t < p.schedules.size(); t++)
         CHECK(p.scheduledAt[t].has_value() == p.schedules[t].has_value());
     CHECK_FALSE(p.task); // no unfinished task in version 1
+}
+
+TEST_CASE("PLACE.5, Q32: a version-1 record enrolled without a placement test owes it until a topic is learned")
+{
+    const auto course = courseOf({topic("A"), topic("B")});
+    std::vector<std::string> record{V1, enrolled()};
+    CHECK(replayRecord(course, "c", record).diagnosticDue); // PLACE.5
+    // A failed lesson learns nothing: still owed.
+    record.push_back(v1Answered("lesson", "A", "a1", false, 1));
+    record.push_back(v1Answered("lesson", "A", "a2", false, 1));
+    record.push_back(v1Finished({{"kind", "lesson"}, {"topic", "A"}, {"passed", false}, {"stuckAt", 0}}, 0, 1));
+    CHECK(replayRecord(course, "c", record).diagnosticDue);
+    // A passed one clears it for good (Q32).
+    record.push_back(v1Answered("lesson", "B", "b1", true, 2));
+    record.push_back(v1Answered("lesson", "B", "b2", true, 2));
+    record.push_back(v1Finished({{"kind", "lesson"}, {"topic", "B"}, {"passed", true}, {"grade", 4}}, 4, 2));
+    CHECK_FALSE(replayRecord(course, "c", record).diagnosticDue);
+}
+
+TEST_CASE("PLACE.5: a version-1 record goes on under a second header in version 2")
+{
+    // spec/record-format.md, Header: the runtime continues a version-1 record in version 2.
+    const auto course = courseOf({topic("A"), topic("B")});
+    const std::vector<std::string> record{V1, enrolled(), V2, line({{"type", "diagnostic-started"}}, 1)};
+    RecordReader reader(course, "c");
+    for (const std::string &l : record)
+        reader.read(l);
+    CHECK(reader.version() == 2);
+    CHECK(reader.profile().diagnostic.has_value()); // the owed diagnostic (PLACE.5), begun in version 2
+    // A second header never lowers the version, nor names one this reader does not know.
+    RecordReader again(course, "c");
+    again.read(V2);
+    again.read(enrolled());
+    CHECK_THROWS(again.read(V1));
+    CHECK_THROWS(again.read(R"({"record":"omalearn","version":99})"));
 }

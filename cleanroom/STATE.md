@@ -691,6 +691,26 @@ by changing the spec and ticking the question.
   dropping it would discard answers (question history, LES.26; speed) and an award (XP.22) that
   happened. Record-format v1 bullet gives the reasons; G-REP.1, its row and the REP.5 test line
   extended. Built: yes (question history included, as the record format already said).
+- [ ] Q35 (from I5.16a) PLACE.5: version-1 front ends offer a `start` task ("begin without
+  placement"). Built: before enrolling the menu offers only `placement`, and beginning
+  `{kind: "start"}` begins the first diagnostic like `placement` (`spec/screens.md`, menu). Is
+  that right, or should `start` be refused now that the method has no way in without the
+  diagnostic?
+- [ ] Q36 (from I5.16a) SEL.22, SEL.26: the runtime writes a `menu` event when the menu worked out
+  at `now` (MenuAsked) differs from the reducer's last menu. The reducer lays the menu out again
+  itself when a task finishes, so a finished task is followed by no `menu` event; one is written
+  only when time alone changed what is offered (a review come due, SEL.7's 24 hours passed), at
+  the next `begin`, `proceed` to the menu or `resume`. `spec/record-format.md` says `menu` is
+  written "whenever what is offered changes". Is a change made by a finished task meant to be
+  written too (it would be for reading only, since replay re-lays it the same)?
+- [ ] Q37 (from I5.16a) PLACE.33, LES.26: a diagnostic question shown and then paused with
+  `{stop: true}` writes no event (version 2 has no `asked` for diagnostic questions), so it is
+  not in the question history and the resumed diagnostic shows the same question again. Should a
+  shown diagnostic question count as asked (LES.26: "shown to them in any task"), which needs an
+  event for it?
+- [ ] Q38 (from I5.16a) LES.7: `status()` still reports `calibration` (by confidence) and
+  `prediction`, read only from version-1 records' `confidence` and `predicted`; the method records
+  neither. Keep them for old records until screens version 2 (I5.17), or drop them now?
 
 ## Owner
 

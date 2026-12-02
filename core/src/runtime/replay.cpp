@@ -32,6 +32,18 @@ void RecordReader::read(const std::string &line)
             format = version;
             return;
         }
+        if (e.is_object() && e.contains("record")) {
+            // A version-1 record that a newer runtime goes on with gets a second header; the
+            // events after it are of that version (spec/record-format.md, Header).
+            const int version = e.at("version");
+            if (e.value("record", "") != "omalearn" || version < format || version > RECORD_FORMAT_VERSION)
+                throw std::runtime_error("a second header must name a version from " + std::to_string(format) +
+                                         " to " + std::to_string(RECORD_FORMAT_VERSION));
+            format = version;
+            v1Answers.clear();
+            v1Finished = false;
+            return;
+        }
         event(e);
     } catch (const std::exception &error) {
         throw std::runtime_error("record line " + std::to_string(lines) + ": " + error.what());
@@ -65,10 +77,19 @@ void RecordReader::event(const json &e)
     }
     if (!enrolled)
         throw std::runtime_error("the record has \"" + type + "\" before enrolling");
-    if (format == 1)
+    if (format == 1) {
         eventV1(type, e, at);
-    else
+        // Version 1, Q32: a learner who enrolled without the placement test stops owing the first
+        // diagnostic for good once a topic of the course itself is learned (PLACE.5, GRAPH.12).
+        if (state.diagnosticDue && !state.diagnostic)
+            for (int t : course->topics)
+                if (state.schedules[std::size_t(t)]) {
+                    state.diagnosticDue = false;
+                    break;
+                }
+    } else {
         eventV2(type, e, at);
+    }
 }
 
 void RecordReader::eventV2(const std::string &type, const json &e, Day at)

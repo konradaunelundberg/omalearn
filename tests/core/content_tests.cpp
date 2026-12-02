@@ -311,7 +311,10 @@ TEST_CASE("CONT.27 a lesson does not serve a stepped item while its screens are 
                                                SOLID));
     Runtime rt(pack, {{"seed", 3}});
     const double now = 100;
-    rt.begin({{"kind", "start"}}, now);
+    // PLACE.5: the first diagnostic comes first; "I don't know" throughout (PLACE.14).
+    for (json s = rt.begin({{"kind", "placement"}}, now); s["kind"] == "placement-question";)
+        s = rt.answer({{"dontKnow", true}}, now);
+    rt.proceed(now);
     json task;
     for (const json &t : rt.menu(now))
         if (t["kind"] == "lesson")

@@ -113,12 +113,13 @@ struct LearnerState
     std::optional<double> seed;
 };
 
-enum class TaskKind { Lesson, Review, Quiz };
+/** The old planner's task kinds, renamed beside the method's `TaskKind` (task.h) until the old models go. */
+enum class PlanTaskKind { Lesson, Review, Quiz };
 
 /** Their names: "lesson", "review", "quiz". */
-std::string taskKindName(TaskKind kind);
+std::string taskKindName(PlanTaskKind kind);
 /** The kind with that name; std::range_error if there is none. */
-TaskKind taskKindFromName(const std::string &name);
+PlanTaskKind taskKindFromName(const std::string &name);
 
 /** One quiz question: a single timed question on one topic, without reference material. */
 struct QuizAnswer
@@ -138,7 +139,7 @@ struct QuizAnswer
  */
 struct Outcome
 {
-    TaskKind kind = TaskKind::Lesson;
+    PlanTaskKind kind = PlanTaskKind::Lesson;
     /** Lessons and reviews. */
     int topic = 0;
     Day at = 0;
@@ -248,7 +249,7 @@ std::vector<int> frontier(const Graph &graph, const Course &course, const Ladder
 /** A task the learner can be offered. */
 struct Task
 {
-    TaskKind kind = TaskKind::Lesson;
+    PlanTaskKind kind = PlanTaskKind::Lesson;
     /** Lessons and reviews. */
     int topic = 0;
     /** Reviews: a confusable, learned topic whose questions are mixed in (a contrast review). */
@@ -260,7 +261,7 @@ struct Task
      */
     std::vector<int> topics;
 
-    bool mixedReview() const { return kind == TaskKind::Review && topics.size() >= 2; }
+    bool mixedReview() const { return kind == PlanTaskKind::Review && topics.size() >= 2; }
     /** Only the fields this kind of task has. */
     json toJson() const;
     static Task fromJson(const json &in);

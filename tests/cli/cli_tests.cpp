@@ -100,15 +100,16 @@ TEST_CASE("cli: study and status")
     CHECK(fresh.status == 0);
     CHECK(fresh.out.find("Not started") != std::string::npos);
 
-    // Start from the beginning, open the first lesson, read the intro and the example, quit at the question.
-    const Run study = run("study" + opts, "2\n1\n\n\nq\n");
+    // PLACE.5: the placement test first ("?" for "I don't know"), then the first lesson: read the
+    // intro and the example, quit at the question.
+    const Run study = run("study" + opts, "1\n?\n\n1\n\n\nq\n");
     CHECK(study.status == 0);
     CHECK(study.out.find("== Primary colours ==") != std::string::npos);
     // spec/record-format.md: DATA/courses/<id>.json and DATA/study/<id>/, as on the desktop.
     CHECK(fs::exists(data / "courses" / "test.colours.json"));
     const fs::path folder = data / "study" / "test.colours";
     const std::string record = read(folder / "record.jsonl");
-    CHECK(record.find("{\"record\":\"omalearn\",\"version\":1}\n") == 0);
+    CHECK(record.find("{\"record\":\"omalearn\",\"version\":2}\n") == 0);
     CHECK(record.find("\"type\":\"enrolled\"") != std::string::npos);
     CHECK(fs::exists(folder / "active.json"));
 

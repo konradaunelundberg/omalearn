@@ -1,4 +1,4 @@
-// The screens (spec/screens.md) and the learner's status.
+// The screens (spec/screens.md) and the learner's status, read off the learner reducer.
 #include "state.h"
 
 #include "check.h"
@@ -31,22 +31,17 @@ json Runtime::State::itemScreen(const json &item) const
 json Runtime::State::taskScreen() const
 {
     json j = {{"kind", active->kind}};
-    if (active->task.mixedReview()) {
-        j["topics"] = json::array();
-        for (int t : active->task.topics)
-            j["topics"].push_back(idOf(t));
-        j["title"] = mixedTitle(active->task);
-    } else if (active->kind == ActiveKind::Lesson || active->kind == ActiveKind::Review) {
-        j["topic"] = idOf(active->task.topic);
-        j["title"] = titleOf(active->task.topic);
+    if (active->kind == ActiveKind::Lesson || active->kind == ActiveKind::Review) {
+        j["topic"] = idOf(active->topic);
+        j["title"] = titleOf(active->topic);
     }
     if (active->kind == ActiveKind::Lesson) {
         j["point"] = active->point;
-        j["points"] = points(active->task.topic);
+        j["points"] = points(active->topic);
     }
     if (active->kind == ActiveKind::Quiz) {
-        j["question"] = active->answers.size() + 1;
-        j["questions"] = active->task.topics.size();
+        j["question"] = std::min(active->answered + 1, active->questions);
+        j["questions"] = active->questions;
         j["deadline"] = active->deadline;
     }
     return j;
@@ -54,15 +49,14 @@ json Runtime::State::taskScreen() const
 
 json Runtime::State::screen(Day now) const
 {
-    if (!active) {
+    if (!active)
         return {{"kind", "menu"}, {"tasks", menu(now)}};
-    }
     const Stage stage = active->stage;
     json s = {{"kind", stage}};
     if (active->kind != ActiveKind::Placement)
         s["task"] = taskScreen();
     if (stage == Stage::PlacementQuestion) {
-        s["number"] = profile.placement->asked.size() + 1;
+        s["number"] = active->answered + 1;
         const json &item = itemJson(active->itemTopic, active->item);
         s["item"] = itemScreen(item);
         if (item["kind"] == "selfrated") {
@@ -70,19 +64,26 @@ json Runtime::State::screen(Day now) const
             s["rubric"] = item["rubric"];
         }
     } else if (stage == Stage::Placed) {
-        s["learned"] = learnedTaught().size();
-        s["topics"] = int(std::count(engine.course.taught.begin(), engine.course.taught.end(), true));
+        // PLACE.21, PLACE.22: what the diagnostic credited; GRAPH.13: what is ready next.
+        const std::vector<bool> known = learnedTopics(graph(), creditedTopics(learner()), method->masteryFloor);
+        const std::vector<bool> ready = knowledgeFrontier(graph(), known);
+        int learnedCount = 0;
+        for (int t = 0; t < graph().size(); ++t)
+            learnedCount += taught[size_t(t)] && learned(t) ? 1 : 0;
+        s["learned"] = learnedCount;
+        s["topics"] = int(std::count(taught.begin(), taught.end(), true));
         s["ready"] = json::array();
-        for (int t : frontier(graph(), engine.course, engine.memory, *profile.learner, now, config.planner.retained))
-            s["ready"].push_back({{"topic", idOf(t)}, {"title", titleOf(t)}});
+        for (int t = 0; t < graph().size(); ++t)
+            if (ready[size_t(t)])
+                s["ready"].push_back({{"topic", idOf(t)}, {"title", titleOf(t)}});
     } else if (stage == Stage::LessonIntro) {
-        const json &t = topicJson(active->task.topic);
+        const json &t = topicJson(active->topic);
         s["intro"] = t.value("intro", "");
         s["points"] = json::array();
         for (const json &kp : t["knowledgePoints"])
             s["points"].push_back(kp["title"]);
     } else if (stage == Stage::Example) {
-        const json &kp = pointJson(active->task.topic, active->point);
+        const json &kp = pointJson(active->topic, active->point);
         s["title"] = kp["title"];
         s["explanation"] = kp.value("explanation", "");
         if (kp.contains("example"))
@@ -106,9 +107,7 @@ json Runtime::State::screen(Day now) const
         s["correct"] = p.correct;
         s["response"] = p.response;
         s["expected"] = expectedText(item, comma);
-        s["solution"] = item["solution"];
-        if (!p.misconception.empty())
-            s["misconception"] = p.misconception;
+        s["solution"] = item["solution"]; // CONT.40: the one solution is the feedback
         if (p.selfRating) {
             s["selfRating"] = RATINGS[p.selfRating - 1];
             s["rating"] = RATINGS[p.rating() - 1];
@@ -137,13 +136,6 @@ json Runtime::State::screen(Day now) const
             s["score"] = right;
             s["timeUp"] = active->timeUp;
         }
-        if (active->task.mixedReview()) {
-            s["results"] = json::array();
-            for (size_t i = 0; i < active->parts.size(); ++i) {
-                const int t = active->task.topics[i];
-                s["results"].push_back({{"topic", idOf(t)}, {"title", titleOf(t)}, {"passed", active->parts[i].passed.value_or(false)}});
-            }
-        }
     }
     return s;
 }
@@ -153,65 +145,59 @@ json Runtime::State::screen(Day now) const
 // See spec/screens.md, "Topic states".
 std::string Runtime::State::topicState(int t) const
 {
-    if (engine.course.assumed[size_t(t)])
-        return "mastered";
-    if (const auto &memory = profile.learner ? profile.learner->memory[size_t(t)] : std::nullopt) {
-        return engine.memory.dueAt(*memory, config.planner.target) - memory->last >= MASTERED_DAYS ? "mastered" : "learned";
-    }
-    const bool begun = active && !active->finished && active->kind == ActiveKind::Lesson && active->task.topic == t;
-    const bool failed = profile.learner && profile.learner->trouble[size_t(t)].has_value();
-    return begun || failed ? "in-progress" : "not-started";
+    if (floor[size_t(t)])
+        return "mastered"; // GRAPH.33
+    if (const auto &schedule = learner().schedules[size_t(t)])
+        return repetitionInterval(schedule->reps) >= MASTERED_DAYS ? "mastered" : "learned"; // REP.8
+    const Profile &p = learner();
+    const bool begun = p.task && p.task->kind == TaskKind::Lesson && p.task->topic == t;
+    return begun || tally.failedLesson[size_t(t)] ? "in-progress" : "not-started";
 }
 
 json Runtime::State::status(Day now) const
 {
+    const Profile &p = learner();
     json s;
     s["course"] = {{"id", course.course.id},
                    {"title", course.pack.value("title", "")},
                    {"version", course.pack.value("version", "")},
                    {"contentVersion", course.pack["contentVersion"]}};
-    s["enrolled"] = profile.enrolled;
-    s["placing"] = profile.placement.has_value();
-    s["xp"] = {{"total", profile.xp}, {"today", std::floor(now) == profile.xpDay ? profile.xpToday : 0}};
-    s["tasks"] = profile.learner ? profile.learner->tasks : 0;
-    int learnedCount = 0, taught = 0, due = 0;
+    s["enrolled"] = enrolled;
+    s["placing"] = enrolled && (p.diagnostic.has_value() || p.diagnosticDue); // PLACE.5
+    s["xp"] = {{"total", totalXp(p)}, {"today", dayXp(p.xp, localDay(now, 0), 0)}}; // XP.22
+    s["tasks"] = p.xp.size();
+    int learnedCount = 0, taughtCount = 0, due = 0;
     s["topics"] = json::array();
     for (const json &tj : course.pack["topics"]) {
         const int t = *graph().find(tj["id"]);
         json row = {{"id", tj["id"]}, {"title", tj["title"]}, {"state", topicState(t)}};
-        if (profile.learner) {
-            row["belief"] = profile.learner->belief[size_t(t)];
-            if (const auto &memory = profile.learner->memory[size_t(t)]) {
-                row["retrievability"] = engine.memory.retrievability(*memory, now);
-                // Due when the planner takes it to be: at the topic's own, jittered target.
-                const double target = reviewTarget(config.planner, engine.memory, *memory,
-                                                   profile.learner->seed.value_or(0), t);
-                row["dueAt"] = engine.memory.dueAt(*memory, target);
-                if (engine.course.taught[size_t(t)] && row["dueAt"].get<double>() <= now)
-                    ++due;
-            }
+        if (const auto &schedule = p.schedules[size_t(t)]) {
+            row["retrievability"] = currentMemory(*schedule, now); // REP.9
+            row["dueAt"] = dueAt(*schedule);                       // REP.10
+            if (taught[size_t(t)] && isDue(*schedule, now))
+                ++due;
         }
-        if (engine.course.taught[size_t(t)]) {
-            ++taught;
+        if (taught[size_t(t)]) {
+            ++taughtCount;
             learnedCount += learned(t) ? 1 : 0;
         }
         s["topics"].push_back(row);
     }
     s["learned"] = learnedCount;
-    s["taught"] = taught;
+    s["taught"] = taughtCount;
     s["due"] = due;
     json calibration = json::object();
-    for (const Confidence c : {Confidence::Sure, Confidence::Unsure, Confidence::Guessing}) {
-        const auto found = profile.confidence.find(c);
-        const auto [answers, wrong] = found == profile.confidence.end() ? std::pair<int, int>{0, 0} : found->second;
-        calibration[nameOf(c)] = {{"answers", answers}, {"wrong", wrong}};
+    for (const char *c : CONFIDENCES) {
+        const auto found = tally.confidence.find(c);
+        const auto [answers, wrong] = found == tally.confidence.end() ? std::pair<int, int>{0, 0} : found->second;
+        calibration[c] = {{"answers", answers}, {"wrong", wrong}};
     }
     const auto &sure = calibration["sure"];
     calibration["sureWrongRate"] = sure["answers"].get<int>() > 0
                                        ? json(double(sure["wrong"].get<int>()) / sure["answers"].get<int>())
                                        : json(nullptr);
     s["calibration"] = calibration;
-    s["prediction"] = profile.predictions.report();
+    s["prediction"] = tally.predictions.report();
     return s;
 }
 

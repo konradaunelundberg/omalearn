@@ -206,7 +206,7 @@ json toJson(const LearnerState &state)
 json toJson(const Outcome &o)
 {
     json out{{"kind", taskKindName(o.kind)}, {"at", o.at}};
-    if (o.kind == TaskKind::Quiz) {
+    if (o.kind == PlanTaskKind::Quiz) {
         for (const QuizAnswer &a : o.answers)
             out["answers"].push_back(json::array({a.topic, a.correct}));
         return out;
@@ -215,7 +215,7 @@ json toJson(const Outcome &o)
     out["passed"] = o.passed;
     if (o.passed)
         out["grade"] = o.grade;
-    else if (o.kind == TaskKind::Lesson)
+    else if (o.kind == PlanTaskKind::Lesson)
         out["stuckAt"] = o.stuckAt;
     if (o.mixedWith)
         out["mixedWith"] = *o.mixedWith;
@@ -435,7 +435,7 @@ struct World
                 out.push_back(mixed);
                 continue;
             }
-            out.push_back(t.kind == TaskKind::Quiz ? "quiz " + std::to_string(t.topics.size())
+            out.push_back(t.kind == PlanTaskKind::Quiz ? "quiz " + std::to_string(t.topics.size())
                                                 : taskKindName(t.kind) + ' ' + name(t.topic));
         }
         return out;
@@ -1821,7 +1821,7 @@ TEST_CASE_FIXTURE(EngineTests, "plannerOffers")
     const std::vector<RankedTask> offered = w.plan(state, 3);
     VERIFY(!offered.empty());
     const RankedTask &first = offered.front();
-    COMPARE(first.kind, TaskKind::Lesson);
+    COMPARE(first.kind, PlanTaskKind::Lesson);
     COMPARE(first.minutes, 10.0);
     VERIFY(first.cleared > 0);
     VERIFY(first.progress > 0);
@@ -1917,7 +1917,7 @@ TEST_CASE_FIXTURE(EngineTests, "plannerBalanceAndRemediation")
         VERIFY(!contains(w.menu(stuck, 0.7), "lesson hard"));
         double remedial = 0;
         for (const RankedTask &t : w.plan(stuck, 0.7)) {
-            if (t.kind == TaskKind::Review && t.topic == w.at("key"))
+            if (t.kind == PlanTaskKind::Review && t.topic == w.at("key"))
                 remedial = t.remedial;
         }
         VERIFY(remedial > 0);
@@ -1958,7 +1958,7 @@ TEST_CASE_FIXTURE(EngineTests, "plannerQuizzes")
     {
         const LearnerState twelve = learn(12);
         const RankedTask quiz = valueAt(w.plan(twelve, 1), 0);
-        COMPARE(quiz.kind, TaskKind::Quiz);
+        COMPARE(quiz.kind, PlanTaskKind::Quiz);
         COMPARE(std::set<int>(quiz.topics.begin(), quiz.topics.end()).size(), 5);
         for (int t : quiz.topics)
             VERIFY(twelve.memory[t].has_value());
@@ -1998,7 +1998,7 @@ TEST_CASE_FIXTURE(EngineTests, "plannerQuizzes")
         const auto remedialAt = [&](Day now) {
             double remedial = 0;
             for (const RankedTask &t : w.plan(after, now))
-                if (t.kind == TaskKind::Review && (t.topic == T1 || contains(t.topics, T1)))
+                if (t.kind == PlanTaskKind::Review && (t.topic == T1 || contains(t.topics, T1)))
                     remedial = t.remedial;
             return remedial;
         };
@@ -2050,7 +2050,7 @@ TEST_CASE_FIXTURE(EngineTests, "plannerProperties")
             for (int i = 0; i < std::ssize(offered); i++) {
                 const RankedTask &task = offered[i];
                 VERIFY(task.score > 0);
-                if (task.kind == TaskKind::Quiz) {
+                if (task.kind == PlanTaskKind::Quiz) {
                     COMPARE(i, 0);
                     for (int t : task.topics)
                         VERIFY(state.memory[t].has_value());
@@ -2059,7 +2059,7 @@ TEST_CASE_FIXTURE(EngineTests, "plannerProperties")
                 const std::string key = taskKindName(task.kind) + " " + std::to_string(task.topic);
                 VERIFY(!contains(seen, key));
                 seen.insert(key);
-                if (task.kind == TaskKind::Lesson)
+                if (task.kind == PlanTaskKind::Lesson)
                     VERIFY(contains(ready, task.topic));
                 else
                     VERIFY(state.memory[task.topic].has_value());
@@ -2067,12 +2067,12 @@ TEST_CASE_FIXTURE(EngineTests, "plannerProperties")
             if (offered.empty())
                 continue;
             const RankedTask &task = offered[pick % offered.size()];
-            if (task.kind == TaskKind::Quiz) {
+            if (task.kind == PlanTaskKind::Quiz) {
                 std::vector<QuizAnswer> answers;
                 for (int t : task.topics)
                     answers.push_back(QuizAnswer{t, ok});
                 state = w.apply(state, {Outcome::quiz(now, answers)});
-            } else if (task.kind == TaskKind::Lesson) {
+            } else if (task.kind == PlanTaskKind::Lesson) {
                 state = w.apply(state, {ok ? w.pass(w.name(task.topic), now) : w.fail(w.name(task.topic), now)});
             } else {
                 state = w.apply(state, {w.review(w.name(task.topic), now, ok)});
@@ -2099,7 +2099,7 @@ TEST_CASE_FIXTURE(EngineTests, "plannerPartialLesson")
         const double wait = uniform(rng, 0.01, 400);
         const std::vector<RankedTask> offered = w.plan(state, wait);
         COMPARE(offered.size(), 1);
-        COMPARE(offered[0].kind, TaskKind::Lesson);
+        COMPARE(offered[0].kind, PlanTaskKind::Lesson);
         double linkWeight = -1;
         for (const Link &l : w.graph.encompassed[B]) {
             if (l.topic == A)
@@ -2142,7 +2142,7 @@ TEST_CASE_FIXTURE(EngineTests, "plannerJitter")
     // It moves when a topic falls due by about the stated fraction of the interval.
     const auto debtAt = [](const World &w, const LearnerState &s, Day at) {
         for (const RankedTask &t : w.plan(s, at)) {
-            if (t.kind == TaskKind::Review)
+            if (t.kind == PlanTaskKind::Review)
                 return t.cleared;
         }
         return 0.0;
@@ -2174,7 +2174,7 @@ TEST_CASE_FIXTURE(EngineTests, "plannerContrast")
     const LearnerState one = w.apply(w.start(), {w.pass("a", 0), w.pass("c", 0)});
     int reviews = 0;
     for (const RankedTask &t : w.plan(one, 6)) {
-        if (t.kind != TaskKind::Review)
+        if (t.kind != PlanTaskKind::Review)
             continue;
         reviews++;
         VERIFY(!t.mixWith.has_value());
@@ -2183,7 +2183,7 @@ TEST_CASE_FIXTURE(EngineTests, "plannerContrast")
     const LearnerState both = w.apply(w.start(), {w.pass("a", 0), w.pass("b", 0), w.pass("c", 0)});
     int mixed = 0;
     for (const RankedTask &t : w.plan(both, 6)) {
-        if (t.kind != TaskKind::Review || t.topic == w.at("c"))
+        if (t.kind != PlanTaskKind::Review || t.topic == w.at("c"))
             continue;
         mixed++;
         VERIFY(t.mixWith.has_value());
@@ -2205,12 +2205,12 @@ TEST_CASE_FIXTURE(EngineTests, "plannerContrast")
 TEST_CASE_FIXTURE(EngineTests, "jsonRoundTrips")
 {
     Task quiz;
-    quiz.kind = TaskKind::Quiz;
+    quiz.kind = PlanTaskKind::Quiz;
     quiz.topics = {1, 2, 3};
     COMPARE(quiz.toJson(), (json{{"kind", "quiz"}, {"topics", json::array({1, 2, 3})}}));
     COMPARE(Task::fromJson(quiz.toJson()).toJson(), quiz.toJson());
     Task review;
-    review.kind = TaskKind::Review;
+    review.kind = PlanTaskKind::Review;
     review.topic = 4;
     review.mixWith = 2;
     COMPARE(review.toJson(), (json{{"kind", "review"}, {"topic", 4}, {"mixWith", 2}}));
@@ -2230,7 +2230,7 @@ TEST_CASE_FIXTURE(EngineTests, "plannerFollowUps")
     const LearnerState learned = w.apply(w.start(), {w.pass("a", 0), w.pass("b", 0), w.pass("c", 0)});
     const auto retest = [&](const LearnerState &state, Day now) {
         for (const RankedTask &t : w.plan(state, now))
-            if (t.kind == TaskKind::Review && (t.topic == A || contains(t.topics, A)) && t.remedial > 0)
+            if (t.kind == PlanTaskKind::Review && (t.topic == A || contains(t.topics, A)) && t.remedial > 0)
                 return true;
         return false;
     };
@@ -2652,14 +2652,14 @@ TEST_CASE_FIXTURE(EngineTests, "goldenLearners")
             json entry{{"now", now}, {"menu", toJson(menu)}};
             if (!menu.empty()) {
                 const RankedTask &task = menu[below(rng, menu.size())];
-                const bool ok = rng.next() < (task.kind == TaskKind::Lesson ? 0.55 : 0.8);
+                const bool ok = rng.next() < (task.kind == PlanTaskKind::Lesson ? 0.55 : 0.8);
                 Outcome outcome;
-                if (task.kind == TaskKind::Quiz) {
+                if (task.kind == PlanTaskKind::Quiz) {
                     std::vector<QuizAnswer> answers;
                     for (int t : task.topics)
                         answers.push_back(QuizAnswer{t, rng.next() < 0.7});
                     outcome = Outcome::quiz(now, answers);
-                } else if (task.kind == TaskKind::Lesson) {
+                } else if (task.kind == PlanTaskKind::Lesson) {
                     outcome = ok ? Outcome::lessonPassed(task.topic, now, passGrade(rng))
                                  : Outcome::lessonFailed(task.topic, now, below(rng, 2));
                 } else if (task.mixedReview()) {

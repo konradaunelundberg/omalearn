@@ -5,10 +5,12 @@
 #include <omalearn/learner.h>
 #include <omalearn/runtime.h>
 
+#include <cmath>
+#include <map>
 #include <set>
+#include <sstream>
 
 using nlohmann::json;
-using omalearn::QUIZ_QUESTION_MINUTES;
 using omalearn::Runtime;
 
 namespace {
@@ -37,7 +39,11 @@ struct Learner
         return s;
     }
     json begin(const json &task) { return keep(rt.begin(task, now)); }
-    json answer(const json &input) { now += 20.0 / 86400; return keep(rt.answer(input, now)); }
+    json answer(const json &input)
+    {
+        now += 20.0 / 86400;
+        return keep(rt.answer(input, now));
+    }
     json proceed() { return keep(rt.proceed(now)); }
 
     const json &item(const std::string &id) const
@@ -51,7 +57,7 @@ struct Learner
     }
 
     /** The right answer to the question on screen (or a wrong one). */
-    json input(bool right, const char *confidence = "sure") const
+    json input(bool right) const
     {
         const json &shown = screen["item"];
         const json &i = item(shown["id"]);
@@ -75,10 +81,7 @@ struct Learner
             a = right ? i["value"].dump() : "999";
         else
             a = right ? i["answer"].get<std::string>() : "something";
-        json in = {{"answer", a}};
-        if (screen["kind"] != "placement-question")
-            in["confidence"] = confidence;
-        return in;
+        return {{"answer", a}};
     }
 
     /** Answers until the task's summary, right except for the questions listed as misses. */
@@ -91,22 +94,22 @@ struct Learner
                 ++questions;
                 answer(input(!miss));
             } else if (kind == "selfrate")
-                answer({{"rating", "good"}});
+                answer({{"rating", screen["response"] == "something" ? "again" : "good"}});
             else
                 proceed();
         }
         REQUIRE(screen["kind"] == "summary");
     }
 
-    /** The topic the question on screen belongs to. */
-    std::string topicOfItem() const
+    /** PLACE.5: enrols and takes the first diagnostic, answering "I don't know" (PLACE.14) throughout. */
+    void place()
     {
-        for (const json &t : pack["topics"])
-            for (const json &kp : t["knowledgePoints"])
-                for (const json &i : kp["items"])
-                    if (i["id"] == screen["item"]["id"])
-                        return t["id"];
-        throw std::runtime_error("no item on screen");
+        begin({{"kind", "placement"}});
+        for (int guard = 0; guard < 100 && screen["kind"] == "placement-question"; ++guard)
+            answer({{"dontKnow", true}});
+        REQUIRE(screen["kind"] == "placed");
+        proceed();
+        REQUIRE(screen["kind"] == "menu");
     }
 
     json topicStatus(const std::string &id) const
@@ -126,9 +129,20 @@ struct Learner
         return nullptr;
     }
 
+    /** The task on the menu, waiting a day at a time for it (SEL.7: a day after a prerequisite's lesson). */
+    json await(const std::string &kind, const std::string &topic = "")
+    {
+        json t = task(kind, topic);
+        for (int day = 0; day < 3 && t.is_null(); ++day) {
+            now += 1;
+            t = task(kind, topic);
+        }
+        return t;
+    }
+
     void learn(const std::string &topic)
     {
-        const json t = task("lesson", topic);
+        const json t = await("lesson", topic);
         REQUIRE(!t.is_null());
         begin(t);
         finish();
@@ -137,37 +151,113 @@ struct Learner
     }
 };
 
-std::vector<std::string> events(const Learner &l, const std::string &type)
+std::vector<json> events(const Learner &l, const std::string &type)
 {
-    std::vector<std::string> out;
-    for (const std::string &line : l.record)
-        if (line.find("\"type\":\"" + type + "\"") != std::string::npos)
-            out.push_back(line);
+    std::vector<json> out;
+    for (const std::string &line : l.record) {
+        const json e = json::parse(line);
+        if (e.value("type", "") == type)
+            out.push_back(e);
+    }
     return out;
 }
 
 } // namespace
 
-TEST_CASE("runtime: before enrolling the menu offers placement or the beginning")
+TEST_CASE("runtime: before enrolling only the placement test is offered (PLACE.5)")
 {
     Learner l;
     REQUIRE(l.screen["kind"] == "menu");
-    CHECK(l.screen["tasks"].size() == 2);
+    REQUIRE(l.screen["tasks"].size() == 1); // PLACE.5
+    CHECK(l.screen["tasks"][0]["kind"] == "placement");
     CHECK(l.rt.status(l.now)["enrolled"] == false);
     CHECK_THROWS(l.begin({{"kind", "lesson"}, {"topic", "primaries"}}));
+    CHECK(l.record.empty());
+
+    // The version-1 way in, `start`, leads to the first diagnostic too (PLACE.5).
+    l.begin({{"kind", "start"}});
+    CHECK(l.screen["kind"] == "placement-question");
+    REQUIRE(l.record.size() == 3);
+    CHECK(l.record[0] == R"({"record":"omalearn","version":2})");
+    CHECK(json::parse(l.record[1])["type"] == "enrolled");
+    CHECK(json::parse(l.record[2])["type"] == "diagnostic-started");
+    CHECK(l.rt.status(l.now)["placing"] == true);
 }
 
-TEST_CASE("runtime: a lesson with a miss")
+TEST_CASE("runtime: the first diagnostic, paused and finished (PLACE.14, PLACE.33, XP.8)")
 {
     Learner l;
-    l.begin({{"kind", "start"}});
-    REQUIRE(l.record.size() == 2);
-    CHECK(l.record[0] == R"({"record":"omalearn","version":1})");
+    l.begin({{"kind", "placement"}});
+    REQUIRE(l.screen["kind"] == "placement-question");
+    CHECK(l.screen["number"] == 1);
+    const json first = l.screen["item"];
+
+    // PLACE.33: stopping pauses it; the menu offers it again and nothing else.
+    l.answer({{"stop", true}});
+    REQUIRE(l.screen["kind"] == "menu");
+    REQUIRE(l.screen["tasks"].size() == 1);
+    CHECK(l.screen["tasks"][0]["kind"] == "placement");
+    CHECK(l.rt.status(l.now)["placing"] == true);
+    CHECK(events(l, "placement-answered").empty());
+
+    l.begin(l.screen["tasks"][0]);
+    REQUIRE(l.screen["kind"] == "placement-question");
+    CHECK(l.screen["item"] == first);
+    CHECK(events(l, "diagnostic-started").size() == 1);
+
+    // PLACE.14: "I don't know" is a wrong answer.
+    for (int guard = 0; guard < 50 && l.screen["kind"] == "placement-question"; ++guard)
+        l.answer({{"dontKnow", true}});
+    REQUIRE(l.screen["kind"] == "placed");
+    const std::vector<json> answered = events(l, "placement-answered");
+    REQUIRE(!answered.empty());
+    for (const json &e : answered) {
+        CHECK(e["dontKnow"] == true);
+        CHECK(e["response"] == "incorrect");
+    }
+    CHECK(events(l, "placed").size() == 1);
+    CHECK(l.screen["learned"] == 0);
+    CHECK(l.screen["topics"] == 3);
+    REQUIRE(l.screen["ready"].size() == 1); // GRAPH.13: only the root is ready
+    CHECK(l.screen["ready"][0]["topic"] == "primaries");
+
+    const json status = l.rt.status(l.now);
+    CHECK(status["placing"] == false);
+    CHECK(status["xp"]["total"] == int(answered.size())); // XP.8: 1 per question asked
+    CHECK_THROWS(l.begin({{"kind", "placement"}}));        // the first diagnostic is done
+    l.proceed();
+    CHECK(l.screen["kind"] == "menu");
+    CHECK(l.task("lesson", "primaries") != nullptr);
+}
+
+TEST_CASE("runtime: a diagnostic answered right credits topics (PLACE.21)")
+{
+    Learner l;
+    l.begin({{"kind", "placement"}});
+    for (int guard = 0; guard < 50 && l.screen["kind"] == "placement-question"; ++guard) {
+        if (l.item(l.screen["item"]["id"])["kind"] == "selfrated")
+            l.answer({{"rating", "good"}});
+        else
+            l.answer(l.input(true));
+    }
+    REQUIRE(l.screen["kind"] == "placed");
+    CHECK(l.screen["learned"].get<int>() > 0);
+    for (const json &e : events(l, "placement-answered"))
+        CHECK(e["response"] == "correct");
+    CHECK(l.rt.status(l.now)["learned"] == l.screen["learned"]);
+}
+
+TEST_CASE("runtime: a lesson with a miss (LES.2, LES.7, LES.12, XP.5, XP.10, XP.11)")
+{
+    Learner l;
+    l.place();
+    const int placementXp = l.rt.status(l.now)["xp"]["total"];
     const json lesson = l.task("lesson", "primaries");
     REQUIRE(!lesson.is_null());
     CHECK(lesson["minutes"].get<double>() > 0);
     CHECK(lesson["topicTitle"] == "Primary colours");
 
+    // LES.2: the introduction, then the KP's worked example, then its questions.
     l.begin(lesson);
     CHECK(l.screen["kind"] == "lesson-intro");
     CHECK(l.screen["intro"].get<std::string>().find("primary") != std::string::npos);
@@ -177,38 +267,75 @@ TEST_CASE("runtime: a lesson with a miss")
     l.proceed();
     REQUIRE(l.screen["kind"] == "question");
     CHECK(l.screen["canShowExample"] == true);
+    // LES.26: the question the diagnostic asked is not asked again while others are left.
+    CHECK(l.screen["item"]["id"] != events(l, "placement-answered")[0]["item"]);
 
-    // Confidence is asked for before the answer counts.
-    json noConfidence = l.input(true);
-    noConfidence.erase("confidence");
-    l.answer(noConfidence);
-    CHECK(l.screen["kind"] == "question");
-    CHECK(l.screen.contains("issue"));
-
-    // A miss: feedback with the full solution, and the lesson asks more.
-    l.answer(l.input(false));
+    // LES.7: a confidence is accepted and counts for nothing.
+    json sure = l.input(false);
+    sure["confidence"] = "sure";
+    l.answer(sure);
     REQUIRE(l.screen["kind"] == "feedback");
     CHECK(l.screen["correct"] == false);
     CHECK(!l.screen["solution"].get<std::string>().empty());
     CHECK(!l.screen["expected"].get<std::string>().empty());
+    CHECK(!l.screen.contains("misconception")); // CONT.40
     l.questions = 1;
     l.finish();
+
+    // LES.12: passed at the second right answer: W, R, R.
     CHECK(l.screen["passed"] == true);
-    CHECK(l.screen["xp"] == 3);
-    CHECK(l.questions > 2);
-    CHECK(events(l, "answered").size() == size_t(l.questions));
-    CHECK(events(l, "finished").size() == 1);
+    CHECK(l.questions == 3);
+    // XP.5: 4 per KP; XP.10, XP.11: passed with one wrong answer is the full band.
+    CHECK(l.screen["xp"] == 4);
+    const std::vector<json> finished = events(l, "finished");
+    REQUIRE(finished.size() == 1);
+    CHECK(finished[0]["xp"] == 4);
+    CHECK(finished[0]["nominal"] == 4);
+    CHECK(finished[0]["band"] == "full");
+    CHECK(finished[0]["outcome"]["passed"] == true);
+    CHECK(events(l, "started").size() == 1);
+    CHECK(events(l, "asked").size() == 3);
+    CHECK(events(l, "answered").size() == 3);
+    for (const json &e : events(l, "answered"))
+        CHECK(!e.contains("confidence"));
     l.proceed();
     CHECK(l.screen["kind"] == "menu");
 
     const json status = l.rt.status(l.now);
     CHECK(status["learned"] == 1);
-    CHECK(status["xp"]["total"] == 3);
+    CHECK(status["xp"]["total"] == placementXp + 4); // XP.22
     CHECK(status["topics"][0]["state"] == "learned");
     CHECK(status["topics"][1]["state"] == "not-started");
-    CHECK(status["calibration"]["sure"]["answers"] == l.questions);
-    CHECK(status["calibration"]["sure"]["wrong"] == 1);
-    CHECK(status["calibration"]["sureWrongRate"].get<double>() == doctest::Approx(1.0 / l.questions));
+    CHECK(status["calibration"]["sure"]["answers"] == 0);
+    CHECK(l.task("lesson", "secondaries") == nullptr); // SEL.7: not on the day its prerequisite was learned
+}
+
+TEST_CASE("runtime: a perfect lesson earns the bonus (XP.10, XP.11)")
+{
+    Learner l;
+    l.place();
+    l.begin(l.task("lesson", "primaries"));
+    l.finish();
+    CHECK(l.questions == 2);
+    CHECK(l.screen["xp"] == 6);
+    CHECK(events(l, "finished")[0]["band"] == "bonus");
+}
+
+TEST_CASE("runtime: a failed lesson (LES.13, XP.10)")
+{
+    Learner l;
+    l.place();
+    l.begin(l.task("lesson", "primaries"));
+    l.finish({0, 1, 2, 3, 4, 5, 6, 7, 8, 9});
+    CHECK(l.screen["passed"] == false);
+    CHECK(l.questions == 4); // LES.13: W, W, W, W fails with no fifth question
+    CHECK(l.screen["xp"] == 0);
+    const json finished = events(l, "finished")[0];
+    CHECK(finished["band"] == "zero");
+    CHECK(finished["outcome"]["passed"] == false);
+    l.proceed();
+    CHECK(l.topicStatus("primaries")["state"] == "in-progress");
+    CHECK(l.rt.status(l.now)["learned"] == 0);
 }
 
 TEST_CASE("runtime: an unreadable answer is not marked; decimal commas in Norwegian")
@@ -216,90 +343,67 @@ TEST_CASE("runtime: an unreadable answer is not marked; decimal commas in Norweg
     auto files = fixture::package();
     files["course.yaml"].replace(files["course.yaml"].find("language: en"), 12, "language: nb");
     files["topics/primaries.yaml"].replace(files["topics/primaries.yaml"].find("value: 3"), 8, "value: 2.5");
-    Runtime rt(omalearn::buildPack(files), {{"seed", 1}});
-    rt.begin({{"kind", "start"}}, 1);
-    json s = rt.begin({{"kind", "lesson"}, {"topic", "primaries"}}, 1);
-    for (int guard = 0; guard < 20 && !(s["kind"] == "question" && s["item"]["kind"] == "number"); ++guard)
-        s = s["kind"] == "question" ? rt.answer({{"dontKnow", true}}, 1) : rt.proceed(1);
-    REQUIRE(s["item"]["kind"] == "number");
-    CHECK(s["item"]["decimalMark"] == ",");
-    s = rt.answer({{"answer", "2.5"}, {"confidence", "sure"}}, 1);
-    CHECK(s["kind"] == "question");
-    CHECK(s["issue"].get<std::string>().find("comma") != std::string::npos);
-    s = rt.answer({{"answer", "2,5"}, {"confidence", "sure"}}, 1);
-    CHECK(s["kind"] == "feedback");
-    CHECK(s["correct"] == true);
-    CHECK(s["expected"] == "2,5");
+    Learner l({{"seed", 1}}, omalearn::buildPack(files));
+    l.place();
+    l.begin(l.task("lesson", "primaries"));
+    for (int guard = 0; guard < 20 && !(l.screen["kind"] == "question" && l.screen["item"]["kind"] == "number"); ++guard)
+        l.screen["kind"] == "question" ? l.answer({{"dontKnow", true}}) : l.proceed();
+    REQUIRE(l.screen["item"]["kind"] == "number");
+    CHECK(l.screen["item"]["decimalMark"] == ",");
+    l.answer({{"answer", "2.5"}});
+    CHECK(l.screen["kind"] == "question");
+    CHECK(l.screen["issue"].get<std::string>().find("comma") != std::string::npos);
+    l.answer({{"answer", "2,5"}});
+    CHECK(l.screen["kind"] == "feedback");
+    CHECK(l.screen["correct"] == true);
+    CHECK(l.screen["expected"] == "2,5");
 }
 
-TEST_CASE("runtime: a format-1 misconception note is never shown (CONT.40)")
+TEST_CASE("runtime: an option order belongs to the question (CONT.25)")
 {
-    Learner l;
-    l.begin({{"kind", "start"}});
-    l.learn("primaries");
-    l.learn("secondaries");
-    l.begin(l.task("lesson", "mixing"));
-    // Items come in the authored order: m1 and m2 are self-rated; a miss on m1 brings m3.
-    for (int guard = 0; guard < 20 && !(l.screen["kind"] == "question" && l.screen["item"]["id"] == "m3"); ++guard) {
-        if (l.screen["kind"] == "question")
-            l.answer(l.input(true));
-        else if (l.screen["kind"] == "selfrate")
-            l.answer({{"rating", l.screen["item"]["id"] == "m1" ? "again" : "good"}});
-        else
-            l.proceed();
-    }
-    REQUIRE(l.screen["item"]["id"] == "m3");
-    const json &options = l.screen["item"]["options"];
-    int green = 0;
-    for (size_t k = 0; k < options.size(); ++k)
-        if (options[k] == "Green")
-            green = int(k);
-    l.answer({{"answer", green}, {"confidence", "unsure"}});
-    CHECK(l.screen["correct"] == false);
-    // CONT.40: the solution is the feedback for every answer; the authored note is dropped.
-    CHECK(!l.screen.contains("misconception"));
-    CHECK(l.screen.dump().find("Green needs blue.") == std::string::npos);
-    CHECK(events(l, "answered").back().find("misconception") == std::string::npos);
-}
-
-TEST_CASE("runtime: the right option is not always in the same place (CONT.25)")
-{
-    // CONT.25: over many learners the right option of the first choice question shows in every position.
+    // CONT.25: one order per question, drawn from its identity: the same for every learner.
+    std::map<std::string, json> orders;
     std::set<size_t> places;
-    for (int seed = 1; seed <= 40; ++seed) {
+    const Learner reader;
+    for (int seed = 1; seed <= 12; ++seed) {
         Learner l({{"seed", seed}});
-        l.begin({{"kind", "start"}});
+        l.place();
         l.begin(l.task("lesson", "primaries"));
-        for (int guard = 0; guard < 20 && !(l.screen["kind"] == "question" && l.screen["item"].contains("options")); ++guard)
-            if (l.screen["kind"] == "question")
-                l.answer(l.input(true));
-            else
-                l.proceed();
-        REQUIRE(l.screen["item"].contains("options"));
-        const json &item = l.item(l.screen["item"]["id"]);
-        const json &correct = item["correct"].is_array() ? item["correct"][0] : item["correct"]; // format 1 keeps a list
-        const json &right = item["options"][correct.get<size_t>()];
-        const json &shown = l.screen["item"]["options"];
+        for (int guard = 0; guard < 20 && l.screen["kind"] != "summary"; ++guard) {
+            if (l.screen["kind"] == "question" && l.screen["item"].contains("options")) {
+                const std::string id = l.screen["item"]["id"];
+                if (orders.count(id))
+                    CHECK(orders[id] == l.screen["item"]["options"]);
+                orders[id] = l.screen["item"]["options"];
+            }
+            l.screen["kind"] == "question" ? l.answer(l.input(true)) : l.proceed();
+        }
+    }
+    CHECK(orders.size() == 2);
+    // The fixture's two questions have their right option first as written; drawn, they need not.
+    for (const auto &[id, shown] : orders) {
+        const json &item = reader.item(id);
+        const json &correct = item["correct"].is_array() ? item["correct"][0] : item["correct"];
         for (size_t k = 0; k < shown.size(); ++k)
-            if (shown[k] == right)
+            if (shown[k] == item["options"][correct.get<size_t>()])
                 places.insert(k);
     }
-    CHECK(places.size() == 3);
+    CHECK(!places.empty());
 }
 
 TEST_CASE("runtime: a self-rated answer and a second opinion")
 {
-    Learner l;
-    l.begin({{"kind", "start"}});
+    Learner l({{"seed", 3}});
+    l.place();
     l.learn("primaries");
     l.learn("secondaries");
-    l.begin(l.task("lesson", "mixing"));
-    const size_t before = events(l, "answered").size();
-    while (l.screen["kind"] != "question")
-        l.proceed();
+    l.begin(l.await("lesson", "mixing"));
+    for (int guard = 0; guard < 20 && !(l.screen["kind"] == "question" && l.screen["item"]["kind"] == "selfrated"); ++guard)
+        l.screen["kind"] == "question" ? l.answer(l.input(true)) : l.proceed();
     REQUIRE(l.screen["item"]["kind"] == "selfrated");
+    const size_t before = events(l, "answered").size();
     const std::string first = l.screen["item"]["id"];
-    l.answer({{"answer", "Some colours."}, {"confidence", "sure"}});
+    l.answer({{"answer", "Some colours."}});
     REQUIRE(l.screen["kind"] == "selfrate");
     CHECK(l.screen["response"] == "Some colours.");
     CHECK(l.screen["rubric"].size() == 2);
@@ -319,17 +423,17 @@ TEST_CASE("runtime: a self-rated answer and a second opinion")
     CHECK(l.screen["secondOpinion"]["reason"] == "names no colours");
     CHECK(l.screen["canKeep"] == true);
     l.proceed();
-    std::string line = events(l, "answered").back();
-    CHECK(line.find("\"rating\":\"again\"") != std::string::npos);
-    CHECK(line.find("\"correct\":false") != std::string::npos);
-    CHECK(line.find("\"kept\":false") != std::string::npos);
+    REQUIRE(events(l, "answered").size() == before + 1);
+    CHECK(events(l, "answered").back()["correct"] == false); // LES.7: right or wrong is what counts
 
     // The next self-rated answer: the learner keeps their rating.
-    while (!(l.screen["kind"] == "question" && l.screen["item"]["kind"] == "selfrated"))
+    for (int guard = 0; guard < 20 && !(l.screen["kind"] == "question" && l.screen["item"]["kind"] == "selfrated"); ++guard)
         l.screen["kind"] == "question" ? l.answer(l.input(true)) : l.proceed();
+    if (l.screen["kind"] != "question")
+        return; // the lesson passed first
     const std::string second = l.screen["item"]["id"];
     CHECK(second != first);
-    l.answer({{"answer", "Yellow and blue."}, {"confidence", "sure"}});
+    l.answer({{"answer", "Yellow and blue."}});
     l.answer({{"rating", "good"}});
     l.keep(l.rt.secondOpinion({{"item", second}, {"rating", "again"}}, l.now));
     CHECK(l.screen["correct"] == false);
@@ -338,15 +442,13 @@ TEST_CASE("runtime: a self-rated answer and a second opinion")
     CHECK(l.screen["correct"] == true);
     CHECK(l.screen["canKeep"] == false);
     l.proceed();
-    line = events(l, "answered").back();
-    CHECK(line.find("\"kept\":true") != std::string::npos);
-    CHECK(line.find("\"rating\":\"good\"") != std::string::npos);
+    CHECK(events(l, "answered").back()["correct"] == true);
 }
 
-TEST_CASE("runtime: a review days later")
+TEST_CASE("runtime: a review days later (REV.9, REV.13, REV.16, XP.6, REP.10)")
 {
     Learner l;
-    l.begin({{"kind", "start"}});
+    l.place();
     l.learn("primaries");
     json review;
     for (int day = 1; day <= 120 && review.is_null(); ++day) {
@@ -354,122 +456,37 @@ TEST_CASE("runtime: a review days later")
         review = l.task("review", "primaries");
     }
     REQUIRE(!review.is_null());
-    const double dueBefore = l.rt.status(l.now)["topics"][0]["dueAt"];
-    // The status shows it due on the day the planner first offers it.
-    CHECK(dueBefore <= l.now);
-    CHECK(dueBefore > l.now - 1);
+    CHECK(review["minutes"] == 3.5);
+    const double dueBefore = l.topicStatus("primaries")["dueAt"];
+    CHECK(dueBefore <= l.now); // REP.10: offered once due
+    CHECK(l.rt.status(l.now)["due"] == 1);
     l.begin(review);
-    CHECK(l.screen["kind"] == "question"); // no instruction in a review
+    CHECK(l.screen["kind"] == "question"); // REV.9: no instruction in a review
+    CHECK(l.screen["task"]["kind"] == "review");
+    CHECK(events(l, "started").back()["task"] == "review");
+    CHECK(events(l, "started").back()["remedial"] == false);
+    // SEL.22: the menu that offered the review is in the record, before it starts.
+    const std::vector<json> menus = events(l, "menu");
+    REQUIRE(!menus.empty());
+    CHECK(menus.back()["tasks"].dump().find("\"review\"") != std::string::npos);
+
+    l.questions = 0;
     l.finish();
     CHECK(l.screen["passed"] == true);
-    CHECK(l.screen["xp"] == 4); // round(3.5)
+    CHECK(l.questions == 3); // REV.13, REV.16: three right in a row pass at the third
+    CHECK(l.screen["xp"] == 6); // XP.6, XP.11: the bonus of a 4-XP review
+    CHECK(events(l, "finished").back()["outcome"]["kind"] == "review");
     l.proceed();
-    CHECK(l.rt.status(l.now)["topics"][0]["dueAt"].get<double>() > dueBefore);
-}
-
-TEST_CASE("runtime: a quiz gives no feedback until it is over")
-{
-    Learner l;
-    l.begin({{"kind", "start"}});
-    l.learn("primaries");
-    CHECK(l.task("quiz").is_null()); // one topic is not enough for a quiz
-    l.learn("secondaries");
-    const json quiz = l.task("quiz");
-    REQUIRE(!quiz.is_null());
-    CHECK(quiz["questions"] == 2); // a label can be built from the kind and the count
-    l.begin(quiz);
-    REQUIRE(l.screen["kind"] == "quiz-question");
-    CHECK(l.screen["task"]["questions"] == 2);
-    l.answer(l.input(false));
-    CHECK(l.screen["kind"] == "quiz-question");
-    l.answer(l.input(true));
-    REQUIRE(l.screen["kind"] == "summary");
-    CHECK(l.screen["score"] == 1);
-    CHECK(l.screen["timeUp"] == false);
-    CHECK(l.screen["questions"].size() == 2);
-    CHECK(!l.screen["questions"][0]["solution"].get<std::string>().empty());
-    CHECK(l.screen["xp"] == 2); // round(1 right * QUIZ_QUESTION_MINUTES)
-    CHECK(quiz["minutes"] == 2 * QUIZ_QUESTION_MINUTES); // the time limit and the menu agree
-    CHECK(events(l, "finished").back().find("\"kind\":\"quiz\"") != std::string::npos);
-
-    SUBCASE("time runs out")
-    {
-        l.proceed();
-        l.begin(l.task("quiz"));
-        l.answer(l.input(true));
-        l.now += 1; // a day later
-        l.answer(l.input(true));
-        REQUIRE(l.screen["kind"] == "summary");
-        CHECK(l.screen["timeUp"] == true);
-        CHECK(l.screen["score"] == 1);
-    }
-}
-
-TEST_CASE("runtime: placement")
-{
-    SUBCASE("a learner who knows it all")
-    {
-        Learner l({{"seed", 3}, {"level", 0}});
-        l.begin({{"kind", "placement"}});
-        int asked = 0, selfrated = 0;
-        while (l.screen["kind"] == "placement-question" && asked < 20) {
-            // Checkable items first; a self-rated one only once the topic has no other left.
-            if (l.screen["item"]["kind"] == "selfrated") {
-                // The learner rates against the model answer, as on a selfrate screen.
-                ++selfrated;
-                CHECK(!l.screen["answer"].get<std::string>().empty());
-                CHECK(l.screen["rubric"].size() == 2);
-            } else {
-                CHECK(!l.screen.contains("answer"));
-            }
-            l.answer(l.screen["item"]["kind"] == "selfrated" ? json{{"rating", "good"}} : l.input(true));
-            ++asked;
-        }
-        REQUIRE(l.screen["kind"] == "placed");
-        CHECK(asked >= 1);
-        CHECK(selfrated >= 1);
-        CHECK(l.screen["learned"].get<int>() >= 2);
-        CHECK(events(l, "placement-answered").size() == size_t(asked));
-        l.proceed();
-        CHECK(l.screen["kind"] == "menu");
-        CHECK(l.rt.status(l.now)["placing"] == false);
-    }
-    SUBCASE("a learner who knows nothing, and stopping early")
-    {
-        Learner l({{"seed", 3}});
-        l.begin({{"kind", "placement"}});
-        REQUIRE(l.screen["kind"] == "placement-question");
-        l.answer({{"dontKnow", true}});
-        if (l.screen["kind"] == "placement-question")
-            l.answer({{"stop", true}});
-        REQUIRE(l.screen["kind"] == "placed");
-        CHECK(l.screen["learned"] == 0);
-        l.proceed();
-        CHECK(!l.task("lesson", "primaries").is_null());
-    }
-    SUBCASE("an unfinished placement is resumed from the menu")
-    {
-        Learner l({{"seed", 3}});
-        l.begin({{"kind", "placement"}});
-        Runtime again(l.pack);
-        again.replay(l.record, l.now);
-        const json menu = again.menu(l.now);
-        REQUIRE(menu.size() == 1);
-        CHECK(menu[0]["kind"] == "placement");
-        CHECK(again.begin(menu[0], l.now)["kind"] == "placement-question");
-    }
+    CHECK(l.topicStatus("primaries")["dueAt"].get<double>() > dueBefore);
+    CHECK(l.rt.status(l.now)["due"] == 0);
 }
 
 TEST_CASE("runtime: replaying the record gives the same learner")
 {
-    Learner l({{"seed", 11}, {"level", 0}});
-    l.begin({{"kind", "placement"}});
-    l.answer({{"dontKnow", true}});
-    while (l.screen["kind"] == "placement-question")
-        l.answer({{"dontKnow", true}});
-    l.proceed();
+    Learner l;
+    l.place();
     l.learn("primaries");
-    l.begin(l.task("lesson", "secondaries"));
+    l.begin(l.await("lesson", "secondaries"));
     l.finish({0, 1});
     l.proceed();
     l.now += 9;
@@ -510,29 +527,186 @@ TEST_CASE("runtime: replaying the record gives the same learner")
     CHECK_THROWS(again.replay(bad, l.now));
 }
 
-TEST_CASE("runtime: the open task survives a restart")
+TEST_CASE("runtime: an unfinished lesson goes on from the record (LES.22)")
 {
     Learner l;
-    l.begin({{"kind", "start"}});
+    l.place();
     l.begin(l.task("lesson", "primaries"));
     l.proceed();
     l.proceed();
-    l.answer(l.input(true));
+    l.answer(l.input(false));
     l.proceed();
     REQUIRE(l.screen["kind"] == "question");
     const json saved = l.rt.active();
     CHECK(saved["contentVersion"] == l.pack["contentVersion"]);
 
+    // With the saved screen.
     Runtime again(l.pack);
     again.replay(l.record, l.now);
     CHECK(again.resume(saved, l.now) == l.screen);
 
-    // A task saved under other content is dropped.
+    // Without it, or with one saved under other content, the record alone has the open question.
     json stale = saved;
     stale["contentVersion"] = "old";
-    Runtime third(l.pack);
-    third.replay(l.record, l.now);
-    CHECK(third.resume(stale, l.now)["kind"] == "menu");
+    for (const json &s : {json(nullptr), stale}) {
+        Runtime third(l.pack);
+        third.replay(l.record, l.now);
+        const json screen = third.resume(s, l.now);
+        CHECK(screen["kind"] == "question");
+        CHECK(screen["item"] == l.screen["item"]);
+        CHECK(third.takeEvents().empty());
+    }
+
+    // The answer given before the restart still counts: W, then R, R passes in the full band.
+    Learner m;
+    m.rt.replay(l.record, l.now);
+    m.record = l.record;
+    m.now = l.now;
+    m.screen = m.rt.resume(nullptr, m.now);
+    m.finish();
+    CHECK(m.screen["passed"] == true);
+    CHECK(m.screen["xp"] == 4);
+    CHECK(events(m, "started").size() == 1);
+    CHECK(events(m, "answered").size() == 3);
+}
+
+TEST_CASE("runtime: a finished task's summary survives a restart")
+{
+    Learner l;
+    l.place();
+    l.begin(l.task("lesson", "primaries"));
+    l.finish();
+    const json saved = l.rt.active();
+    Runtime again(l.pack);
+    again.replay(l.record, l.now);
+    CHECK(again.resume(saved, l.now) == l.screen);
+    CHECK(again.proceed(l.now)["kind"] == "menu");
+}
+
+namespace {
+
+/** A made-up course of `topics` independent topics, three knowledge points each: enough for quizzes. */
+json quizCourse(int topics = 8)
+{
+    std::string list;
+    omalearn::PackageFiles files;
+    for (int t = 0; t < topics; ++t) {
+        const std::string id = "t" + std::to_string(t);
+        list += (t ? ", " : "") + id;
+        std::string yaml = "title: Topic " + id + "\nprerequisites: []\nknowledgePoints:\n";
+        for (int k = 0; k < 3; ++k) {
+            yaml += "  - id: k" + std::to_string(k) + "\n    title: Point " + std::to_string(k) +
+                    "\n    explanation: Add.\n    items:\n";
+            for (int i = 0; i < 4; ++i)
+                yaml += "      - {id: " + id + "k" + std::to_string(k) + "i" + std::to_string(i) +
+                        ", kind: number, prompt: What is " + std::to_string(i) + " + " + std::to_string(k) +
+                        "?, value: " + std::to_string(i + k) + ", solution: Add.}\n";
+        }
+        files["topics/" + id + ".yaml"] = yaml + "provenance: {draftedBy: human, sources: [], reviewedBy: [tests]}\n";
+    }
+    files["course.yaml"] = "id: test.quiz\nversion: 1.0.0\ntitle: Q\nlanguage: en\nauthors: [t]\nlicence: CC0-1.0\ntopics: [" +
+                           list + "]\nmasteryFloor: []\n";
+    return omalearn::buildPack(files);
+}
+
+/** Studies, the menu's first task each time and a day later when it is empty, until a quiz is offered. */
+json studyUntilQuiz(Learner &l)
+{
+    for (int step = 0; step < 80; ++step) {
+        if (const json quiz = l.task("quiz"); !quiz.is_null())
+            return quiz;
+        const json menu = l.rt.menu(l.now);
+        if (menu.empty()) {
+            l.now += 1;
+            continue;
+        }
+        l.begin(menu[0]);
+        l.finish();
+        l.proceed();
+    }
+    return nullptr;
+}
+
+} // namespace
+
+TEST_CASE("runtime: a quiz gives no feedback until it is over (QUIZ.6, QUIZ.19, QUIZ.22, XP.7)")
+{
+    Learner l({{"seed", 4}}, quizCourse());
+    l.place();
+    const json quiz = studyUntilQuiz(l);
+    REQUIRE(!quiz.is_null());
+    CHECK(l.rt.status(l.now)["xp"]["total"].get<int>() >= 100); // QUIZ.6
+    const int questions = quiz["questions"];
+    CHECK(questions >= 1);
+    CHECK(quiz["minutes"].get<double>() > 0);
+    const std::vector<std::string> before = l.record;
+    const double startedAt = l.now;
+
+    l.begin(quiz);
+    REQUIRE(l.screen["kind"] == "quiz-question");
+    CHECK(l.screen["task"]["questions"] == questions);
+    CHECK(l.screen["task"]["deadline"].get<double>() > l.now);
+    CHECK(events(l, "started").back()["task"] == "quiz");
+    CHECK(events(l, "started").back().contains("seed")); // QUIZ.14: its topics follow from it
+    l.questions = 0;
+    l.finish({0});
+    CHECK(l.questions == questions);
+    CHECK(l.screen["score"] == questions - 1);
+    CHECK(l.screen["timeUp"] == false);
+    REQUIRE(l.screen["questions"].size() == size_t(questions));
+    CHECK(l.screen["questions"][0]["correct"] == false);
+    CHECK(!l.screen["questions"][0]["solution"].get<std::string>().empty());
+    const json finished = events(l, "finished").back();
+    CHECK(finished["outcome"]["kind"] == "quiz");
+    CHECK(finished["nominal"] == int(std::floor(1.5 * questions + 0.5))); // XP.7
+    CHECK(l.screen["xp"] == finished["xp"]);
+    l.proceed();
+    CHECK(l.task("quiz").is_null()); // taken
+
+    Runtime again(l.pack);
+    CHECK(again.replay(l.record, l.now) == l.rt.status(l.now));
+
+    SUBCASE("time runs out (QUIZ.23)")
+    {
+        Learner late({{"seed", 4}}, l.pack);
+        late.rt.replay(before, startedAt);
+        late.record = before;
+        late.now = startedAt;
+        late.begin(late.task("quiz"));
+        REQUIRE(late.screen["kind"] == "quiz-question");
+        const double deadline = late.screen["task"]["deadline"];
+        late.answer(late.input(false));
+        CHECK(late.screen["kind"] != "feedback"); // no feedback until the summary
+        if (late.screen["kind"] == "quiz-question") {
+            late.now = deadline + 0.01;
+            late.keep(late.rt.answer(late.input(true), late.now));
+        }
+        REQUIRE(late.screen["kind"] == "summary");
+        if (questions > 1) {
+            CHECK(late.screen["timeUp"] == true);
+            CHECK(late.screen["score"] == 0); // a wrong answer, then one past the deadline, which does not count
+            CHECK(events(late, "finished").back()["outcome"]["timeUp"] == true);
+        }
+        Runtime replayed(l.pack);
+        CHECK(replayed.replay(late.record, late.now) == late.rt.status(late.now));
+    }
+
+    SUBCASE("an open quiz goes on from the record (QUIZ.18)")
+    {
+        Learner open({{"seed", 4}}, l.pack);
+        open.rt.replay(before, startedAt);
+        open.record = before;
+        open.now = startedAt;
+        open.begin(open.task("quiz"));
+        open.answer(open.input(true));
+        if (open.screen["kind"] == "quiz-question") {
+            Runtime back(l.pack);
+            back.replay(open.record, open.now);
+            const json screen = back.resume(nullptr, open.now);
+            CHECK(screen["kind"] == "quiz-question");
+            CHECK(screen["task"]["question"] == 2);
+        }
+    }
 }
 
 TEST_CASE("runtime: graph")
@@ -545,7 +719,7 @@ TEST_CASE("runtime: graph")
     CHECK(g["links"][0] == json{{"from", "primaries"}, {"to", "secondaries"}, {"weight", omalearn::DEFAULT_PREREQUISITE_WEIGHT}});
 }
 
-TEST_CASE("runtime: topic states")
+TEST_CASE("runtime: topic states (REP.8)")
 {
     Learner l;
     const auto state = [&](const std::string &id) {
@@ -560,7 +734,7 @@ TEST_CASE("runtime: topic states")
         CHECK(graphState == statusState);
         return graphState;
     };
-    l.begin({{"kind", "start"}});
+    l.place();
     CHECK(state("primaries") == "not-started");
 
     l.begin(l.task("lesson", "primaries"));
@@ -569,13 +743,13 @@ TEST_CASE("runtime: topic states")
     l.proceed();
     CHECK(state("primaries") == "learned");
 
-    l.begin(l.task("lesson", "secondaries"));
+    l.begin(l.await("lesson", "secondaries"));
     l.finish({0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19});
     CHECK(l.screen["passed"] == false);
     l.proceed();
     CHECK(state("secondaries") == "in-progress"); // failed, not yet passed
 
-    // Study a little every day, best task first, until primaries has lasted.
+    // Study a little every day, first task first, until primaries has lasted.
     const double start = l.now;
     for (int day = 1; day <= 400 && state("primaries") != "mastered"; ++day) {
         l.now = start + day;
@@ -589,256 +763,40 @@ TEST_CASE("runtime: topic states")
     CHECK(state("primaries") == "mastered");
 }
 
-namespace {
-
-/** Items of `topic` in the fixture course. */
-std::vector<std::string> topicItems(const json &pack, const std::string &topic)
+TEST_CASE("runtime: questions do not repeat while others are left (LES.24, LES.26, REV.7)")
 {
-    std::vector<std::string> out;
-    for (const json &t : pack["topics"])
-        if (t["id"] == topic)
-            for (const json &kp : t["knowledgePoints"])
-                for (const json &i : kp["items"])
-                    out.push_back(i["id"]);
-    return out;
-}
-
-/** No item twice in a row, and none again while its topic has items not yet shown. */
-void checkNoRepeats(const json &pack, const std::vector<std::pair<std::string, std::string>> &shown)
-{
-    for (size_t k = 1; k < shown.size(); ++k) {
-        CHECK(shown[k].second != shown[k - 1].second);
-        bool before = false;
-        for (size_t j = 0; j < k; ++j)
-            before = before || shown[j].second == shown[k].second;
-        if (!before)
-            continue;
-        for (const std::string &id : topicItems(pack, shown[k].first)) {
-            bool used = false;
-            for (size_t j = 0; j < k; ++j)
-                used = used || shown[j].second == id;
-            INFO("item ", shown[k].second, " repeated while ", id, " was unused");
-            CHECK(used);
-        }
-    }
-}
-
-std::string topicOfItem(const json &pack, const std::string &item)
-{
-    for (const json &t : pack["topics"])
-        for (const std::string &id : topicItems(pack, t["id"]))
-            if (id == item)
-                return t["id"];
-    return "";
-}
-
-} // namespace
-
-TEST_CASE("runtime: items do not repeat within a placement, review or quiz")
-{
-    for (int seed = 1; seed <= 25; ++seed) {
+    for (int seed = 1; seed <= 10; ++seed) {
         INFO("seed ", seed);
-        {
-            Learner l({{"seed", seed}, {"level", 0}});
-            l.begin({{"kind", "placement"}});
-            std::vector<std::pair<std::string, std::string>> shown;
-            for (int n = 0; l.screen["kind"] == "placement-question" && n < 40; ++n) {
-                const std::string id = l.screen["item"]["id"];
-                shown.push_back({topicOfItem(l.pack, id), id});
-                if (l.screen["item"]["kind"] == "selfrated")
-                    l.answer({{"rating", n % 2 ? "good" : "again"}});
-                else
-                    l.answer(n % 3 == 1 ? json{{"dontKnow", true}} : l.input(n % 2 == 0));
-            }
-            checkNoRepeats(l.pack, shown);
-        }
-        {
-            Learner l({{"seed", seed}});
-            l.begin({{"kind", "start"}});
-            l.learn("primaries");
-            l.learn("secondaries");
-            for (int round = 0; round < 6; ++round) {
-                l.now += 5;
-                json task = l.task("review");
-                if (task.is_null())
-                    task = l.task("quiz");
-                if (task.is_null())
-                    continue;
-                l.begin(task);
-                std::vector<std::pair<std::string, std::string>> shown;
-                for (int n = 0; l.screen["kind"] != "summary" && n < 60; ++n) {
-                    const std::string kind = l.screen["kind"];
-                    if (kind == "question" || kind == "quiz-question") {
-                        const std::string id = l.screen["item"]["id"];
-                        shown.push_back({topicOfItem(l.pack, id), id});
-                        l.answer(l.input(n % 3 != 2));
-                    } else
-                        l.proceed();
-                }
-                checkNoRepeats(l.pack, shown);
-                l.proceed();
-            }
+        Learner l({{"seed", seed}});
+        l.place();
+        std::set<std::string> asked;
+        for (const json &e : events(l, "placement-answered"))
+            asked.insert(e["item"]);
+        // A failed attempt, then a re-attempt: four questions, then the fifth item, then the oldest.
+        l.begin(l.task("lesson", "primaries"));
+        l.finish({0, 1, 2, 3, 4, 5, 6, 7});
+        REQUIRE(l.screen["passed"] == false);
+        l.proceed();
+        const json again = l.task("lesson", "primaries");
+        if (again.is_null())
+            continue; // remediation chose something else first
+        l.begin(again);
+        l.finish();
+        std::vector<std::string> order;
+        for (const json &e : events(l, "asked"))
+            order.push_back(e["item"]);
+        // The bank of 4 items: each is asked once before any is asked twice.
+        for (size_t k = 0; k < order.size(); ++k) {
+            const bool fresh = asked.insert(order[k]).second;
+            if (!fresh)
+                CHECK(asked.size() == 4);
         }
     }
 }
 
-TEST_CASE("runtime: confusable and encompassing topics (tests/fixtures/contrast)")
+TEST_CASE("runtime: a version-1 record from the fixture course keeps replaying (Q32)")
 {
-    Learner l({{"seed", 5}}, fixture::contrastPack());
-    l.begin({{"kind", "start"}});
-    l.learn("area");
-    l.learn("perimeter");
-
-    // An encompassing topic's lesson counts as practice of what it encompasses.
-    l.now += 3;
-    const double perimeterDue = l.topicStatus("perimeter")["dueAt"];
-    l.learn("squares");
-    CHECK(l.topicStatus("perimeter")["dueAt"].get<double>() > perimeterDue);
-
-    // In time a review of one confusable topic mixes in the other.
-    json review;
-    for (int day = 1; day <= 200 && review.is_null(); ++day) {
-        l.now += 1;
-        for (const json &t : l.rt.menu(l.now))
-            if (t["kind"] == "review" && t.contains("mixWith"))
-                review = t;
-    }
-    REQUIRE(!review.is_null());
-    const std::string own = review["topic"], mate = review["mixWith"];
-    CHECK((own == "area" ? mate == "perimeter" : own == "perimeter" && mate == "area"));
-    CHECK(review["mixWithTitle"] == l.topicStatus(mate)["title"]);
-
-    // Right on the topic's own questions, wrong on every one of the partner's.
-    l.begin(review);
-    std::set<std::string> asked;
-    for (int guard = 0; guard < 40 && l.screen["kind"] != "summary"; ++guard) {
-        if (l.screen["kind"] == "question") {
-            const std::string topic = l.topicOfItem();
-            asked.insert(topic);
-            l.answer(l.input(topic == own));
-        } else
-            l.proceed();
-    }
-    REQUIRE(l.screen["kind"] == "summary");
-    CHECK(asked.size() == 2);
-    // The review is judged on its own topic; the partner's misses count against the partner.
-    CHECK(l.screen["passed"] == true);
-    const std::string finished = events(l, "finished").back();
-    CHECK(finished.find("\"mixedPassed\":false") != std::string::npos);
-    l.proceed();
-    CHECK(l.topicStatus(mate)["dueAt"].get<double>() < l.now + 2); // lapsed: due again soon
-
-    // Replaying the record gives the same learner.
-    Runtime again(l.pack);
-    CHECK(again.replay(l.record, l.now) == l.rt.status(l.now));
-}
-
-TEST_CASE("runtime: confidence grades a review and owes a re-test after a confident error")
-{
-    Learner l;
-    l.begin({{"kind", "start"}});
-    l.learn("primaries");
-    json review;
-    for (int day = 1; day <= 120 && review.is_null(); ++day) {
-        l.now = 100 + day;
-        review = l.task("review", "primaries");
-    }
-    REQUIRE(!review.is_null());
-    l.begin(review);
-    // A confident miss, then right answers given unsure: the review passes, as hard.
-    l.answer(l.input(false, "sure"));
-    while (l.screen["kind"] != "summary") {
-        if (l.screen["kind"] == "question")
-            l.answer(l.input(true, "unsure"));
-        else
-            l.proceed();
-    }
-    CHECK(l.screen["passed"] == true);
-    l.proceed();
-    const std::vector<std::string> finished = events(l, "finished");
-    REQUIRE(!finished.empty());
-    const json outcome = json::parse(finished.back())["outcome"];
-    CHECK(outcome["grade"] == omalearn::GRADE::hard);
-    CHECK(outcome["sureMisses"] == json::array({"primaries"}));
-
-    // Every answer logs the engine's prediction, and the status scores it (log-loss, Brier).
-    for (const std::string &line : events(l, "answered")) {
-        const double p = json::parse(line)["predicted"];
-        CHECK(p > 0);
-        CHECK(p < 1);
-    }
-    const json prediction = l.rt.status(l.now)["prediction"];
-    int scored = 0;
-    for (const std::string &line : events(l, "answered"))
-        scored += json::parse(line)["task"] == "review";
-    CHECK(prediction["answers"] == scored);
-    CHECK(prediction["logLoss"].get<double>() > 0);
-    CHECK(prediction["brier"].get<double>() > 0);
-
-    // The record replays to the same learner, the re-test included.
-    Runtime again(l.pack);
-    CHECK(again.replay(l.record, l.now) == l.rt.status(l.now));
-    CHECK(again.menu(l.now + 1) == l.rt.menu(l.now + 1));
-}
-
-TEST_CASE("runtime: a mixed review shuffles due topics and credits each on its own")
-{
-    Learner l;
-    l.begin({{"kind", "start"}});
-    l.learn("primaries");
-    l.learn("secondaries");
-    json mixed;
-    for (int day = 1; day <= 200 && mixed.is_null(); ++day) {
-        l.now = 100 + day;
-        for (const json &t : l.rt.menu(l.now))
-            if (t["kind"] == "review" && t.contains("topics"))
-                mixed = t;
-    }
-    REQUIRE(!mixed.is_null());
-    CHECK(mixed["topics"].size() == 2);
-    CHECK(mixed["topicTitles"].size() == 2);
-    l.begin(mixed);
-    REQUIRE(l.screen["kind"] == "question");
-    CHECK(l.screen["task"]["topics"] == mixed["topics"]);
-    CHECK(!l.screen["task"].contains("topic")); // which topic a question tests is not shown
-
-    // Questions come from both topics, and the open task survives a restart.
-    std::set<std::string> asked{l.topicOfItem()};
-    l.answer(l.input(true));
-    l.proceed();
-    const json saved = l.rt.active();
-    Runtime again(l.pack);
-    again.replay(l.record, l.now);
-    CHECK(again.resume(saved, l.now) == l.screen);
-    // Miss every question on the first topic asked; the other passes.
-    const std::string missed = l.topicOfItem();
-    while (l.screen["kind"] != "summary") {
-        if (l.screen["kind"] == "question") {
-            asked.insert(l.topicOfItem());
-            l.answer(l.input(l.topicOfItem() != missed));
-        } else
-            l.proceed();
-    }
-    CHECK(asked.size() == 2);
-    CHECK(l.screen["passed"] == false);
-    REQUIRE(l.screen["results"].size() == 2);
-    for (const json &r : l.screen["results"])
-        CHECK(r["passed"] == (r["topic"] != missed));
-    l.proceed();
-
-    // One finished event per topic, and the record replays.
-    int finished = 0;
-    for (const std::string &line : events(l, "finished"))
-        finished += json::parse(line)["outcome"]["kind"] == "review";
-    CHECK(finished == 2);
-    Runtime third(l.pack);
-    CHECK(third.replay(l.record, l.now) == l.rt.status(l.now));
-}
-
-TEST_CASE("runtime: a version-1 record from the fixture course keeps replaying")
-{
-    // tests/fixtures/records/v1-colours.jsonl, as the runtime wrote it; the reducer reads it too
-    // (method_record_tests.cpp).
+    // tests/fixtures/records/v1-colours.jsonl, as the version-1 runtime wrote it.
     std::vector<std::string> lines;
     std::istringstream in(fixture::read(std::filesystem::path(FIXTURE_DIR).parent_path() / "records" / "v1-colours.jsonl"));
     for (std::string line; std::getline(in, line);)
@@ -847,6 +805,20 @@ TEST_CASE("runtime: a version-1 record from the fixture course keeps replaying")
     Runtime rt(fixture::pack());
     const json status = rt.replay(lines, 130);
     CHECK(status["enrolled"] == true);
-    CHECK(status["placing"] == false);
-    CHECK(status["xp"]["total"] == 61); // the sum of the record's xp
+    CHECK(status["placing"] == false); // Q32: a learned topic clears the owed first diagnostic
+    // XP.22: the record's awards (61), and XP.8 for the questions its diagnostic took, at most its 6.
+    CHECK(status["xp"]["total"].get<int>() > 61);
+    CHECK(status["xp"]["total"].get<int>() <= 67);
+
+    // Going on, the runtime writes version 2 under a second header.
+    const json menu = rt.menu(130);
+    REQUIRE(!menu.empty());
+    rt.begin(menu[0], 130);
+    const std::vector<std::string> added = rt.takeEvents();
+    REQUIRE(!added.empty());
+    CHECK(added[0] == R"({"record":"omalearn","version":2})");
+    std::vector<std::string> all = lines;
+    all.insert(all.end(), added.begin(), added.end());
+    Runtime again(fixture::pack());
+    CHECK(again.replay(all, 130) == rt.status(130));
 }

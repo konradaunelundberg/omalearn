@@ -1,8 +1,6 @@
-// The record: emitting events, applying them (live and on replay), and the open task as
-// saved to active.json. Both formats are in spec/record-format.md.
+// The record: reading it into the learner reducer, emitting events (read the same way), and the
+// open task as saved to active.json. The record format is spec/record-format.md.
 #include "state.h"
-
-#include <cmath>
 
 namespace omalearn {
 
@@ -10,52 +8,13 @@ using json = nlohmann::json;
 
 namespace detail {
 
-// QuizAnswer, Part and Active as they are saved in active.json. Fields added after the first
-// release (`marks`, `sureMisses`, `parts`, a quiz answer's `guess` and `unsure`) may be missing.
-
-static json answersJson(const std::vector<QuizAnswer> &from)
-{
-    json out = json::array();
-    for (const QuizAnswer &a : from)
-        out.push_back({{"topic", a.topic}, {"correct", a.correct}, {"guess", a.guess}, {"unsure", a.unsure}});
-    return out;
-}
-
-static std::vector<QuizAnswer> answersFrom(const json &from)
-{
-    std::vector<QuizAnswer> out;
-    for (const json &q : from)
-        out.push_back({q.at("topic"), q.at("correct"), q.value("guess", 0.0), q.value("unsure", false)});
-    return out;
-}
-
-static json partJson(const Part &p) { return {{"progress", p.progress.toJson()}, {"passed", p.passed}, {"grade", p.grade}}; }
-
-static Part partFrom(const json &j)
-{
-    Part p;
-    p.progress = ReviewProgress::fromJson(j.at("progress"));
-    if (j.at("passed").is_boolean())
-        p.passed = j["passed"].get<bool>();
-    j.at("grade").get_to(p.grade);
-    return p;
-}
-
 void to_json(json &j, const Active &a)
 {
-    j = {{"kind", a.kind},         {"task", a.task.toJson()},   {"stage", a.stage},       {"point", a.point},
-         {"item", a.item},         {"itemTopic", a.itemTopic},  {"order", a.order},       {"seen", a.seen},
-         {"shownAt", a.shownAt},   {"answers", answersJson(a.answers)}, {"quizLog", a.quizLog}, {"deadline", a.deadline},
-         {"timeUp", a.timeUp},     {"tryFirst", a.tryFirst},    {"passed", a.passed},     {"xp", a.xp},
-         {"finished", a.finished}, {"marks", answersJson(a.marks)}, {"sureMisses", a.sureMisses}};
-    for (const Part &part : a.parts)
-        j["parts"].push_back(partJson(part));
-    if (a.lesson)
-        j["lesson"] = a.lesson->toJson();
-    if (a.review)
-        j["review"] = a.review->toJson();
-    if (a.exampleFor)
-        j["exampleFor"] = *a.exampleFor;
+    j = {{"format", ACTIVE_FORMAT}, {"kind", a.kind},       {"topic", a.topic},         {"remedial", a.remedial},
+         {"retake", a.retake},      {"stage", a.stage},     {"point", a.point},         {"item", a.item},
+         {"itemTopic", a.itemTopic}, {"order", a.order},    {"shownAt", a.shownAt},     {"answered", a.answered},
+         {"kps", a.kps},            {"quizLog", a.quizLog}, {"questions", a.questions}, {"deadline", a.deadline},
+         {"timeUp", a.timeUp},      {"passed", a.passed},   {"xp", a.xp},               {"finished", a.finished}};
     if (a.pending)
         j["pending"] = *a.pending;
 }
@@ -63,32 +22,24 @@ void to_json(json &j, const Active &a)
 void from_json(const json &j, Active &a)
 {
     j.at("kind").get_to(a.kind);
-    a.task = Task::fromJson(j.at("task"));
+    j.at("topic").get_to(a.topic);
+    j.at("remedial").get_to(a.remedial);
+    j.at("retake").get_to(a.retake);
     j.at("stage").get_to(a.stage);
     j.at("point").get_to(a.point);
     j.at("item").get_to(a.item);
     j.at("itemTopic").get_to(a.itemTopic);
     j.at("order").get_to(a.order);
-    j.at("seen").get_to(a.seen);
     j.at("shownAt").get_to(a.shownAt);
-    a.answers = answersFrom(j.at("answers"));
-    a.marks = answersFrom(j.value("marks", json::array()));
-    a.sureMisses = j.value("sureMisses", std::vector<int>{});
-    for (const json &part : j.value("parts", json::array()))
-        a.parts.push_back(partFrom(part));
+    j.at("answered").get_to(a.answered);
+    j.at("kps").get_to(a.kps);
     a.quizLog = j.at("quizLog");
+    j.at("questions").get_to(a.questions);
     j.at("deadline").get_to(a.deadline);
     j.at("timeUp").get_to(a.timeUp);
-    j.at("tryFirst").get_to(a.tryFirst);
     j.at("passed").get_to(a.passed);
     j.at("xp").get_to(a.xp);
     j.at("finished").get_to(a.finished);
-    if (j.contains("lesson"))
-        a.lesson = LessonProgress::fromJson(j["lesson"]);
-    if (j.contains("review"))
-        a.review = ReviewProgress::fromJson(j["review"]);
-    if (j.contains("exampleFor"))
-        a.exampleFor = j["exampleFor"].get<int>();
     if (j.contains("pending"))
         a.pending = j["pending"].get<Pending>();
 }
@@ -97,155 +48,166 @@ void from_json(const json &j, Active &a)
 
 using namespace detail;
 
-void Runtime::State::emit(json event, Day at)
+void Runtime::State::startRecord()
 {
-    if (lines == 0) {
-        pending.push_back(json{{"record", "omalearn"}, {"version", RECORD_VERSION}}.dump());
-        ++lines;
-    }
-    event["at"] = at;
-    apply(event);
-    pending.push_back(event.dump());
-    ++lines;
+    reader.emplace(method, course.course.id);
+    version = 0;
+    enrolled = false;
+    seed = 0;
+    tally = Tally();
+    tally.failedLesson.assign(size_t(graph().size()), false);
+    openEvents.clear();
+    active.reset();
+    pending.clear();
 }
 
-void Runtime::State::apply(const json &e)
+/** Reads one record line into the learner, and notes what the runtime keeps beside it. */
+void Runtime::State::read(const std::string &line)
 {
-    const std::string type = e.at("type");
-    const Day at = e.at("at");
-    if (type == "enrolled") {
-        if (e.at("course") != course.course.id)
-            throw std::runtime_error("the record is for course \"" + e["course"].get<std::string>() + "\", not \"" +
-                                     course.course.id + "\"");
-        profile = Profile();
-        profile.enrolled = true;
-        profile.seed = e.at("seed");
-        profile.xpDay = std::floor(at);
-        if (e.value("placement", false))
-            profile.placement = Placement{engine.belief->prior(e.at("level").get<double>()), {}};
-        else
-            profile.learner = startLearner(engine, at, std::nullopt, profile.seed);
+    reader->read(line);
+    version = reader->version();
+    if (line.find_first_not_of(" \t\r\n") == std::string::npos)
         return;
-    }
-    if (!profile.enrolled)
-        throw std::runtime_error("the record has \"" + type + "\" before enrolling");
-    if (type == "placement-answered") {
-        if (!profile.placement)
-            throw std::runtime_error("the record has a placement answer after placement");
-        Observation o;
-        o.topic = indexOf(e.at("topic"));
-        o.response = responseFromName(e.at("response"));
-        o.guess = e.at("guess");
-        o.mayDecline = true;
-        o.retrievability = 1;
-        profile.placement->belief = engine.belief->observe(profile.placement->belief, o);
-        profile.placement->asked.push_back(o.topic);
-    } else if (type == "placed") {
-        if (profile.placement) {
-            profile.learner = startLearner(engine, at, profile.placement->belief, profile.seed);
-            profile.placement.reset();
-        }
-    } else if (type == "answered") {
-        if (e.contains("confidence"))
-            if (const auto confidence = parseName<Confidence>(e["confidence"].get<std::string>())) {
-                auto &[answers, wrong] = profile.confidence[*confidence];
+    const json e = json::parse(line);
+    if (!e.is_object() || !e.contains("type"))
+        return;
+    const std::string type = e["type"];
+    if (type == "enrolled") {
+        enrolled = true;
+        seed = e.value("seed", 0.0);
+        tally = Tally();
+        tally.failedLesson.assign(size_t(graph().size()), false);
+        openEvents.clear();
+    } else if (type == "started") {
+        openEvents = {e};
+    } else if (type == "asked" || type == "answered") {
+        // Only the open task's own questions; one that does not apply changes nothing (Replay).
+        if (!openEvents.empty() && e.value("task", "") == openEvents.front().value("task", ""))
+            openEvents.push_back(e);
+        if (type == "answered") {
+            // Version-1 confidences and predictions, kept for `status()` only (LES.7: they count for nothing).
+            if (e.contains("confidence") && e["confidence"].is_string()) {
+                auto &[answers, wrong] = tally.confidence[e["confidence"].get<std::string>()];
                 ++answers;
                 wrong += e.at("correct").get<bool>() ? 0 : 1;
             }
-        // Lessons teach as they ask, so only reviews and quizzes test the prediction.
-        const std::string task = e.value("task", "");
-        if (e.contains("predicted") && (task == "review" || task == "quiz"))
-            profile.predictions.add(e["predicted"].get<double>(), e.at("correct").get<bool>());
-    } else if (type == "finished") {
-        if (!profile.learner)
-            throw std::runtime_error("the record has a finished task before placement");
-        profile.learner = applyOutcome(engine, *profile.learner, outcomeOf(e.at("outcome"), at));
-        const int xp = e.at("xp");
-        const double day = std::floor(at);
-        profile.xpToday = (day == profile.xpDay ? profile.xpToday : 0) + xp;
-        profile.xpDay = day;
-        profile.xp += xp;
-    }
-    // Other types are for reading, not for rebuilding the learner.
-}
-
-json Runtime::State::logged(const Outcome &o) const
-{
-    if (o.kind == TaskKind::Quiz) {
-        json answers = json::array();
-        for (const QuizAnswer &a : o.answers) {
-            json answer = {{"topic", idOf(a.topic)}, {"correct", a.correct}};
-            if (a.guess > 0)
-                answer["guess"] = a.guess;
-            if (a.unsure)
-                answer["unsure"] = true;
-            answers.push_back(answer);
+            const std::string task = e.value("task", "");
+            if (e.contains("predicted") && (task == "review" || task == "quiz"))
+                tally.predictions.add(e["predicted"].get<double>(), e.at("correct").get<bool>());
         }
-        return {{"kind", "quiz"}, {"answers", answers}};
+    } else if (type == "finished") {
+        openEvents.clear();
+        const json &outcome = e.at("outcome");
+        if (outcome.value("kind", "") == "lesson")
+            tally.failedLesson[size_t(indexOf(outcome.at("topic")))] = !outcome.at("passed").get<bool>();
     }
-    json j = {{"kind", taskKindName(o.kind)}, {"topic", idOf(o.topic)}, {"passed", o.passed}};
-    if (o.passed)
-        j["grade"] = o.grade;
-    else if (o.kind == TaskKind::Lesson)
-        j["stuckAt"] = o.stuckAt;
-    if (o.guess > 0)
-        j["guess"] = o.guess;
-    if (!o.sureMisses.empty()) {
-        j["sureMisses"] = json::array();
-        for (const int t : o.sureMisses)
-            j["sureMisses"].push_back(idOf(t));
-    }
-    if (o.kind == TaskKind::Review && o.mixedWith) {
-        j["mixedWith"] = idOf(*o.mixedWith);
-        if (o.mixedPassed)
-            j["mixedPassed"] = *o.mixedPassed;
-        if (o.mixedGuess > 0)
-            j["mixedGuess"] = o.mixedGuess;
-    }
-    return j;
 }
 
-Outcome Runtime::State::outcomeOf(const json &o, Day at) const
+/** Writes one event to the record and reads it into the learner, as replay would. */
+void Runtime::State::emit(json event, Day at)
 {
-    const std::string kind = o.at("kind");
-    if (kind == "quiz") {
-        std::vector<QuizAnswer> answers;
-        for (const json &a : o.at("answers"))
-            answers.push_back({indexOf(a.at("topic")), a.at("correct"), a.value("guess", 0.0), a.value("unsure", false)});
-        return Outcome::quiz(at, answers);
+    if (version < RECORD_VERSION) {
+        // A new record starts with the header; a version-1 record goes on under a second header
+        // (spec/record-format.md, Header).
+        const std::string header = json{{"record", "omalearn"}, {"version", RECORD_VERSION}}.dump();
+        read(header);
+        pending.push_back(header);
     }
-    const int topic = indexOf(o.at("topic"));
-    const bool passed = o.at("passed");
-    Outcome out;
-    if (kind == "lesson") {
-        out = passed ? Outcome::lessonPassed(topic, at, o.at("grade")) : Outcome::lessonFailed(topic, at, o.at("stuckAt"));
+    event["at"] = at;
+    const std::string line = event.dump();
+    read(line);
+    pending.push_back(line);
+}
+
+/**
+ * The open task after replay, from the record alone (LES.22, REV.22, QUIZ.18): the reducer's
+ * open lesson, review or quiz, on the screen its last event left it at. A paused diagnostic
+ * (PLACE.33) waits on the menu instead.
+ */
+void Runtime::State::rebuildActive(Day now)
+{
+    active.reset();
+    if (openEvents.empty())
+        return;
+    const json &started = openEvents.front();
+    const std::string task = started.value("task", "");
+    const Profile &p = learner();
+    Active a;
+    if (task == "quiz") {
+        if (!p.quiz.open)
+            return;
+        a.kind = ActiveKind::Quiz;
+        a.retake = p.quiz.open->retake;
+        a.questions = int(p.quiz.open->topics.size());
+        a.deadline = quizEndsAt(*p.quiz.open);
+        a.answered = int(p.quiz.open->answers.size());
     } else {
-        std::optional<int> mixed;
-        if (o.contains("mixedWith"))
-            mixed = indexOf(o["mixedWith"]);
-        out = passed ? Outcome::reviewPassed(topic, at, o.at("grade"), mixed) : Outcome::reviewFailed(topic, at, mixed);
-        if (o.contains("mixedPassed"))
-            out.mixedPassed = o["mixedPassed"].get<bool>();
-        out.mixedGuess = o.value("mixedGuess", 0.0);
+        if (!p.task || !started.contains("topic"))
+            return;
+        const int topic = indexOf(started["topic"]);
+        const TaskKind kind = task == "lesson" ? TaskKind::Lesson : TaskKind::Review;
+        if (p.task->kind != kind || p.task->topic != topic)
+            return;
+        a.kind = kind == TaskKind::Lesson ? ActiveKind::Lesson : ActiveKind::Review;
+        a.topic = topic;
+        a.remedial = started.value("remedial", false);
+        a.answered = int(p.task->answers.size());
     }
-    out.guess = o.value("guess", 0.0);
-    for (const json &t : o.value("sureMisses", json::array()))
-        out.sureMisses.push_back(indexOf(t));
-    return out;
+    const json *last = nullptr;
+    for (const json &e : openEvents) {
+        if (e["type"] == "asked" && a.kind == ActiveKind::Review)
+            a.kps.push_back(pointOf(indexOf(e["topic"]), e["item"]));
+        if (e["type"] == "answered" && a.kind == ActiveKind::Quiz)
+            a.quizLog.push_back({{"topic", indexOf(e["topic"])}, {"item", e["item"]}, {"response", e.value("response", "")},
+                                 {"correct", e["correct"]}, {"seconds", e.value("seconds", 0.0)}});
+        if (e["type"] == "asked" || e["type"] == "answered")
+            last = &e;
+    }
+    active = a;
+    if (!last && a.kind == ActiveKind::Lesson) {
+        active->stage = Stage::LessonIntro;
+        active->point = lessonPoint();
+        return;
+    }
+    if (!last || ((*last)["type"] == "answered" && a.kind != ActiveKind::Lesson && a.kind != ActiveKind::Review)) {
+        // A review's or quiz's next question is shown in the same call as its last event; a
+        // record that stops short of it gets it now.
+        question(now);
+        return;
+    }
+    const int topic = indexOf((*last)["topic"]);
+    const json &item = itemJson(topic, (*last)["item"]);
+    show(item, topic, pointOf(topic, item["id"]), (*last)["at"]);
+    if ((*last)["type"] == "asked") {
+        active->stage = Stage::Question;
+        return;
+    }
+    Pending done;
+    done.correct = (*last)["correct"];
+    done.response = (*last).value("response", "");
+    done.seconds = (*last).value("seconds", 0.0);
+    done.committed = true;
+    active->pending = done;
+    active->stage = Stage::Feedback;
 }
 
-/** XP is minutes of focused work for a typical learner; a failed task earns none, its work comes back. */
-int Runtime::State::earned(const Outcome &o) const
+/** Whether a saved open task is the one the record has open, at the same answer. */
+bool Runtime::State::fitsRecord(const Active &a) const
 {
-    if (o.kind == TaskKind::Quiz) {
-        int right = 0;
-        for (const QuizAnswer &a : o.answers)
-            right += a.correct ? 1 : 0;
-        return int(std::round(right * QUIZ_QUESTION_MINUTES));
+    const Profile &p = learner();
+    if (a.finished || a.stage == Stage::Placed)
+        return !active; // a summary: nothing open in the record
+    switch (a.kind) {
+    case ActiveKind::Placement:
+        return p.diagnostic && a.answered == int(p.diagnostic->answers.size());
+    case ActiveKind::Quiz:
+        return p.quiz.open && a.answered == int(p.quiz.open->answers.size());
+    case ActiveKind::Lesson:
+    case ActiveKind::Review:
+        return p.task && (p.task->kind == TaskKind::Lesson) == (a.kind == ActiveKind::Lesson) && p.task->topic == a.topic &&
+               a.answered == int(p.task->answers.size());
     }
-    if (!o.passed)
-        return 0;
-    return int(std::round(o.kind == TaskKind::Lesson ? graph().topics[size_t(o.topic)].lessonMinutes : REVIEW_MINUTES));
+    return false;
 }
 
 } // namespace omalearn

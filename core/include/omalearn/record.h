@@ -1,8 +1,7 @@
 // The record read into the learner reducer (profile.h): version 2 event by event, and version 1
 // mapped onto it as spec/record-format.md says. Pure: JSON in, the learner's state out.
 //
-// The runtime still writes version 1 and runs the old engine; it moves to this reader when it
-// moves to the reducer.
+// The runtime replays every record through this reader and writes version 2.
 #pragma once
 
 #include "omalearn/profile.h"

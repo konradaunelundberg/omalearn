@@ -9,8 +9,8 @@ task in progress.
 The runtime produces the lines (`Runtime::takeEvents`); front ends append them as given.
 
 Version 2 is the record of the teaching method in `spec/method/`; it is read into the learner
-reducer (`omalearn/profile.h`) by `omalearn/record.h`, which also reads version 1 (below). Until
-the runtime moves to the reducer it still writes and replays version 1 with the old engine.
+reducer (`omalearn/profile.h`) by `omalearn/record.h`, which also reads version 1 (below). The
+runtime writes version 2 and replays both versions this way.
 
 ## Where the files live
 
@@ -34,7 +34,10 @@ The web version keeps the same things, per course id, in the browser's IndexedDB
 ## Header
 
 Line 1 is `{"record":"omalearn","version":2}` (version 1 records keep `"version":1`). A reader
-refuses a record without it, or with a `version` higher than its own. Within a version, fields
+refuses a record without it, or with a `version` higher than its own. A version-1 record that the
+runtime goes on with gets a second header, `{"record":"omalearn","version":2}`, before its first
+new event; the lines after a header are of the version it names. A later header never names a
+lower version than the one before it. Within a version, fields
 and event types are only added, never changed; readers ignore fields and event types they do
 not know, and give a field missing from an event its default. A change that old readers would
 get wrong is a new version. Version 2 stays open for such added optional fields until the
