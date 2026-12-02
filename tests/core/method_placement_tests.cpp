@@ -451,7 +451,7 @@ TEST_CASE("PLACE.29: the failed event is applied first, then only conditional ma
     p.place("x", 0.5);
     p.place("y", 3);
     p.place("z", 0.5);
-    applySourceEvent(p.weights, p.schedules, SourceEvent{p.at("x"), EventSource::Review, {2, false, 0}},
+    applySourceEvent(p.weights, p.schedules, SourceEvent{p.at("x"), TaskKind::Review, {2, false, 0}},
                      [](int) { return 1.0; });
     CHECK(p.schedules[std::size_t(p.at("y"))]->reps < 3); // the event's flow reached y
     CHECK(p.outcome("x", false) == std::vector<int>{p.at("x"), p.at("z")});

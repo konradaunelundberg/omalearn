@@ -26,11 +26,12 @@ void needKps(int kpCount)
 
 } // namespace
 
-LessonAttempt replayLessonAttempt(int kpCount, const std::vector<bool> &answers)
+LessonAttempt replayLessonAttempt(int kpCount, const std::vector<TaskAnswer> &answers)
 {
     needKps(kpCount);
     LessonAttempt a; // LES.23: KP1, nothing counted
-    for (bool right : answers) {
+    for (const TaskAnswer &answer : answers) {
+        const bool right = answer.correct; // LES.7, REV.12: only right or wrong is evidence
         if (a.verdict != RunVerdict::Continue)
             throw std::invalid_argument("an answer after the attempt ended");
         ++a.asked;
@@ -75,11 +76,12 @@ std::optional<RepetitionEvent> lessonEvent(const LessonAttempt &attempt, Day tim
     return RepetitionEvent{time, true, double(attempt.correct) / attempt.asked}; // REP.12
 }
 
-ReviewRun replayReview(const std::vector<bool> &answers)
+ReviewRun replayReview(const std::vector<TaskAnswer> &answers)
 {
     ReviewRun r;
     bool lastRight = false, beforeLastRight = false;
-    for (bool right : answers) {
+    for (const TaskAnswer &answer : answers) {
+        const bool right = answer.correct; // LES.7, REV.12: only right or wrong is evidence
         if (r.verdict != RunVerdict::Continue)
             throw std::invalid_argument("an answer after the review ended");
         ++r.asked;

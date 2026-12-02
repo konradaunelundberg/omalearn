@@ -9,6 +9,7 @@
 #pragma once
 
 #include "omalearn/schedule.h"
+#include "omalearn/task.h"
 
 #include <optional>
 #include <vector>
@@ -36,35 +37,14 @@ int quizNominalXp(int questions);
 // ---------------------------------------------------------------------------------------------
 // Bands and penalties (XP.9-17)
 
-/** The kinds of finished task XP tells apart. */
-enum class XpTaskKind {
-    Lesson,
-    Review,
-    /** Original quizzes, retakes, course exams and their retakes (XP.7, XP.10, QUIZ.51). */
-    Quiz,
-    /** Has no pass or fail; counts as passed at a score of at least 0.8 (XP.10). */
-    PracticeTest,
-    /** Banded and penalised as a quiz (CONT.47). */
-    Multistep,
-    Diagnostic,
-    FactDrill,
-};
-
 /** The six bands, best to worst (XP.9). */
 enum class XpBand { Bonus, Full, Most, Little, Zero, Penalty };
 
-/** One answer: right or wrong, and its answer time in seconds (XP.13). */
-struct XpAnswer
-{
-    bool correct = false;
-    double seconds = 0;
-};
-
 /** A wrong answer under 15 seconds (XP.13). A right answer never is. */
-bool isRushed(const XpAnswer &answer);
+bool isRushed(const TaskAnswer &answer);
 
 /** A failed task holding at least 3 rushed answers (XP.14). A passed task never is. */
-bool isBlownOff(bool passed, const std::vector<XpAnswer> &answers);
+bool isBlownOff(bool passed, const std::vector<TaskAnswer> &answers);
 
 /**
  * The band of a finished lesson, review or assessment (XP.10), taking the first that applies:
@@ -90,13 +70,21 @@ struct PenaltyState
 /** One finished task, as XP sees it. */
 struct FinishedTask
 {
-    XpTaskKind kind = XpTaskKind::Lesson;
-    /** The task's nominal XP (XP.4); a diagnostic's and a fact drill's are worked out here. */
+    /**
+     * Quizzes and retakes, course exams and their retakes (XP.7, XP.10, QUIZ.51) and multisteps
+     * (CONT.47) are banded and penalised alike; a practice test too, passed at a score of at
+     * least 0.8 (XP.10).
+     */
+    TaskKind kind = TaskKind::Lesson;
+    /**
+     * The task's nominal XP (XP.4); a diagnostic's and a fact drill's are worked out here. A skip
+     * check (XP.34) is not settled here yet.
+     */
     int nominal = 0;
     /** Passed under its own area's rules; ignored for a practice test, diagnostic or drill. */
     bool passed = false;
     /** The answers given, in order; for a diagnostic, every question asked (XP.8). */
-    std::vector<XpAnswer> answers;
+    std::vector<TaskAnswer> answers;
     /** Assessment questions left unanswered when time ran out: wrong for the band (XP.10). */
     int unanswered = 0;
 };
@@ -118,6 +106,7 @@ struct TaskXp
  * Settles a finished task's XP (XP.3) and moves the penalty state on: bands for lessons, reviews,
  * assessments and multisteps (XP.10, XP.11), penalties by run and ramp (XP.14-17), 1 per question
  * for a diagnostic (XP.8) and 1 for a fact drill (FACT.22), which leave the state alone (XP.15).
+ * Throws std::invalid_argument for a skip check, whose XP (XP.34) is not built yet.
  */
 TaskXp settleTaskXp(PenaltyState &state, const FinishedTask &task);
 

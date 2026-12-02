@@ -84,12 +84,12 @@ int quizNominalXp(int questions)
     return quartersHalfUp(questions, 6); // XP.7: 1.5 per question
 }
 
-bool isRushed(const XpAnswer &answer)
+bool isRushed(const TaskAnswer &answer)
 {
     return !answer.correct && answer.seconds < RUSHED_SECONDS; // XP.13
 }
 
-bool isBlownOff(bool passed, const std::vector<XpAnswer> &answers)
+bool isBlownOff(bool passed, const std::vector<TaskAnswer> &answers)
 {
     if (passed)
         return false; // XP.14
@@ -129,12 +129,14 @@ int bandAward(XpBand band, int nominal)
 TaskXp settleTaskXp(PenaltyState &state, const FinishedTask &task)
 {
     TaskXp out;
-    if (task.kind == XpTaskKind::Diagnostic) {
+    if (task.kind == TaskKind::SkipCheck)
+        throw std::invalid_argument("skip check XP (XP.34) is not settled here");
+    if (task.kind == TaskKind::Diagnostic) {
         // XP.8: 1 per question asked; no band, no penalty, the run untouched (XP.15).
         out.nominal = out.award = int(task.answers.size());
         return out;
     }
-    if (task.kind == XpTaskKind::FactDrill) {
+    if (task.kind == TaskKind::FactDrill) {
         // FACT.22: 1 XP; no band, no penalty, the run untouched (XP.15).
         out.nominal = out.award = FACT_DRILL_XP;
         return out;
@@ -142,11 +144,11 @@ TaskXp settleTaskXp(PenaltyState &state, const FinishedTask &task)
 
     out.nominal = task.nominal;
     const int right = int(std::count_if(task.answers.begin(), task.answers.end(),
-                                        [](const XpAnswer &a) { return a.correct; }));
+                                        [](const TaskAnswer &a) { return a.correct; }));
     // XP.10: unanswered assessment questions count as wrong.
     const int wrong = int(task.answers.size()) - right + task.unanswered;
     // XP.10: a practice test counts as passed at a score of at least 0.8.
-    const bool passed = task.kind == XpTaskKind::PracticeTest ? 5 * right >= 4 * (right + wrong) : task.passed;
+    const bool passed = task.kind == TaskKind::PracticeTest ? 5 * right >= 4 * (right + wrong) : task.passed;
     out.blownOff = isBlownOff(passed, task.answers); // XP.14
     out.band = xpBand(passed, right, wrong, out.blownOff);
     if (!out.blownOff) {

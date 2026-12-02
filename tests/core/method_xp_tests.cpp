@@ -21,9 +21,9 @@ constexpr long long MONDAY = 4 + 7 * 2900;
 constexpr Day HOUR = 1.0 / 24;
 
 /** Answers from a string: R right, W wrong (60 s each), w wrong in 5 s (rushed). Others skipped. */
-std::vector<XpAnswer> answers(const std::string &text)
+std::vector<TaskAnswer> answers(const std::string &text)
 {
-    std::vector<XpAnswer> out;
+    std::vector<TaskAnswer> out;
     for (char c : text) {
         if (c == 'R')
             out.push_back({true, 60});
@@ -35,27 +35,18 @@ std::vector<XpAnswer> answers(const std::string &text)
     return out;
 }
 
-/** Right/wrong only, for the lesson replay. */
-std::vector<bool> rights(const std::vector<XpAnswer> &list)
-{
-    std::vector<bool> out;
-    for (const XpAnswer &a : list)
-        out.push_back(a.correct);
-    return out;
-}
-
 /** A finished lesson attempt of `kps` KPs, its pass or fail replayed by the lesson rules. */
 FinishedTask lesson(int kps, const std::string &text)
 {
-    const std::vector<XpAnswer> list = answers(text);
-    const LessonAttempt attempt = replayLessonAttempt(kps, rights(list));
+    const std::vector<TaskAnswer> list = answers(text);
+    const LessonAttempt attempt = replayLessonAttempt(kps, (list));
     REQUIRE(attempt.verdict != RunVerdict::Continue);
-    return {XpTaskKind::Lesson, lessonNominalXp(kps), attempt.verdict == RunVerdict::Pass, list, 0};
+    return {TaskKind::Lesson, lessonNominalXp(kps), attempt.verdict == RunVerdict::Pass, list, 0};
 }
 
 FinishedTask review(bool passed, const std::string &text)
 {
-    return {XpTaskKind::Review, REVIEW_NOMINAL_XP, passed, answers(text), 0};
+    return {TaskKind::Review, REVIEW_NOMINAL_XP, passed, answers(text), 0};
 }
 
 /** A lesson failed and blown off: four rushed wrong answers on its first KP. */
@@ -65,7 +56,7 @@ FinishedTask cleanReview() { return review(true, "RRR"); }
 
 FinishedTask diagnostic(int asked)
 {
-    FinishedTask t{XpTaskKind::Diagnostic, 0, true, {}, 0};
+    FinishedTask t{TaskKind::Diagnostic, 0, true, {}, 0};
     for (int i = 0; i < asked; ++i)
         t.answers.push_back({i % 3 == 0, 4});
     return t;
@@ -157,17 +148,21 @@ TEST_CASE("XP.10 the band follows from pass or fail and the wrong answers")
     CHECK(settleTaskXp(s, lesson(3, "RRRRRWWWW")).band == XpBand::Little); // failed, 5 of 9 right
     CHECK(settleTaskXp(s, lesson(3, "WWWW")).band == XpBand::Zero);
     // A 10-question quiz timed out with 9 answered, all right: the unanswered one is wrong.
-    CHECK(settleTaskXp(s, {XpTaskKind::Quiz, quizNominalXp(10), true, answers("RRRRRRRRR"), 1}).band ==
+    CHECK(settleTaskXp(s, {TaskKind::Quiz, quizNominalXp(10), true, answers("RRRRRRRRR"), 1}).band ==
           XpBand::Full);
     // A 20-question final with 17 right fails (QUIZ.44): a little.
-    CHECK(settleTaskXp(s, {XpTaskKind::Quiz, quizNominalXp(20), false,
+    CHECK(settleTaskXp(s, {TaskKind::Quiz, quizNominalXp(20), false,
                            answers(std::string(17, 'R') + "WWW"), 0})
               .band == XpBand::Little);
+    // A course exam and its retakes are banded as a quiz (XP.7, QUIZ.51).
+    const std::vector<TaskAnswer> exam = answers(std::string(17, 'R') + "WWW");
+    CHECK(settleTaskXp(s, {TaskKind::Exam, quizNominalXp(20), false, exam, 0}).award ==
+          settleTaskXp(s, {TaskKind::Quiz, quizNominalXp(20), false, exam, 0}).award);
     // A practice test counts as passed at a score of at least 0.8.
-    CHECK(settleTaskXp(s, {XpTaskKind::PracticeTest, quizNominalXp(44), false,
+    CHECK(settleTaskXp(s, {TaskKind::PracticeTest, quizNominalXp(44), false,
                            answers(std::string(36, 'R') + std::string(8, 'W')), 0})
               .band == XpBand::Most);
-    CHECK(settleTaskXp(s, {XpTaskKind::PracticeTest, quizNominalXp(44), true,
+    CHECK(settleTaskXp(s, {TaskKind::PracticeTest, quizNominalXp(44), true,
                            answers(std::string(30, 'R') + std::string(14, 'W')), 0})
               .band == XpBand::Little);
     // Band (5) needs at least half right: 4 of 9 right is zero.
@@ -193,8 +188,8 @@ TEST_CASE("XP.11 band awards are 1.5, 1, 0.75, 0.25 and 0 times nominal, halves 
 TEST_CASE("XP.12 a band below full is still a full pass of the lesson")
 {
     // The repetition event a lesson hands on comes from its answers alone, not its band.
-    const LessonAttempt bonus = replayLessonAttempt(3, rights(answers("RRRRRR")));
-    const LessonAttempt most = replayLessonAttempt(3, rights(answers("WRRWRRRR")));
+    const LessonAttempt bonus = replayLessonAttempt(3, answers("RRRRRR"));
+    const LessonAttempt most = replayLessonAttempt(3, answers("WRRWRRRR"));
     PenaltyState s;
     CHECK(settleTaskXp(s, lesson(3, "WRRWRRRR")).band == XpBand::Most);
     CHECK(bonus.verdict == RunVerdict::Pass);
@@ -209,7 +204,7 @@ TEST_CASE("XP.13 a rushed answer is wrong and under 15 seconds")
     CHECK_FALSE(isRushed({true, 3}));
     // A failed review with wrong answers at 40, 50 and 70 seconds is not penalised.
     PenaltyState s;
-    const TaskXp x = settleTaskXp(s, {XpTaskKind::Review, 4, false,
+    const TaskXp x = settleTaskXp(s, {TaskKind::Review, 4, false,
                                       {{false, 40}, {false, 50}, {true, 20}, {false, 70}}, 0});
     CHECK_FALSE(x.blownOff);
     CHECK(x.award >= 0);
@@ -218,14 +213,14 @@ TEST_CASE("XP.13 a rushed answer is wrong and under 15 seconds")
 TEST_CASE("XP.14 a failed task with at least 3 rushed answers is blown off")
 {
     // The failing KP had wrong answers in 5, 6, 8 and 30 seconds.
-    const std::vector<XpAnswer> failing = {{true, 40}, {true, 40}, {false, 5}, {false, 6}, {false, 8}, {false, 30}};
+    const std::vector<TaskAnswer> failing = {{true, 40}, {true, 40}, {false, 5}, {false, 6}, {false, 8}, {false, 30}};
     CHECK(isBlownOff(false, failing));
     // A passed review with three wrong answers in 5 seconds each is not.
     CHECK_FALSE(isBlownOff(true, answers("wwwRRR")));
     // Two rushed answers are not a pattern.
     CHECK_FALSE(isBlownOff(false, answers("wwWW")));
     PenaltyState s;
-    CHECK(settleTaskXp(s, {XpTaskKind::Lesson, 12, false, failing, 0}).blownOff);
+    CHECK(settleTaskXp(s, {TaskKind::Lesson, 12, false, failing, 0}).blownOff);
 }
 
 TEST_CASE("XP.15 penalties grow within a run and reset after it")
@@ -238,7 +233,7 @@ TEST_CASE("XP.15 penalties grow within a run and reset after it")
     CHECK(settleTaskXp(s, blownLesson()).award == -10);
     // A diagnostic or a fact drill neither ends nor extends the run.
     settleTaskXp(s, diagnostic(8));
-    settleTaskXp(s, {XpTaskKind::FactDrill, 1, true, {}, 0});
+    settleTaskXp(s, {TaskKind::FactDrill, 1, true, {}, 0});
     CHECK(settleTaskXp(s, blownLesson()).award == -20);
     // A failed task that is not blown off ends the run too.
     settleTaskXp(s, lesson(3, "WWWW"));
@@ -285,15 +280,16 @@ TEST_CASE("XP.17 a blown-off result gives the applied and, while capped, the ful
 TEST_CASE("XP.18 a penalty changes XP only")
 {
     // Blown off or not, the same failed answers hand on the same repetition event.
-    const std::vector<XpAnswer> fast = answers("wwww");
-    const std::vector<XpAnswer> slow = answers("WWWW");
-    CHECK(rights(fast) == rights(slow));
+    const std::vector<TaskAnswer> fast = answers("wwww");
+    const std::vector<TaskAnswer> slow = answers("WWWW");
     PenaltyState s = pastRamp();
     CHECK(settleTaskXp(s, lesson(3, "wwww")).award == -10);
     CHECK(settleTaskXp(s, lesson(3, "WWWW")).award == 0);
-    const LessonAttempt a = replayLessonAttempt(3, rights(fast));
-    const LessonAttempt b = replayLessonAttempt(3, rights(slow));
+    const LessonAttempt a = replayLessonAttempt(3, (fast));
+    const LessonAttempt b = replayLessonAttempt(3, (slow));
     CHECK(a.verdict == b.verdict);
+    CHECK(a.kp == b.kp);
+    CHECK(a.correct == b.correct);
     CHECK(lessonEvent(a, 1).has_value() == lessonEvent(b, 1).has_value());
 }
 
@@ -314,8 +310,8 @@ TEST_CASE("XP.20 time does not change an award outside the rushed rule")
 {
     PenaltyState a;
     PenaltyState b;
-    const TaskXp quick = settleTaskXp(a, {XpTaskKind::Review, 4, true, {{true, 60}, {false, 60}, {true, 60}}, 0});
-    const TaskXp slow = settleTaskXp(b, {XpTaskKind::Review, 4, true, {{true, 180}, {false, 180}, {true, 180}}, 0});
+    const TaskXp quick = settleTaskXp(a, {TaskKind::Review, 4, true, {{true, 60}, {false, 60}, {true, 60}}, 0});
+    const TaskXp slow = settleTaskXp(b, {TaskKind::Review, 4, true, {{true, 180}, {false, 180}, {true, 180}}, 0});
     CHECK(quick.award == slow.award);
 }
 

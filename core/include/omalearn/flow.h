@@ -9,6 +9,7 @@
 
 #include "omalearn/graph.h"
 #include "omalearn/schedule.h"
+#include "omalearn/task.h"
 
 #include <functional>
 #include <optional>
@@ -16,22 +17,15 @@
 
 namespace omalearn {
 
-/** Where a source event comes from (FIRE.10). Only a lesson behaves differently (FIRE.11, REP.6). */
-enum class EventSource {
-    Lesson,
-    /** A review, remedial ones included. */
-    Review,
-    /** One answer in a quiz, a retake or another assessment. */
-    Assessment,
-    /** One multistep answer. */
-    Multistep,
-};
-
 /** One explicit repetition event (REP.12, REP.13) on `topic`, an index into `Graph::topics`. */
 struct SourceEvent
 {
     int topic = 0;
-    EventSource source = EventSource::Review;
+    /**
+     * The task it comes from, one that gives source events (FIRE.10). Only a lesson behaves
+     * differently (FIRE.11, REP.6).
+     */
+    TaskKind source = TaskKind::Review;
     RepetitionEvent event;
 };
 
@@ -59,7 +53,8 @@ using SpeedOf = std::function<double(int topic)>;
  *
  * A failed lesson changes nothing (FIRE.11). A passed lesson on a topic without a schedule
  * creates it (REP.6); any other source needs its topic to have a schedule
- * (std::invalid_argument otherwise). `weights` is `effectiveWeights(graph)` and `schedules` has
+ * (std::invalid_argument otherwise), and a task that gives no source events (FIRE.10) is
+ * refused the same way. `weights` is `effectiveWeights(graph)` and `schedules` has
  * one entry per topic. `speedOf` is asked once for the source topic and once for each topic
  * with a schedule and W > 0, in increasing topic order.
  */

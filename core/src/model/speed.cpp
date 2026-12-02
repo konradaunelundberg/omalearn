@@ -19,21 +19,21 @@ double &part(Accuracy &accuracy, AnswerKind kind)
 
 } // namespace
 
-std::optional<AnswerKind> answerKind(AnswerSource source)
+std::optional<AnswerKind> answerKind(TaskKind source)
 {
     // SPEED.7
     switch (source) {
-    case AnswerSource::Lesson:
-    case AnswerSource::Review:
-    case AnswerSource::Multistep:
+    case TaskKind::Lesson:
+    case TaskKind::Review:
+    case TaskKind::Multistep:
         return AnswerKind::Practice;
-    case AnswerSource::Quiz:
-    case AnswerSource::Exam:
-    case AnswerSource::PracticeTest:
+    case TaskKind::Quiz:
+    case TaskKind::Exam:
+    case TaskKind::PracticeTest:
         return AnswerKind::Assessment;
-    case AnswerSource::Diagnostic:
-    case AnswerSource::SkipCheck:
-    case AnswerSource::FactDrill:
+    case TaskKind::Diagnostic:
+    case TaskKind::SkipCheck:
+    case TaskKind::FactDrill:
         break;
     }
     return std::nullopt;
@@ -109,7 +109,7 @@ Accuracy &accuracyRecord(const Graph &graph, SpeedState &state, int topic)
     return *record;
 }
 
-void countAnswer(const Graph &graph, const LinkRows &weights, SpeedState &state, int topic, AnswerSource source,
+void countAnswer(const Graph &graph, const LinkRows &weights, SpeedState &state, int topic, TaskKind source,
                  bool correct)
 {
     const std::optional<AnswerKind> kind = answerKind(source);

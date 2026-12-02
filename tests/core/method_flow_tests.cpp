@@ -34,7 +34,7 @@ struct Learner : Weighted
     explicit Learner(const std::vector<TopicDef> &defs) : Weighted(defs), schedules(std::size_t(graph.size())) {}
     std::optional<Schedule> &operator[](const char *id) { return schedules[std::size_t(at(id))]; }
 
-    std::vector<ImplicitEvent> send(const char *id, EventSource source, RepetitionEvent event)
+    std::vector<ImplicitEvent> send(const char *id, TaskKind source, RepetitionEvent event)
     {
         return applySourceEvent(weights, schedules, SourceEvent{at(id), source, event}, [this](int t) {
             asked.push_back(t);
@@ -44,7 +44,7 @@ struct Learner : Weighted
     }
     std::vector<ImplicitEvent> review(const char *id, RepetitionEvent event)
     {
-        return send(id, EventSource::Review, event);
+        return send(id, TaskKind::Review, event);
     }
 };
 
@@ -210,10 +210,11 @@ TEST_CASE("FIRE.9 a fail penalises each encompassing topic in proportion to W")
 
 TEST_CASE("FIRE.10 every explicit repetition event sends flow")
 {
-    for (const EventSource source :
-         {EventSource::Lesson, EventSource::Review, EventSource::Assessment, EventSource::Multistep}) {
+    // FIRE.10, QUIZ.51: every assessment, not only quizzes.
+    for (const TaskKind source : {TaskKind::Lesson, TaskKind::Review, TaskKind::Quiz, TaskKind::Exam,
+                                  TaskKind::PracticeTest, TaskKind::Multistep}) {
         Learner l(pair(1));
-        if (source != EventSource::Lesson)
+        if (source != TaskKind::Lesson)
             l["a"] = Schedule{2, 1, 0};
         l["b"] = Schedule{2, 1, 0};
         const std::vector<ImplicitEvent> sent = l.send("a", source, pass(7));
@@ -225,9 +226,22 @@ TEST_CASE("FIRE.10 every explicit repetition event sends flow")
     // due review.
     Learner l(pair(1));
     l["b"] = Schedule{2, 1, 0};
-    const std::vector<ImplicitEvent> sent = l.send("a", EventSource::Lesson, pass(7));
+    const std::vector<ImplicitEvent> sent = l.send("a", TaskKind::Lesson, pass(7));
     CHECK(same(l["a"], Schedule{1, 1, 7}));
     CHECK(sent[0].knockedOut);
+}
+
+TEST_CASE("FIRE.10 diagnostics, skip checks and fact drills give no source events")
+{
+    for (const TaskKind source : {TaskKind::Diagnostic, TaskKind::SkipCheck, TaskKind::FactDrill}) {
+        CHECK_FALSE(givesSourceEvents(source));
+        Learner l(pair(1));
+        l["a"] = Schedule{2, 1, 0};
+        l["b"] = Schedule{2, 1, 0};
+        CHECK_THROWS_AS(l.send("a", source, pass(7)), std::invalid_argument);
+        CHECK(same(l["a"], Schedule{2, 1, 0}));
+        CHECK(same(l["b"], Schedule{2, 1, 0}));
+    }
 }
 
 TEST_CASE("FIRE.11 a failed lesson sends nothing")
@@ -235,7 +249,7 @@ TEST_CASE("FIRE.11 a failed lesson sends nothing")
     Learner l(pair(1));
     l["b"] = Schedule{2, 1, 0};
     const std::optional<Schedule> b = l["b"];
-    CHECK(l.send("a", EventSource::Lesson, fail(7, 0.4)).empty());
+    CHECK(l.send("a", TaskKind::Lesson, fail(7, 0.4)).empty());
     CHECK_FALSE(l["a"].has_value());
     CHECK(same(l["b"], b));
     CHECK(l.asked.empty());
@@ -315,7 +329,7 @@ TEST_CASE("FIRE.17 an equivalent topic of another course in the graph receives")
     Learner l({topic("s"), topic("s2", {}, "", {w("s", 1)})});
     l["s"] = Schedule{2, 1, 0};
     REQUIRE_FALSE(topicDistance(l.graph, l.at("s"), l.at("s2")).has_value());
-    l.send("s2", EventSource::Lesson, pass(7));
+    l.send("s2", TaskKind::Lesson, pass(7));
     CHECK(l["s"]->reps == Approx(3));
 }
 

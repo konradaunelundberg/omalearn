@@ -11,10 +11,13 @@ std::vector<ImplicitEvent> applySourceEvent(const LinkRows &weights, Schedules &
     const RepetitionEvent &event = source.event;
     std::optional<Schedule> &own = schedules.at(std::size_t(source.topic));
 
+    // FIRE.10: diagnostics, skip checks and fact drills give no source events.
+    if (!givesSourceEvents(source.source))
+        throw std::invalid_argument("a source event from a task that gives none");
     // FIRE.11, REP.5: a failed lesson is no repetition event and sends nothing.
-    if (source.source == EventSource::Lesson && !event.passed)
+    if (source.source == TaskKind::Lesson && !event.passed)
         return {};
-    if (!own && source.source != EventSource::Lesson)
+    if (!own && source.source != TaskKind::Lesson)
         throw std::invalid_argument("a repetition event on a topic without a schedule");
 
     // FIRE.24: the source event on its own topic first; a passed lesson starts from REP.6.

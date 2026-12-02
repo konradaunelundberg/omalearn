@@ -151,17 +151,17 @@ TEST_CASE("golden flow: FIRE.6 FIRE.10-28 REP.6")
     struct Source
     {
         const char *topic;
-        EventSource source;
+        TaskKind source;
         RepetitionEvent event;
     };
     const std::vector<Source> sources = {
-        {"e", EventSource::Lesson, {0, true, 1}},         {"d", EventSource::Lesson, {0.1, true, 0.8}},
-        {"f", EventSource::Lesson, {0.2, true, 1}},       {"c", EventSource::Lesson, {1, false, 0.3}},
-        {"c", EventSource::Lesson, {1.2, true, 0.75}},    {"b", EventSource::Lesson, {2, true, 1}},
-        {"a", EventSource::Lesson, {3, true, 0.9}},       {"e", EventSource::Review, {4, true, 1}},
-        {"a", EventSource::Assessment, {8, false, 0}},    {"b", EventSource::Review, {10, true, 0.6}},
-        {"a", EventSource::Multistep, {20, true, 1}},     {"d", EventSource::Review, {60, false, 0.4}},
-        {"a", EventSource::Review, {61, true, 1}},
+        {"e", TaskKind::Lesson, {0, true, 1}},     {"d", TaskKind::Lesson, {0.1, true, 0.8}},
+        {"f", TaskKind::Lesson, {0.2, true, 1}},   {"c", TaskKind::Lesson, {1, false, 0.3}},
+        {"c", TaskKind::Lesson, {1.2, true, 0.75}}, {"b", TaskKind::Lesson, {2, true, 1}},
+        {"a", TaskKind::Lesson, {3, true, 0.9}},   {"e", TaskKind::Review, {4, true, 1}},
+        {"a", TaskKind::Quiz, {8, false, 0}},      {"b", TaskKind::Review, {10, true, 0.6}},
+        {"a", TaskKind::Multistep, {20, true, 1}}, {"d", TaskKind::Review, {60, false, 0.4}},
+        {"a", TaskKind::Review, {61, true, 1}},
     };
     json steps = json::array();
     for (const Source &src : sources) {
@@ -187,16 +187,16 @@ TEST_CASE("golden speed: SPEED.7-18 SPEED.27")
             curve.push_back({a, d ? json(*d) : json(nullptr), speedup(a), slowdown(d), speedFrom(a, d)});
 
     // Seeded answers from every source on every topic; after each, the state and every speed.
-    const std::vector<AnswerSource> answerSources = {
-        AnswerSource::Lesson,       AnswerSource::Review,     AnswerSource::Multistep,
-        AnswerSource::Quiz,         AnswerSource::Exam,       AnswerSource::PracticeTest,
-        AnswerSource::Diagnostic,   AnswerSource::SkipCheck,  AnswerSource::FactDrill};
+    const std::vector<TaskKind> answerSources = {
+        TaskKind::Lesson,       TaskKind::Review,     TaskKind::Multistep,
+        TaskKind::Quiz,         TaskKind::Exam,       TaskKind::PracticeTest,
+        TaskKind::Diagnostic,   TaskKind::SkipCheck,  TaskKind::FactDrill};
     SpeedState state = newSpeedState(g.graph);
     Rng rng(20260);
     json answers = json::array();
     for (int i = 0; i < 40; i++) {
         const int t = int(rng.intBelow(g.graph.size()));
-        const AnswerSource source = answerSources[std::size_t(rng.intBelow(std::int64_t(answerSources.size())))];
+        const TaskKind source = answerSources[std::size_t(rng.intBelow(std::int64_t(answerSources.size())))];
         const bool correct = rng.next() < 0.7;
         const double prediction = startingPrediction(g.graph, state, t);
         countAnswer(g.graph, g.weights, state, t, source, correct);
@@ -221,31 +221,33 @@ TEST_CASE("golden xp: XP.4-17 XP.22-27 XP.29-32 FACT.22")
         nominal.push_back({n, lessonNominalXp(n), quizNominalXp(n)});
 
     // Seeded finished tasks of every kind, settled in order against one penalty state.
-    const std::vector<XpTaskKind> kinds = {XpTaskKind::Lesson,       XpTaskKind::Review,     XpTaskKind::Quiz,
-                                           XpTaskKind::PracticeTest, XpTaskKind::Multistep,  XpTaskKind::Diagnostic,
-                                           XpTaskKind::FactDrill};
+    const std::vector<TaskKind> kinds = {TaskKind::Lesson,       TaskKind::Review,    TaskKind::Quiz,
+                                         TaskKind::PracticeTest, TaskKind::Multistep, TaskKind::Diagnostic,
+                                         TaskKind::FactDrill};
     PenaltyState penalties;
     Rng rng(4242);
     json tasks = json::array();
     std::vector<XpEntry> entries;
     for (int i = 0; i < 30; i++) {
         FinishedTask task;
-        task.kind = kinds[std::size_t(rng.intBelow(std::int64_t(kinds.size())))];
+        // The snapshot names a kind by its place in `kinds`.
+        const int kindIndex = int(rng.intBelow(std::int64_t(kinds.size())));
+        task.kind = kinds[std::size_t(kindIndex)];
         const int questions = 3 + int(rng.intBelow(5));
-        task.nominal = task.kind == XpTaskKind::Lesson   ? lessonNominalXp(1 + int(rng.intBelow(3)))
-                       : task.kind == XpTaskKind::Review ? REVIEW_NOMINAL_XP
-                                                         : quizNominalXp(questions);
+        task.nominal = task.kind == TaskKind::Lesson   ? lessonNominalXp(1 + int(rng.intBelow(3)))
+                       : task.kind == TaskKind::Review ? REVIEW_NOMINAL_XP
+                                                       : quizNominalXp(questions);
         const double p = rng.next();
         for (int q = 0; q < questions; q++)
             task.answers.push_back({rng.next() < p, 2 + rng.next() * 60});
         task.passed = rng.next() < p;
-        task.unanswered = task.kind == XpTaskKind::Quiz ? int(rng.intBelow(2)) : 0;
+        task.unanswered = task.kind == TaskKind::Quiz ? int(rng.intBelow(2)) : 0;
         const TaskXp xp = settleTaskXp(penalties, task);
-        tasks.push_back({int(task.kind), xp.nominal, xp.band ? json(int(*xp.band)) : json(nullptr), xp.award,
+        tasks.push_back({kindIndex, xp.nominal, xp.band ? json(int(*xp.band)) : json(nullptr), xp.award,
                          xp.blownOff, xp.fullPenalty ? json(*xp.fullPenalty) : json(nullptr), penalties.blownOff,
                          penalties.run});
         // Finished across three weeks starting Thursday 1 January 2026, local time two hours ahead.
-        entries.push_back({20454 + i * 0.7 + rng.next() * 0.3, xp.award, task.kind == XpTaskKind::Lesson});
+        entries.push_back({20454 + i * 0.7 + rng.next() * 0.3, xp.award, task.kind == TaskKind::Lesson});
     }
 
     const Day offset = 2.0 / 24;
@@ -304,11 +306,13 @@ TEST_CASE("golden taskrun: LES.12-23 REV.13-19 LES.10 LES.24 REV.6-8 QUIZ.15 PLA
     for (int i = 0; i < 12; i++) {
         const int kps = 1 + int(rng.intBelow(3));
         const std::vector<bool> stream = drawAnswers(rng, 40, 0.3 + 0.06 * i);
-        std::vector<bool> answers;
+        std::vector<bool> answers; // as snapshotted
+        std::vector<TaskAnswer> given;
         LessonAttempt a;
         for (bool x : stream) {
             answers.push_back(x);
-            a = replayLessonAttempt(kps, answers);
+            given.push_back({x, 30});
+            a = replayLessonAttempt(kps, given);
             if (a.verdict != RunVerdict::Continue)
                 break;
         }
@@ -319,11 +323,13 @@ TEST_CASE("golden taskrun: LES.12-23 REV.13-19 LES.10 LES.24 REV.6-8 QUIZ.15 PLA
     json reviews = json::array();
     for (int i = 0; i < 12; i++) {
         const std::vector<bool> stream = drawAnswers(rng, 5, 0.3 + 0.06 * i);
-        std::vector<bool> answers;
+        std::vector<bool> answers; // as snapshotted
+        std::vector<TaskAnswer> given;
         ReviewRun r;
         for (bool x : stream) {
             answers.push_back(x);
-            r = replayReview(answers);
+            given.push_back({x, 30});
+            r = replayReview(given);
             if (r.verdict != RunVerdict::Continue)
                 break;
         }

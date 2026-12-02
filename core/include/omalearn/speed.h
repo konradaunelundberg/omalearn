@@ -7,6 +7,7 @@
 #pragma once
 
 #include "omalearn/graph.h"
+#include "omalearn/task.h"
 
 #include <optional>
 #include <vector>
@@ -30,18 +31,16 @@ struct Accuracy
     double practice = BASELINE_ACCURACY;
 };
 
-/** Where an answer was given (SPEED.7). A quiz retake is a `Quiz`; a course exam's retake an `Exam`. */
-enum class AnswerSource { Lesson, Review, Multistep, Quiz, Exam, PracticeTest, Diagnostic, SkipCheck, FactDrill };
-
 /** The kind of a counted answer (SPEED.6). */
 enum class AnswerKind { Assessment, Practice };
 
 /**
- * The kind an answer from `source` counts as, or nothing when it does not count (SPEED.7):
- * lessons, reviews and multisteps give practice answers; quizzes, exams and practice tests
- * assessment answers; diagnostic, skip-check and fact-drill answers do not count.
+ * The kind an answer given in a task of kind `source` counts as, or nothing when it does not
+ * count (SPEED.7): lessons, reviews and multisteps give practice answers; quizzes, exams and
+ * practice tests (retakes included) assessment answers; diagnostic, skip-check and fact-drill
+ * answers do not count.
  */
-std::optional<AnswerKind> answerKind(AnswerSource source);
+std::optional<AnswerKind> answerKind(TaskKind source);
 
 /**
  * One learner's speed state. `topics` is indexed like `Graph::topics`; a topic without a record
@@ -84,7 +83,7 @@ Accuracy &accuracyRecord(const Graph &graph, SpeedState &state, int topic);
  * every A with W(A, topic) > 0, each with weight W. `weights` is `effectiveWeights(graph)`. An
  * answer from a source that does not count changes nothing.
  */
-void countAnswer(const Graph &graph, const LinkRows &weights, SpeedState &state, int topic, AnswerSource source,
+void countAnswer(const Graph &graph, const LinkRows &weights, SpeedState &state, int topic, TaskKind source,
                  bool correct);
 
 /** The speedup due to ability at accuracy `a` (SPEED.14): odds(a) / odds(0.8). */

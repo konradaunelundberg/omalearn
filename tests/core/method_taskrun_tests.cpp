@@ -19,24 +19,35 @@ using doctest::Approx;
 
 namespace {
 
+using Answers = std::vector<TaskAnswer>;
+
+/** One answer, right or wrong, in 30 seconds: the time is no evidence (LES.7, REV.12). */
+TaskAnswer graded(bool right) { return {right, 30}; }
+
 /** "RWR" as answers. */
-std::vector<bool> seq(const std::string &text)
+Answers seq(const std::string &text)
 {
-    std::vector<bool> out;
+    Answers out;
     for (char c : text)
-        out.push_back(c == 'R');
+        out.push_back(graded(c == 'R'));
     return out;
 }
 
-/** Every answer sequence of length 1..n. */
-std::vector<std::vector<bool>> allSequences(int n)
+/** The right answers in `s`. */
+int rightCount(const Answers &s)
 {
-    std::vector<std::vector<bool>> out;
+    return int(std::count_if(s.begin(), s.end(), [](const TaskAnswer &a) { return a.correct; }));
+}
+
+/** Every answer sequence of length 1..n. */
+std::vector<Answers> allSequences(int n)
+{
+    std::vector<Answers> out;
     for (int len = 1; len <= n; ++len)
         for (int bits = 0; bits < (1 << len); ++bits) {
-            std::vector<bool> s;
+            Answers s;
             for (int i = 0; i < len; ++i)
-                s.push_back((bits >> i) & 1);
+                s.push_back(graded((bits >> i) & 1));
             out.push_back(s);
         }
     return out;
@@ -56,12 +67,12 @@ std::vector<QuestionId> runKp(const std::vector<QuestionId> &kpBank, const std::
                               Rng &rng)
 {
     std::vector<QuestionId> asked;
-    std::vector<bool> given;
+    Answers given;
     for (char c : answers) {
         const QuestionId q = pickQuestion(kpBank, history, rng);
         history.push_back(q);
         asked.push_back(q);
-        given.push_back(c == 'R');
+        given.push_back(graded(c == 'R'));
         if (replayLessonAttempt(1, given).verdict != RunVerdict::Continue)
             break;
     }
@@ -75,13 +86,31 @@ bool contains(const std::vector<QuestionId> &v, const QuestionId &q) { return st
 // ---------------------------------------------------------------------------------------------
 // Lessons
 
+TEST_CASE("LES.7 REV.12 answer time plays no part in a lesson or a review")
+{
+    const Answers slow = {{true, 600}, {false, 2}, {true, 90}, {true, 1}, {false, 300}};
+    Answers fast = slow;
+    for (TaskAnswer &a : fast)
+        a.seconds = 3;
+    const LessonAttempt a = replayLessonAttempt(2, slow);
+    const LessonAttempt b = replayLessonAttempt(2, fast);
+    CHECK(a.verdict == b.verdict);
+    CHECK(a.kp == b.kp);
+    CHECK(a.kpAsked == b.kpAsked);
+    CHECK(a.correct == b.correct);
+    const Answers review(slow.begin(), slow.begin() + 4);
+    const Answers quick(fast.begin(), fast.begin() + 4);
+    CHECK(replayReview(review).verdict == replayReview(quick).verdict);
+    CHECK(replayReview(review).asked == replayReview(quick).asked);
+}
+
 TEST_CASE("LES.11 a KP asks at least 2 and at most 5 questions, whatever the answers")
 {
     for (const auto &s : allSequences(5)) {
         // Feed answers one at a time until the KP ends; it must end within 2 to 5.
-        std::vector<bool> given;
+        Answers given;
         LessonAttempt a;
-        for (bool r : s) {
+        for (const TaskAnswer &r : s) {
             given.push_back(r);
             a = replayLessonAttempt(1, given);
             if (a.verdict != RunVerdict::Continue)
@@ -197,13 +226,13 @@ TEST_CASE("LES.19 REP.12 a passed attempt gives one pass event with q the fracti
 
 TEST_CASE("LES.22 an unfinished attempt resumes in the same KP with its answers still counting")
 {
-    const std::vector<bool> soFar = seq("RR" "R");
+    const Answers soFar = seq("RR" "R");
     const LessonAttempt stopped = replayLessonAttempt(3, soFar);
     CHECK(stopped.verdict == RunVerdict::Continue);
     CHECK(stopped.kp == 1);
     CHECK(stopped.kpCorrect == 1);
-    std::vector<bool> resumed = soFar;
-    resumed.push_back(true);
+    Answers resumed = soFar;
+    resumed.push_back(graded(true));
     const LessonAttempt after = replayLessonAttempt(3, resumed);
     CHECK(after.kp == 2);
     CHECK(after.kpAsked == 0);
@@ -280,9 +309,9 @@ TEST_CASE("LES.26 a question shown on the diagnostic is not asked in the lesson 
 TEST_CASE("REV.13 a review ends after 3, 4 or 5 questions, never fewer or more")
 {
     for (const auto &s : allSequences(5)) {
-        std::vector<bool> given;
+        Answers given;
         ReviewRun r;
-        for (bool a : s) {
+        for (const TaskAnswer &a : s) {
             given.push_back(a);
             r = replayReview(given);
             if (r.verdict != RunVerdict::Continue)
@@ -300,7 +329,7 @@ TEST_CASE("REV.13 a review ends after 3, 4 or 5 questions, never fewer or more")
 TEST_CASE("REV.14 no answer sequence with exactly one right answer passes")
 {
     for (const auto &s : allSequences(5)) {
-        if (std::count(s.begin(), s.end(), true) != 1)
+        if (rightCount(s) != 1)
             continue;
         ReviewRun r;
         try {
@@ -344,13 +373,13 @@ TEST_CASE("REV.17 a review fails as soon as a pass is impossible")
 TEST_CASE("REV.17 failing is exactly: no way of answering the questions left could pass")
 {
     // An oracle written from REV.16 alone: 3 or more right with the two latest right.
-    const auto meets16 = [](const std::vector<bool> &s) {
-        return std::count(s.begin(), s.end(), true) >= 3 && s.size() >= 2 && s[s.size() - 1] && s[s.size() - 2];
+    const auto meets16 = [](const Answers &s) {
+        return rightCount(s) >= 3 && s.size() >= 2 && s[s.size() - 1].correct && s[s.size() - 2].correct;
     };
     // Some answers to the questions left, up to the 5th, meet REV.16 somewhere.
-    const auto canStillPass = [&](const std::vector<bool> &s) {
+    const auto canStillPass = [&](const Answers &s) {
         for (const auto &rest : allSequences(5 - int(s.size()))) {
-            std::vector<bool> full = s;
+            Answers full = s;
             full.insert(full.end(), rest.begin(), rest.end());
             if (meets16(full))
                 return true;
@@ -374,9 +403,9 @@ TEST_CASE("REV.17 failing is exactly: no way of answering the questions left cou
             CHECK_FALSE(meets16(s));
             CHECK_FALSE(canStillPass(s));
             // The equivalent counting form.
-            const int correct = int(std::count(s.begin(), s.end(), true));
+            const int correct = rightCount(s);
             const int left = 5 - int(s.size());
-            CHECK((correct + left < 3 || (!s.back() && left < 2)));
+            CHECK((correct + left < 3 || (!s.back().correct && left < 2)));
         }
     }
     CHECK(fails > 0);

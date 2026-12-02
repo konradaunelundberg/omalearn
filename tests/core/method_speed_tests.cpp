@@ -26,7 +26,7 @@ struct Fixture : Weighted
 
     explicit Fixture(const std::vector<TopicDef> &defs) : Weighted(defs), state(newSpeedState(graph)) {}
     std::optional<Accuracy> &record(const char *id) { return state.topics[std::size_t(at(id))]; }
-    void answer(const char *id, AnswerSource source, bool correct)
+    void answer(const char *id, TaskKind source, bool correct)
     {
         countAnswer(graph, weights, state, at(id), source, correct);
     }
@@ -45,14 +45,14 @@ TEST_CASE("SPEED.1 one speed per learner and topic")
 {
     Fixture one(twoApart());
     for (int i = 0; i < 3; ++i) {
-        one.answer("x", AnswerSource::Lesson, true);
-        one.answer("y", AnswerSource::Lesson, false);
+        one.answer("x", TaskKind::Lesson, true);
+        one.answer("y", TaskKind::Lesson, false);
     }
     CHECK(one.speed("x") != one.speed("y"));
 
     Fixture two(twoApart());
     for (int i = 0; i < 3; ++i)
-        two.answer("x", AnswerSource::Lesson, false);
+        two.answer("x", TaskKind::Lesson, false);
     CHECK(one.speed("x") != two.speed("x"));
 }
 
@@ -82,8 +82,8 @@ TEST_CASE("SPEED.4 only right and wrong feed speed")
     // sequences give identical records and speeds.
     Fixture a(twoApart()), b(twoApart());
     for (bool right : {true, false, true, true}) {
-        a.answer("x", AnswerSource::Lesson, right);
-        b.answer("x", AnswerSource::Lesson, right);
+        a.answer("x", TaskKind::Lesson, right);
+        b.answer("x", TaskKind::Lesson, right);
     }
     CHECK(a.record("x")->practice == b.record("x")->practice);
     CHECK(a.record("x")->assessment == b.record("x")->assessment);
@@ -95,8 +95,8 @@ TEST_CASE("SPEED.5 ability is accuracy, not tasks passed")
     // Both pass the same lesson of ten questions; one gets three wrong, the other one.
     Fixture few(twoApart()), many(twoApart());
     for (int i = 0; i < 10; ++i) {
-        few.answer("x", AnswerSource::Lesson, i != 4);
-        many.answer("x", AnswerSource::Lesson, i % 3 != 0 || i == 9);
+        few.answer("x", TaskKind::Lesson, i != 4);
+        many.answer("x", TaskKind::Lesson, i % 3 != 0 || i == 9);
     }
     CHECK(meanAccuracy(*many.record("x")) < meanAccuracy(*few.record("x")));
     CHECK(many.speed("x") < few.speed("x"));
@@ -111,32 +111,32 @@ TEST_CASE("SPEED.6 a topic's accuracy is the plain mean of assessment and practi
 
 TEST_CASE("SPEED.7 which answers count, and as which kind")
 {
-    CHECK(answerKind(AnswerSource::Lesson) == AnswerKind::Practice);
-    CHECK(answerKind(AnswerSource::Review) == AnswerKind::Practice);
-    CHECK(answerKind(AnswerSource::Multistep) == AnswerKind::Practice);
-    CHECK(answerKind(AnswerSource::Quiz) == AnswerKind::Assessment);
-    CHECK(answerKind(AnswerSource::Exam) == AnswerKind::Assessment);
-    CHECK(answerKind(AnswerSource::PracticeTest) == AnswerKind::Assessment);
-    CHECK_FALSE(answerKind(AnswerSource::Diagnostic));
-    CHECK_FALSE(answerKind(AnswerSource::SkipCheck));
-    CHECK_FALSE(answerKind(AnswerSource::FactDrill));
+    CHECK(answerKind(TaskKind::Lesson) == AnswerKind::Practice);
+    CHECK(answerKind(TaskKind::Review) == AnswerKind::Practice);
+    CHECK(answerKind(TaskKind::Multistep) == AnswerKind::Practice);
+    CHECK(answerKind(TaskKind::Quiz) == AnswerKind::Assessment);
+    CHECK(answerKind(TaskKind::Exam) == AnswerKind::Assessment);
+    CHECK(answerKind(TaskKind::PracticeTest) == AnswerKind::Assessment);
+    CHECK_FALSE(answerKind(TaskKind::Diagnostic));
+    CHECK_FALSE(answerKind(TaskKind::SkipCheck));
+    CHECK_FALSE(answerKind(TaskKind::FactDrill));
 
     Fixture f(twoApart());
     f.record("x") = Accuracy{0.8, 0.8};
-    f.answer("x", AnswerSource::Diagnostic, false);
-    f.answer("x", AnswerSource::SkipCheck, false);
-    f.answer("x", AnswerSource::FactDrill, false);
+    f.answer("x", TaskKind::Diagnostic, false);
+    f.answer("x", TaskKind::SkipCheck, false);
+    f.answer("x", TaskKind::FactDrill, false);
     CHECK(f.record("x")->assessment == 0.8);
     CHECK(f.record("x")->practice == 0.8);
     CHECK_FALSE(f.record("y")); // a placement answer creates no record either
-    f.answer("y", AnswerSource::Diagnostic, true);
+    f.answer("y", TaskKind::Diagnostic, true);
     CHECK_FALSE(f.record("y"));
 
     // An unanswered quiz question is a wrong assessment answer; a retake answer is a quiz answer.
-    f.answer("x", AnswerSource::Quiz, false);
+    f.answer("x", TaskKind::Quiz, false);
     CHECK(f.record("x")->assessment == Approx(0.72));
     CHECK(f.record("x")->practice == 0.8);
-    f.answer("x", AnswerSource::Quiz, false); // the retake
+    f.answer("x", TaskKind::Quiz, false); // the retake
     CHECK(f.record("x")->assessment == Approx(0.648));
 }
 
@@ -148,9 +148,9 @@ TEST_CASE("SPEED.8 recent answers weigh more: step 0.1 times the answer's weight
 
     Fixture f(twoApart());
     f.record("x") = Accuracy{0.8, 0.8};
-    f.answer("x", AnswerSource::Review, false);
+    f.answer("x", TaskKind::Review, false);
     CHECK(f.record("x")->practice == Approx(0.72));
-    f.answer("x", AnswerSource::Review, true);
+    f.answer("x", TaskKind::Review, true);
     CHECK(f.record("x")->practice == Approx(0.72 + 0.1 * 0.28));
 }
 
@@ -161,13 +161,13 @@ TEST_CASE("SPEED.9 a right answer travels down to every encompassed topic, weigh
     REQUIRE(effectiveWeight(f.weights, f.at("a"), f.at("c")) == 0);
     f.record("b") = Accuracy{0.8, 0.8};
     f.record("c") = Accuracy{0.8, 0.8};
-    f.answer("a", AnswerSource::Lesson, true);
+    f.answer("a", TaskKind::Lesson, true);
     CHECK(f.record("b")->practice == Approx(0.81));
     CHECK(f.record("b")->assessment == 0.8); // same kind only
     CHECK(f.record("c")->practice == 0.8);
 
     // A wrong answer on a does not travel down.
-    f.answer("a", AnswerSource::Lesson, false);
+    f.answer("a", TaskKind::Lesson, false);
     CHECK(f.record("b")->practice == Approx(0.81));
 }
 
@@ -175,12 +175,12 @@ TEST_CASE("SPEED.10 a wrong answer travels up to every encompassing topic, weigh
 {
     Fixture f({topic("b"), topic("a", {w("b", 1)})});
     f.record("a") = Accuracy{0.8, 0.8};
-    f.answer("b", AnswerSource::Quiz, false);
+    f.answer("b", TaskKind::Quiz, false);
     CHECK(f.record("a")->assessment == Approx(0.72));
     CHECK(f.record("a")->practice == 0.8);
 
     // A right answer on b does not travel up.
-    f.answer("b", AnswerSource::Quiz, true);
+    f.answer("b", TaskKind::Quiz, true);
     CHECK(f.record("a")->assessment == Approx(0.72));
 }
 
@@ -190,19 +190,19 @@ TEST_CASE("SPEED.11 propagated answers reach every W > 0 topic once, whatever it
     REQUIRE(effectiveWeight(f.weights, f.at("a"), f.at("c")) == 1); // FIRE.6
     f.record("b") = Accuracy{0.8, 0.8};
     f.record("c") = Accuracy{0.8, 0.8};
-    f.answer("a", AnswerSource::Lesson, true);
+    f.answer("a", TaskKind::Lesson, true);
     CHECK(f.record("b")->practice == Approx(0.82)); // once
     CHECK(f.record("c")->practice == Approx(0.82)); // once, not again through b
 
     // b below speed 1 (and not learned: no schedule exists here) still measures accuracy.
     f.record("b") = Accuracy{0.6, 0.6};
     REQUIRE(f.speed("b") < 1);
-    f.answer("a", AnswerSource::Lesson, true);
+    f.answer("a", TaskKind::Lesson, true);
     CHECK(f.record("b")->practice == Approx(0.64));
 
     // Wrong on c: a and b each move once.
     f.record("a") = Accuracy{0.8, 0.8};
-    f.answer("c", AnswerSource::Lesson, false);
+    f.answer("c", TaskKind::Lesson, false);
     CHECK(f.record("a")->practice == Approx(0.72));
     CHECK(f.record("b")->practice == Approx(0.64 - 0.064));
 }
@@ -212,7 +212,7 @@ TEST_CASE("SPEED.12 a record starts at the prediction, then moves only by answer
     Fixture f({topic("p"), topic("t", {w("p", 0)})});
     f.record("p") = Accuracy{0.6, 0.6};
     REQUIRE_FALSE(f.record("t"));
-    f.answer("t", AnswerSource::Lesson, true);
+    f.answer("t", TaskKind::Lesson, true);
     REQUIRE(f.record("t"));
     CHECK(f.record("t")->assessment == Approx(0.6));
     CHECK(f.record("t")->practice == Approx(0.64));
@@ -239,7 +239,7 @@ TEST_CASE("SPEED.12 records created by one answer all start from the state befor
     // A right answer on a lands on a and on b, neither with a record; b's prediction does not
     // see a's record made by the same answer, and the overall accuracy is read before it moves.
     Fixture f({topic("b"), topic("a", {w("b", 1)})});
-    f.answer("a", AnswerSource::Lesson, true);
+    f.answer("a", TaskKind::Lesson, true);
     CHECK(f.record("a")->practice == Approx(0.82));
     CHECK(f.record("b")->practice == Approx(0.82));
     CHECK(f.record("b")->assessment == Approx(0.8));
@@ -307,7 +307,7 @@ TEST_CASE("SPEED.15 slowdown = 4 / odds(d); 1 with no figure; the figure is neve
     Fixture f(twoApart());
     const std::optional<double> figure = 0.75;
     CHECK(f.speed("x", figure) == Approx(0.75));
-    f.answer("x", AnswerSource::Quiz, true);
+    f.answer("x", TaskKind::Quiz, true);
     CHECK(f.speed("x", figure) == Approx(speedFrom(meanAccuracy(*f.record("x")), 0.75)));
 }
 
@@ -338,7 +338,7 @@ TEST_CASE("SPEED.18 speed is read after the task's answers are counted")
 {
     Fixture f(twoApart());
     f.record("x") = Accuracy{0.8, 0.8};
-    f.answer("x", AnswerSource::Review, false);
+    f.answer("x", TaskKind::Review, false);
     CHECK(meanAccuracy(*f.record("x")) == Approx(0.76));
     CHECK(f.speed("x") == Approx(19.0 / 24));
 }
@@ -382,8 +382,8 @@ TEST_CASE("SPEED.22 a fall in quiz accuracy slows the topic")
 {
     Fixture f(twoApart());
     f.record("x") = Accuracy{0.4 / 0.81, 1.0};
-    f.answer("x", AnswerSource::Quiz, false);
-    f.answer("x", AnswerSource::Quiz, false);
+    f.answer("x", TaskKind::Quiz, false);
+    f.answer("x", TaskKind::Quiz, false);
     CHECK(f.record("x")->assessment == Approx(0.4));
     CHECK(f.record("x")->practice == 1.0);
     CHECK(meanAccuracy(*f.record("x")) == Approx(0.7));
@@ -394,10 +394,10 @@ TEST_CASE("SPEED.27 the overall accuracy: direct counted answers only")
 {
     Fixture f({topic("b"), topic("a", {w("b", 1)})});
     CHECK(meanAccuracy(f.state.overall) == 0.8);
-    f.answer("b", AnswerSource::Lesson, false); // also lands on a by propagation
+    f.answer("b", TaskKind::Lesson, false); // also lands on a by propagation
     CHECK(f.state.overall.practice == Approx(0.72));
     CHECK(f.state.overall.assessment == 0.8);
     CHECK(meanAccuracy(f.state.overall) == Approx(0.76));
-    f.answer("b", AnswerSource::Diagnostic, false);
+    f.answer("b", TaskKind::Diagnostic, false);
     CHECK(meanAccuracy(f.state.overall) == Approx(0.76));
 }

@@ -11,6 +11,7 @@
 
 #include "omalearn/rng.h"
 #include "omalearn/schedule.h"
+#include "omalearn/task.h"
 
 #include <optional>
 #include <string>
@@ -43,13 +44,13 @@ struct LessonAttempt
 };
 
 /**
- * Replays one attempt at a lesson of `kpCount` KPs from `answers` (true = right), starting at the
+ * Replays one attempt at a lesson of `kpCount` KPs from `answers`, starting at the
  * first KP with no answers counted (LES.23). Each KP passes at its 2nd right answer (LES.12) and
  * fails at its 4th wrong one (LES.13), the same for every KP (LES.14); the next KP starts only on a
  * pass (LES.15); the attempt passes with its last KP (LES.16) and fails with any KP (LES.18).
  * Throws std::invalid_argument when `kpCount` < 1 or an answer comes after the attempt ended.
  */
-LessonAttempt replayLessonAttempt(int kpCount, const std::vector<bool> &answers);
+LessonAttempt replayLessonAttempt(int kpCount, const std::vector<TaskAnswer> &answers);
 
 /** The reach of a failed attempt: the position (1, 2, ...) of the KP it failed at (LES.19). */
 int attemptReach(const LessonAttempt &attempt);
@@ -79,13 +80,13 @@ struct ReviewRun
 };
 
 /**
- * Replays one review from `answers` (true = right), in order (REV.15). It passes at once with 3
+ * Replays one review from `answers`, in order (REV.15). It passes at once with 3
  * right answers whose two latest are both right (REV.16), and fails at once when no way of
  * answering the questions left, up to the 5th, could still pass (REV.17); so it asks 3 to 5
  * (REV.13), the same for every topic, learner and kind (REV.18). Throws std::invalid_argument when
  * an answer comes after the review ended.
  */
-ReviewRun replayReview(const std::vector<bool> &answers);
+ReviewRun replayReview(const std::vector<TaskAnswer> &answers);
 
 /**
  * The one repetition event of a finished review, at `time`, the time of its last answer (REV.19):
