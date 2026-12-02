@@ -55,7 +55,9 @@ modules beside the old ones, with no runtime change, so goldens stay put. I5.14 
 switch the record, the runtime and the front ends over to them. I5.19 removes the old models,
 and I5.20 is the simulation.
 
-- [ ] **I5.14** The learner reducer: one pure `apply(state, event)` combining I5.5-I5.13
+- [x] **I5.14a** (split from I5.14) Q25-Q31 fixes in the pure quiz and menu modules, below,
+  with their tests (done, 0daac8e).
+- [ ] **I5.14b** The learner reducer (Q25-Q31 module fixes already done in I5.14a): one pure `apply(state, event)` combining I5.5-I5.13
   into the new learner state, with whole-session conformance tests (lesson pass, then the due
   review is knocked out by a later lesson; plateau, then remedial review, then return; quiz,
   then remedial reviews, then retake; diagnostic, then conditional loss). Files: new
@@ -213,6 +215,8 @@ and I5.20 is the simulation.
   ancestors on the frontier, under the SEL.7 hold and the review stretch), covering lessons,
   backlog reviews, remaining lessons. Screen for marking topics; `spec/record-format.md`,
   `spec/screens.md`, both i18n folders, tests. Depends on I5.10, I5.13, I5.34.
+  Note (I5.14a): the pure pulled-lesson part of SEL.28 is built (`MenuState::gravity`, the course's
+  marks); reuse it, and add the record, mark inputs, 5-mark limit, screen and i18n.
 - [ ] **I5.37b** Test-prep mode and early reviews (A1 audit, R1.6; SEL.23, SEL.29, SEL.30,
   GRAPH.37, G-SEL.13): record format 2 holds per course test-prep mode (off by default); v1
   records keep loading. Input: switch test-prep mode. Early reviews (enrolled course, lowest memory
@@ -724,3 +728,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-02 I5.13 pure selection module (menu.h/.cpp, method_menu_tests.cpp naming SEL.1-26, REM.7, REM.15, REM.31, QUIZ.52): predicted pass with knock-outs and gain via schedule/flow (W = 1 for implicit knock-outs), lesson candidates (frontier, 24 h hold, waiting/remedial excluded), review candidates across graphs, added tasks (remedial reviews/lessons, returned lessons re-checked against REM.15, quiz/retake only while eligible), sticky menu, covering lessons, greedy reviews, ranking with close lessons last, review counter; no runtime change, goldens unchanged; SEL.27-31 left to I5.37/I5.38; Q29-Q30 filed. a3ea222
 - 2026-12-02 Q29-Q30 answered (selection): Q29 an added (remedial) review counts as knocked out for SEL.14 (confirmed), a kept review does not, so a new covering lesson is chosen and the kept review withdrawn (corrected, book p. 421); Q30 (a) stretch judged step by step on the backlog as it stands (confirmed) and stretch-withdrawn kept lessons are kept after all when covering lessons end the stretch (corrected), (b) and (c) confirmed; SEL.14, 18, 22, 24, 26, G-SEL.8, G-SEL.12 and rows updated; three buildMenu changes noted under I5.14; Q31 filed (pulled lesson priority after a stretch ends).
 - 2026-12-02 Q31 answered (selection): a pulled (gravity) lesson skipped for a review stretch comes back with its SEL.28 priority when the covering lessons end the stretch, after the restored kept lessons and before the fill (corrected; sources silent on order, gravity pull "as quickly as possible", jm:math-academy-podcast-1); SEL.18, SEL.22, SEL.28, G-SEL.11 and row updated; buildMenu change noted under I5.14.
+- 2026-12-02 I5.14a (I, 0daac8e; I5.14 split into a: module fixes, b: reducer): quiz QUIZ.33 failed event before credit loss, QUIZ.27 `retakeTopics`, QUIZ.52 `withdrawUnaskable` (start with nothing eligible now removes), QUIZ.14/29 tests; menu reordered (kept lessons, pulled, covering, kept reviews judged after lessons, new reviews, fill), SEL.14 kept reviews do not knock out, SEL.22 withdrawn kept lesson restored, SEL.26 bug fixed (added reviews leave the backlog), SEL.28 pulled lessons via new `MenuState::gravity` (pure part of I5.37a); 387 core cases, goldens unchanged, no questions
