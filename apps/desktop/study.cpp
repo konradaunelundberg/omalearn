@@ -313,7 +313,7 @@ void Study::set(const QVariantMap &input)
         // What the core refused, in the interface language: XP.24, a goal that is not a whole
         // number of XP, 1 or more; GRAPH.38, a promotion-only course, or a course while a task is
         // open; GRAPH.40, holistic mode in a course without it; SEL.27, a sixth gravity mark or one
-        // on a topic of another course.
+        // on a topic of another course; SEL.29, test-prep mode of a promotion-only course.
         if (status.contains("issue")) {
             const std::string issue = status["issue"];
             if (input.contains("gravity"))

@@ -54,7 +54,7 @@ async function act(name, arg) {
   }
 }
 
-/** What the core refused in a setting, in the interface language (XP.24, GRAPH.38, GRAPH.40). */
+/** What the core refused in a setting, in the interface language (XP.24, GRAPH.38, GRAPH.40, SEL.27, SEL.29). */
 function settingIssue(input, issue) {
   if (!issue) return '';
   if ('goal' in input) return t('The daily goal is a whole number of XP, 1 or more.');
@@ -68,7 +68,7 @@ function settingIssue(input, issue) {
   return t('This course is reached only by finishing the one before it.');
 }
 
-/** A setting: the daily goal, leagues, the course of the package, holistic mode, gravity marks. */
+/** A setting: the daily goal, leagues, the course of the package, holistic mode, gravity marks, test-prep mode. */
 async function setting(input, then = showStudy) {
   if (busy || !session) return;
   busy = true;

@@ -160,7 +160,8 @@ function dateOf(day) {
 export function taskLabel(task) {
   switch (task.kind) {
     case 'lesson': return [task.remedial ? t('Lesson again') : t('Lesson'), task.topicTitle];
-    case 'review': return [task.remedial ? t('Extra review') : t('Review'), task.topicTitle];
+    // SEL.30: an early review, while test-prep mode is on.
+    case 'review': return [task.remedial ? t('Extra review') : task.early ? t('Early review') : t('Review'), task.topicTitle];
     case 'quiz': return [task.retake ? t('Quiz retake') : t('Quiz'), tn('%n question(s)', task.questions)];
     case 'placement': return [t('Placement'), t('Find out where I should start')];
     // CONT.43, CONT.49: one longer task in steps; a required one counts toward finishing the course.
@@ -213,11 +214,13 @@ function league(lg, app) {
 
 /**
  * GRAPH.37, GRAPH.38: the package's courses, when it has more than one, with a way into each the
- * learner may choose; GRAPH.40: holistic mode of the one they are in. The core refuses the rest.
+ * learner may choose; GRAPH.40: holistic mode of the one they are in; SEL.29: test-prep mode of
+ * each course they could choose (once enrolled, so also of a package's only course). The core
+ * refuses the rest.
  */
 function courses(st, app) {
   const list = st.courses || [];
-  if (list.length < 2) return null;
+  if (list.length < 2 && !(st.enrolled && list.length)) return null;
   const current = list.find((c) => c.enrolled);
   const state = (c) => [c.enrolled ? t('studying now') : null, c.complete ? t('finished') : null,
     c.promotionOnly && !c.enrolled ? t('reached by finishing the one before') : null].filter(Boolean).join(' · ');
@@ -225,7 +228,12 @@ function courses(st, app) {
     h('h3', {}, t('Courses')),
     h('ul', { class: 'plain' }, list.map((c) => h('li', { class: c.enrolled ? 'you' : null, 'data-course': c.id },
       c.title, state(c) ? h('span', { class: 'hint' }, ' · ', state(c)) : null,
-      !c.enrolled && !c.promotionOnly ? [' ', h('button', { type: 'button', onclick: () => app.set({ course: c.id }) }, t('Study this course'))] : null))),
+      !c.enrolled && !c.promotionOnly ? [' ', h('button', { type: 'button', onclick: () => app.set({ course: c.id }) }, t('Study this course'))] : null,
+      st.enrolled && (c.enrolled || !c.promotionOnly)
+        ? [' ', h('label', { class: 'test-prep' },
+            h('input', { type: 'checkbox', checked: !!c.testPrep, onchange: (e) => app.set({ testPrep: { course: c.id, on: e.target.checked } }) }),
+            ' ', t('Test prep: stay in this course and review all of it'))]
+        : null))),
     st.enrolled && current?.holisticAllowed
       ? h('label', { class: 'holistic' },
           h('input', { type: 'checkbox', checked: !!current.holistic, onchange: (e) => app.set({ holistic: e.target.checked }) }),

@@ -266,6 +266,30 @@ TEST_CASE("cli: topics wanted sooner, at most 5 per course (SEL.27)")
     CHECK(record.find(R"("type":"gravity")") != std::string::npos);
 }
 
+TEST_CASE("cli: test-prep mode for a course the learner could choose (SEL.29, GRAPH.38)")
+{
+    const fs::path data = WORK / "testprep";
+    fs::remove_all(data);
+    const std::string opts = " --data " + q(data);
+    const std::string package = q(fs::path(FIXTURE_DIR).parent_path() / "sequence");
+    CHECK(run("testprep on" + opts + " --course " + package).status != 0); // not enrolled yet
+    CHECK(run("enrol test.sequence.two" + opts).status == 0);
+    const Run on = run("testprep on" + opts); // the course being studied
+    CHECK(on.status == 0);
+    CHECK(on.out == "Test-prep mode on in Typing twos and threes (test course).\nIn Typing twos and threes (test course).\n");
+    // Another course the learner could choose; a promotion-only one they are not in is refused.
+    CHECK(run("testprep on test.sequence" + opts).status == 0);
+    const Run refused = run("testprep on test.sequence.three" + opts);
+    CHECK(refused.status != 0);
+    CHECK(refused.err.find("finishing the one before") != std::string::npos);
+    const Run status = run("status" + opts);
+    CHECK(status.out.find("  * test.sequence.two\tTyping twos and threes (test course) (test prep)\n") != std::string::npos);
+    CHECK(status.out.find("    test.sequence\tTyping small numbers (test course) (test prep)\n") != std::string::npos);
+    CHECK(run("testprep off" + opts).out.find("Test-prep mode off") != std::string::npos);
+    const std::string record = read(data / "study" / "test.sequence" / "record.jsonl");
+    CHECK(record.find(R"("type":"test-prep")") != std::string::npos);
+}
+
 TEST_CASE("cli: the learner's other courses (REP.7, G-REP.11)")
 {
     const fs::path data = WORK / "graphs";

@@ -244,6 +244,7 @@ json Runtime::State::coursesJson() const
                     {"promotionOnly", def.promotionOnly},       // GRAPH.38
                     {"holisticAllowed", def.holisticAllowed},   // GRAPH.40
                     {"holistic", bool(p.holistic[c])},
+                    {"testPrep", bool(p.testPrep[c])}, // SEL.29
                     {"complete", enrolled && isCourseComplete(g, known) && multistepsPassed}}; // GRAPH.37
         // SEL.27: the course's own topics, the ones a gravity mark may go on, and its marks.
         row["topics"] = json::array();

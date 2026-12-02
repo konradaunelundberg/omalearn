@@ -1,6 +1,7 @@
 #include "omalearn/menu.h"
 
 #include <algorithm>
+#include <functional>
 #include <map>
 #include <tuple>
 
@@ -30,7 +31,10 @@ bool isLessonOffer(Offer offer)
     return offer == Offer::Lesson || offer == Offer::ReturnedLesson || offer == Offer::RemedialLesson;
 }
 
-bool isReviewOffer(Offer offer) { return offer == Offer::Review || offer == Offer::RemedialReview; }
+bool isReviewOffer(Offer offer)
+{
+    return offer == Offer::Review || offer == Offer::RemedialReview || offer == Offer::EarlyReview; // REV.3
+}
 
 bool contains(const std::vector<MenuTask> &tasks, const MenuTask &task)
 {
@@ -461,6 +465,42 @@ Menu buildMenu(const MenuState &state, const std::vector<MenuTask> &added, bool 
             break; // SEL.23: never a review that knocks out nothing
         menu.reviews.push_back(*best);
         b.mark(targets, *best, false);
+    }
+
+    // SEL.30: while test-prep mode is on, the review places SEL.16 left free take early reviews:
+    // review candidates of the enrolled course, not due, with no review or added task on them.
+    if (state.earlyReviews) {
+        std::vector<bool> inCourseOnly(std::size_t(graph.size()), false);
+        for (int t : state.course)
+            inCourseOnly[std::size_t(t)] = true;
+        const auto isEarlyCandidate = [&](int t) {
+            if (t < 0 || t >= graph.size() || !inCourseOnly[std::size_t(t)] || !isReviewCandidate(state, 0, t, now) ||
+                b.due[0][std::size_t(t)])
+                return false;
+            const auto onIt = [&](const MenuTask &m) {
+                return m.graph == 0 && m.topic == t && (isLessonOffer(m.offer) || isReviewOffer(m.offer));
+            };
+            return std::none_of(menu.reviews.begin(), menu.reviews.end(), onIt) &&
+                   std::none_of(menu.added.begin(), menu.added.end(), onIt);
+        };
+        // SEL.22: kept early reviews first, in the previous menu's order, while still candidates.
+        for (const MenuTask &t : previous.reviews)
+            if (int(menu.reviews.size()) < MENU_REVIEWS && t.offer == Offer::EarlyReview && t.graph == 0 &&
+                isEarlyCandidate(t.topic))
+                menu.reviews.push_back(t);
+        // SEL.30: then the lowest current memory (REP.9) first, then the smaller topic id.
+        std::vector<int> early;
+        for (int t = 0; t < graph.size(); t++)
+            if (isEarlyCandidate(t))
+                early.push_back(t);
+        const auto memory = [&](int t) { return currentMemory(*state.graphs[0].schedules[std::size_t(t)], now); };
+        std::sort(early.begin(), early.end(), [&](int x, int y) {
+            return std::make_tuple(memory(x), std::cref(graph.topics[std::size_t(x)].id)) <
+                   std::make_tuple(memory(y), std::cref(graph.topics[std::size_t(y)].id));
+        });
+        for (int t : early)
+            if (int(menu.reviews.size()) < MENU_REVIEWS)
+                menu.reviews.push_back({Offer::EarlyReview, 0, t});
     }
 
     // SEL.18: the free lesson places, unless in a review stretch. If the stretch is over, the

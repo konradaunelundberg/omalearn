@@ -19,6 +19,8 @@ void to_json(json &j, const Active &a)
          {"timeUp", a.timeUp},      {"passed", a.passed},   {"xp", a.xp},               {"finished", a.finished},
          {"part", a.part},          {"partResponses", a.partResponses}, {"band", a.band}, {"blownOff", a.blownOff},
          {"multistep", a.multistep}};
+    if (a.early)
+        j["early"] = true;
     if (!a.promoted.empty())
         j["promoted"] = a.promoted;
     if (a.pending)
@@ -30,6 +32,7 @@ void from_json(const json &j, Active &a)
     j.at("kind").get_to(a.kind);
     j.at("topic").get_to(a.topic);
     j.at("remedial").get_to(a.remedial);
+    a.early = j.value("early", false); // a save from before early reviews has none
     j.at("retake").get_to(a.retake);
     j.at("stage").get_to(a.stage);
     j.at("point").get_to(a.point);
@@ -206,6 +209,7 @@ void Runtime::State::rebuildActive(Day now)
         a.kind = kind == TaskKind::Lesson ? ActiveKind::Lesson : ActiveKind::Review;
         a.topic = topic;
         a.remedial = started.value("remedial", false);
+        a.early = started.value("early", false);
         a.answered = int(p.task->answers.size());
     }
     const json *last = nullptr;

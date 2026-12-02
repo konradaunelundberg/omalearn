@@ -100,7 +100,8 @@ for reading. A review of another graph (REP.7) is listed with its `course`, as o
 A task begins. `task` (`lesson`, `review`, `quiz` or `multistep`); `topic` for a lesson or review;
 `multistep` (its id) for a multistep, written once, when the multistep on the menu is begun
 (CONT.44); one resumed after a restart is not started again;
-`remedial` (boolean, reviews; for reading); `from` (a course id) on a review begun from another
+`remedial` (boolean, reviews; for reading); `early` (true on an early review, SEL.30, REV.3;
+for reading, absent otherwise); `from` (a course id) on a review begun from another
 graph's menu (REP.7): replaying that course's record with this one puts the open review back
 there, and its `started` and `finished` take it off that course's menu (SEL.22, SEL.19); this
 record's own replay ignores it; for a quiz `retake` (boolean) and `seed` (number: it
@@ -134,7 +135,7 @@ A task ended. `xp` (the award), `nominal` (XP.4), `band` (`bonus`, `full`, `most
 `zero`, `penalty`; XP.10) and `blownOff` (boolean; XP.17), and `outcome`:
 
 - lesson: `{kind: "lesson", topic, passed, reach}` (reach: LES.19, 0 when passed);
-- review: `{kind: "review", topic, passed, remedial?}`;
+- review: `{kind: "review", topic, passed, remedial?, early?}` (`early`: an early review, REV.3);
 - quiz: `{kind: "quiz", answers: [{topic, correct}], retake?, timeUp}`;
 - multistep: `{kind: "multistep", multistep, passed, right, questions, required, answers: [{topic, item, correct}]}`.
 
@@ -208,6 +209,17 @@ were put on, across moves to other courses; only the enrolled course's marks pul
 refused: the event changes nothing, as does one that marks what is marked already or takes off
 what is not. A record without any has no marks. Version-1 records have none, and readers from
 before it skip it as an event type they do not know.
+
+### `test-prep`
+
+The learner switched test-prep mode of a course on or off (SEL.29): `course` (its id) and `on`
+(boolean). Each course has its own, off until switched on; a record without any has it off
+everywhere. It may be switched for any course the learner could choose (GRAPH.38) or the one
+they are in; for a promotion-only course they are not in, the event changes nothing. While it is
+on for the enrolled course, no promotion happens (GRAPH.37) and the menu offers early reviews
+(SEL.30); switching it off there promotes at once when the course is complete and names a next
+course. Version-1 records have none, and readers from before it skip it as an event type they do
+not know.
 
 ### `flag`
 

@@ -108,6 +108,8 @@ struct Active
     int topic = 0;
     /** Reviews: a remedial review (REM.13). Quizzes: a retake (QUIZ.27). */
     bool remedial = false;
+    /** Reviews: an early review (SEL.30, REV.3). */
+    bool early = false;
     bool retake = false;
     Stage stage = Stage::PlacementQuestion;
     /** The KP on screen (index from 0); in a multistep, its question on screen (index from 0). */
@@ -339,6 +341,7 @@ struct Runtime::State
     json chooseCourse(const json &id, Day now, Day utcOffset);
     json setHolistic(const json &on, Day now, Day utcOffset);
     json setGravity(const json &mark, Day now, Day utcOffset);
+    json setTestPrep(const json &mode, Day now, Day utcOffset);
     json coursesJson() const;
     json settle(const json &others, Day now, Day utcOffset);
 };

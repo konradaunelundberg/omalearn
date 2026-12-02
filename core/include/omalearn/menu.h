@@ -1,8 +1,8 @@
 // Selection: which lessons and reviews the learner is offered at a moment, and the tasks other
 // areas add beside them. Candidates, predicted outcomes, knock-outs and gain, covering lessons,
 // greedy reviews, the lesson ranking, the review stretch and its counter, the sticky menu and
-// added tasks, and pulled (gravity) lessons. Specification: spec/method/selection.md (SEL.1-26,
-// SEL.28).
+// added tasks, pulled (gravity) lessons and early reviews. Specification:
+// spec/method/selection.md (SEL.1-26, SEL.28, SEL.30).
 //
 // Pure functions on values. Topics are indices into a graph's `topics`; times are days. The
 // learner's schedules, credit, remediation and quiz state come from their own modules.
@@ -46,6 +46,8 @@ enum class Offer {
     RemedialLesson,
     /** A remedial review (REM.13, REV.27). */
     RemedialReview,
+    /** An early review on a topic not yet due, filling a free review place (SEL.30, REV.3). */
+    EarlyReview,
     /** The waiting original quiz (QUIZ.7). */
     Quiz,
     /** The offered retake (QUIZ.28). */
@@ -114,6 +116,8 @@ struct MenuState
     int reviewsSinceLesson = 0;
     /** The enrolled course's gravity marks (SEL.27), topics of `graphs[0]`; empty when it has none. */
     std::vector<int> gravity;
+    /** Test-prep mode is on for the enrolled course (SEL.29): free review places take early reviews (SEL.30). */
+    bool earlyReviews = false;
 };
 
 /** The predicted outcome of passing a task with every question right (SEL.10). */
@@ -163,7 +167,8 @@ std::vector<MenuTask> addedTasks(const MenuState &state, const QuizState &quiz, 
  * there and new ones follow. `previous` is the menu last worked out, without the task finished
  * since; its still-valid lessons are kept first (SEL.22), then pulled lessons (SEL.28), covering
  * lessons (SEL.14), kept reviews judged on the backlog left by all those lessons (SEL.22), new
- * reviews (SEL.16) and the fill (SEL.18), which, when the stretch is over, first restores the
+ * reviews (SEL.16), early reviews while `earlyReviews` holds (kept ones first, SEL.22, SEL.30)
+ * and the fill (SEL.18), which, when the stretch is over, first restores the
  * lessons withdrawn or skipped for it. `quizOnly` is `quizOnly` of the quiz state; it holds the
  * menu only while a quiz is among `added` (QUIZ.8, QUIZ.52).
  */

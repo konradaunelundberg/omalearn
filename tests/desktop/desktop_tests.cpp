@@ -456,6 +456,19 @@ private slots:
         app.study().set({{"holistic", false}});
         QVERIFY(!enrolledIn()["holistic"].toBool());
 
+        // SEL.29: test-prep mode of a course the learner could choose, shown on the menu; a
+        // promotion-only course is refused. Switched off again so the promotion below happens.
+        app.study().set({{"testPrep", QVariantMap{{"course", "test.sequence.two"}, {"on", true}}}});
+        QVERIFY2(app.study().error().isEmpty(), qPrintable(app.study().error()));
+        QVERIFY(enrolledIn()["testPrep"].toBool());
+        app.study().set({{"testPrep", QVariantMap{{"course", "test.sequence.three"}, {"on", true}}}});
+        QCOMPARE(app.study().error(), QString("This course is reached only by finishing the one before it."));
+        app.study().clearError();
+        QTest::qWait(50);
+        QVERIFY(showing(app.window()->contentItem(), "testPrepSwitch", "Test prep"));
+        app.study().set({{"testPrep", QVariantMap{{"course", "test.sequence.two"}, {"on", false}}}});
+        QVERIFY(!enrolledIn()["testPrep"].toBool());
+
         // SEL.27: a gravity mark on a topic of the course, shown on the map with a way to take it
         // off; one on a topic of another course is refused.
         app.study().set({{"gravity", QVariantMap{{"topic", "threes"}, {"on", true}}}});

@@ -60,7 +60,7 @@ const withClass = (view, cls) => all(view.node).filter((e) => e.classList.contai
 // --- A course with stepped and expression items -------------------------------------------
 
 const core = await loadCore();
-const { render, gravityMarks } = await import('../public/js/screens.js');
+const { render, gravityMarks, taskLabel } = await import('../public/js/screens.js');
 setTable('en', JSON.parse(readFileSync(join(web, 'public', 'i18n', 'en.json'), 'utf8')));
 
 const pack = core.buildPack({
@@ -581,6 +581,29 @@ test('the menu lists the courses of a package, chooses one and switches holistic
   // GRAPH.37: a summary after a promotion names the course the learner is in now.
   const summary = render({ kind: 'summary', passed: true, xp: 5, task: { kind: 'lesson', title: 'Twos' }, promoted: { id: 'test.sequence.three', title: 'Typing fours' } }, { now: () => 100, proceed() {} });
   assert.match(summary.node.textContent, /Course finished\. You are now in Typing fours\./);
+});
+
+test('the courses have a test-prep switch, and an early review says so (SEL.29, SEL.30)', async () => {
+  const sequence = core.buildPack(readPackage(sequenceFixture));
+  const { s, app, view } = await session(3, sequence);
+  const sent = [];
+  app.set = (input) => { sent.push(input); return s.set(input); };
+  await s.set({ course: 'test.sequence.two' });
+  const row = (id) => all(withClass(view(), 'courses')[0]).find((e) => e.attrs['data-course'] === id);
+  // SEL.29: a switch on each course the learner could choose; none on a promotion-only one.
+  assert.equal(all(row('test.sequence.three')).filter((e) => e.tagName === 'INPUT').length, 0);
+  const box = all(row('test.sequence.two')).find((e) => e.tagName === 'INPUT');
+  for (const fn of box.listeners.change) fn({ target: { checked: true } });
+  assert.deepEqual(sent.at(-1), { testPrep: { course: 'test.sequence.two', on: true } });
+  await new Promise((r) => setImmediate(r));
+  assert.equal(s.status.courses.find((c) => c.enrolled).testPrep, true);
+  assert.ok('checked' in all(row('test.sequence.two')).find((e) => e.tagName === 'INPUT').attrs);
+  // The core refuses a promotion-only course.
+  assert.ok((await s.set({ testPrep: { course: 'test.sequence.three', on: true } })).issue);
+  s.close();
+  // SEL.30: an early review is marked early on the menu.
+  assert.deepEqual(taskLabel({ kind: 'review', early: true, topicTitle: 'Twos' }), ['Early review', 'Twos']);
+  assert.deepEqual(taskLabel({ kind: 'review', topicTitle: 'Twos' }), ['Review', 'Twos']);
 });
 
 test('the map marks topics of the course the learner is in to want them sooner, at most 5 (SEL.27)', async () => {

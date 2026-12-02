@@ -18,7 +18,7 @@ bool sameMenu(const Menu &a, const Menu &b)
 }
 
 bool isLessonOffer(Offer o) { return o == Offer::Lesson || o == Offer::ReturnedLesson || o == Offer::RemedialLesson; }
-bool isReviewOffer(Offer o) { return o == Offer::Review || o == Offer::RemedialReview; }
+bool isReviewOffer(Offer o) { return o == Offer::Review || o == Offer::RemedialReview || o == Offer::EarlyReview; } // REV.3
 
 json placementTask() { return {{"kind", "placement"}, {"title", "Placement test"}}; }
 
@@ -82,6 +82,8 @@ json Runtime::State::menuJson(const Profile &p, Day now) const
                   {"xp", lesson ? lessonNominalXp(points(t.topic)) : REVIEW_NOMINAL_XP}}; // XP.4-6: the nominal XP
         if (t.offer == Offer::RemedialReview || t.offer == Offer::RemedialLesson)
             j["remedial"] = true; // REM.13, REM.17
+        if (t.offer == Offer::EarlyReview)
+            j["early"] = true; // SEL.30, REV.3
         tasks.push_back(j);
     }
     return tasks;
@@ -183,7 +185,11 @@ json Runtime::State::begin(const json &request, Day now)
         active->kind = ActiveKind::Review;
         active->topic = chosen->topic;
         active->remedial = chosen->offer == Offer::RemedialReview;
-        emit({{"type", "started"}, {"task", "review"}, {"topic", idOf(chosen->topic)}, {"remedial", active->remedial}}, now);
+        active->early = chosen->offer == Offer::EarlyReview; // REV.3: run by the same rules (REV.4)
+        json started = {{"type", "started"}, {"task", "review"}, {"topic", idOf(chosen->topic)}, {"remedial", active->remedial}};
+        if (active->early)
+            started["early"] = true;
+        emit(started, now);
         return question(now);
     }
     // QUIZ.9, QUIZ.27: the quiz's topics are drawn from the seed in its `started` event.
@@ -355,6 +361,8 @@ void Runtime::State::finishTask(Day now)
         passed = replayReview(task.answers).verdict == RunVerdict::Pass;
         if (active->remedial)
             outcome["remedial"] = true;
+        if (active->early)
+            outcome["early"] = true; // REV.3, REV.21: priced as an early event by the schedule
     }
     outcome["passed"] = passed;
     PenaltyState penalty = learner().penalty;

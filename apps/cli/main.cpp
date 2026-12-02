@@ -36,7 +36,9 @@ const char *const USAGE = R"(usage:
   omalearn enrol COURSE              study another course of the package (its id)
   omalearn holistic on|off           holistic mode in the course being studied
   omalearn sooner TOPIC on|off       want a topic of the course sooner (at most 5 marked), or not
-options for status, study, goal, leagues, enrol, holistic and sooner:
+  omalearn testprep on|off [COURSE]  test-prep mode: stay in a course and review it all early
+                                     (default: the course being studied)
+options for status, study, goal, leagues, enrol, holistic, sooner and testprep:
   --data DIR     the data folder (default ~/.local/share/omalearn); spec/record-format.md
   --course PACK  the course: a built pack or a package directory (kept in DIR/courses);
                  without it, the course studied last
@@ -593,6 +595,7 @@ int study(const std::string &dataDir, const std::string &course)
             std::cout << "\n";
             for (size_t i = 0; i < tasks.size(); ++i) {
                 std::cout << "  " << i + 1 << ". " << text(tasks[i], "kind") << (tasks[i].value("remedial", false) ? " (again)" : "")
+                          << (tasks[i].value("early", false) ? " (early)" : "")
                           << (tasks[i].value("required", false) ? " (required)" : "") << ": " << text(tasks[i], "title");
                 if (tasks[i].contains("courseTitle"))
                     std::cout << " [" << text(tasks[i], "courseTitle") << "]";
@@ -737,6 +740,8 @@ void printCourses(const json &st)
             std::cout << " (reached by finishing the one before)";
         if (c["holistic"].get<bool>())
             std::cout << " (holistic)";
+        if (c.value("testPrep", false))
+            std::cout << " (test prep)";
         std::cout << "\n";
     }
 }
@@ -822,8 +827,8 @@ int setting(const std::string &dataDir, const std::string &course, const json &i
 }
 
 /**
- * Another course of the package (GRAPH.38), holistic mode in this one (GRAPH.40), or a gravity
- * mark on one of its topics (SEL.27); spec/screens.md, `set`.
+ * Another course of the package (GRAPH.38), holistic mode in this one (GRAPH.40), a gravity
+ * mark on one of its topics (SEL.27), or test-prep mode of a course (SEL.29); spec/screens.md, `set`.
  */
 int courseSetting(const std::string &dataDir, const std::string &course, const json &input)
 {
@@ -846,6 +851,11 @@ int courseSetting(const std::string &dataDir, const std::string &course, const j
             std::cout << " " << m;
         std::cout << "\n";
         return 0;
+    }
+    if (input.contains("testPrep")) {
+        for (const json &c : st["courses"])
+            if (c["id"] == input["testPrep"]["course"])
+                std::cout << "Test-prep mode " << (c["testPrep"].get<bool>() ? "on" : "off") << " in " << text(c, "title") << ".\n";
     }
     for (const json &c : st["courses"])
         if (c["enrolled"].get<bool>())
@@ -902,6 +912,19 @@ int run(std::vector<std::string> args)
         return courseSetting(dataDir, course, {{"holistic", rest[1] == "on"}});
     if (n == 3 && rest[0] == "sooner" && (rest[2] == "on" || rest[2] == "off"))
         return courseSetting(dataDir, course, {{"gravity", {{"topic", rest[1]}, {"on", rest[2] == "on"}}}});
+    if ((n == 2 || n == 3) && rest[0] == "testprep" && (rest[1] == "on" || rest[1] == "off")) {
+        std::string id = n == 3 ? rest[2] : "";
+        if (id.empty()) {
+            Study s(dataDir, course);
+            const json st = s.runtime->status(today(), utcOffset());
+            for (const json &c : st["courses"])
+                if (c["enrolled"].get<bool>())
+                    id = c["id"].get<std::string>();
+            if (id.empty())
+                throw Failure{"start the course first: omalearn study"};
+        }
+        return courseSetting(dataDir, course, {{"testPrep", {{"course", id}, {"on", rest[1] == "on"}}}});
+    }
     std::cerr << USAGE;
     return 1;
 }

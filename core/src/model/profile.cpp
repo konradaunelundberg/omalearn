@@ -255,7 +255,7 @@ void finishReviewEvent(Profile &s, const ReviewFinished &e)
         earnXp(s, {TaskKind::Review, REVIEW_NOMINAL_XP, passed, e.answers, 0}, e.at);
     s.reviewsSinceLesson = reviewsSinceLesson(s.reviewsSinceLesson, TaskKind::Review);
     closeTask(s, TaskKind::Review, e.topic);
-    takeOffMenu(s.menu, {Offer::Review, Offer::RemedialReview}, e.topic);
+    takeOffMenu(s.menu, {Offer::Review, Offer::RemedialReview, Offer::EarlyReview}, e.topic);
     syncSchedules(s, e.at);
 }
 
@@ -363,7 +363,7 @@ void startTask(Profile &s, const TaskStarted &e)
     if (e.kind == TaskKind::Lesson)
         takeOffMenu(s.menu, {Offer::Lesson, Offer::ReturnedLesson, Offer::RemedialLesson}, e.topic); // SEL.22
     else
-        takeOffMenu(s.menu, {Offer::Review, Offer::RemedialReview}, e.topic);
+        takeOffMenu(s.menu, {Offer::Review, Offer::RemedialReview, Offer::EarlyReview}, e.topic);
 }
 
 void recordedQuiz(Profile &s, const RecordedQuiz &e)
@@ -452,6 +452,7 @@ MenuState menuState(const Profile &s)
     m.diagnosticPending = s.diagnosticDue; // PLACE.5
     m.reviewsSinceLesson = s.reviewsSinceLesson;
     m.gravity = s.gravity[Index(s.enrolled)]; // SEL.27: only the enrolled course's marks pull
+    m.earlyReviews = s.testPrep[Index(s.enrolled)]; // SEL.29, SEL.30
     return m;
 }
 
@@ -499,9 +500,9 @@ void moveTo(Profile &s, int course, bool promoted)
 }
 
 /**
- * GRAPH.37: promotion along the sequence while the enrolled course is complete. Nothing holds it
- * yet: test-prep mode (SEL.29) and review periods (SEL.31) are not built, and will flag their
- * courses in `held`. A diagnostic open on the course stops it, as the course is still being placed.
+ * GRAPH.37: promotion along the sequence while the enrolled course is complete, held by test-prep
+ * mode (SEL.29); review periods (SEL.31) are not built yet, and will flag their courses in `held`
+ * too. A diagnostic open on the course stops it, as the course is still being placed.
  */
 void promote(Profile &s)
 {
@@ -512,7 +513,7 @@ void promote(Profile &s)
     const std::vector<MultistepDef> &defs = s.course->multisteps;
     if (s.enrolled == 0 && passedRequiredMultisteps(defs, s.multisteps) < requiredMultisteps(defs))
         return;
-    const std::vector<bool> held(s.course->courses.size(), false);
+    const std::vector<bool> &held = s.testPrep; // SEL.29: no promotion while it is on
     const std::vector<bool> learned = learnedTopics(s.course->graph, creditedTopics(s), enrolledCourse(s).masteryFloor);
     const int to = promotedCourse(s.course->courses, s.enrolled, learned, held);
     if (to != s.enrolled)
@@ -562,6 +563,13 @@ void setGravity(Profile &s, const GravitySet &e)
         std::erase(marks, e.topic);
 }
 
+void setTestPrep(Profile &s, const TestPrepSet &e)
+{
+    if (!testPrepSwitchable(s, e.course))
+        return; // SEL.29, GRAPH.38: a promotion-only course the learner is not in
+    s.testPrep[Index(e.course)] = e.on;
+}
+
 } // namespace
 
 std::shared_ptr<const ProfileCourse> profileCourse(Graph graph, std::vector<int> topics, std::vector<int> masteryFloor,
@@ -601,6 +609,7 @@ Profile newProfile(std::shared_ptr<const ProfileCourse> course)
     const Index courses = s.course->courses.size();
     s.holistic.assign(courses, false); // GRAPH.40: off until switched on
     s.gravity.assign(courses, {});     // SEL.27: no marks until the learner puts them on
+    s.testPrep.assign(courses, false); // SEL.29: off until the learner switches it on
     s.away.assign(courses, std::nullopt);
     s.diagnosedFrom.assign(courses, std::nullopt);
     s.supplementalDue.assign(courses, false);
@@ -645,6 +654,10 @@ Profile apply(Profile state, const ProfileEvent &event)
                 return;
             } else if constexpr (std::is_same_v<E, GravitySet>) {
                 setGravity(state, e); // SEL.27; the next menu worked out pulls by it (SEL.28)
+                return;
+            } else if constexpr (std::is_same_v<E, TestPrepSet>) {
+                setTestPrep(state, e);
+                promote(state); // GRAPH.37: switched off in a complete course, promotion follows
                 return;
             } else if constexpr (std::is_same_v<E, OtherGraphsSeen>) {
                 state.others = e.graphs; // REP.7, SEL.8: read by the next menu worked out
@@ -703,6 +716,13 @@ std::optional<int> nextDiagnosticQuestion(const Profile &state)
 }
 
 const GraphCourse &enrolledCourse(const Profile &state) { return state.course->courses[Index(state.enrolled)]; }
+
+bool testPrepSwitchable(const Profile &state, int course)
+{
+    if (course < 0 || Index(course) >= state.course->courses.size())
+        throw std::invalid_argument("apply: no such course");
+    return course == state.enrolled || !state.course->courses[Index(course)].promotionOnly; // GRAPH.38
+}
 
 GravityChange gravityChange(const Profile &state, int course, int topic, bool on)
 {

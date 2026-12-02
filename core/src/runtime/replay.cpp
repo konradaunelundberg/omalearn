@@ -179,6 +179,9 @@ void RecordReader::eventV2(const std::string &type, const json &e, Day at)
     } else if (type == "gravity") {
         // SEL.27: a refused mark (a sixth, or off the course's topics) changes nothing.
         apply(GravitySet{courseIndex(e.at("course")), topic(e.at("topic")), e.at("on").get<bool>()});
+    } else if (type == "test-prep") {
+        // SEL.29: a promotion-only course the learner is not in is refused and changes nothing.
+        apply(TestPrepSet{courseIndex(e.at("course")), e.at("on").get<bool>()});
     } else if (type == "league-settled") {
         apply(LeagueSettled{e.at("week").get<long long>(), e.at("weekXp").get<int>(),
                             e.at("others").get<std::vector<int>>()}); // XP.32; `tier` is for reading

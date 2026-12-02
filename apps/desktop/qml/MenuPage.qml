@@ -36,7 +36,9 @@ Column {
         case "placement": return qsTr("A short test, usually 10–30 questions. You get no answers along the way.")
         case "lesson": return (task.remedial ? qsTr("Lesson again") : qsTr("Lesson")) + " · " + qsTr("%1 XP").arg(task.xp || 0)
         // REP.7: a review of another course names it.
-        case "review": return (task.remedial ? qsTr("Extra review") : qsTr("Review")) + " · " + qsTr("%1 XP").arg(task.xp || 0)
+        // SEL.30: an early review, while test-prep mode is on.
+        case "review": return (task.remedial ? qsTr("Extra review") : task.early ? qsTr("Early review") : qsTr("Review"))
+                              + " · " + qsTr("%1 XP").arg(task.xp || 0)
                               + (task.courseTitle ? " · " + qsTr("from %1").arg(task.courseTitle) : "")
         case "quiz": return qsTr("Timed · %n question(s) · about %1 min", "", task.questions).arg(Math.round(task.minutes || 0))
                      + " · " + qsTr("%1 XP").arg(task.xp || 0)
@@ -160,11 +162,12 @@ Column {
     }
     Column {
         // GRAPH.37, GRAPH.38: the package's courses, one of them the learner's; GRAPH.40: its
-        // holistic mode. The core says which can be chosen and refuses the rest.
+        // holistic mode; SEL.29: test-prep mode of each course the learner could choose. The core
+        // says which can be chosen and refuses the rest.
         readonly property var courses: page.status.courses || []
         readonly property var current: courses.find((c) => c.enrolled) || null
         id: courseBox
-        visible: courses.length > 1
+        visible: courses.length > 1 || !!page.status.enrolled
         width: parent.width
         spacing: 6
         Text {
@@ -192,6 +195,13 @@ Column {
                     visible: !modelData.enrolled && !modelData.promotionOnly
                     text: qsTr("Study this course")
                     onClicked: study.set({ course: modelData.id })
+                }
+                CheckBox {
+                    objectName: "testPrepSwitch"
+                    visible: !!page.status.enrolled && (modelData.enrolled || !modelData.promotionOnly)
+                    text: qsTr("Test prep: stay in this course and review all of it")
+                    checked: !!modelData.testPrep
+                    onToggled: study.set({ testPrep: { course: modelData.id, on: checked } })
                 }
             }
         }

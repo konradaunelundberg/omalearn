@@ -155,6 +155,11 @@ struct Profile
      */
     std::vector<std::vector<int>> gravity;
     /**
+     * Test-prep mode, by course: off until the learner switches it on, off again only by them
+     * (SEL.29). While on for the enrolled course, no promotion (GRAPH.37) and early reviews (SEL.30).
+     */
+    std::vector<bool> testPrep;
+    /**
      * By course: its first diagnostic as left when the learner moved to another course, for each
      * course they were enrolled in before and are not now; `diagnosticDue` and `diagnostic` above
      * are the enrolled course's (PLACE.5, PLACE.33).
@@ -397,6 +402,20 @@ struct GravitySet
     bool on = false;
 };
 
+/**
+ * The learner switches test-prep mode on or off for `course` (SEL.29), any course they could
+ * choose (GRAPH.38) or the enrolled one; refused, changing nothing, for a promotion-only course they
+ * are not in. Switching it off for a complete enrolled course with a next course promotes (GRAPH.37).
+ */
+struct TestPrepSet
+{
+    int course = 0;
+    bool on = false;
+};
+
+/** Whether the learner may switch test-prep mode for `course` (SEL.29, GRAPH.38). */
+bool testPrepSwitchable(const Profile &state, int course);
+
 // The learner's other graphs (REP.7): not in this graph's record, given by whoever holds them.
 
 /** The learner's other graphs as they stand now (REP.7, SEL.8); the menu reads them from here on. */
@@ -422,7 +441,7 @@ using ProfileEvent =
     std::variant<QuestionAsked, LessonFinished, ReviewFinished, TaskStarted, TaskAnswered, DiagnosticStarted,
                  DiagnosticAnswered, DiagnosticEnded, QuizStarted, QuizAnswered, QuizEnded, RecordedQuiz,
                  MultistepStarted, MultistepAnswered, MenuAsked, GoalSet, LeaguesChosen, LeagueSettled, CourseChosen,
-                 HolisticSet, GravitySet, OtherGraphsSeen, ReviewElsewhere>;
+                 HolisticSet, GravitySet, TestPrepSet, OtherGraphsSeen, ReviewElsewhere>;
 
 /**
  * The learner's state after `event`. Before and after every timed event, an open quiz past its

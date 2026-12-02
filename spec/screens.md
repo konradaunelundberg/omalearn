@@ -26,7 +26,7 @@ is refused outside the diagnostic; the summary has the XP band and a quiz's scor
 `status` takes the learner's UTC offset and gives the daily goal, pace, completion, progress
 and the league, and no longer reports confidence or predictions; `set` and `settle` are added
 (the goal and leagues; added within version 2), and so are the courses of a package (`courses` in
-`status`, `set` `{course}` and `{holistic}`, `promoted`), gravity marks (`set` `{gravity}`, `topics` and `gravity` in `courses`), reviews of other graphs (`course` on reviews and their `task`, `otherGraphs`,
+`status`, `set` `{course}` and `{holistic}`, `promoted`), gravity marks (`set` `{gravity}`, `topics` and `gravity` in `courses`), test-prep mode and early reviews (`set` `{testPrep}`, `testPrep` in `courses`, `early` on reviews), reviews of other graphs (`course` on reviews and their `task`, `otherGraphs`,
 `takeOtherEvents`, `graphs` in `status`) and the topics' `progress`; reference mode, a lesson's prerequisites, look-back and flags
 (below; added within version 2); there is no `secondOpinion` call and no `start`
 task; menu lessons and reviews carry no `minutes`. The front ends speak version 2 since I5.18. A
@@ -126,7 +126,9 @@ course's notation (or a JSON number). A version-1 list of indices is read as bef
   placement, throws like any task not on the menu: the method has no way into a course's lessons
   that skips the diagnostic (PLACE.5).
 - `lesson`, `review`: `topic` (id), `topicTitle`, `xp` (the nominal XP: XP.4 to XP.6). A
-  remedial review (REM.13) or remedial lesson (REM.17) has `remedial: true`. A review is on one
+  remedial review (REM.13) or remedial lesson (REM.17) has `remedial: true`; an early review, on a
+  topic not yet due, offered while test-prep mode is on (SEL.30, REV.3), has `early: true`. Both
+  run as any review (REV.4) and are worth the same XP (XP.6). A review is on one
   topic (REV.1): there are no contrast or mixed reviews. There is no `minutes` estimate: the
   effort shown is the XP. A review of a topic of another of the learner's graphs (REP.7, SEL.8;
   see `otherGraphs` below) also has `course` (that course's id) and `courseTitle`; `topic` and
@@ -294,9 +296,10 @@ course and the learner was promoted into the next one (GRAPH.37): the course the
 
   `courses` lists the package's courses, the first first (spec/course-format.md, "Courses of a
   package"); a one-course package lists one. Each is `{id, title, enrolled, promotionOnly,
-  holisticAllowed, holistic, complete, topics, gravity, next?}`: `enrolled` marks the course the
+  holisticAllowed, holistic, testPrep, complete, topics, gravity, next?}`: `enrolled` marks the course the
   learner is in (none before enrolling), `promotionOnly` that it cannot be chosen (GRAPH.38),
-  `holisticAllowed` and `holistic` its holistic mode (GRAPH.40), `complete` that every topic of it
+  `holisticAllowed` and `holistic` its holistic mode (GRAPH.40), `testPrep` its test-prep mode
+  (SEL.29), `complete` that every topic of it
   is learned (GRAPH.37), `topics` the ids of its own topics as listed (the ones a gravity mark may
   go on), `gravity` the ids of its marked topics in the order marked, kept while the learner is in
   another course (SEL.27), `next` the id of its next course. `placing`, `learned`, `taught`, `due`,
@@ -310,10 +313,15 @@ course and the learner was promoted into the next one (GRAPH.37): the course the
   promotes at once (GRAPH.37). `{holistic: true|false}` switches holistic mode of the course the
   learner is in (GRAPH.40). `{gravity: {topic, on}}` puts a gravity mark on a topic of the course
   the learner is in (`on` true) or takes it off (false), also while a task is open (SEL.27); the
-  menu shown next pulls by it (SEL.28). Returns `status`. Refused with `issue` and nothing recorded: a goal
+  menu shown next pulls by it (SEL.28). `{testPrep: {course, on}}` switches test-prep mode of a
+  course (its id) on or off (SEL.29): any course the learner could choose with `{course}`, or the
+  one they are in. While it is on for the course they are in, they are not promoted from it and
+  free review places take early reviews (SEL.30); switching it off there promotes at once when the
+  course is complete and names a next course (GRAPH.37). Returns `status`. Refused with `issue` and nothing recorded: a goal
   that is not a whole number of XP, 1 or more; a promotion-only course; a course while a lesson,
   review or quiz is open; holistic mode on in a course marked not to have it; a gravity mark on a
-  topic that is not one of the course's own, or a sixth on the course (SEL.27). Setting what
+  topic that is not one of the course's own, or a sixth on the course (SEL.27); test-prep mode for
+  a promotion-only course the learner is not in (GRAPH.38). Setting what
   already holds records nothing. Throws before enrolling (except `{course}`), for a course id
   the package does not have, a topic id the course does not have, and for any other input.
 - `settle(others, now, utcOffset)`: settles the league of the learner's last local week (the one

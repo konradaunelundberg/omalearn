@@ -62,8 +62,8 @@ json Runtime::State::set(const json &input, Day now, Day utcOffset)
 {
     if (!input.is_object() || input.size() != 1 ||
         !(input.contains("goal") || input.contains("leagues") || input.contains("course") || input.contains("holistic") ||
-          input.contains("gravity")))
-        throw misuse("set takes {goal}, {leagues}, {course}, {holistic} or {gravity}");
+          input.contains("gravity") || input.contains("testPrep")))
+        throw misuse("set takes {goal}, {leagues}, {course}, {holistic}, {gravity} or {testPrep}");
     if (input.contains("course"))
         return chooseCourse(input["course"], now, utcOffset);
     if (!enrolled)
@@ -72,6 +72,8 @@ json Runtime::State::set(const json &input, Day now, Day utcOffset)
         return setHolistic(input["holistic"], now, utcOffset);
     if (input.contains("gravity"))
         return setGravity(input["gravity"], now, utcOffset);
+    if (input.contains("testPrep"))
+        return setTestPrep(input["testPrep"], now, utcOffset);
     const Profile &p = learner();
     if (input.contains("goal")) {
         // XP.24: a whole number of XP, 1 or more, holding at once; whoever sets it.
@@ -156,6 +158,28 @@ json Runtime::State::setGravity(const json &mark, Day now, Day utcOffset)
         emit({{"type", "gravity"}, {"course", enrolledDef().id}, {"topic", id}, {"on", on}}, now);
         offerMenu(now); // SEL.28: the pulled lessons change
         break;
+    }
+    return status(now, utcOffset, nullptr);
+}
+
+json Runtime::State::setTestPrep(const json &mode, Day now, Day utcOffset)
+{
+    if (!mode.is_object() || !mode.contains("course") || !mode["course"].is_string() || !mode.contains("on") ||
+        !mode["on"].is_boolean())
+        throw misuse("testPrep is {course, on}: a course id, and true (on) or false (off)");
+    const std::string id = mode["course"];
+    const auto def = std::find_if(course.courses.begin(), course.courses.end(), [&](const CourseDef &c) { return c.id == id; });
+    if (def == course.courses.end())
+        throw misuse("the package has no course \"" + id + "\"");
+    const int c = int(def - course.courses.begin());
+    const Profile &p = learner();
+    const bool on = mode["on"];
+    // SEL.29: any course the learner could choose (GRAPH.38), or the one they are in.
+    if (!testPrepSwitchable(p, c))
+        return withIssue(status(now, utcOffset, nullptr), "This course is reached only by finishing the one before it.");
+    if (on != bool(p.testPrep[size_t(c)])) {
+        emit({{"type", "test-prep"}, {"course", id}, {"on", on}}, now);
+        offerMenu(now); // SEL.30: early reviews come or go; GRAPH.37: switched off, promotion follows
     }
     return status(now, utcOffset, nullptr);
 }
