@@ -158,7 +158,8 @@ and a statement seem to differ, the statement rules.
 - **scheduled review**: a review served to clear a due topic, on it or on a topic that knocks it
   out (REV.2, SEL.16). Reviews are scheduled, remedial or early (REV.3).
 - **remedial review**: a review served after a plateau (REM.11) or a missed question of a quiz or
-  other assessment (REV.27); put on the menu at once, never held by REV.23's wait (REM.13).
+  other assessment (REV.27); put on the menu at once, never held by REV.23's wait (REM.13); dropped
+  unrun if its topic loses its schedule first (REM.31).
 - **answer sequence**: a review's answers in order; the outcome depends on it (REV.15 to REV.17).
 - **quiz / original quiz**: a timed task of several questions, each on a different learned topic,
   with no teaching, hints or reference material; an original one is served when due (QUIZ.6,

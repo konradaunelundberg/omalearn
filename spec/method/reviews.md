@@ -125,7 +125,8 @@ for a failed remedial review served after a quiz. The one exception is a conditi
 topic, which loses its credit at its first failure (REV.26); once firm (PLACE.30) it follows this
 rule. [book p. 417; jm:the-math-academy-way-faq; gap: G-REV.6]
 
-**REV.25** A failed remedial review on a key prerequisite, served after a plateau (REM.11), sends
+**REV.25** A failed remedial review on a key prerequisite, served after a plateau (REM.11, or an
+earlier review that serves it, REM.13), sends
 that prerequisite topic back to its lesson; `remediation` removes its credit and serves the lesson
 (REM.16, REM.17). [book p. 417;
 jm:the-math-academy-way-faq]

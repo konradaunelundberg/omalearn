@@ -133,7 +133,7 @@ new order, with new questions chosen by QUIZ.15 (so none from the original quiz 
 allows), and the same time per question as the original. [book p. 293, 313, 322, 404; jm:8-failure-modes-to-watch-out-for-in-math-learning-resources; jm:why-not-just-learn-from-a-textbook; jm:math-academy-podcast-9; jm:math-academy-podcast-1; gap: G-QUIZ.10]
 
 **QUIZ.28** The retake is added to the menu once every remedial review that quiz produced has been
-finished (passed or failed) and at least 24 hours have passed since the quiz ended. [book p. 313, 324, 404; jm:the-math-academy-way-faq; gap: G-QUIZ.10]
+finished (passed or failed) or dropped because its topic lost its schedule (REM.31), and at least 24 hours have passed since the quiz ended. [book p. 313, 324, 404; jm:the-math-academy-way-faq; gap: G-QUIZ.10]
 
 **QUIZ.29** The retake is an offer, not a requirement: the menu never offers only the retake. It
 stays on the menu until taken, and is removed when the next original quiz becomes due. [book p. 293; gap: G-QUIZ.10]

@@ -79,6 +79,9 @@ and I5.20 is the simulation.
   diagnostic order of PLACE.6 (course topics as listed, then foundations by topic id; Q20).
   Note (R1.5): the old `learner.h` still declares its own `omalearn::TaskKind`; a file including
   both it and `task.h` will not compile, so rename the old enum until I5.19 removes it.
+  Q24: when a topic loses its schedule (PLACE.29, PLACE.37, PLACE.38), drop its open remedial
+  reviews; they no longer hold back the returned lesson (REM.15) or the retake (QUIZ.28); REM.31
+  tests, and the REM.13/REM.16 test with a scheduled review serving a plateau (Q21).
 - [ ] **I5.15** Record format 2 (`spec/record-format.md`): the new events (`asked`,
   `started`, `menu`, `diagnostic-started`), the changed fields, and v1 replay mapped onto the
   reducer as in gap-analysis "Contract changes". Files: `spec/record-format.md`,
@@ -562,22 +565,44 @@ by changing the spec and ticking the question.
   ascending topic id (the pack's order, floor excluded); PLACE.8's pass and PLACE.11's last
   tie-break use it, and G-PLACE.5 now says so.
 
-- [ ] Q21 (from I5.11) REM.13, REM.16, REM.23: an open remedial review from a quiz (REV.27) that a
+- [x] Q21 (from I5.11) REM.13, REM.16, REM.23: an open remedial review from a quiz (REV.27) that a
   plateau then takes over ("that review serves as the remedial one"): does failing it take credit
   by REM.16? Built: yes, once it serves the plateau it counts as from the plateau.
-- [ ] Q22 (from I5.11) REM.7, REM.15, SEL.5: a returned lesson "stays on the menu until an attempt
+  Answer: yes, built reading confirmed. Book p. 417 has failing the plateau's remedial reviews bring
+  the lesson, whatever put the review on the menu. REM.13 now says any review serving a plateau (one
+  REM.11 made, a scheduled review or a quiz's remedial review already there, either order) is that
+  plateau's for REM.15 and REM.16; REM.16, REM.23, REV.25 and G-REM.8 (+ decisions row) follow; new
+  REM.13, REM.16, REM.23 test lines. Code: none if a scheduled review taken over counts too (else
+  fix in I5.11's module); I5.14 adds the whole-session tests.
+- [x] Q22 (from I5.11) REM.7, REM.15, SEL.5: a returned lesson "stays on the menu until an attempt
   at it is finished", but a prerequisite or key prerequisite can lose credit after it returned
   (PLACE.29, REM.16), so it is no longer ready. Does it stay on the menu? Built: the REM.15
   conditions are re-checked every time, so it drops off (keeps GRAPH.11, SEL.5).
-- [ ] Q23 (from I5.11) REM.17: "is not itself paused": the 24-hour pause only, or waiting in
+  Answer: it drops off, built reading confirmed. Lessons are only started on the frontier (book
+  p. 79, GRAPH.11); "stays" (a gap, G-REM.2) guards against selection, not REM.15. REM.7 now says it
+  leaves the menu while a condition fails and returns when all hold again; G-REM.2 and its row
+  extended; new REM.7 test line. Code: none; I5.13 must re-check REM.15 each time it builds the menu.
+- [x] Q23 (from I5.11) REM.17: "is not itself paused": the 24-hour pause only, or waiting in
   general (paused or not yet returned)? Built: waiting in general; the literal reading would bring
   P back as a remedial lesson after its own 24 hours with its own plateau reviews still open,
   against REM.15.
-- [ ] Q24 (from I5.11) REM.15, REV.27, PLACE.29: an open remedial review whose topic loses its
+  Answer: waiting in general, built reading confirmed. P's failures follow the lesson rules (REM.18,
+  book p. 417) and remedial reviews come before a re-attempt (book p. 467). REM.17 now says "not
+  itself a waiting lesson" and offers P until an attempt is finished; a failed P returns only by
+  REM.15/REM.7. G-REM.6 and its row extended; new REM.17 test line. Code: none.
+- [x] Q24 (from I5.11) REM.15, REV.27, PLACE.29: an open remedial review whose topic loses its
   schedule before it is served (e.g. a conditional topic losing credit because an ancestor
   failed): is the review dropped, and does it still count as pending for the waiting lesson?
   Built: it stays open and pending, so the lesson cannot return until it is finished; I5.13 and
   I5.14 need the answer.
+  Answer: dropped, and no longer pending (built reading corrected). A review needs a schedule (REV.1,
+  as REV.27 already says for quizzes; PLACE.38 drops them too); keeping it would block the lesson
+  for good. New REM.31: the review leaves the menu unrun and holds back neither REM.15 nor QUIZ.28
+  (both amended); the lesson still waits for the topic to be learned again (it is a key
+  prerequisite). Note that conditional plateau targets lose credit at the plateau itself (PLACE.28),
+  so order of REM.11 and PLACE.28 must not matter. G-REM.5 and row extended; REM.31 test. Code:
+  yes, in I5.14 (drop open remedial reviews of a topic when it loses its schedule; REM.15 and the
+  retake check ignore them), with the REM.31 tests.
 
 ## Owner
 
@@ -616,3 +641,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-02 Q20 answered (placement): diagnostic order = course topics as listed, then foundations by ascending id (PLACE.6, used by PLACE.8 pass and PLACE.11 last tie-break; G-PLACE.4 extended, decisions row; sources silent); I5.14 builds the candidates in that order
 - 2026-12-02 R1.5 (I, 6506d4e): one `TaskKind` (9 kinds, new `task.h`) for flow, speed, xp and taskrun, `givesSourceEvents` (FIRE.10: false for diagnostics, skip checks, fact drills; flow refuses them), one `TaskAnswer {correct, seconds}` for taskrun and xp (`rights()` dropped); xp throws for SkipCheck until I5.43 builds XP.34; new tests FIRE.10, XP.10 exam banding, LES.7/REV.12 timing; goldens unchanged. First run branched from a stale base and was rebased.
 - 2026-12-02 I5.11 pure `remediation` module (remediation.h/.cpp, method_remediation_tests.cpp; 3dfacff): waiting lessons and 24 h pause, plateau detection, remedial reviews (on the menu at once, one per topic, quiz entry point), remedial lessons, return, credit loss from a failed plateau review; REM.1-23, G-REM.6-8, REV.23 tested; menu placement left to I5.13, event application and fresh schedule to I5.14; goldens unchanged; Q21-Q24 filed
+- 2026-12-02 Q21-Q24 answered (remediation): Q21 any review serving a plateau (REM.11, scheduled, or REV.27 quiz remedial) counts as the plateau's for REM.15/REM.16 (REM.13, REV.25, G-REM.8); Q22 a returned lesson leaves the menu while a REM.15 condition fails and comes back when they hold (REM.7, G-REM.2); Q23 REM.17 "not paused" = not a waiting lesson at all (G-REM.6); Q24 corrects the built reading: new REM.31, a remedial review whose topic loses its schedule is dropped unrun and no longer blocks REM.15 or the QUIZ.28 retake (G-REM.5); code change carried by I5.14
