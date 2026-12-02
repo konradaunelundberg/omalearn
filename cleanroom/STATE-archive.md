@@ -942,3 +942,13 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 R20261202-08.1 (I, 66e4e01): on an expression question with `forms`, a wrong-answer note matches only an answer of its value written as the note (`written` rule; CONT.26, CONT.41); new content test, two old CONT.41 test answers rewritten to the note's writing; bin/ci passes (agent saw the desktop Qt test fail 2 of 5 runs, not reproduced, case unknown).
+
+## Archived 2026-12-02 13:07
+
+### Review findings
+
+- [x] **R20261202-13.1** (S) GRAPH.37 / XP.27 / SEL.31 tie the end of the instruction phase to progress reaching the whole course, and XP.27 says progress rises only on lessons (and required multisteps), so it stays at 100% through the review period. The same passage cited for the instruction-phase split (jm:math-academy-podcast-6-part-3, 04:23-04:39) says otherwise. With final exams, finishing every lesson leaves progress short of the whole course (about 97%), and the review period's reviews carry it up (toward about 99% before the final). That is sourced behavior dropped. Change: with the final exam on, give progress a review-period share that the period's reviews advance (G-SEL.14 / G-QUIZ.16 can set the split and the rule as a gap), and keep instruction-phase-done defined by topics learned and multisteps passed rather than by progress reaching 100%. Fix the XP.27 "rises only on lessons" wording to match.
+
+### Log
+
+- 2026-12-02 Q44-Q46 (S, 28d388b): `[[n]]` kept (counted from 1, may sit inside TeX math), blank options now Markdown with math (CONT.42); all notes of wrong blanks shown in blank order (G-CONT.5); format-1 note on a right answer loads with a warning, never shown, format 2 refuses (CONT.40, G-CONT.16); every format-2 kind allowed in format 1. New I5.48 for the code. check green.
