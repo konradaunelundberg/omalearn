@@ -179,7 +179,7 @@ std::vector<int> lessonCandidates(const MenuState &state, Day now)
     const Graph &graph = *state.graphs[0].graph;
     const std::vector<bool> learned = learnedFlags(state);
     const std::vector<bool> frontier = knowledgeFrontier(graph, learned); // GRAPH.11
-    const std::vector<bool> foundations = courseFoundations(graph, state.course, state.masteryFloor); // GRAPH.34
+    const std::vector<bool> foundations = widenedFoundations(graph, state.course, state.masteryFloor, state.holistic); // GRAPH.34, GRAPH.40
     std::vector<bool> inCourse(std::size_t(graph.size()), false);
     for (int t : state.course)
         inCourse[std::size_t(t)] = true;

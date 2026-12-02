@@ -31,6 +31,10 @@ and `active.json` at the top of the folder; whichever front end starts first mov
 this layout (the course id comes from the record's `enrolled` event), and never overwrites.
 The web version keeps the same things, per course id, in the browser's IndexedDB.
 
+A package with several courses over one graph (spec/course-format.md, "Courses of a package") has
+one pack, one record and one open task, under the package's id, its first course's: the learner
+has one profile across its courses (GRAPH.2), and the record says which course they are in.
+
 ## Header
 
 Line 1 is `{"record":"omalearn","version":2}` (version 1 records keep `"version":1`). A reader
@@ -61,7 +65,8 @@ it at the same events.
 
 The first event. `course` (course id), `contentVersion` (of the pack at the time), `seed`
 (number: all of the learner's randomness follows from it). A learner who has learned nothing in
-the course owes a first diagnostic (PLACE.5). Replaying into a course with another id fails.
+the course owes a first diagnostic (PLACE.5). Replaying into a course with another id fails. The
+learner starts in the package's first course.
 
 ### `menu`
 
@@ -155,6 +160,25 @@ or while the learner is opted out (XP.30), changes nothing. A record without any
 
 These three events change no award and no teaching decision (XP.24, XP.33).
 
+### `course`
+
+The learner chose a course of the package to be in: `course` (its id; GRAPH.38). A promotion-only
+course is refused: the event changes nothing, as it does while a lesson, review or quiz is open.
+The course left keeps its first diagnostic, owed or paused, for when the learner comes back
+(PLACE.33). A course entered for the first time owes its first diagnostic when the learner has
+learned no topic of it (PLACE.5). If the course chosen is complete and names a next course, the
+learner is promoted at once (GRAPH.37).
+
+Promotion is not recorded: replay derives it after each event, from what the learner has learned
+(GRAPH.37). A record without any `course` event is in the first course, as before.
+
+### `holistic`
+
+The learner switched holistic mode of a course on or off: `course` (its id), `on` (boolean;
+GRAPH.40). Each course has its own; a record without any has it off everywhere. Switching it on in
+a course marked not to have it changes nothing. Switching it on in the course the learner is in,
+after that course's first diagnostic, runs the check of PLACE.31.
+
 ## The other members of a league
 
 One record holds one learner, so it cannot say who else is in their league. The core does not
@@ -223,7 +247,7 @@ Replaying a version-1 record:
 ## Replay
 
 Blank lines are skipped anywhere, also before the header. Events apply in order. Before
-`enrolled` only the header may appear. A topic id the course does not have fails the replay:
+`enrolled` only the header may appear. A topic or course id the package does not have fails the replay:
 the course changed in a way the record cannot follow. An event that does not apply to the
 learner as rebuilt (a quiz answer with no quiz open, a diagnostic answer with none open) changes
 nothing.

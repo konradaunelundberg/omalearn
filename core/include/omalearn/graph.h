@@ -212,6 +212,65 @@ bool isLeaf(const Graph &graph, int topic);
 std::vector<bool> courseFoundations(const Graph &graph, const std::vector<int> &course, const std::vector<int> &masteryFloor);
 
 /**
+ * The foundations of a course widened by holistic topics (GRAPH.40): `courseFoundations` plus
+ * every topic flagged in `holistic` (empty for none), which counts as a foundation wherever
+ * foundations are used while holistic mode is on.
+ */
+std::vector<bool> widenedFoundations(const Graph &graph, const std::vector<int> &course, const std::vector<int> &masteryFloor,
+                                     const std::vector<bool> &holistic);
+
+/** A course of a graph and its place in a sequence of courses (GRAPH.31, GRAPH.33, GRAPH.37-40). */
+struct GraphCourse
+{
+    /** The course's id, as its package names it. */
+    std::string id;
+    /** The course's own topics, as listed. */
+    std::vector<int> topics;
+    /** The mastery floor; it and every ancestor of it are on the floor (GRAPH.33). */
+    std::vector<int> masteryFloor;
+    /** The next course, an index into the same list of courses, if it names one (GRAPH.37). */
+    std::optional<int> next;
+    /** Reached only by promotion: no direct enrolment (GRAPH.38). */
+    bool promotionOnly = false;
+    /** Holistic mode may be switched on, unless the author marked the course otherwise (GRAPH.40). */
+    bool holisticAllowed = true;
+};
+
+/**
+ * The courses on a cycle of next-course links, in increasing index order; empty when the links
+ * form none (GRAPH.37). A course naming a course outside the list is not checked here.
+ */
+std::vector<int> courseCycle(const std::vector<GraphCourse> &courses);
+
+/**
+ * The lower courses of `course` (GRAPH.39): every course that leads to it through one or more
+ * next-course links, in increasing index order. The links must form no cycle.
+ */
+std::vector<int> lowerCourses(const std::vector<GraphCourse> &courses, int course);
+
+/**
+ * The holistic topics of `course` (GRAPH.40): every topic of its lower courses and every ancestor
+ * of one, less the course's own topics, its foundations (GRAPH.34) and its mastery floor (GRAPH.33).
+ */
+std::vector<bool> holisticTopics(const Graph &graph, const std::vector<GraphCourse> &courses, int course);
+
+/**
+ * A course is complete when every one of its topics is learned (GRAPH.37, GRAPH.12). `learned`
+ * is `learnedTopics`. Required multisteps (CONT.49) are not built, so none is waited on.
+ */
+bool isCourseComplete(const GraphCourse &course, const std::vector<bool> &learned);
+
+/**
+ * Where promotion takes a learner enrolled in `enrolled` (GRAPH.37): while the enrolled course is
+ * complete, names a next course and is not `held`, the next course becomes the enrolled one, and so
+ * on along the sequence. `learned` is `learnedTopics`; `held` flags, by course, the courses where
+ * promotion waits (test-prep mode SEL.29, a review period SEL.31), empty for none. Returns
+ * `enrolled` when no promotion happens.
+ */
+int promotedCourse(const std::vector<GraphCourse> &courses, int enrolled, const std::vector<bool> &learned,
+                   const std::vector<bool> &held = {});
+
+/**
  * The effective weights W (FIRE.6): for each topic A, every B with W(A, B) > 0. An explicit
  * weight on the pair wins (GRAPH.23); otherwise the strongest product through the topics A has
  * an explicit weight on (FIRE.7). No cutoff; the learner plays no part (FIRE.8).

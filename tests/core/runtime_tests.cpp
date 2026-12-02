@@ -1315,3 +1315,170 @@ TEST_CASE("runtime: last week's league settles from the members given (XP.30, XP
     CHECK(s["league"] == json{{"takingPart", false}, {"tier", 1}});
     CHECK_THROWS_AS(l.rt.settle(json{{"weekXp", 3}}, l.now), std::invalid_argument);
 }
+
+// --- Course sequences ------------------------------------------------------------------------
+
+namespace {
+
+/** tests/fixtures/sequence: test.sequence {zeros, ones} → .two {twos, threes} → .three {fours}, promotion-only. */
+json sequencePack()
+{
+    return omalearn::buildPack(fixture::package(std::filesystem::path(FIXTURE_DIR).parent_path() / "sequence"));
+}
+
+json courseRow(const json &status, const std::string &id)
+{
+    for (const json &c : status["courses"])
+        if (c["id"] == id)
+            return c;
+    throw std::runtime_error("no course " + id);
+}
+
+std::string enrolledIn(const json &status)
+{
+    for (const json &c : status["courses"])
+        if (c["enrolled"] == true)
+            return c["id"];
+    return "";
+}
+
+} // namespace
+
+TEST_CASE("runtime: the package's courses in status; a promotion-only one cannot be chosen (GRAPH.37, GRAPH.38, GRAPH.40)")
+{
+    Learner l({{"seed", 7}}, sequencePack());
+    json s = l.rt.status(l.now);
+    REQUIRE(s["courses"].size() == 3);
+    CHECK(s["courses"][0] == json{{"id", "test.sequence"}, {"title", "Typing small numbers (test course)"}, {"enrolled", false},
+                                  {"promotionOnly", false}, {"holisticAllowed", true}, {"holistic", false},
+                                  {"complete", false}, {"next", "test.sequence.two"}});
+    CHECK(courseRow(s, "test.sequence.three")["promotionOnly"] == true);
+    CHECK(courseRow(s, "test.sequence.three")["holisticAllowed"] == false);
+    // GRAPH.38: refused with an issue, and nothing recorded.
+    s = l.keep(l.rt.set({{"course", "test.sequence.three"}}, l.now));
+    CHECK(s.contains("issue"));
+    CHECK(l.record.empty());
+    CHECK_THROWS_AS(l.rt.set({{"course", "nowhere"}}, l.now), std::invalid_argument);
+    // A one-course pack lists itself.
+    Learner one;
+    CHECK(one.rt.status(one.now)["courses"].size() == 1);
+}
+
+TEST_CASE("runtime: choosing a course enrols, owes its first diagnostic, and replays (GRAPH.38, PLACE.5)")
+{
+    Learner l({{"seed", 7}}, sequencePack());
+    json s = l.keep(l.rt.set({{"course", "test.sequence.two"}}, l.now));
+    CHECK(s["enrolled"] == true);
+    CHECK(enrolledIn(s) == "test.sequence.two");
+    CHECK(s["placing"] == true); // PLACE.5
+    REQUIRE(events(l, "course").size() == 1);
+    CHECK(events(l, "course")[0]["course"] == "test.sequence.two");
+    l.place();
+    CHECK(!l.task("lesson", "ones").is_null()); // a foundation of the course
+    CHECK(l.task("lesson", "zeros").is_null()); // in the course below, and holistic mode is off
+    Runtime again(l.pack, {{"seed", 7}});
+    again.replay(l.record, l.now);
+    CHECK(enrolledIn(again.status(l.now)) == "test.sequence.two");
+    // A record naming a course the package does not have is refused.
+    std::vector<std::string> wrong = l.record;
+    for (std::string &line : wrong)
+        if (json e = json::parse(line); e.value("type", "") == "course") {
+            e["course"] = "nowhere";
+            line = e.dump();
+        }
+    Runtime other(l.pack, {{"seed", 7}});
+    CHECK_THROWS(other.replay(wrong, l.now));
+}
+
+TEST_CASE("runtime: finishing a course promotes at once, and the summary says so (GRAPH.37, PLACE.5)")
+{
+    Learner l({{"seed", 7}}, sequencePack());
+    l.place();
+    l.learn("zeros");
+    CHECK(enrolledIn(l.rt.status(l.now)) == "test.sequence");
+    const json t = l.await("lesson", "ones");
+    REQUIRE(!t.is_null());
+    l.begin(t);
+    l.finish();
+    CHECK(l.screen["promoted"] == json{{"id", "test.sequence.two"}, {"title", "Typing twos and threes (test course)"}});
+    l.proceed();
+    json s = l.rt.status(l.now);
+    CHECK(enrolledIn(s) == "test.sequence.two");
+    CHECK(courseRow(s, "test.sequence")["complete"] == true);
+    CHECK(s["placing"] == false); // PLACE.5: promotion starts no diagnostic
+    CHECK(s["taught"] == 2);      // the new course's topics
+    CHECK(events(l, "course").empty()); // derived on replay, not recorded
+    Runtime again(l.pack, {{"seed", 7}});
+    again.replay(l.record, l.now);
+    CHECK(enrolledIn(again.status(l.now)) == "test.sequence.two");
+    // Choosing the complete first course again promotes straight back.
+    s = l.keep(l.rt.set({{"course", "test.sequence"}}, l.now));
+    CHECK(enrolledIn(s) == "test.sequence.two");
+}
+
+TEST_CASE("runtime: holistic mode on and off, recorded per course (GRAPH.40)")
+{
+    Learner l({{"seed", 7}}, sequencePack());
+    l.keep(l.rt.set({{"course", "test.sequence.two"}}, l.now));
+    l.place();
+    json s = l.keep(l.rt.set({{"holistic", true}}, l.now));
+    CHECK(courseRow(s, "test.sequence.two")["holistic"] == true);
+    CHECK(!l.task("lesson", "zeros").is_null()); // SEL.5: a holistic topic is a lesson candidate
+    REQUIRE(events(l, "holistic").size() == 1);
+    CHECK(events(l, "holistic")[0]["course"] == "test.sequence.two");
+    CHECK(events(l, "holistic")[0]["on"] == true);
+    l.keep(l.rt.set({{"holistic", true}}, l.now)); // no change, nothing recorded
+    CHECK(events(l, "holistic").size() == 1);
+    Runtime again(l.pack, {{"seed", 7}});
+    again.replay(l.record, l.now);
+    CHECK(courseRow(again.status(l.now), "test.sequence.two")["holistic"] == true);
+    s = l.keep(l.rt.set({{"holistic", false}}, l.now));
+    CHECK(courseRow(s, "test.sequence.two")["holistic"] == false);
+    CHECK(l.task("lesson", "zeros").is_null());
+    CHECK_THROWS_AS(l.rt.set({{"holistic", "yes"}}, l.now), std::invalid_argument);
+}
+
+TEST_CASE("runtime: a course marked not holistic refuses the mode (GRAPH.40)")
+{
+    // Promoted along to the third course, which has no holistic mode.
+    Learner l({{"seed", 7}}, sequencePack());
+    l.place();
+    // Each lesson as it comes; reviews that come due on the way are done first.
+    for (int guard = 0; guard < 40 && enrolledIn(l.rt.status(l.now)) != "test.sequence.three"; ++guard) {
+        json t = l.task("lesson");
+        if (t.is_null())
+            t = l.task("review");
+        if (t.is_null()) {
+            l.now += 1;
+            continue;
+        }
+        l.begin(t);
+        l.finish();
+        l.proceed();
+    }
+    REQUIRE(enrolledIn(l.rt.status(l.now)) == "test.sequence.three");
+    const json s = l.keep(l.rt.set({{"holistic", true}}, l.now));
+    CHECK(s.contains("issue"));
+    CHECK(events(l, "holistic").empty());
+}
+
+TEST_CASE("runtime: switching course pauses the diagnostic, and waits for an open lesson (PLACE.33)")
+{
+    Learner l({{"seed", 7}}, sequencePack());
+    l.begin({{"kind", "placement"}});
+    REQUIRE(l.screen["kind"] == "placement-question");
+    l.answer({{"dontKnow", true}});
+    json s = l.keep(l.rt.set({{"course", "test.sequence.two"}}, l.now));
+    CHECK(enrolledIn(s) == "test.sequence.two");
+    CHECK(l.rt.screen(l.now)["kind"] == "menu");
+    l.place(); // the second course's own first diagnostic
+    l.keep(l.rt.set({{"course", "test.sequence"}}, l.now));
+    CHECK(!l.task("placement").is_null()); // the first one goes on where it stopped
+    // An open lesson is finished first.
+    Learner m({{"seed", 7}}, sequencePack());
+    m.place();
+    m.begin(m.await("lesson", "zeros"));
+    s = m.keep(m.rt.set({{"course", "test.sequence.two"}}, m.now));
+    CHECK(s.contains("issue"));
+    CHECK(enrolledIn(s) == "test.sequence");
+}

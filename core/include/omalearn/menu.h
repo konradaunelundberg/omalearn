@@ -95,6 +95,11 @@ struct MenuState
     std::vector<int> course;
     /** The enrolled course's mastery floor (GRAPH.33); it and every ancestor of it are on the floor. */
     std::vector<int> masteryFloor;
+    /**
+     * By topic of `graphs[0]`: the enrolled course's holistic topics while holistic mode is on,
+     * which count as its foundations (GRAPH.40); empty when the mode is off.
+     */
+    std::vector<bool> holistic;
     /** By topic of `graphs[0]`: passed, placed or conditionally placed (GRAPH.12). */
     std::vector<bool> credited;
     /** By topic of `graphs[0]`: when its lesson was most recently passed, if ever (SEL.7, SEL.24). Empty means never. */

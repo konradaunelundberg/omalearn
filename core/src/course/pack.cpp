@@ -197,6 +197,49 @@ CourseError packError(const std::string &message)
     return CourseError({Issue{true, "pack", "", message}});
 }
 
+/**
+ * The package's courses: the first from the top of the pack, already in `loaded.course`, then
+ * `courses` (format 2). Throws `CourseError` on a link that breaks GRAPH.37, a first course that is
+ * promotion-only (a new learner starts there, GRAPH.38), or a course topic without a module (GRAPH.32).
+ */
+void readSequence(LoadedCourse &loaded, const json &pack)
+{
+    loaded.course.next = pack.value("next", "");
+    loaded.course.promotionOnly = pack.value("promotionOnly", false);
+    loaded.course.holisticAllowed = pack.value("holistic", true);
+    loaded.courses = {loaded.course};
+    for (const json &c : pack.value("courses", json::array())) {
+        CourseDef def;
+        def.id = c.at("id");
+        def.title = c.value("title", "");
+        def.next = c.value("next", "");
+        def.promotionOnly = c.value("promotionOnly", false);
+        def.holisticAllowed = c.value("holistic", true);
+        def.masteryFloor = c.value("masteryFloor", std::vector<std::string>{});
+        for (const json &id : c.at("topics")) {
+            const auto i = id.is_string() ? loaded.graph.find(id) : std::nullopt;
+            if (!i)
+                throw packError("course \"" + def.id + "\" names an unknown topic " + id.dump());
+            if (loaded.topics[size_t(*i)].value("module", json()).is_null()) // GRAPH.32
+                throw packError("topic " + id.dump() + " of course \"" + def.id + "\" has no module");
+            def.topics.push_back(id);
+        }
+        for (const std::string &id : def.masteryFloor)
+            if (!loaded.graph.find(id))
+                throw packError("course \"" + def.id + "\" has an unknown floor topic \"" + id + "\"");
+        loaded.courses.push_back(def);
+    }
+    if (loaded.course.promotionOnly)
+        throw packError("the first course is where a new learner starts, so it cannot be promotion-only (GRAPH.38)");
+    for (std::size_t c = 0; c < loaded.courses.size(); c++)
+        for (std::size_t d = 0; d < c; d++)
+            if (loaded.courses[c].id == loaded.courses[d].id)
+                throw packError("two courses have the id \"" + loaded.courses[c].id + "\"");
+    const std::vector<GraphCourse> courses = graphCourses(loaded); // GRAPH.37: next names a course of the package
+    if (const std::vector<int> cycle = courseCycle(courses); !cycle.empty())
+        throw packError("the next-course links of \"" + loaded.courses[size_t(cycle.front())].id + "\" form a cycle (GRAPH.37)");
+}
+
 } // namespace
 
 json buildPack(const PackageFiles &files)
@@ -209,6 +252,10 @@ json buildPack(const PackageFiles &files)
     const int format = pack.value("format", 1);
     if (!pack.contains("masteryFloor"))
         pack["masteryFloor"] = json::array();
+    if (pack.contains("courses"))
+        for (json &c : pack["courses"])
+            if (!c.contains("masteryFloor"))
+                c["masteryFloor"] = json::array();
     std::vector<std::string> ids = pack["topics"];
     if (format == 2) {
         // The course's own topics, then the rest of the graph by id (GRAPH.33, GRAPH.34).
@@ -241,6 +288,35 @@ json buildPack(const PackageFiles &files)
     // nlohmann::json keeps object keys sorted, so dump() is canonical.
     pack["contentVersion"] = sha256(pack.dump());
     return pack;
+}
+
+std::vector<GraphCourse> graphCourses(const LoadedCourse &loaded)
+{
+    const auto indices = [&](const std::vector<TopicId> &ids) {
+        std::vector<int> out;
+        for (const TopicId &id : ids)
+            if (const auto t = loaded.graph.find(id))
+                out.push_back(*t);
+        return out;
+    };
+    std::vector<GraphCourse> out;
+    for (const CourseDef &c : loaded.courses) {
+        GraphCourse g;
+        g.id = c.id;
+        g.topics = indices(c.topics);
+        g.masteryFloor = indices(c.masteryFloor);
+        g.promotionOnly = c.promotionOnly;
+        g.holisticAllowed = c.holisticAllowed;
+        if (!c.next.empty()) {
+            const auto next = std::find_if(loaded.courses.begin(), loaded.courses.end(), [&](const CourseDef &d) { return d.id == c.next; });
+            if (next == loaded.courses.end())
+                throw CourseError({Issue{true, "pack", "", "course \"" + c.id + "\" names \"" + c.next +
+                                                               "\" as its next course, which is no course of this package (GRAPH.37)"}});
+            g.next = int(next - loaded.courses.begin());
+        }
+        out.push_back(std::move(g));
+    }
+    return out;
 }
 
 LoadedCourse loadPack(const json &pack)
@@ -334,15 +410,25 @@ LoadedCourse loadPack(const json &pack)
         }
     }
 
+    loaded.course.title = pack.value("title", "");
+    try {
+        readSequence(loaded, pack);
+    } catch (const json::exception &e) {
+        throw packError(std::string("malformed pack: ") + e.what());
+    }
+
     // Errors in format 2, load warnings in format 1 (CONT.36, CONT.39), then the content rules.
     std::vector<Issue> problems;
-    for (const GraphProblem &p : validateCourse(defs, loaded.course.topics, loaded.course.masteryFloor))
-        problems.push_back({format == json(2), "topics/" + p.topic + ".yaml", "",
-                            format == json(2) ? p.message : p.message + FORMAT_1_NOTE});
-    // GRAPH.41: a format-2 course that is all core or all supplemental loads with a warning.
+    for (const CourseDef &c : loaded.courses)
+        for (const GraphProblem &p : validateCourse(defs, c.topics, c.masteryFloor))
+            problems.push_back({format == json(2), "topics/" + p.topic + ".yaml", "",
+                                format == json(2) ? p.message : p.message + FORMAT_1_NOTE});
+    // GRAPH.41: a format-2 course that is all core or all supplemental loads with a warning, each
+    // course of the package (GRAPH.37) on its own.
     if (format == json(2))
-        if (const std::string w = coreBalanceWarning(defs, loaded.course.topics, loaded.course.id); !w.empty())
-            problems.push_back({false, "course.yaml", "", w});
+        for (const CourseDef &c : loaded.courses)
+            if (const std::string w = coreBalanceWarning(defs, c.topics, c.id); !w.empty())
+                problems.push_back({false, "course.yaml", "", w});
     try {
         for (const json &t : pack["topics"])
             for (Issue &i : contentProblems(t, format.get<int>()))

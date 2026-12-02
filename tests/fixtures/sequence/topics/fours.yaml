@@ -1,0 +1,21 @@
+title: Typing fours
+prerequisites: [threes]
+module: typing
+core: false
+lessonMinutes: 2
+knowledgePoints:
+  - id: k0
+    title: Point 1
+    keyPrerequisites: [threes]
+    example: {problem: Type 4., steps: [{text: Press the 4 key.}], answer: '4'}
+    items:
+      - {id: fours00, kind: number, prompt: Type 1400., value: 1400, solution: The answer is 1400.}
+      - {id: fours01, kind: number, prompt: Type 1401., value: 1401, solution: The answer is 1401.}
+  - id: k1
+    title: Point 2
+    keyPrerequisites: [threes]
+    example: {problem: Type 4., steps: [{text: Press the 4 key.}], answer: '4'}
+    items:
+      - {id: fours10, kind: number, prompt: Type 1410., value: 1410, solution: The answer is 1410.}
+      - {id: fours11, kind: number, prompt: Type 1411., value: 1411, solution: The answer is 1411.}
+provenance: {draftedBy: human, sources: [], reviewedBy: [tests]}

@@ -36,7 +36,7 @@ json Runtime::State::menuJson(const Profile &p, Day now) const
     }
     if (p.diagnostic || p.diagnosticDue)
         tasks.push_back(placementTask()); // PLACE.5, SEL.26: an added task
-    const std::vector<QuizGraph> graphs = {QuizGraph{&graph(), p.scheduledAt, method->masteryFloor}};
+    const std::vector<QuizGraph> graphs = {QuizGraph{&graph(), p.scheduledAt, enrolledCourse(learner()).masteryFloor}};
     for (const MenuTask &t : shownTasks(p.menu)) { // SEL.2, QUIZ.8
         if (t.offer == Offer::Quiz || t.offer == Offer::Retake) {
             int questions = 0;

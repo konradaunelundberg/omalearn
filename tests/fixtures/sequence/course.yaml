@@ -1,0 +1,24 @@
+# A tiny made-up package for the tests of course sequences: three courses over one graph of five
+# topics (GRAPH.37, GRAPH.38, GRAPH.40). Every question says its own answer. Not teaching material.
+#   test.sequence (zeros, ones) -> test.sequence.two (twos, threes) -> test.sequence.three (fours)
+# The third is reached only by promotion and has no holistic mode. The holistic topic of the
+# second is `zeros`: in the course below it, and no foundation of the second.
+format: 2
+id: test.sequence
+version: 1.0.0
+title: Typing small numbers (test course)
+language: en
+authors: [OmaLearn tests]
+licence: CC0-1.0
+topics: [zeros, ones]
+next: test.sequence.two
+courses:
+  - id: test.sequence.two
+    title: Typing twos and threes (test course)
+    topics: [twos, threes]
+    next: test.sequence.three
+  - id: test.sequence.three
+    title: Typing fours (test course)
+    topics: [fours]
+    promotionOnly: true
+    holistic: false

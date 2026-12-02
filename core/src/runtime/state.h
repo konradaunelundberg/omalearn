@@ -138,6 +138,8 @@ struct Active
     std::string band;
     bool blownOff = false;
     bool finished = false;
+    /** The course the learner was promoted into as the task ended (GRAPH.37); empty for none. */
+    std::string promoted;
 };
 
 void to_json(json &j, const Active &a);
@@ -161,9 +163,12 @@ struct Runtime::State
     LoadedCourse course;
     /** The course as the learner reducer reads it. */
     std::shared_ptr<const ProfileCourse> method;
-    /** By topic: a topic of the course itself (GRAPH.31), and on the mastery floor (GRAPH.33). */
-    std::vector<bool> taught;
-    std::vector<bool> floor;
+    /**
+     * By course of the package, then by topic: a topic of the course itself (GRAPH.31), and on
+     * its mastery floor (GRAPH.33).
+     */
+    std::vector<std::vector<bool>> taughtBy;
+    std::vector<std::vector<bool>> floorBy;
     bool comma = false;
     double learnerSeed = 0;
 
@@ -202,6 +207,10 @@ struct Runtime::State
     QuestionId shownId(const json &item, int topic) const;
     Rng rng(const std::string &key) const { return Rng(toUint32(seed)).fork(key); }
     bool learned(int topic) const { return learner().schedules[size_t(topic)].has_value(); }
+    /** The course the learner is enrolled in now (GRAPH.37, GRAPH.38), and its topics as above. */
+    const CourseDef &enrolledDef() const { return course.courses[size_t(learner().enrolled)]; }
+    const std::vector<bool> &taught() const { return taughtBy[size_t(learner().enrolled)]; }
+    const std::vector<bool> &floor() const { return floorBy[size_t(learner().enrolled)]; }
 
     // The record (record.cpp)
     void startRecord();
@@ -259,6 +268,9 @@ struct Runtime::State
     // The daily goal and leagues (settings.cpp)
     json leagueJson(Day now, Day utcOffset, const json &others) const;
     json set(const json &input, Day now, Day utcOffset);
+    json chooseCourse(const json &id, Day now, Day utcOffset);
+    json setHolistic(const json &on, Day now, Day utcOffset);
+    json coursesJson() const;
     json settle(const json &others, Day now, Day utcOffset);
 };
 

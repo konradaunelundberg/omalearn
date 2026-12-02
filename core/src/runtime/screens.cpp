@@ -103,13 +103,15 @@ json Runtime::State::screen(Day now) const
         s["item"] = itemScreen(itemJson(active->itemTopic, active->item));
     } else if (stage == Stage::Placed) {
         // PLACE.21, PLACE.22: what the diagnostic credited; GRAPH.13: what is ready next.
-        const std::vector<bool> known = learnedTopics(graph(), creditedTopics(learner()), method->masteryFloor);
+        const std::vector<bool> known = learnedTopics(graph(), creditedTopics(learner()), enrolledCourse(learner()).masteryFloor);
         const std::vector<bool> ready = knowledgeFrontier(graph(), known);
         int learnedCount = 0;
         for (int t = 0; t < graph().size(); ++t)
-            learnedCount += taught[size_t(t)] && learned(t) ? 1 : 0;
+            learnedCount += taught()[size_t(t)] && learned(t) ? 1 : 0;
         s["learned"] = learnedCount;
-        s["topics"] = int(std::count(taught.begin(), taught.end(), true));
+        s["topics"] = int(std::count(taught().begin(), taught().end(), true));
+        if (!active->promoted.empty())
+            s["promoted"] = {{"id", active->promoted}, {"title", enrolledDef().title}}; // GRAPH.37
         s["ready"] = json::array();
         for (int t = 0; t < graph().size(); ++t)
             if (ready[size_t(t)])
@@ -167,6 +169,8 @@ json Runtime::State::screen(Day now) const
         if (!active->band.empty())
             s["band"] = active->band; // XP.10
         s["blownOff"] = active->blownOff; // XP.14, XP.17
+        if (!active->promoted.empty())
+            s["promoted"] = {{"id", active->promoted}, {"title", enrolledDef().title}}; // GRAPH.37
         if (active->kind == ActiveKind::Quiz) {
             int right = 0;
             s["questions"] = json::array();
@@ -212,10 +216,35 @@ json Runtime::State::screen(Day now) const
 
 // --- Status --------------------------------------------------------------------------
 
+json Runtime::State::coursesJson() const
+{
+    const Profile &p = learner();
+    json out = json::array();
+    for (size_t c = 0; c < course.courses.size(); c++) {
+        const CourseDef &def = course.courses[c];
+        const GraphCourse &g = method->courses[c];
+        const std::vector<bool> known = learnedTopics(graph(), creditedTopics(p), g.masteryFloor);
+        // GRAPH.37, CONT.49: the first course's required multisteps are part of its completion.
+        const bool multistepsPassed =
+            c != 0 || passedRequiredMultisteps(method->multisteps, p.multisteps) == requiredMultisteps(method->multisteps);
+        json row = {{"id", def.id},
+                    {"title", def.title},
+                    {"enrolled", enrolled && p.enrolled == int(c)},
+                    {"promotionOnly", def.promotionOnly},       // GRAPH.38
+                    {"holisticAllowed", def.holisticAllowed},   // GRAPH.40
+                    {"holistic", bool(p.holistic[c])},
+                    {"complete", enrolled && isCourseComplete(g, known) && multistepsPassed}}; // GRAPH.37
+        if (!def.next.empty())
+            row["next"] = def.next;
+        out.push_back(row);
+    }
+    return out;
+}
+
 // See spec/screens.md, "Topic states".
 std::string Runtime::State::topicState(int t) const
 {
-    if (floor[size_t(t)])
+    if (floor()[size_t(t)])
         return "mastered"; // GRAPH.33
     if (const auto &schedule = learner().schedules[size_t(t)])
         return repetitionInterval(schedule->reps) >= MASTERED_DAYS ? "mastered" : "learned"; // REP.8
@@ -233,6 +262,7 @@ json Runtime::State::status(Day now, Day utcOffset, const json &others) const
                    {"version", course.pack.value("version", "")},
                    {"contentVersion", course.pack["contentVersion"]}};
     s["enrolled"] = enrolled;
+    s["courses"] = coursesJson(); // GRAPH.37, GRAPH.38, GRAPH.40
     s["placing"] = enrolled && (p.diagnostic.has_value() || p.diagnosticDue); // PLACE.5
     // XP.22: the total and the local day's XP; XP.24: against the daily goal, 40 until one is set.
     const int today = dayXp(p.xp, localDay(now, utcOffset), utcOffset);
@@ -251,10 +281,10 @@ json Runtime::State::status(Day now, Day utcOffset, const json &others) const
         if (const auto &schedule = p.schedules[size_t(t)]) {
             row["retrievability"] = currentMemory(*schedule, now); // REP.9
             row["dueAt"] = dueAt(*schedule);                       // REP.10
-            if (taught[size_t(t)] && isDue(*schedule, now))
+            if (taught()[size_t(t)] && isDue(*schedule, now))
                 ++due;
         }
-        if (taught[size_t(t)]) {
+        if (taught()[size_t(t)]) {
             ++taughtCount;
             learnedCount += learned(t) ? 1 : 0;
             if (!learned(t))
@@ -268,12 +298,15 @@ json Runtime::State::status(Day now, Day utcOffset, const json &others) const
     // XP.27: the share of the course's topics learned and required multisteps passed. XP.26: the
     // local day the course should be done at the current pace, or null without an estimate, the
     // required multisteps not yet passed counted in. GRAPH.37, CONT.49: complete.
-    s["progress"] = courseProgress(learnedCount, taughtCount, passedRequiredMultisteps(defs, p.multisteps),
-                                   requiredMultisteps(defs));
+    // The multisteps are the first course's (spec/course-format.md), so only it counts them.
+    const std::vector<MultistepDef> none;
+    const std::vector<MultistepDef> &own = p.enrolled == 0 ? defs : none;
+    s["progress"] = courseProgress(learnedCount, taughtCount, passedRequiredMultisteps(own, p.multisteps),
+                                   requiredMultisteps(own));
     const std::optional<long long> done =
-        completionDay(p.xp, now, utcOffset, remainingNominalXp(unlearnedKps, unpassedRequiredQuestions(defs, p.multisteps)));
+        completionDay(p.xp, now, utcOffset, remainingNominalXp(unlearnedKps, unpassedRequiredQuestions(own, p.multisteps)));
     s["completion"] = done ? json(*done) : json(nullptr);
-    s["complete"] = courseComplete(learnedCount, taughtCount, defs, p.multisteps);
+    s["complete"] = courseComplete(learnedCount, taughtCount, own, p.multisteps);
     s["multisteps"] = json::array();
     for (size_t m = 0; m < defs.size(); ++m) {
         const json &ms = multistepJson(int(m));

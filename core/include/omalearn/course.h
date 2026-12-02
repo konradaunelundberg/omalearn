@@ -44,14 +44,24 @@ public:
 /** The course pack of a package: deterministic for the same files. Throws `CourseError` on any error. */
 nlohmann::json buildPack(const PackageFiles &files);
 
-/** A course as its pack names it: its own topics and its mastery floor (GRAPH.33, GRAPH.34). */
+/**
+ * A course as its pack names it: its own topics and its mastery floor (GRAPH.33, GRAPH.34), and
+ * its place in the package's sequence of courses (GRAPH.37, GRAPH.38, GRAPH.40).
+ */
 struct CourseDef
 {
     std::string id;
+    std::string title;
     /** The topics the course takes a learner through. */
     std::vector<TopicId> topics;
     /** Topics assumed mastered by anyone taking the course, with all they depend on. */
     std::vector<TopicId> masteryFloor;
+    /** The id of the next course, a course of the same package; empty for none (GRAPH.37). */
+    std::string next;
+    /** Reached only by promotion (GRAPH.38). */
+    bool promotionOnly = false;
+    /** Holistic mode may be switched on (GRAPH.40). */
+    bool holisticAllowed = true;
 };
 
 /** A pack ready for the models. */
@@ -59,7 +69,10 @@ struct LoadedCourse
 {
     nlohmann::json pack;
     Graph graph;
+    /** The package's first course, where a new learner starts: `courses[0]`. */
     CourseDef course;
+    /** Every course of the package over its one graph, the first one first (GRAPH.2, GRAPH.37). */
+    std::vector<CourseDef> courses;
     /** The pack's topic objects, by graph index. */
     std::vector<nlohmann::json> topics;
     /**
@@ -78,6 +91,9 @@ constexpr const char *FORMAT_1_NOTE = " (format 1 allows this; format 2 does not
  * pack that breaks a rule of `validateTopics` or `validateCourse`.
  */
 LoadedCourse loadPack(const nlohmann::json &pack);
+
+/** The courses of a loaded pack for the models, `courses` in the same order (GRAPH.37). */
+std::vector<GraphCourse> graphCourses(const LoadedCourse &course);
 
 /** The lowercase hex SHA-256 of some bytes. */
 std::string sha256(std::string_view data);

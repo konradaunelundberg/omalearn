@@ -571,3 +571,87 @@ TEST_CASE("course format 2: a course holds core and supplemental topics (GRAPH.4
     CHECK(texts(small()).empty());
     CHECK(loadPack(buildPack(small())).warnings.empty());
 }
+
+namespace {
+
+/** A format-2 package of graph a→b→c with the first course {a}; `top` is added to course.yaml, then `courses` as its list. */
+PackageFiles sequence(const std::string &top, const std::string &courses)
+{
+    PackageFiles files = two("[a]", "[]", {{"a", t2("[]")}, {"b", t2("[a]")}, {"c", t2("[b]")}});
+    files["course.yaml"] += top + (courses.empty() ? "" : "courses:\n" + courses);
+    return files;
+}
+
+} // namespace
+
+TEST_CASE("course format 2: a sequence of courses over one graph (GRAPH.37, GRAPH.38, GRAPH.40)")
+{
+    const auto files = sequence("next: t.b\n", "  - {id: t.b, title: B, topics: [b], next: t.c}\n"
+                                               "  - {id: t.c, title: C, topics: [c], promotionOnly: true, holistic: false}\n");
+    CHECK(texts(files).empty());
+    const LoadedCourse c = loadPack(buildPack(files));
+    REQUIRE(c.courses.size() == 3);
+    CHECK(c.courses[0].id == "t.two"); // the first course is the package's, where a new learner starts
+    CHECK(c.courses[0].title == "Two");
+    CHECK(c.courses[0].next == "t.b");
+    CHECK(c.courses[1].topics == std::vector<std::string>{"b"});
+    CHECK(c.courses[2].promotionOnly);
+    CHECK_FALSE(c.courses[2].holisticAllowed);
+    CHECK(c.courses[1].holisticAllowed); // GRAPH.40: allowed unless the author marks it otherwise
+    const std::vector<GraphCourse> g = graphCourses(c);
+    CHECK(g[0].next == 1);
+    CHECK(g[1].next == 2);
+    CHECK_FALSE(g[2].next);
+    // The fixture package of three courses loads the same way.
+    const auto dir = std::filesystem::path(FIXTURE_DIR).parent_path() / "sequence";
+    CHECK(texts(fixture::package(dir)).empty());
+    CHECK(loadPack(buildPack(fixture::package(dir))).courses.size() == 3);
+}
+
+TEST_CASE("course: a one-course package loads unchanged, with itself as its only course (GRAPH.37)")
+{
+    const json pack = buildPack(two("[a, b]", "[]", {{"a", t2("[]")}, {"b", t2("[a]")}}));
+    CHECK_FALSE(pack.contains("courses"));
+    CHECK_FALSE(pack.contains("next"));
+    const LoadedCourse c = loadPack(pack);
+    REQUIRE(c.courses.size() == 1);
+    CHECK(c.courses[0].topics == c.course.topics);
+    CHECK(c.courses[0].next.empty());
+    CHECK(loadPack(fixture::pack()).courses.size() == 1); // format 1
+}
+
+TEST_CASE("course format 2: next-course links name a course of the package and form no cycle (GRAPH.37)")
+{
+    CHECK(has(errors(sequence("next: t.x\n", "")), "error: course.yaml: next: \"t.x\" is no course of this package"));
+    CHECK(has(errors(sequence("next: t.b\n", "  - {id: t.b, title: B, topics: [b], next: t.c}\n"
+                                             "  - {id: t.c, title: C, topics: [c], next: t.b}\n")),
+              "form a cycle"));
+    CHECK(has(errors(sequence("next: t.b\n", "  - {id: t.b, title: B, topics: [b], next: t.two}\n")), "form a cycle"));
+    // The loader refuses the same packs.
+    json pack = buildPack(sequence("next: t.b\n", "  - {id: t.b, title: B, topics: [b]}\n"));
+    CHECK_NOTHROW(loadPack(pack));
+    pack["courses"][0]["next"] = "t.two";
+    CHECK_THROWS_AS(loadPack(pack), CourseError);
+    pack["courses"][0]["next"] = "t.nowhere";
+    CHECK_THROWS_AS(loadPack(pack), CourseError);
+}
+
+TEST_CASE("course format 2: the courses of a package are checked (GRAPH.32, GRAPH.38)")
+{
+    // GRAPH.38: the first course is entered directly, so it cannot be promotion-only.
+    CHECK(has(errors(sequence("promotionOnly: true\n", "")), "error: course.yaml: promotionOnly: the first course"));
+    // A promotion-only course no link leads to cannot be reached.
+    CHECK(has(texts(sequence("", "  - {id: t.b, title: B, topics: [b], promotionOnly: true}\n")),
+              "warning: course.yaml: courses[0].promotionOnly: no course names \"t.b\""));
+    // Ids are distinct; topics are topics of the graph; course topics have a module.
+    CHECK(has(errors(sequence("", "  - {id: t.two, title: B, topics: [b]}\n")), "another course of the package has the id"));
+    CHECK(has(errors(sequence("", "  - {id: t.b, title: B, topics: [x]}\n")), "courses[0].topics: unknown topic id \"x\""));
+    CHECK(has(errors(sequence("", "  - {id: t.b, title: B}\n")), "courses[0].topics: missing"));
+    PackageFiles bare = sequence("", "  - {id: t.b, title: B, topics: [b]}\n");
+    bare["topics/b.yaml"] = topic("[a]", ITEMS2);
+    CHECK(has(errors(bare), "error: topics/b.yaml: module: missing"));
+    // Format 1 has one course.
+    PackageFiles old = small();
+    old["course.yaml"] += "next: t.b\n";
+    CHECK(has(errors(old), "error: course.yaml: next: format 2 only"));
+}

@@ -18,6 +18,7 @@ add_executable(core_tests
   core/method_quiz_tests.cpp
   core/method_menu_tests.cpp
   core/method_profile_tests.cpp
+  core/method_sequence_tests.cpp
   core/method_record_tests.cpp
   core/method_multistep_tests.cpp
   core/record_tests.cpp)

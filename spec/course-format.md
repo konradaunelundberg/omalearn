@@ -25,6 +25,9 @@ mastery floor (taken as learned, GRAPH.33), or a **foundation**, an earlier topi
 on that is not on the floor (GRAPH.34).
 
 Text fields are **Markdown** (CommonMark) with optional TeX math between `$…$` or `$$…$$`.
+A package may hold several courses over its one graph (GRAPH.2): the first is `course.yaml`'s
+own, and `courses` lists the others (format 2 only; see "Courses of a package").
+
 A course is in one language. A translation is a separate course whose `translationOf` names the
 original's id and whose topic ids match it, so learners can switch without losing progress.
 
@@ -48,6 +51,10 @@ voice) is in [`lesson-style.md`](lesson-style.md).
 | `topics` | list of topic ids | yes | The course's own topics; order is the suggested teaching order. Other topic files are outside the course (format 1: every topic file is listed here) |
 | `masteryFloor` | list of topic ids | no | Topics outside the course that every learner of it is taken to have learned, with everything they rest on (GRAPH.33). None of them, and nothing they rest on, may be in `topics` (format 1: they are listed in `topics` too, and the course is `topics` less the floor and all it rests on) |
 | `multisteps` | list of multisteps | no | The course's multistep tasks, in the order they are offered (CONT.30, CONT.35). See below |
+| `next` | course id | no | Format 2. The course a learner is promoted into on finishing this one (GRAPH.37): a course of this package |
+| `promotionOnly` | bool | no, default false | Format 2. Reached only by promotion (GRAPH.38). The first course is where a new learner starts, so it may not be |
+| `holistic` | bool | no, default true | Format 2. `false`: the course has no holistic mode (GRAPH.40) |
+| `courses` | list | no | Format 2. The package's further courses, below |
 
 ### Multistep
 
@@ -64,6 +71,30 @@ of the graph, answered in order (CONT.44).
 
 A multistep is offered once its linked topics are all learned (CONT.35, CONT.50); its answers are
 practice on their linked topics (CONT.45).
+
+### Courses of a package
+
+Each entry of `courses` is a course over the same topic files:
+
+| Field | Type | Required | Meaning |
+|---|---|---|---|
+| `id` | string `[a-z0-9][a-z0-9.-]*` | yes | Distinct from the package's `id` and every other course's |
+| `title` | string | yes | |
+| `description` | Markdown | no | |
+| `topics` | list of topic ids | yes | The course's own topics, as `topics` above; each needs its `module` (GRAPH.32) |
+| `masteryFloor` | list of topic ids | no | As above, for this course |
+| `next`, `promotionOnly`, `holistic` | | no | As above |
+
+The courses share one learner profile (spec/record-format.md). The `next` links form a sequence:
+finishing a course promotes the learner along it (GRAPH.37). The courses that lead to a course
+through `next` links are its lower courses (GRAPH.39); their topics, with all they rest on, that
+are not the course's own, its foundations or on its floor are its holistic topics, which the
+learner may switch on as extra foundations (GRAPH.40). The graph rules below hold for every
+course, each with its own topics and floor; a topic outside one course may be inside another.
+A package without `courses` is one course, as before.
+
+Multisteps are listed at the top of `course.yaml` only, beside the first course, and
+belong to it: its required multisteps are part of its completion (CONT.49, GRAPH.37).
 
 ## `topics/<id>.yaml`
 
@@ -156,7 +187,10 @@ than one right option (CONT.24), a `number` value that is neither a number nor a
 whose `match` is a right answer (CONT.41), and the format-1 fields and kinds below (`selfrated`,
 `shuffle`, `tolerance`, `relTolerance`; CONT.36). In any format, a multistep without questions,
 a multistep question whose `topic` is not in the graph, or two questions of one multistep linked
-to the same topic (CONT.31); its questions follow the format-2 item rules.
+to the same topic (CONT.31); its questions follow the format-2 item rules. For the courses of a
+package: two courses with one id, a `next` that names no course of the package or links that
+form a cycle (GRAPH.37), a first course marked `promotionOnly` (GRAPH.38); in format 1, `next`,
+`promotionOnly`, `holistic` or `courses` at all.
 
 The graph rules (errors in format 2, warnings in format 1):
 
@@ -173,10 +207,11 @@ the same rules: a format-2 pack that breaks one does not load, and a format-1 pa
 them as load warnings.
 
 Warnings: a multistep with fewer than 8 or more than 13 questions (CONT.30), a format-2 course of
-two or more topics that are all core or all supplemental, naming the course (GRAPH.41; a pack of
-it loads with this as a load warning; format 1: no warning), topics of the course unreachable
-from the masteryFloor, items without a solution
-(format 1), `provenance.reviewedBy` empty while `draftedBy: ai`, and the style warning for a
+two or more topics that are all core or all supplemental, naming the course (GRAPH.41, each course
+of a package on its own; a pack of it loads with this as a load warning; format 1: no warning),
+topics of the course unreachable from the masteryFloor, items without a solution
+(format 1), `provenance.reviewedBy` empty while `draftedBy: ai`, a `promotionOnly` course that no
+`next` link leads to (GRAPH.38), and the style warning for a
 bank of fewer than 10 items that can be asked (CONT.13).
 
 Loading a pack applies the content rules too (CONT.36): a format-2 pack with a knowledge point
@@ -191,12 +226,15 @@ a question linked to a topic not in the graph or two linked to one topic (CONT.3
 `format` is the package's (1 or 2). `topics` holds every topic object of the graph: the course's
 topics in `course.yaml` order, then the topics outside the course ordered by id. A format-2 pack
 also has `courseTopics`, the course's topic ids as `course.yaml` lists them. Defaults are written
-out (`level`, `lessonMinutes`, `core`, `keyPrerequisites`, item fields), except that a format-2
-prerequisite without `weight` stays without one. A course with multisteps has `multisteps` as
-`course.yaml` lists them, with `required` and their questions' item fields written out and media
-embedded; a course without them has no `multisteps`, so its content version is unchanged. A front end that reads a package folder over the
-web fetches the listed topics and then, in format 2, the topic files that they and the floor link
-to through `prerequisites`, `encompasses` and `keyPrerequisites`.
+out (`level`, `lessonMinutes`, `core`, `keyPrerequisites`, item fields, each further course's
+`masteryFloor`), except that a format-2 prerequisite without `weight` stays without one. A course
+with multisteps has `multisteps` as `course.yaml` lists them, with `required` and their questions'
+item fields written out and media embedded; a course without them has no `multisteps`, so its
+content version is unchanged. `next`, `promotionOnly`, `holistic` and `courses` are in the pack
+only when `course.yaml` has them, so a one-course package builds as before; the pack's `id` is the
+package's, and of its first course. A front end that reads a package folder over the
+web fetches the listed topics (of every course) and then, in format 2, the topic files that they
+and the floors link to through `prerequisites`, `encompasses` and `keyPrerequisites`.
 
 ## Format 1
 

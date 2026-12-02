@@ -31,7 +31,7 @@ public:
     /**
      * Reads one line of the record: blank, the header, or an event. Throws std::runtime_error,
      * naming the line, for a record without a header, of another version than 1 or 2, for
-     * another course, with an event before `enrolled`, naming a topic the course does not have,
+     * another course, with an event before `enrolled`, naming a topic or course the graph does not have,
      * or with an event the reducer refuses.
      */
     void read(const std::string &line);
@@ -67,6 +67,8 @@ private:
     void eventV1(const std::string &type, const nlohmann::json &e, Day at);
     void eventV2(const std::string &type, const nlohmann::json &e, Day at);
     int topic(const nlohmann::json &id) const;
+    /** The index of a course of the graph by its id (GRAPH.37). */
+    int courseIndex(const nlohmann::json &id) const;
     std::vector<TaskAnswer> takeV1Answers(const std::string &task, int topic);
     void apply(const ProfileEvent &e) { state = omalearn::apply(std::move(state), e); }
 };

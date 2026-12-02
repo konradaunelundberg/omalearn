@@ -569,6 +569,97 @@ std::vector<bool> courseFoundations(const Graph &graph, const std::vector<int> &
     return out;
 }
 
+std::vector<bool> widenedFoundations(const Graph &graph, const std::vector<int> &course, const std::vector<int> &masteryFloor,
+                                     const std::vector<bool> &holistic)
+{
+    // GRAPH.40: while holistic mode is on, the holistic topics count as foundations.
+    std::vector<bool> out = courseFoundations(graph, course, masteryFloor);
+    for (std::size_t i = 0; i < out.size() && i < holistic.size(); i++)
+        out[i] = out[i] || holistic[i];
+    return out;
+}
+
+namespace {
+
+/** Whether the chain of next-course links from `start` reaches `stop` within as many links as there are courses. */
+bool reaches(const std::vector<GraphCourse> &courses, int start, int stop)
+{
+    const int n = int(courses.size());
+    int c = start;
+    for (int steps = 0; steps < n; steps++) {
+        const std::optional<int> next = courses[std::size_t(c)].next;
+        if (!next || *next < 0 || *next >= n)
+            return false;
+        c = *next;
+        if (c == stop)
+            return true;
+    }
+    return false;
+}
+
+} // namespace
+
+std::vector<int> courseCycle(const std::vector<GraphCourse> &courses)
+{
+    // GRAPH.37: each course names at most one next course, so a course is on a cycle exactly when
+    // its own chain of links comes back to it.
+    std::vector<int> out;
+    for (int c = 0; c < int(courses.size()); c++)
+        if (reaches(courses, c, c))
+            out.push_back(c);
+    return out;
+}
+
+std::vector<int> lowerCourses(const std::vector<GraphCourse> &courses, int course)
+{
+    // GRAPH.39: the courses whose chain of next-course links reaches `course`.
+    std::vector<int> out;
+    for (int c = 0; c < int(courses.size()); c++)
+        if (c != course && reaches(courses, c, course))
+            out.push_back(c);
+    return out;
+}
+
+std::vector<bool> holisticTopics(const Graph &graph, const std::vector<GraphCourse> &courses, int course)
+{
+    // GRAPH.40: the lower courses' topics and all their ancestors, less the course, its
+    // foundations (GRAPH.34) and its floor (GRAPH.33).
+    const GraphCourse &c = courses[std::size_t(course)];
+    std::vector<int> lower;
+    for (int l : lowerCourses(courses, course))
+        lower.insert(lower.end(), courses[std::size_t(l)].topics.begin(), courses[std::size_t(l)].topics.end());
+    std::vector<bool> out = withFoundations(graph, lower);
+    const std::vector<bool> foundations = courseFoundations(graph, c.topics, c.masteryFloor);
+    const std::vector<bool> floor = withFoundations(graph, c.masteryFloor);
+    for (std::size_t i = 0; i < out.size(); i++)
+        out[i] = out[i] && !foundations[i] && !floor[i] && !contains(c.topics, int(i));
+    return out;
+}
+
+bool isCourseComplete(const GraphCourse &course, const std::vector<bool> &learned)
+{
+    // GRAPH.37: every course topic learned (GRAPH.12). The required multisteps of CONT.49 would
+    // be waited on here too; they are not built.
+    return std::all_of(course.topics.begin(), course.topics.end(), [&](int t) { return learned[std::size_t(t)]; });
+}
+
+int promotedCourse(const std::vector<GraphCourse> &courses, int enrolled, const std::vector<bool> &learned,
+                   const std::vector<bool> &held)
+{
+    // GRAPH.37: on along the sequence while the enrolled course is complete and names a next
+    // course; never while promotion is held there (SEL.29, SEL.31). The bound guards against a
+    // cycle, which a valid graph does not have.
+    int c = enrolled;
+    for (std::size_t steps = 0; steps < courses.size(); steps++) {
+        const GraphCourse &course = courses[std::size_t(c)];
+        const bool isHeld = std::size_t(c) < held.size() && held[std::size_t(c)];
+        if (!course.next || isHeld || !isCourseComplete(course, learned))
+            break;
+        c = *course.next;
+    }
+    return c;
+}
+
 LinkRows effectiveWeights(const Graph &graph)
 {
     // FIRE.6: the explicit weights, from prerequisites that carry one (GRAPH.26) and from

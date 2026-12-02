@@ -61,10 +61,12 @@ bool mayAskAt(const Graph &graph, const LinkRows &weights, const std::vector<boo
 
 } // namespace
 
-std::vector<bool> diagnosticCandidates(const Graph &graph, const std::vector<int> &course, const std::vector<int> &masteryFloor)
+std::vector<bool> diagnosticCandidates(const Graph &graph, const std::vector<int> &course, const std::vector<int> &masteryFloor,
+                                       const std::vector<bool> &holistic)
 {
-    // PLACE.6: the course and its foundations (GRAPH.34), minus the floor (GRAPH.33).
-    std::vector<bool> out = courseFoundations(graph, course, masteryFloor);
+    // PLACE.6: the course and its foundations (GRAPH.34; widened by holistic mode, GRAPH.40),
+    // minus the floor (GRAPH.33).
+    std::vector<bool> out = widenedFoundations(graph, course, masteryFloor, holistic);
     const std::vector<bool> floor = withFoundations(graph, masteryFloor);
     for (const int t : course)
         out[std::size_t(t)] = !floor[std::size_t(t)];
@@ -72,10 +74,10 @@ std::vector<bool> diagnosticCandidates(const Graph &graph, const std::vector<int
 }
 
 std::vector<bool> diagnosticScope(const Graph &graph, const std::vector<int> &course, const std::vector<int> &masteryFloor,
-                                  const std::vector<bool> &credited)
+                                  const std::vector<bool> &credited, const std::vector<bool> &holistic)
 {
     // PLACE.4: the candidates not yet learned (GRAPH.12); the floor is never a candidate.
-    std::vector<bool> scope = diagnosticCandidates(graph, course, masteryFloor);
+    std::vector<bool> scope = diagnosticCandidates(graph, course, masteryFloor, holistic);
     for (std::size_t i = 0; i < scope.size() && i < credited.size(); i++)
         scope[i] = scope[i] && !credited[i];
     return scope;
@@ -191,6 +193,27 @@ bool mayAsk(const Graph &graph, const LinkRows &weights, const std::vector<bool>
             const std::vector<DiagnosticAnswer> &answers, int topic)
 {
     return mayAskAt(graph, weights, scope, answers, diagnosticBalances(graph, weights, scope, answers), topic);
+}
+
+bool supplementalNeeded(const Graph &graph, const LinkRows &weights, const std::vector<bool> &scope,
+                        const std::vector<int> &pool, const std::vector<DiagnosticAnswer> &replayed)
+{
+    // PLACE.31: the answers replayed from balance 0 over the scope; the targets are the scope
+    // topics left at exactly 0 that no answer asked directly.
+    const std::vector<double> balances = diagnosticBalances(graph, weights, scope, replayed);
+    std::vector<bool> target(graph.topics.size(), false);
+    for (std::size_t i = 0; i < target.size(); i++)
+        target[i] = scope[i] && balances[i] == 0 && !answered(replayed, int(i));
+    // PLACE.10 with targets in place of topics at 0: a pool topic in scope, not asked, whose span holds one.
+    for (const int p : pool) {
+        if (!scope[std::size_t(p)] || answered(replayed, p))
+            continue;
+        const std::vector<bool> span = answerSpan(graph, weights, scope, p);
+        for (std::size_t i = 0; i < span.size(); i++)
+            if (span[i] && target[i])
+                return true;
+    }
+    return false;
 }
 
 std::optional<int> nextDiagnosticTopic(const Graph &graph, const LinkRows &weights, const std::vector<bool> &scope,

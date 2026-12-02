@@ -23,7 +23,8 @@ item has no `multiple` and may be `stepped`; reviews open their lesson for refer
 is refused outside the diagnostic; the summary has the XP band and a quiz's score as a share;
 `status` takes the learner's UTC offset and gives the daily goal, pace, completion, progress
 and the league, and no longer reports confidence or predictions; `set` and `settle` are added
-(the goal and leagues; added within version 2); there is no `secondOpinion` call and no `start`
+(the goal and leagues; added within version 2), and so are the courses of a package (`courses` in
+`status`, `set` `{course}` and `{holistic}`, `promoted`); there is no `secondOpinion` call and no `start`
 task; menu lessons and reviews carry no `minutes`. The front ends speak version 2 since I5.18. A
 few old inputs are still read, as noted below.
 
@@ -119,7 +120,8 @@ next part is the same question: `number` stays.
 ### `placed`
 
 `learned` (topics taken as known), `topics` (topics the course teaches), `ready`: list of
-`{topic, title}` that can be learned next. `proceed()` goes to the menu.
+`{topic, title}` that can be learned next, and `promoted` as on `summary`. `proceed()` goes to the
+menu.
 
 ### `lesson-intro`
 
@@ -195,7 +197,9 @@ solution, correct, misconception?}` (`misconception` as on `feedback`: the notes
 solutions at the end, CONT.41, QUIZ.20); a quiz is `passed` when its score is at least 80% (QUIZ.24).
 Multisteps have `right`, `score` and `questions` as a quiz has, and `required`; one is `passed`
 at 80% too (CONT.46). An optional multistep is done either way; a required one not passed comes
-back later as a fresh run (CONT.52). `proceed()` goes to the menu.
+back later as a fresh run (CONT.52). `promoted` `{id, title}`, only when the task finished the
+course and the learner was promoted into the next one (GRAPH.37): the course they are in now.
+`proceed()` goes to the menu.
 
 ## Other calls
 
@@ -204,7 +208,7 @@ back later as a fresh run (CONT.52). `proceed()` goes to the menu.
   other members of the learner's league as `{name, weekXp}` (see `spec/record-format.md`, "The
   other members of a league"); without it the learner is alone in their league.
   `replay(lines, now, utcOffset)` returns the same, without others. Fields: `course {id, title,
-  version, contentVersion}`, `enrolled`, `placing`, `xp {total, today, goal, goalMet}` (`total`
+  version, contentVersion}` (the package's), `courses` (below), `enrolled`, `placing`, `xp {total, today, goal, goalMet}` (`total`
   sums every award; `today` is the local day's; `goal` the daily goal, 40 until the learner sets
   one; `goalMet` whether `today` reaches it: XP.22, XP.24), `league` (below), `pace` (XP per
   weekday, XP.25),
@@ -226,10 +230,26 @@ back later as a fresh run (CONT.52). `proceed()` goes to the menu.
   highest week XP first, each `{weekXp, rank}` with `you: true` on the learner's line and `name`
   on another member's when given (rank: 1 plus the members with more week XP). An opted-out
   learner has no leaderboard and keeps their tier (XP.29).
+
+  `courses` lists the package's courses, the first first (spec/course-format.md, "Courses of a
+  package"); a one-course package lists one. Each is `{id, title, enrolled, promotionOnly,
+  holisticAllowed, holistic, complete, next?}`: `enrolled` marks the course the learner is in
+  (none before enrolling), `promotionOnly` that it cannot be chosen (GRAPH.38), `holisticAllowed`
+  and `holistic` its holistic mode (GRAPH.40), `complete` that every topic of it is learned
+  (GRAPH.37), `next` the id of its next course. `placing`, `learned`, `taught`, `due`,
+  `progress` and `completion` are of the course the learner is in; `topics` lists every topic
+  of the graph.
 - `set(input, now, utcOffset)`: a setting. `{goal: n}` sets the daily goal (XP.24); `{leagues:
-  false}` opts out of leagues and `{leagues: true}` back in (XP.29). Returns `status`; a goal that
-  is not a whole number of XP, 1 or more, is refused with `issue` and nothing recorded. Setting
-  what already holds records nothing. Throws before enrolling and for any other input.
+  false}` opts out of leagues and `{leagues: true}` back in (XP.29). `{course: id}` puts the
+  learner in that course of the package (GRAPH.38), enrolling first if they have not; an open
+  diagnostic is paused and offered again when they come back (PLACE.33), and a course with no
+  topic of it learned owes its first diagnostic (PLACE.5). A complete course with a next course
+  promotes at once (GRAPH.37). `{holistic: true|false}` switches holistic mode of the course the
+  learner is in (GRAPH.40). Returns `status`. Refused with `issue` and nothing recorded: a goal
+  that is not a whole number of XP, 1 or more; a promotion-only course; a course while a lesson,
+  review or quiz is open; holistic mode on in a course marked not to have it. Setting what
+  already holds records nothing. Throws before enrolling (except `{course}`), for a course id
+  the package does not have, and for any other input.
 - `settle(others, now, utcOffset)`: settles the league of the learner's last local week (the one
   before the week of `now`; XP.32) with `others`, the other members it held as their weeks ended
   (`[{name, weekXp}]`). Returns `status`, with `issue` when the learner is opted out (XP.30) or

@@ -1,0 +1,19 @@
+title: Typing zeros
+prerequisites: []
+module: typing
+core: false
+lessonMinutes: 2
+knowledgePoints:
+  - id: k0
+    title: Point 1
+    example: {problem: Type 0., steps: [{text: Press the 0 key.}], answer: '0'}
+    items:
+      - {id: zeros00, kind: number, prompt: Type 1000., value: 1000, solution: The answer is 1000.}
+      - {id: zeros01, kind: number, prompt: Type 1001., value: 1001, solution: The answer is 1001.}
+  - id: k1
+    title: Point 2
+    example: {problem: Type 0., steps: [{text: Press the 0 key.}], answer: '0'}
+    items:
+      - {id: zeros10, kind: number, prompt: Type 1010., value: 1010, solution: The answer is 1010.}
+      - {id: zeros11, kind: number, prompt: Type 1011., value: 1011, solution: The answer is 1011.}
+provenance: {draftedBy: human, sources: [], reviewedBy: [tests]}

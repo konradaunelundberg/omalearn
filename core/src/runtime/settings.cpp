@@ -60,10 +60,15 @@ json Runtime::State::leagueJson(Day now, Day utcOffset, const json &others) cons
 
 json Runtime::State::set(const json &input, Day now, Day utcOffset)
 {
+    if (!input.is_object() || input.size() != 1 ||
+        !(input.contains("goal") || input.contains("leagues") || input.contains("course") || input.contains("holistic")))
+        throw misuse("set takes {goal}, {leagues}, {course} or {holistic}");
+    if (input.contains("course"))
+        return chooseCourse(input["course"], now, utcOffset);
     if (!enrolled)
         throw misuse("enrol first: begin the placement test");
-    if (!input.is_object() || input.size() != 1 || !(input.contains("goal") || input.contains("leagues")))
-        throw misuse("set takes {goal} or {leagues}");
+    if (input.contains("holistic"))
+        return setHolistic(input["holistic"], now, utcOffset);
     const Profile &p = learner();
     if (input.contains("goal")) {
         // XP.24: a whole number of XP, 1 or more, holding at once; whoever sets it.
@@ -80,6 +85,46 @@ json Runtime::State::set(const json &input, Day now, Day utcOffset)
         const bool takingPart = input["leagues"];
         if (takingPart == p.league.optedOut)
             emit({{"type", "leagues"}, {"takingPart", takingPart}}, now);
+    }
+    return status(now, utcOffset, nullptr);
+}
+
+json Runtime::State::chooseCourse(const json &id, Day now, Day utcOffset)
+{
+    if (!id.is_string())
+        throw misuse("course is the id of a course of the package");
+    const auto chosen = std::find_if(course.courses.begin(), course.courses.end(), [&](const CourseDef &c) { return c.id == id.get<std::string>(); });
+    if (chosen == course.courses.end())
+        throw misuse("the package has no course \"" + id.get<std::string>() + "\"");
+    if (chosen->promotionOnly) // GRAPH.38
+        return withIssue(status(now, utcOffset, nullptr), "This course is reached only by finishing the one before it.");
+    if (active && !active->finished && active->stage != detail::Stage::Placed && active->kind != detail::ActiveKind::Placement)
+        return withIssue(status(now, utcOffset, nullptr), "Finish the open task first.");
+    if (!enrolled) // enrolling and choosing at once: a new learner may start in any course they may enter
+        emit({{"type", "enrolled"}, {"course", course.course.id}, {"contentVersion", course.pack["contentVersion"]},
+              {"seed", learnerSeed}},
+             now);
+    if (chosen - course.courses.begin() != learner().enrolled) {
+        // PLACE.33: an open diagnostic is paused, and goes on when the learner comes back. The
+        // question on screen was recorded as asked when shown.
+        active.reset();
+        emit({{"type", "course"}, {"course", chosen->id}}, now);
+    }
+    offerMenu(now);
+    return status(now, utcOffset, nullptr);
+}
+
+json Runtime::State::setHolistic(const json &on, Day now, Day utcOffset)
+{
+    if (!on.is_boolean())
+        throw misuse("holistic is true (on) or false (off)");
+    const Profile &p = learner();
+    const CourseDef &def = enrolledDef();
+    if (on.get<bool>() && !def.holisticAllowed) // GRAPH.40
+        return withIssue(status(now, utcOffset, nullptr), "This course has no holistic mode.");
+    if (on.get<bool>() != bool(p.holistic[size_t(p.enrolled)])) {
+        emit({{"type", "holistic"}, {"course", def.id}, {"on", on}}, now);
+        offerMenu(now); // GRAPH.40: the lesson candidates change
     }
     return status(now, utcOffset, nullptr);
 }

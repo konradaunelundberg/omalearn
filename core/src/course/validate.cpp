@@ -631,6 +631,100 @@ std::optional<json> readYaml(Checker &c, const PackageFiles &files, const std::s
 
 } // namespace
 
+/** A course of the package as `course.yaml` names it (GRAPH.37, GRAPH.38). */
+struct SequenceCourse
+{
+    std::string id;
+    std::vector<std::string> topics;
+    std::vector<std::string> masteryFloor;
+    std::string next;
+    bool promotionOnly = false;
+    /** Where in course.yaml it is written: "" for the first course, "courses[i]" for the others. */
+    std::string where;
+};
+
+/**
+ * The package's courses: the first from the top of course.yaml (`topics` already read), then
+ * `courses`, format 2 only. Checks their shape, their ids, and the next-course links: each names
+ * a course of the package and they form no cycle (GRAPH.37); the first course, where a new learner
+ * starts, is not promotion-only, and a promotion-only course no course leads to warns (GRAPH.38).
+ * Topic ids are checked against the topic files later.
+ */
+std::vector<SequenceCourse> readCourses(Checker &c, const json &course, int format, const std::vector<std::string> &topics)
+{
+    c.file = "course.yaml";
+    SequenceCourse first;
+    first.id = course.is_object() ? course.value("id", json("")).is_string() ? course.value("id", "") : "" : "";
+    first.topics = topics;
+    std::vector<SequenceCourse> out = {first};
+    if (!course.is_object())
+        return out;
+    if (format == 1) {
+        for (const char *key : {"next", "promotionOnly", "holistic", "courses"})
+            if (course.contains(key))
+                c.error(key, "format 2 only");
+        return out;
+    }
+    if (course.contains("next") && course["next"].is_string())
+        out[0].next = course["next"];
+    if (course.contains("promotionOnly") && course["promotionOnly"].is_boolean())
+        out[0].promotionOnly = course["promotionOnly"];
+    if (out[0].promotionOnly)
+        c.error("promotionOnly", "the first course is where a new learner starts, so it cannot be promotion-only (GRAPH.38)");
+    const json list = course.value("courses", json::array());
+    if (!list.is_array()) {
+        c.error("courses", "expected a list of courses");
+        return out;
+    }
+    std::set<std::string> ids = {out[0].id};
+    for (size_t i = 0; i < list.size(); i++) {
+        const std::string w = at("courses", i);
+        if (!c.object(list[i], w, {{"id", Type::String, true}, {"title", Type::String, true}, {"description", Type::String, false},
+                                   {"topics", Type::StringList, true}, {"masteryFloor", Type::StringList, false},
+                                   {"next", Type::String, false}, {"promotionOnly", Type::Bool, false}, {"holistic", Type::Bool, false}}))
+            continue;
+        SequenceCourse sc;
+        sc.where = w;
+        if (c.str(list[i], "id")) {
+            sc.id = list[i]["id"];
+            if (!std::regex_match(sc.id, COURSE_ID))
+                c.error(at(w, "id"), "expected lowercase letters, digits, `.` and `-`, starting with a letter or digit");
+            else if (!ids.insert(sc.id).second)
+                c.error(at(w, "id"), "another course of the package has the id \"" + sc.id + "\"");
+        }
+        if (isStringList(list[i].value("topics", json())))
+            sc.topics = list[i]["topics"].get<std::vector<std::string>>();
+        if (isStringList(list[i].value("masteryFloor", json())))
+            sc.masteryFloor = list[i]["masteryFloor"].get<std::vector<std::string>>();
+        if (c.str(list[i], "next"))
+            sc.next = list[i]["next"];
+        if (list[i].value("promotionOnly", json()).is_boolean())
+            sc.promotionOnly = list[i]["promotionOnly"];
+        out.push_back(sc);
+    }
+    // GRAPH.37: each link names a course of the package; together they form no cycle.
+    std::vector<GraphCourse> links(out.size());
+    for (size_t i = 0; i < out.size(); i++) {
+        if (out[i].next.empty())
+            continue;
+        const auto next = std::find_if(out.begin(), out.end(), [&](const SequenceCourse &x) { return x.id == out[i].next; });
+        if (next == out.end())
+            c.error(at(out[i].where, "next"), "\"" + out[i].next + "\" is no course of this package (GRAPH.37)");
+        else
+            links[i].next = int(next - out.begin());
+    }
+    if (const std::vector<int> cycle = courseCycle(links); !cycle.empty()) {
+        std::string names;
+        for (int k : cycle)
+            names += (names.empty() ? "\"" : ", \"") + out[size_t(k)].id + "\"";
+        c.error("courses", "the next-course links of " + names + " form a cycle (GRAPH.37)");
+    }
+    for (size_t i = 1; i < out.size(); i++)
+        if (out[i].promotionOnly && std::none_of(links.begin(), links.end(), [&](const GraphCourse &l) { return l.next == int(i); }))
+            c.warn(at(out[i].where, "promotionOnly"), "no course names \"" + out[i].id + "\" as its next course, so no learner can reach it (GRAPH.38)");
+    return out;
+}
+
 std::vector<Issue> validate(const PackageFiles &files)
 {
     Checker c;
@@ -646,7 +740,9 @@ std::vector<Issue> validate(const PackageFiles &files)
                                {"language", Type::String, true},  {"translationOf", Type::String, false},
                                {"authors", Type::StringList, true}, {"licence", Type::String, true},
                                {"topics", Type::StringList, true}, {"masteryFloor", Type::StringList, false},
-                               {"multisteps", Type::Other, false}})) {
+                               {"multisteps", Type::Other, false},
+                               {"next", Type::String, false},       {"promotionOnly", Type::Bool, false},
+                               {"holistic", Type::Bool, false},     {"courses", Type::Other, false}})) {
         if (course->contains("format") && course->at("format").is_number()) {
             const json &f = course->at("format");
             if (f == json(1) || f == json(2))
@@ -678,6 +774,10 @@ std::vector<Issue> validate(const PackageFiles &files)
     // Format 1 lists every topic of the pack. In format 2 `topics` is the course, and any other
     // topic file is a topic of the graph outside it: a foundation or on the floor (GRAPH.33, GRAPH.34).
     const std::vector<std::string> courseTopics = topics;
+    std::vector<SequenceCourse> sequence = readCourses(c, *course, format, courseTopics);
+    std::set<std::string> inSomeCourse;
+    for (const SequenceCourse &sc : sequence)
+        inSomeCourse.insert(sc.topics.begin(), sc.topics.end());
     for (const auto &[path, text] : files)
         if (path.rfind("topics/", 0) == 0 && path.size() > 12 && path.substr(path.size() - 5) == ".yaml" &&
             !known.count(path.substr(7, path.size() - 12))) {
@@ -699,6 +799,21 @@ std::vector<Issue> validate(const PackageFiles &files)
             else
                 floor.push_back(id);
         }
+    // The further courses name topic files of the one graph (GRAPH.2).
+    for (SequenceCourse &sc : sequence) {
+        if (&sc == &sequence.front())
+            continue;
+        for (auto *list : {&sc.topics, &sc.masteryFloor}) {
+            std::vector<std::string> kept;
+            for (const std::string &id : *list)
+                if (!known.count(id))
+                    c.error(sc.where + (list == &sc.topics ? ".topics" : ".masteryFloor"), "unknown topic id \"" + id + "\"");
+                else
+                    kept.push_back(id);
+            *list = kept;
+        }
+    }
+    sequence.front().masteryFloor = floor;
 
     // CONT.30, CONT.31: the course's multisteps, linked to topics of the graph.
     if (course->is_object() && course->contains("multisteps")) {
@@ -719,7 +834,7 @@ std::vector<Issue> validate(const PackageFiles &files)
         }
         TopicRefs refs;
         const size_t before = c.issues.size();
-        const bool inCourse = std::find(courseTopics.begin(), courseTopics.end(), id) != courseTopics.end();
+        const bool inCourse = inSomeCourse.count(id) > 0; // GRAPH.32: a module for every course topic
         checkTopic(c, *topic, refs, format, inCourse, comma);
         TopicDef def;
         def.id = id;
@@ -770,7 +885,10 @@ std::vector<Issue> validate(const PackageFiles &files)
         // is its topics less the floor and all it rests on. GRAPH.30: listed beside the problems above.
         std::vector<GraphProblem> broken;
         if (format == 2) {
-            broken = validateCourse(defs, courseTopics, floor);
+            for (const SequenceCourse &sc : sequence)
+                for (const GraphProblem &p : validateCourse(defs, sc.topics, sc.masteryFloor))
+                    if (std::none_of(broken.begin(), broken.end(), [&](const GraphProblem &q) { return q.topic == p.topic && q.message == p.message; }))
+                        broken.push_back(p);
         } else if (problems.empty()) {
             const Graph graph = buildGraph(defs);
             std::vector<int> floorIndices;
@@ -790,14 +908,14 @@ std::vector<Issue> validate(const PackageFiles &files)
             else
                 c.warn("", p.message + FORMAT_1_NOTE);
         }
-        // GRAPH.41: format 2 warns about a course that is all core or all supplemental.
-        const json id = course->is_object() ? course->value("id", json()) : json();
+        // GRAPH.41: format 2 warns about a course that is all core or all supplemental, each course
+        // of the package (GRAPH.37) on its own.
         if (format == 2)
-            if (const std::string w = coreBalanceWarning(defs, courseTopics, id.is_string() ? id.get<std::string>() : "");
-                !w.empty()) {
-                c.file = "course.yaml";
-                c.warn("", w);
-            }
+            for (const SequenceCourse &sc : sequence)
+                if (const std::string w = coreBalanceWarning(defs, sc.topics, sc.id); !w.empty()) {
+                    c.file = "course.yaml";
+                    c.warn("", w);
+                }
     }
 
     // Topics of the course with no route from the mastery floor: nothing the learner is assumed

@@ -51,8 +51,9 @@ async function fetched(url, as = 'json') {
 }
 
 /**
- * A package folder on the web (a URL ending in "/"): course.yaml, the topics it lists, the
- * topics outside the course that those and the mastery floor link to (course format 2), and the
+ * A package folder on the web (a URL ending in "/"): course.yaml, the topics it lists, those of
+ * its further courses and the topics outside them that those and the mastery floors link to
+ * (course format 2), and the
  * media files their text refers to. No index is needed.
  */
 async function fromFolder(core, folder) {
@@ -78,6 +79,9 @@ async function fromFolder(core, folder) {
     ]);
   };
   const queue = course?.format === 2 ? [...ids(course?.masteryFloor)] : [];
+  // The package's further courses (course format 2): their topics and floors.
+  const others = course?.format === 2 && Array.isArray(course?.courses) ? course.courses : [];
+  for (const c of others) queue.push(...ids(c?.topics), ...ids(c?.masteryFloor));
   if (course?.format === 2) for (const id of ids(course?.topics)) queue.push(...linked(files[`topics/${id}.yaml`]));
   while (queue.length) {
     const path = `topics/${queue.pop()}.yaml`;

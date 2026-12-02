@@ -1,0 +1,20 @@
+title: Typing twos
+prerequisites: [ones]
+module: typing
+lessonMinutes: 2
+knowledgePoints:
+  - id: k0
+    title: Point 1
+    keyPrerequisites: [ones]
+    example: {problem: Type 2., steps: [{text: Press the 2 key.}], answer: '2'}
+    items:
+      - {id: twos00, kind: number, prompt: Type 1200., value: 1200, solution: The answer is 1200.}
+      - {id: twos01, kind: number, prompt: Type 1201., value: 1201, solution: The answer is 1201.}
+  - id: k1
+    title: Point 2
+    keyPrerequisites: [ones]
+    example: {problem: Type 2., steps: [{text: Press the 2 key.}], answer: '2'}
+    items:
+      - {id: twos10, kind: number, prompt: Type 1210., value: 1210, solution: The answer is 1210.}
+      - {id: twos11, kind: number, prompt: Type 1211., value: 1211, solution: The answer is 1211.}
+provenance: {draftedBy: human, sources: [], reviewedBy: [tests]}

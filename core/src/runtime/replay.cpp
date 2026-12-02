@@ -58,6 +58,15 @@ int RecordReader::topic(const json &id) const
     throw std::runtime_error("the record names topic \"" + name + "\", which the course does not have");
 }
 
+int RecordReader::courseIndex(const json &id) const
+{
+    const std::string name = id.get<std::string>();
+    for (std::size_t c = 0; c < course->courses.size(); c++)
+        if (course->courses[c].id == name)
+            return int(c);
+    throw std::runtime_error("the record names course \"" + name + "\", which the graph does not have");
+}
+
 void RecordReader::event(const json &e)
 {
     const std::string type = e.at("type");
@@ -82,7 +91,7 @@ void RecordReader::event(const json &e)
         // Version 1, Q32: a learner who enrolled without the placement test stops owing the first
         // diagnostic for good once a topic of the course itself is learned (PLACE.5, GRAPH.12).
         if (state.diagnosticDue && !state.diagnostic)
-            for (int t : course->topics)
+            for (int t : enrolledCourse(state).topics)
                 if (state.schedules[std::size_t(t)]) {
                     state.diagnosticDue = false;
                     break;
@@ -161,6 +170,10 @@ void RecordReader::eventV2(const std::string &type, const json &e, Day at)
             apply(GoalSet{e.at("goal").get<int>()}); // XP.24
     } else if (type == "leagues") {
         apply(LeaguesChosen{e.at("takingPart").get<bool>()}); // XP.29
+    } else if (type == "course") {
+        apply(CourseChosen{courseIndex(e.at("course"))}); // GRAPH.38; a refused choice changes nothing
+    } else if (type == "holistic") {
+        apply(HolisticSet{courseIndex(e.at("course")), e.at("on").get<bool>()}); // GRAPH.40
     } else if (type == "league-settled") {
         apply(LeagueSettled{e.at("week").get<long long>(), e.at("weekXp").get<int>(),
                             e.at("others").get<std::vector<int>>()}); // XP.32; `tier` is for reading

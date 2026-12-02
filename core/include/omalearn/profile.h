@@ -4,8 +4,8 @@
 // what it adds is the order in which their rules meet (SPEED.18, REM.16, PLACE.29, QUIZ.31,
 // REM.31) and the facts they read of each other.
 //
-// Pure: times are days and arrive in the events, as does every seed. Only the enrolled course's
-// graph is learned in yet; reviews and quizzes across graphs come later. Topics are indices into
+// Pure: times are days and arrive in the events, as does every seed. Only one graph, with its
+// courses, is learned in yet; reviews and quizzes across graphs come later. Topics are indices into
 // the course's `Graph::topics`.
 #pragma once
 
@@ -30,22 +30,33 @@
 
 namespace omalearn {
 
-/** The enrolled course as the reducer reads it; never changed by an event. */
+/**
+ * The graph and its courses as the reducer reads them; never changed by an event. A learner has
+ * one profile per graph, whichever of its courses they are enrolled in (GRAPH.2, GRAPH.3).
+ */
 struct ProfileCourse
 {
     Graph graph;
     /** `effectiveWeights(graph)` (FIRE.6). */
     LinkRows weights;
-    /** The course's own topics, as the course lists them (GRAPH.31, PLACE.6). */
-    std::vector<int> topics;
-    /** The mastery floor (GRAPH.33); it and every ancestor of it are on the floor. */
-    std::vector<int> masteryFloor;
-    /** The course's multisteps in course order (CONT.30, CONT.35); empty when it has none. */
+    /**
+     * The courses of the graph, with their topics as listed (GRAPH.31, PLACE.6), floors (GRAPH.33)
+     * and next-course links (GRAPH.37); at least one. A new learner is enrolled in the first.
+     */
+    std::vector<GraphCourse> courses;
+    /**
+     * The package's multisteps in course order (CONT.30, CONT.35); empty when it has none. They
+     * are the first course's: the package lists them beside its first course (spec/course-format.md).
+     */
     std::vector<MultistepDef> multisteps;
 };
 
-/** Builds the course the reducer reads, with its effective weights. */
+/** Builds a graph of one course for the reducer, with its effective weights. */
 std::shared_ptr<const ProfileCourse> profileCourse(Graph graph, std::vector<int> topics, std::vector<int> masteryFloor,
+                                                   std::vector<MultistepDef> multisteps = {});
+
+/** Builds a graph of several courses for the reducer (at least one), with its effective weights. */
+std::shared_ptr<const ProfileCourse> profileCourses(Graph graph, std::vector<GraphCourse> courses,
                                                    std::vector<MultistepDef> multisteps = {});
 
 /** A first diagnostic in progress (PLACE.4-12, PLACE.33): its scope, its pool and the answers so far. */
@@ -67,7 +78,14 @@ struct OpenTask
     std::vector<TaskAnswer> answers;
 };
 
-/** One learner's state on the enrolled course. Every vector by topic is indexed like the graph's topics. */
+/** A course's first diagnostic while the learner is enrolled elsewhere: still owed, or paused part way (PLACE.5, PLACE.33). */
+struct CourseDiagnostic
+{
+    bool due = false;
+    std::optional<OpenDiagnostic> diagnostic;
+};
+
+/** One learner's state on the graph. Every vector by topic is indexed like the graph's topics. */
 struct Profile
 {
     std::shared_ptr<const ProfileCourse> course;
@@ -108,6 +126,30 @@ struct Profile
     LeagueStanding league;
     /** The local Monday of the last week whose league settled with the learner in it (XP.32). */
     std::optional<long long> settledWeek;
+
+    // Courses of the graph (GRAPH.37-40). Every vector by course is indexed like `course->courses`.
+
+    /** The enrolled course (SEL.5), chosen by the learner (GRAPH.38) or reached by promotion (GRAPH.37). */
+    int enrolled = 0;
+    /** Holistic mode, by course: off until the learner switches it on (GRAPH.40). */
+    std::vector<bool> holistic;
+    /**
+     * By course: its first diagnostic as left when the learner moved to another course, for each
+     * course they were enrolled in before and are not now; `diagnosticDue` and `diagnostic` above
+     * are the enrolled course's (PLACE.5, PLACE.33).
+     */
+    std::vector<std::optional<CourseDiagnostic>> away;
+    /**
+     * Every answer of every finished diagnostic on the graph, in order (PLACE.31), and by course
+     * where in that list the answers of its first finished diagnostic begin, if it has one.
+     */
+    std::vector<DiagnosticAnswer> diagnosticAnswers;
+    std::vector<std::optional<std::size_t>> diagnosedFrom;
+    /**
+     * By course: the check of PLACE.31 found, when holistic mode was switched on, that a
+     * supplemental diagnostic is needed. Running it (PLACE.32) is not built yet.
+     */
+    std::vector<bool> supplementalDue;
 };
 
 /** A new learner on `course`: nothing learned, so a first diagnostic is owed (PLACE.5, SPEED.27). */
@@ -289,10 +331,36 @@ struct LeagueSettled
     std::vector<int> others;
 };
 
+// Courses of the graph: untimed, like the settings.
+
+/**
+ * The learner chooses to enrol in `course` (GRAPH.38, REP.7). Refused, changing nothing, for a
+ * course reached only by promotion, the course already enrolled, or while a lesson, review or quiz
+ * is open. A diagnostic open on the course left is paused there (PLACE.33); one owed or paused on
+ * the chosen course is taken up again, and a course entered for the first time with no topic of
+ * its own learned owes a first diagnostic (PLACE.5).
+ */
+struct CourseChosen
+{
+    int course = 0;
+};
+
+/**
+ * The learner switches holistic mode on or off for `course` (GRAPH.40). Switching it on is refused
+ * for a course that does not allow it; switching it on for the enrolled course, after a finished
+ * diagnostic on it, runs the check of PLACE.31 on the widened scope.
+ */
+struct HolisticSet
+{
+    int course = 0;
+    bool on = false;
+};
+
 using ProfileEvent =
     std::variant<QuestionAsked, LessonFinished, ReviewFinished, TaskStarted, TaskAnswered, DiagnosticStarted,
                  DiagnosticAnswered, DiagnosticEnded, QuizStarted, QuizAnswered, QuizEnded, RecordedQuiz,
-                 MultistepStarted, MultistepAnswered, MenuAsked, GoalSet, LeaguesChosen, LeagueSettled>;
+                 MultistepStarted, MultistepAnswered, MenuAsked, GoalSet, LeaguesChosen, LeagueSettled, CourseChosen,
+                 HolisticSet>;
 
 /**
  * The learner's state after `event`. Before and after every timed event, an open quiz past its
@@ -306,6 +374,12 @@ using ProfileEvent =
  * a schedule under the rebuilt schedules keeps only its XP and its answers' effect on speed.
  */
 Profile apply(Profile state, const ProfileEvent &event);
+
+/** The enrolled course (SEL.5). */
+const GraphCourse &enrolledCourse(const Profile &state);
+
+/** The enrolled course's holistic topics while its holistic mode is on (GRAPH.40); empty when it is off. */
+std::vector<bool> activeHolisticTopics(const Profile &state);
 
 /** The topic of the open diagnostic's next question (PLACE.11), or nothing when none is open. */
 std::optional<int> nextDiagnosticQuestion(const Profile &state);

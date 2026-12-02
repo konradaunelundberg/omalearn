@@ -26,13 +26,6 @@ std::vector<int> indices(const Graph &graph, const std::vector<TopicId> &ids)
 
 Runtime::State::State(const json &pack, const json &learner) : course(loadPack(pack))
 {
-    const std::vector<int> topics = indices(graph(), course.course.topics);
-    const std::vector<int> floorTopics = indices(graph(), course.course.masteryFloor);
-    // GRAPH.33: the floor is its topics and every ancestor of them.
-    floor = learnedTopics(graph(), std::vector<bool>(size_t(graph().size()), false), floorTopics);
-    taught.assign(size_t(graph().size()), false);
-    for (int t : topics)
-        taught[size_t(t)] = !floor[size_t(t)];
     // CONT.30, CONT.35: the course's multisteps, in course order, as the engine reads them.
     std::vector<MultistepDef> multisteps;
     for (const json &ms : course.pack.value("multisteps", json::array())) {
@@ -42,7 +35,18 @@ Runtime::State::State(const json &pack, const json &learner) : course(loadPack(p
             def.topics.push_back(*graph().find(q["topic"]));
         multisteps.push_back(def);
     }
-    method = profileCourse(course.graph, topics, floorTopics, multisteps);
+    for (const CourseDef &c : course.courses) {
+        // GRAPH.33: the floor is its topics and every ancestor of them.
+        std::vector<bool> floor = learnedTopics(graph(), std::vector<bool>(size_t(graph().size()), false),
+                                                indices(graph(), c.masteryFloor));
+        std::vector<bool> taught(size_t(graph().size()), false);
+        for (int t : indices(graph(), c.topics))
+            taught[size_t(t)] = !floor[size_t(t)];
+        taughtBy.push_back(std::move(taught));
+        floorBy.push_back(std::move(floor));
+    }
+    // GRAPH.2: one profile across the courses; the multisteps are the package's, beside its first course.
+    method = profileCourses(course.graph, graphCourses(course), multisteps);
     reader.emplace(method, course.course.id);
     tally.failedLesson.assign(size_t(graph().size()), false);
     comma = detail::decimalComma(pack.value("language", "en"));

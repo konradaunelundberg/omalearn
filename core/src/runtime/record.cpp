@@ -19,6 +19,8 @@ void to_json(json &j, const Active &a)
          {"timeUp", a.timeUp},      {"passed", a.passed},   {"xp", a.xp},               {"finished", a.finished},
          {"part", a.part},          {"partResponses", a.partResponses}, {"band", a.band}, {"blownOff", a.blownOff},
          {"multistep", a.multistep}};
+    if (!a.promoted.empty())
+        j["promoted"] = a.promoted;
     if (a.pending)
         j["pending"] = *a.pending;
 }
@@ -50,6 +52,7 @@ void from_json(const json &j, Active &a)
     a.band = j.value("band", "");
     a.blownOff = j.value("blownOff", false);
     a.multistep = j.value("multistep", 0); // added with multisteps
+    a.promoted = j.value("promoted", ""); // added with course sequences
     if (j.contains("pending"))
         a.pending = j["pending"].get<Pending>();
 }
@@ -115,8 +118,13 @@ void Runtime::State::emit(json event, Day at)
     }
     event["at"] = at;
     const std::string line = event.dump();
+    const int before = enrolled ? learner().enrolled : 0;
     read(line);
     pending.push_back(line);
+    // GRAPH.37: a promotion follows the event that completed the course; the task's last screen
+    // tells of it. A course the learner chose is not a promotion.
+    if (active && event["type"] != "course" && learner().enrolled != before)
+        active->promoted = enrolledDef().id;
 }
 
 /**

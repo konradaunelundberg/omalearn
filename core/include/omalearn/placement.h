@@ -2,7 +2,7 @@
 // (pool), which question comes next and when it stops, how answers become balances, what a
 // balance credits, and how conditional credit is later taken back or made firm.
 // Specification: spec/method/placement.md (PLACE.4, PLACE.6-12, PLACE.14-25, PLACE.28-30,
-// PLACE.33-34).
+// PLACE.33-34) and the check of PLACE.31.
 //
 // Pure functions on values. A running diagnostic is its scope and its answers, both kept by the
 // caller, so pausing and resuming is keeping them (PLACE.33). Sets over the graph are flags by
@@ -38,16 +38,19 @@ struct DiagnosticAnswer
 
 /**
  * The topics a diagnostic on the course may ever consider (PLACE.6): the course's topics and its
- * foundations (GRAPH.34), never the mastery floor (GRAPH.33).
+ * foundations (GRAPH.34), never the mastery floor (GRAPH.33). `holistic` flags the holistic
+ * topics while holistic mode is on, which count as foundations (GRAPH.40); empty for none.
  */
-std::vector<bool> diagnosticCandidates(const Graph &graph, const std::vector<int> &course, const std::vector<int> &masteryFloor);
+std::vector<bool> diagnosticCandidates(const Graph &graph, const std::vector<int> &course, const std::vector<int> &masteryFloor,
+                                       const std::vector<bool> &holistic = {});
 
 /**
  * The scope of a first diagnostic (PLACE.4): the candidates the learner has not learned.
- * `credited` flags the topics the learner holds credit on (GRAPH.12).
+ * `credited` flags the topics the learner holds credit on (GRAPH.12); `holistic` as for
+ * `diagnosticCandidates`.
  */
 std::vector<bool> diagnosticScope(const Graph &graph, const std::vector<int> &course, const std::vector<int> &masteryFloor,
-                                  const std::vector<bool> &credited);
+                                  const std::vector<bool> &credited, const std::vector<bool> &holistic = {});
 
 /**
  * Whether `set` covers the candidate `topic` (PLACE.7): it is in `set`, or `set` holds a candidate
@@ -85,6 +88,16 @@ std::vector<bool> answerSpan(const Graph &graph, const LinkRows &weights, const 
  */
 bool mayAsk(const Graph &graph, const LinkRows &weights, const std::vector<bool> &scope,
             const std::vector<DiagnosticAnswer> &answers, int topic);
+
+/**
+ * The check of PLACE.31 on a widened scope: `replayed` are the assessment answers given on the
+ * graph since the first diagnostic on the course, replayed from balance 0 over `scope` (PLACE.4);
+ * the targets are the scope topics whose balance is then exactly 0 and that none of them asked
+ * directly. True when some topic of `pool` (the new pool) may be asked by PLACE.10 with the
+ * targets in place of topics at 0: a supplemental diagnostic is needed.
+ */
+bool supplementalNeeded(const Graph &graph, const LinkRows &weights, const std::vector<bool> &scope,
+                        const std::vector<int> &pool, const std::vector<DiagnosticAnswer> &replayed);
 
 /**
  * The topic of the next question (PLACE.11), or nothing when the diagnostic has ended

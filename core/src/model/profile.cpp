@@ -36,7 +36,7 @@ SpeedOf predictedSpeedOf(const Profile &s)
 
 std::vector<QuizGraph> quizGraphs(const Profile &s)
 {
-    return {QuizGraph{&s.course->graph, s.scheduledAt, s.course->masteryFloor}};
+    return {QuizGraph{&s.course->graph, s.scheduledAt, enrolledCourse(s).masteryFloor}};
 }
 
 /** Counts one task's answers on its topic for speed, before its event (SPEED.7, SPEED.18). */
@@ -184,7 +184,7 @@ void finishLessonEvent(Profile &s, const LessonFinished &e)
 
     countAnswers(s, e.topic, TaskKind::Lesson, e.answers);
     // REM.4-20: a pass ends the wait; a failure waits, a plateau brings remedial reviews.
-    finishLesson(c.graph, s.remediation, e.topic, attempt, e.at, s.schedules, c.masteryFloor);
+    finishLesson(c.graph, s.remediation, e.topic, attempt, e.at, s.schedules, enrolledCourse(s).masteryFloor);
     if (passed) {
         // REP.6, REM.19, FIRE.1-28: the event creates or moves the schedule and sends its flow.
         applySourceEvent(c.weights, s.schedules, {e.topic, TaskKind::Lesson, *lessonEvent(attempt, e.at)}, speedOf(s));
@@ -272,21 +272,39 @@ void endDiagnostic(Profile &s, Day at)
     for (const DiagnosticAnswer &a : d.answers)
         task.answers.push_back({a.right && !a.dontKnow, a.seconds});
     earnXp(s, task, at);
+    // PLACE.31: the answers stand for later checks; a course's first finished diagnostic marks
+    // where its answers begin.
+    std::optional<std::size_t> &from = s.diagnosedFrom[Index(s.enrolled)];
+    if (!from)
+        from = s.diagnosticAnswers.size();
+    s.diagnosticAnswers.insert(s.diagnosticAnswers.end(), d.answers.begin(), d.answers.end());
     s.diagnostic.reset();
     s.diagnosticDue = false;
     syncSchedules(s, at);
 }
 
+OpenDiagnostic newDiagnostic(const Profile &s);
+
 void startDiagnostic(Profile &s, Day at)
 {
     if (!s.diagnosticDue || s.diagnostic)
         return;
+    s.diagnostic = newDiagnostic(s);
+    if (!nextDiagnosticQuestion(s))
+        endDiagnostic(s, at); // PLACE.12: nothing to ask
+}
+
+/** A diagnostic on the enrolled course: its scope (PLACE.4) and its pool in the order of PLACE.6. */
+OpenDiagnostic newDiagnostic(const Profile &s)
+{
     const ProfileCourse &c = *s.course;
+    const GraphCourse &course = enrolledCourse(s);
+    const std::vector<bool> holistic = activeHolisticTopics(s); // GRAPH.40: counted as foundations
     // PLACE.6, Q20: the course's topics as listed, then its foundations by topic id.
-    const std::vector<bool> candidates = diagnosticCandidates(c.graph, c.topics, c.masteryFloor);
+    const std::vector<bool> candidates = diagnosticCandidates(c.graph, course.topics, course.masteryFloor, holistic);
     std::vector<int> ordered;
     std::vector<bool> taken(candidates.size(), false);
-    for (int t : c.topics)
+    for (int t : course.topics)
         if (candidates[Index(t)] && !taken[Index(t)]) {
             ordered.push_back(t);
             taken[Index(t)] = true;
@@ -299,10 +317,8 @@ void startDiagnostic(Profile &s, Day at)
               [&](int a, int b) { return c.graph.topics[Index(a)].id < c.graph.topics[Index(b)].id; });
     ordered.insert(ordered.end(), foundations.begin(), foundations.end());
 
-    s.diagnostic = OpenDiagnostic{diagnosticScope(c.graph, c.topics, c.masteryFloor, creditedTopics(s)),
-                                  diagnosticPool(c.graph, ordered), {}};
-    if (!nextDiagnosticQuestion(s))
-        endDiagnostic(s, at); // PLACE.12: nothing to ask
+    return OpenDiagnostic{diagnosticScope(c.graph, course.topics, course.masteryFloor, creditedTopics(s), holistic),
+                          diagnosticPool(c.graph, ordered), {}};
 }
 
 void answerDiagnostic(Profile &s, const DiagnosticAnswered &e)
@@ -418,8 +434,9 @@ MenuState menuState(const Profile &s)
     const ProfileCourse &c = *s.course;
     MenuState m;
     m.graphs.push_back(MenuGraph{&c.graph, &c.weights, s.schedules, predictedSpeedOf(s), s.reviewFailedAt});
-    m.course = c.topics;
-    m.masteryFloor = c.masteryFloor;
+    m.course = enrolledCourse(s).topics;
+    m.masteryFloor = enrolledCourse(s).masteryFloor;
+    m.holistic = activeHolisticTopics(s); // GRAPH.40
     m.credited = creditedTopics(s);
     m.lessonPassedAt = s.lessonPassedAt;
     m.remediation = s.remediation;
@@ -447,16 +464,103 @@ void workOutMenu(Profile &s, Day at)
         s.menu = buildMenu(m, withMultistep(), quizOnly(s.quiz), previous, at);
 }
 
+/**
+ * Moves the learner into `course`. The enrolled course's first diagnostic, owed or paused, waits
+ * there (PLACE.33); a paused one is taken up again on coming back. Otherwise the course owes its
+ * first diagnostic while the learner holds no topic of the course itself, unless they were
+ * promoted into it (PLACE.5) or it was owed before and has stopped being so. The kept menu was the
+ * old course's (SEL.5), so it goes.
+ */
+void moveTo(Profile &s, int course, bool promoted)
+{
+    s.away[Index(s.enrolled)] = CourseDiagnostic{s.diagnosticDue, std::move(s.diagnostic)};
+    s.diagnostic.reset();
+    s.enrolled = course;
+    const std::vector<int> &topics = s.course->courses[Index(course)].topics;
+    const bool learnedOne = std::any_of(topics.begin(), topics.end(), [&](int t) { return s.schedules[Index(t)].has_value(); });
+    if (std::optional<CourseDiagnostic> &back = s.away[Index(course)]) {
+        s.diagnostic = std::move(back->diagnostic);
+        s.diagnosticDue = back->due && (s.diagnostic || !learnedOne);
+        back.reset();
+    } else {
+        s.diagnosticDue = !promoted && !learnedOne;
+    }
+    s.menu = Menu{};
+}
+
+/**
+ * GRAPH.37: promotion along the sequence while the enrolled course is complete. Nothing holds it
+ * yet: test-prep mode (SEL.29) and review periods (SEL.31) are not built, and will flag their
+ * courses in `held`. A diagnostic open on the course stops it, as the course is still being placed.
+ */
+void promote(Profile &s)
+{
+    if (s.diagnostic || s.task || s.quiz.open)
+        return;
+    // GRAPH.37, CONT.49: the first course, whose multisteps they are, is complete only once its
+    // required multisteps are passed too.
+    const std::vector<MultistepDef> &defs = s.course->multisteps;
+    if (s.enrolled == 0 && passedRequiredMultisteps(defs, s.multisteps) < requiredMultisteps(defs))
+        return;
+    const std::vector<bool> held(s.course->courses.size(), false);
+    const std::vector<bool> learned = learnedTopics(s.course->graph, creditedTopics(s), enrolledCourse(s).masteryFloor);
+    const int to = promotedCourse(s.course->courses, s.enrolled, learned, held);
+    if (to != s.enrolled)
+        moveTo(s, to, true); // PLACE.5: promotion starts no diagnostic; REP.7: the profile is kept
+}
+
+void chooseCourse(Profile &s, const CourseChosen &e)
+{
+    if (e.course < 0 || Index(e.course) >= s.course->courses.size())
+        throw std::invalid_argument("apply: no such course");
+    // GRAPH.38: a promotion-only course is never entered directly; an open task ties the learner
+    // to the course it is in.
+    if (e.course == s.enrolled || s.course->courses[Index(e.course)].promotionOnly || s.task || s.quiz.open)
+        return;
+    moveTo(s, e.course, false);
+}
+
+void setHolistic(Profile &s, const HolisticSet &e)
+{
+    if (e.course < 0 || Index(e.course) >= s.course->courses.size())
+        throw std::invalid_argument("apply: no such course");
+    const Index c = Index(e.course);
+    if (e.on == s.holistic[c] || (e.on && !s.course->courses[c].holisticAllowed))
+        return; // GRAPH.40: a course marked so never has the mode on
+    s.holistic[c] = e.on;
+    // GRAPH.40: off takes the holistic topics out of the scope again, so no supplemental diagnostic
+    // waits on them; what was learned there stays (REP.7).
+    s.supplementalDue[c] = false;
+    if (!e.on || e.course != s.enrolled || !s.diagnosedFrom[c] || s.diagnosticDue || s.diagnostic)
+        return;
+    // PLACE.31: the answers since the course's first diagnostic, replayed over the widened scope.
+    // Assessment answers (QUIZ.51) and clean slates (PLACE.38) are not kept yet.
+    const OpenDiagnostic widened = newDiagnostic(s);
+    const std::vector<DiagnosticAnswer> replayed(s.diagnosticAnswers.begin() + std::ptrdiff_t(*s.diagnosedFrom[c]),
+                                                 s.diagnosticAnswers.end());
+    s.supplementalDue[c] = supplementalNeeded(s.course->graph, s.course->weights, widened.scope, widened.pool, replayed);
+}
+
 } // namespace
 
 std::shared_ptr<const ProfileCourse> profileCourse(Graph graph, std::vector<int> topics, std::vector<int> masteryFloor,
                                                    std::vector<MultistepDef> multisteps)
 {
+    GraphCourse course;
+    course.topics = std::move(topics);
+    course.masteryFloor = std::move(masteryFloor);
+    return profileCourses(std::move(graph), std::vector<GraphCourse>{std::move(course)}, std::move(multisteps));
+}
+
+std::shared_ptr<const ProfileCourse> profileCourses(Graph graph, std::vector<GraphCourse> courses,
+                                                   std::vector<MultistepDef> multisteps)
+{
+    if (courses.empty())
+        throw std::invalid_argument("profileCourse: a graph needs at least one course");
     auto course = std::make_shared<ProfileCourse>();
     course->weights = effectiveWeights(graph);
     course->graph = std::move(graph);
-    course->topics = std::move(topics);
-    course->masteryFloor = std::move(masteryFloor);
+    course->courses = std::move(courses);
     course->multisteps = std::move(multisteps);
     return course;
 }
@@ -473,6 +577,11 @@ Profile newProfile(std::shared_ptr<const ProfileCourse> course)
     s.lessonPassedAt.assign(n, std::nullopt);
     s.reviewFailedAt.assign(n, std::nullopt);
     s.multisteps = newMultistepState(int(s.course->multisteps.size()));
+    const Index courses = s.course->courses.size();
+    s.holistic.assign(courses, false); // GRAPH.40: off until switched on
+    s.away.assign(courses, std::nullopt);
+    s.diagnosedFrom.assign(courses, std::nullopt);
+    s.supplementalDue.assign(courses, false);
     return s;
 }
 
@@ -500,6 +609,13 @@ Profile apply(Profile state, const ProfileEvent &event)
                 state.league.tier = settleLeague(state.league.tier, weekXp).front();
                 state.settledWeek = e.week;
                 return; // XP.33: no award or teaching decision follows
+            } else if constexpr (std::is_same_v<E, CourseChosen>) {
+                chooseCourse(state, e);
+                promote(state); // GRAPH.37: a complete course with a next course is left at once
+                return;
+            } else if constexpr (std::is_same_v<E, HolisticSet>) {
+                setHolistic(state, e);
+                return;
             } else {
                 settle(state, e.at);
                 if constexpr (std::is_same_v<E, LessonFinished>)
@@ -529,6 +645,7 @@ Profile apply(Profile state, const ProfileEvent &event)
                 else if constexpr (std::is_same_v<E, MultistepAnswered>)
                     answerMultistepEvent(state, e);
                 settle(state, e.at);
+                promote(state); // GRAPH.37
                 if constexpr (std::is_same_v<E, MenuAsked>)
                     workOutMenu(state, e.at);
             }
@@ -546,6 +663,15 @@ std::optional<int> nextDiagnosticQuestion(const Profile &state)
                                state.diagnostic->answers);
 }
 
+const GraphCourse &enrolledCourse(const Profile &state) { return state.course->courses[Index(state.enrolled)]; }
+
+std::vector<bool> activeHolisticTopics(const Profile &state)
+{
+    if (!state.holistic[Index(state.enrolled)])
+        return {};
+    return holisticTopics(state.course->graph, state.course->courses, state.enrolled); // GRAPH.40
+}
+
 std::vector<bool> creditedTopics(const Profile &state)
 {
     std::vector<bool> out(state.schedules.size(), false);
@@ -556,7 +682,7 @@ std::vector<bool> creditedTopics(const Profile &state)
 
 std::vector<bool> learnedNow(const Profile &state)
 {
-    return learnedTopics(state.course->graph, creditedTopics(state), state.course->masteryFloor);
+    return learnedTopics(state.course->graph, creditedTopics(state), enrolledCourse(state).masteryFloor);
 }
 
 int totalXp(const Profile &state) { return xpTotal(state.xp); }

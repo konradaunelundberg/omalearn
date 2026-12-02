@@ -1,0 +1,18 @@
+title: Typing ones
+prerequisites: []
+module: typing
+lessonMinutes: 2
+knowledgePoints:
+  - id: k0
+    title: Point 1
+    example: {problem: Type 1., steps: [{text: Press the 1 key.}], answer: '1'}
+    items:
+      - {id: ones00, kind: number, prompt: Type 1100., value: 1100, solution: The answer is 1100.}
+      - {id: ones01, kind: number, prompt: Type 1101., value: 1101, solution: The answer is 1101.}
+  - id: k1
+    title: Point 2
+    example: {problem: Type 1., steps: [{text: Press the 1 key.}], answer: '1'}
+    items:
+      - {id: ones10, kind: number, prompt: Type 1110., value: 1110, solution: The answer is 1110.}
+      - {id: ones11, kind: number, prompt: Type 1111., value: 1111, solution: The answer is 1111.}
+provenance: {draftedBy: human, sources: [], reviewedBy: [tests]}
