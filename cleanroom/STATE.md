@@ -58,9 +58,6 @@ modules beside the old ones, with no runtime change, so goldens stay put. I5.14 
 switch the record, the runtime and the front ends over to them. I5.19 removes the old models,
 and I5.20 is the simulation.
 
-- [x] **I5.37c** Non-interference (A1 audit, R1.6; SEL.24, G-SEL.10): close lessons (same module
-  or `interferesWith`, against lessons on the menu or passed within 3 days) go last when places
-  are filled. Selection and its tests only. Depends on I5.13.
 - [ ] **I5.38a** Course exams and review period (A1 audit, R1.6; QUIZ.39-46, QUIZ.51, SEL.1,
   SEL.31, REV.27, REP.13, SPEED.7, FIRE.10, XP.7, XP.10, XP.27, GRAPH.37, G-QUIZ.15-17,
   G-SEL.14): the record holds per learner and course the final-exam switch (off), midterm markers
@@ -1001,7 +998,6 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 
 ## Log
 
-- 2026-12-02 I5.18a (I, 63b754e): desktop: 26 missing nb.json strings added and `everyStringIsTranslated` test (tr/qsTr vs nb.json, plurals); `draft.md` asks for format 2 items only (no selfrated, CONT.21/CONT.38), fake-claude's first draft is refused and retried; `Study::now()` with a test-only clock skew (QML quiz timer uses it), new `tests/fixtures/steps` (5 topics, one stepped item); tests `steppedQuestionAndReference` (CONT.27, REV.10) and `quizTimesOut` (QUIZ.6, QUIZ.22, QUIZ.23); flaky `placementLessonSummary` fixed. Not done: open menu does not refresh by itself as time passes.
 - 2026-12-02 I5.30 (I, d44d0d9): daily goal and leagues: record events `goal`, `leagues`, `league-settled` (optional; old records load as goal 40, taking part, tier 1); `set({goal}|{leagues})` and `settle(others)` inputs; `status` gives `xp.goalMet` and `league {takingPart, tier, weekXp, leaderboard}`; other league members are passed in by the front end as `[{name, weekXp}]` (contract choice in record-format.md; none yet, so a league of one never moves, XP.32); CLI `goal`/`leagues`, desktop and web goal field and league block, nb strings; tests name XP.24, XP.29-33. Rebased over I5.18a (nb.json conflict merged); bin/ci, web tests, check green.
 - 2026-12-02 I5.31 (I, 0dc52cd, 19ecd44): select questions with inline drop-down blanks `[[n]]` (also as stepped parts), wrong-answer notes in both formats (by option or by value; feedback, quiz summary, `answered.misconception`), fixed option order per item/blank from its identity, form matching ignoring spacing and operator-sign typing, format-2 `text` case-sensitive, format-1 tolerances kept and refused in format 2; new fixture `tests/fixtures/select`, desktop `selectWithNotes`, web test; no golden change. Q44-Q46 filed. Left: no select item in `tests/fixtures/course` (would move goldens), no CLI end-to-end select test; desktop `placementLessonSummary` flaked once (`triedD`), passed on rerun.
 - 2026-12-02 R20261202-08.1 (I, 66e4e01): on an expression question with `forms`, a wrong-answer note matches only an answer of its value written as the note (`written` rule; CONT.26, CONT.41); new content test, two old CONT.41 test answers rewritten to the note's writing; bin/ci passes (agent saw the desktop Qt test fail 2 of 5 runs, not reproduced, case unknown).

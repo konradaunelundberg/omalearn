@@ -880,3 +880,15 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 I5.19 (I, 8c3005b): old models removed (belief, calibration, credit, engine, ladder, learner incl. mixWith, mastery, memory, planner; 22 files, -24404 lines incl. golden); graph's old credit reach and 0.05 cutoff gone too (FIRE.7: no cutoff); `CourseDef` moved to course.h; rng and valid graph cases moved from engine_tests.cpp (deleted) to method_rng/graph/golden tests; Q42 replay test (CONT.38, G-CONT.26) added; goldens: only snapshots of removed code dropped, every kept value identical
+
+## Archived 2026-12-02 12:06
+
+### Phase 5: Implementation (I; filled in by I4.1)
+
+- [x] **I5.37c** Non-interference (A1 audit, R1.6; SEL.24, G-SEL.10): close lessons (same module
+  or `interferesWith`, against lessons on the menu or passed within 3 days) go last when places
+  are filled. Selection and its tests only. Depends on I5.13.
+
+### Log
+
+- 2026-12-02 I5.18a (I, 63b754e): desktop: 26 missing nb.json strings added and `everyStringIsTranslated` test (tr/qsTr vs nb.json, plurals); `draft.md` asks for format 2 items only (no selfrated, CONT.21/CONT.38), fake-claude's first draft is refused and retried; `Study::now()` with a test-only clock skew (QML quiz timer uses it), new `tests/fixtures/steps` (5 topics, one stepped item); tests `steppedQuestionAndReference` (CONT.27, REV.10) and `quizTimesOut` (QUIZ.6, QUIZ.22, QUIZ.23); flaky `placementLessonSummary` fixed. Not done: open menu does not refresh by itself as time passes.
