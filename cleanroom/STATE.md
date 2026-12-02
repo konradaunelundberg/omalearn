@@ -230,6 +230,19 @@ and I5.20 is the simulation.
   90% first try as outside the LES.25 yardstick and reviews after the last lesson apart from FIRE.27's
   count. Gain: four new test lines checked; engine unchanged unless a test fails.
 
+- [ ] **I5.53** The Q70-Q76 answers (GRAPH.37, SEL.31, QUIZ.40, QUIZ.42, QUIZ.43, QUIZ.45, QUIZ.46):
+  (a) a course with the final exam on is complete only once a final is passed: `status`
+  `courses[].complete` false during the review period (`exams.reviewPeriod` marks the instruction
+  phase done), choosing a course in its review period does not promote; a passed final is kept, so a
+  topic lost and relearned afterwards completes the course again with no new period or final, and
+  switching the final on for such a course starts none; (b) a final running when its period ends
+  (a topic lost credit during it) counts if passed and earns no retake if failed; (c) tests for the
+  new test lines: SEL.31 (lost topic mid-period, fresh count), QUIZ.40 (markers set below progress,
+  passed while in another course), QUIZ.42 (due exam with nothing eligible), QUIZ.43 (window kept
+  for the next exam, other course's exam off the menu), QUIZ.45 (final retake topics), QUIZ.46.
+  `spec/screens.md` (`complete`), CLI/desktop/web if they show completion. Engine unchanged except
+  (a) and, if not built so, (b).
+
 ## Phase 6: Sweep (I)
 
 - [ ] **I6.1** Rewrite `docs/ARCHITECTURE.md` and `docs/models/` from the new code; remove what no
@@ -963,29 +976,66 @@ by changing the spec and ticking the question.
   hold lessons back while a backlog lasts (SEL.18-SEL.20, book pp. 405-406, which calls such spells
   normal). A learner failing 46% of reviews is outside the method's yardsticks (REM.28, no engine
   action). FIRE.9 now states the unlimited reach and the clearing path, with a test line. Code: no.
-- [ ] Q70 (from I5.38a) SEL.31, QUIZ.41: if a course topic stops being learned during the review
+- [x] Q70 (from I5.38a) SEL.31, QUIZ.41: if a course topic stops being learned during the review
   period (it loses its credit), the course is no longer complete. As built, the period ends with
   its passed-event tally and any due final or final retake. Once the course is complete again, it
   restarts with a fresh tally. Is that intended, or should the period (and the tally) survive?
-- [ ] Q71 (from I5.38a) QUIZ.43: the start window is kept per course with the exam settings. It
+  Answer: intended, as built. The sources order the phases, instruction then a pure review period
+  then the final (podcast 6-3); a lost topic needs its lesson, which the period never offers, so the
+  period ends with its count and any waiting final or final retake, and the next end of the
+  instruction phase starts a fresh one: the final follows a review of the whole course after its
+  last topic was learned. Added: a final already running when the period ends still counts if
+  passed and earns no retake if failed (QUIZ.46). SEL.31, QUIZ.46 sentences and tests, G-SEL.14,
+  G-QUIZ.16 rows. Code: yes (test the running-final case, I5.53).
+- [x] Q71 (from I5.38a) QUIZ.43: the start window is kept per course with the exam settings. It
   applies to every due exam and retake of that course until someone changes it. Should it instead
   belong to one due exam and lapse once that exam is taken?
-- [ ] Q72 (from I5.38a) QUIZ.42, QUIZ.52: as built, a due exam (or retake) with no eligible course
+  Answer: no, as built. The sources want exams sat in class, never begun at home unscheduled
+  (podcast 1: available from Thursday, 11:15 to 12:15, view, edit, postpone; podcast 9); a window
+  kept per course until changed means one that has ended holds the next exam until the adult sets
+  its time, which is their per-exam scheduling, whereas a lapsing window would open the next exam to
+  any start. QUIZ.43 sentence and test, G-QUIZ.15 row. Code: no.
+- [x] Q72 (from I5.38a) QUIZ.42, QUIZ.52: as built, a due exam (or retake) with no eligible course
   topic stays due. It is not shown, and starting it is refused until a topic is eligible again
   (one learned within the last day is not eligible, QUIZ.10). Should it be withdrawn instead?
-- [ ] Q73 (from I5.38a) QUIZ.40, QUIZ.41: only the enrolled course's due exams are offered, and
+  Answer: no, as built (stays due, off the menu, not startable, back once a topic is eligible). An
+  exam is due because of the course (a marker, the period), not a topic count; the lack is brief
+  (24 hours, or until a lost topic's lesson); withdrawing a final would bring it straight back
+  (QUIZ.41) and a midterm would lose the adult's marker; exams never hold the menu (QUIZ.43), the
+  reason QUIZ.52 withdraws quizzes. QUIZ.42 sentence and test, G-QUIZ.17 row. Code: no.
+- [x] Q73 (from I5.38a) QUIZ.40, QUIZ.41: only the enrolled course's due exams are offered, and
   markers are judged against that course's progress only. Should a course's due exams (and its
   final) also be offered while the learner studies another course?
-- [ ] Q74 (from I5.38a) QUIZ.40: a marker set at or below the course's progress is spent at once,
+  Answer: no, as built. Progress (XP.27), the period's early reviews (SEL.30) and practice tests
+  (QUIZ.48, FAQ: every 500 XP in the prep course) all belong to the enrolled course; a course's due
+  exams wait off the menu until it is enrolled again. QUIZ.43 sentence and test, G-QUIZ.15 row.
+  Code: no.
+- [x] Q74 (from I5.38a) QUIZ.40: a marker set at or below the course's progress is spent at once,
   as is one changed or re-set below it. So is a marker passed while the learner is in another
   course: it is spent on returning, and one midterm comes if any marker was newly reached. Is
   that intended?
-- [ ] Q75 (from I5.38a) QUIZ.45: a final retake whose original topics are all no longer eligible
+  Answer: yes, as built. Markers look ahead from when they are set (QUIZ.40 "set before that
+  moment"; podcast 9 sets them for the class ahead of time); a late start ("a 50% mark, fine at
+  53%") is a due midterm waiting, which it does. Markers passed while away count together on
+  return (one midterm, as markers reached together). QUIZ.40 sentences and test, G-QUIZ.15 row.
+  Code: no.
+- [x] Q75 (from I5.38a) QUIZ.45: a final retake whose original topics are all no longer eligible
   (QUIZ.27) cannot be built. As built, it stays pending but is not shown. That conflicts with
   "stays on the menu until taken". Should it be rebuilt from the course's eligible topics instead?
-- [ ] Q76 (from I5.38a) QUIZ.46, GRAPH.37: during the review period, `courses[].complete` in
+  Answer: no rebuild. A final retake asks the original final's topics (QUIZ.27; "take the final
+  again", podcast 6-3). All of them are course topics, so one losing its schedule ends the period
+  (Q70), which takes the retake off the menu; while the period lasts the case cannot arise, and the
+  Q72 rule covers it anyway. QUIZ.45 sentences and test, G-QUIZ.17 row. Code: no.
+- [x] Q76 (from I5.38a) QUIZ.46, GRAPH.37: during the review period, `courses[].complete` in
   `status` still means every course topic is learned, with a separate `exams.reviewPeriod` flag.
   Promotion waits for the final. Should `complete` instead stay false until the final is passed?
+  Answer: yes. The source says 100% now marks the end of the instruction phase, one grade of
+  finishing a course (podcast 6-3). GRAPH.37 now separates the instruction phase being done (every
+  topic learned, required multisteps passed) from the course being complete (that plus, with the
+  final on, a passed final, kept for good: a lost topic relearned later completes it again with no
+  new period or final). The review period runs from the end of the instruction phase (SEL.31);
+  choosing a course in its review period does not promote. GRAPH.37, SEL.31, QUIZ.46, glossary,
+  G-GRAPH.14 and tests. Code: yes (I5.53).
 
 ## Owner
 
@@ -1063,3 +1113,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
   retaken until passed, promotion held until then, 1.5 XP per question; `exams` record event, `set
   {exams}`, menu task `exam`, CLI `final`/`midterms`/`examwindow`, desktop and web switch and labels,
   i18n, contracts, 12 tests. Goldens unchanged. Questions Q70-Q76 filed.
+- 2026-12-02 Q70-Q76 (spec): answered the I5.38a exam questions. As built: Q70 (period ends with a lost topic, restarts fresh; new: a running final still counts), Q71 (window per course until changed), Q72 (exam with no eligible topic stays due, hidden), Q73 (enrolled course only), Q74 (markers), Q75 (no rebuild). Q76 changed: `complete` waits for a passed final (instruction phase vs complete, GRAPH.37, SEL.31, QUIZ.46); passed final kept for good (G-GRAPH.14, G-QUIZ.16). I5.53 added to build it.

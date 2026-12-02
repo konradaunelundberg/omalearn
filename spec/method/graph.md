@@ -184,9 +184,13 @@ refreshed by a small supplemental diagnostic (`placement.md`). [book p. 479; jm:
 ### Course sequences, holistic mode and core balance
 
 **GRAPH.37** Courses of one graph may form a sequence: a course may name one next course, another
-course of the same graph that a learner goes on to after this one. A course is complete for a
-learner when every one of its topics is learned (GRAPH.12) and every required multistep it holds
-is passed (CONT.49), which is when its progress (XP.27) reaches the whole course. When the enrolled course becomes complete and names a next course, the
+course of the same graph that a learner goes on to after this one. A course's instruction phase
+is done for a learner when every one of its topics is learned (GRAPH.12) and every required
+multistep it holds is passed (CONT.49), which is when its progress (XP.27) reaches the whole
+course. The course is complete when its instruction phase is done and, if it ends in a final exam
+for the learner (SEL.31), a final of it has been passed (QUIZ.46); a passed final stays passed, so
+an instruction phase done again later (after a topic lost its credit) completes the course with no
+new final. With the final exam off, complete and instruction phase done are the same. When the enrolled course becomes complete and names a next course, the
 learner is promoted: the next course becomes the enrolled course at once, and if it is complete
 too, promotion goes on along the sequence. Choosing a course (GRAPH.38) that is already complete
 and names a next course promotes the learner in the same way, at once. A learner who wants to stay
@@ -196,9 +200,9 @@ finished course stay learned and keep their schedules (REP.7), and the next cour
 were learned before count as learned in it (GRAPH.2), so the learner starts it past them, with no
 placement test (PLACE.5). A complete course that names no
 next course stays the enrolled course. While the learner has test-prep mode on for the enrolled
-course (SEL.29), or the course is in its review period before a final exam (SEL.31), no promotion
-happens. Next-course links must not
-form a cycle and must name a course of the same graph. [book pp. 72–73; book p. 409; book p. 451; jm:the-math-academy-way-faq; jm:math-academy-podcast-4-part-1; gap: G-GRAPH.14]
+course (SEL.29) no promotion happens, and during a review period (SEL.31) the course is not yet
+complete, so none happens then either. Next-course links must not
+form a cycle and must name a course of the same graph. [book pp. 72–73; book p. 409; book p. 451; jm:the-math-academy-way-faq; jm:math-academy-podcast-4-part-1; jm:math-academy-podcast-6-part-3; gap: G-GRAPH.14]
 
 **GRAPH.38** A course may be marked as reached only by promotion: a learner cannot enrol in it
 directly, only by completing a course whose next course it is (GRAPH.37). The case the sources give
@@ -335,7 +339,11 @@ sources make test-prep mode the way a learner keeps working in a finished course
 moving on to the next (book p. 451), so promotion is what a complete course does unless that mode
 is on. Q54: promotion brings no placement test; the part of the next course the learner has
 placed out of is the topics shared with what they already learned (GRAPH.2), which the source's
-test-prep example expects to be most of it (podcast 4-1).
+test-prep example expects to be most of it (podcast 4-1). Q76: for a course with the final exam
+on, learning every topic finishes only the instruction phase, and the course is complete once a
+final is passed; the source says the old 100% now marks the end of the instruction phase, one of
+several grades of finishing a course (podcast 6-3). A passed final is not asked for again when a
+lost topic is relearned: the sources give one final per course, after its review period.
 
 **G-GRAPH.15** Holistic mode. Sources: in it a learner also closes gaps in earlier-grade material
 their current course does not rest on; university courses switch it off, and the sources' tutor
@@ -450,6 +458,11 @@ standard.
 - GRAPH.37: given X naming Y, a learner enrolled in Y who already completed X, when they choose X,
   then the enrolled course is Y again at once; given the same with test-prep mode switched on for X
   first, then X stays enrolled.
+- GRAPH.37: given X naming Y with the final exam on for X, when every topic of X is learned, then
+  X's instruction phase is done but X is not complete and stays enrolled; when its final is passed,
+  X is complete and the enrolled course is Y. Given X naming no next course whose final was passed,
+  when a topic of X loses its credit and is relearned, then X is complete again with no review
+  period or final.
 - GRAPH.37: given X naming Y and Y naming X, then the graph is rejected; X naming a course of another
   graph is rejected.
 - GRAPH.38: given Y marked promotion-only and X naming Y, then a learner cannot enrol in Y directly,

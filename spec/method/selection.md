@@ -228,12 +228,15 @@ memory (REP.9) first, then the smaller topic id. An early review is an ordinary 
 counts in SEL.19 like any review. [book p. 272; book p. 409; book p. 451; jm:the-math-academy-way-faq; gap: G-SEL.13]
 
 **SEL.31** A course that ends in a final exam has two phases for a learner: the instruction
-phase, while lessons and reviews run as above, and then a review period, from the moment every
-topic of the course is learned and every required multistep passed (the completion of GRAPH.37)
-until its final exam is passed. During the review period this area offers no lessons, keeps the
-learner enrolled in the course, and offers reviews by SEL.16 and SEL.30. A course ends in a final
-exam for a learner while its final exam setting is on (QUIZ.39); the final is offered by QUIZ.41,
-a fail is followed by QUIZ.45, and a pass ends the period (QUIZ.46). [jm:math-academy-podcast-6-part-3; jm:math-academy-podcast-1; jm:math-academy-podcast-9; gap: G-SEL.14]
+phase, while lessons and reviews run as above, and then a review period, from the moment its
+instruction phase is done (GRAPH.37) until its final exam is passed. During the review period this
+area offers no lessons, keeps the learner enrolled in the course, and offers reviews by SEL.16 and
+SEL.30. A course ends in a final exam for a learner while its final exam setting is on (QUIZ.39);
+the final is offered by QUIZ.41, a fail is followed by QUIZ.45, and a pass ends the period
+(QUIZ.46). The period lasts only while the instruction phase stays done: when a course topic loses
+its credit (PLACE.29, PLACE.37, PLACE.38, REM.16) the period ends at once, lessons are offered
+again, and a waiting final or final retake leaves the menu unrun; when the phase is done again a
+new period begins, and QUIZ.41 counts from its start. [jm:math-academy-podcast-6-part-3; jm:math-academy-podcast-1; jm:math-academy-podcast-9; gap: G-SEL.14]
 
 ## Gaps
 
@@ -350,11 +353,16 @@ stay in a finished course instead of promotion, which must then be possible on g
 **G-SEL.14** The review period before a final exam. Sources: courses with a final exam get an
 instruction phase, then a pure review period, then the final, remediation and a retake below about
 90%; the exam is generated like a quiz; length and trigger are not given. Default chosen: the
-period runs from course completion to a passed final, offers reviews only (due ones, then early ones
+period runs from the end of the instruction phase to a passed final, offers reviews only (due ones, then early ones
 as in test-prep mode) and keeps the learner enrolled; the exam itself, its setting and when it is
 offered are `quizzes.md`'s (QUIZ.39 to QUIZ.46, G-QUIZ.15 to G-QUIZ.17). Why:
-"pure review" read literally, filled with the one early-review rule the sources give. (listed in
-decisions.md)
+"pure review" read literally, filled with the one early-review rule the sources give. Q70: a topic
+losing its credit during the period ends it, with its count and any waiting final, and a later
+end of the instruction phase starts a new one from nothing. Why: the sources order the phases,
+instruction first and the review period after it (podcast 6-3); a topic to relearn needs a lesson,
+which the period never offers; and a final taken after the whole course has been reviewed since its
+last topic was learned is the plain reading of a review period that comes before the final.
+(listed in decisions.md)
 
 ## Tests
 
@@ -466,6 +474,10 @@ out at time `t`. "Knocks out" is computed with the stated `fire.md` credit.
   or a foundation topic is not offered early. With one backlog topic, it takes the first review
   place and two early reviews follow. Mode off: no early review.
 - SEL.31: with the final exam off (QUIZ.39), completing a course never starts a review period.
-  Given a course with the final exam on that the learner has just completed: the menu holds no
+  Given a course with the final exam on whose instruction phase the learner has just finished: the menu holds no
   lesson, due reviews first, then early reviews of the course, and the learner stays enrolled until
-  the final is passed.
+  the final is passed. In that period, with 5 of the course's 6 topics passed since it began and the
+  final not yet due, a conditional course topic fails a review and loses its credit: the menu offers
+  its lesson again and no early review; after the lesson is passed a new period begins, and the
+  final becomes due only once all 6 topics have passed since then. A final waiting on the menu
+  when a topic loses its credit leaves it unrun.

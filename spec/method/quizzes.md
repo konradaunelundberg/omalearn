@@ -208,7 +208,11 @@ change them, and so can a parent or teacher who directs the learner's work, as f
 that moment, a midterm becomes due and is added to the menu (SEL.26), showing its number of
 questions and time limit but never its topics. Markers reached together give one midterm, and no
 midterm becomes due while another midterm of the same course is on the menu or in progress; a
-marker reached meanwhile is spent. [jm:math-academy-podcast-9; gap: G-QUIZ.15]
+marker reached meanwhile is spent. Markers look ahead from when they are set: one set or moved to a
+value at or below the course's progress at that moment is spent with no midterm. Markers are judged
+only while the course is enrolled; any the course's progress passed while the learner was in another
+course (GRAPH.38) count as reached together when it is enrolled again, so one midterm comes then.
+[jm:math-academy-podcast-9; gap: G-QUIZ.15]
 
 **QUIZ.41** While a course is in its review period (SEL.31), its final exam becomes due, and is
 added to the menu like a midterm, once every topic of the course has had a passed repetition
@@ -218,13 +222,20 @@ event, explicit or implicit (REP.13), since the review period began. [jm:math-ac
 the eligible topics (QUIZ.10) that belong to the course, when it is started; the question for each
 comes by QUIZ.15. It has one question per module of the course holding an eligible topic, but never
 fewer than a quiz would have from the same topics (QUIZ.14). Its time limit is the learner's
-current time per question (QUIZ.17) times its number of questions. [jm:math-academy-podcast-1; jm:math-academy-podcast-6-part-3; gap: G-QUIZ.17]
+current time per question (QUIZ.17) times its number of questions. A due course exam or exam retake
+is never withdrawn for lack of eligible topics (QUIZ.52 is for quizzes and their retakes): while none
+of the topics it could ask is eligible, it stays due, off the menu, and cannot be started; it is back
+on the menu as soon as one is. [jm:math-academy-podcast-1; jm:math-academy-podcast-6-part-3; gap: G-QUIZ.17]
 
 **QUIZ.43** A due course exam waits on the menu until the learner starts it; the menu is never
 reduced to it (QUIZ.8 is for quizzes only), and other tasks go on as usual. Whoever may change the
 exam settings (QUIZ.39) may give a due exam a start window, a time from which and a time until
 which it can be started; outside the window it is shown but cannot be started, and with no window it
-can be started at any time. Once started, it runs under QUIZ.16 to QUIZ.23 like a quiz.
+can be started at any time. The window is kept per course with the exam settings and holds for
+every due exam and exam retake of that course until it is changed or cleared; one that has ended
+keeps a later exam from being started until a new window is given. Only the enrolled course's due
+exams and exam retakes are on the menu; those of another course stay due, off the menu, until it is
+enrolled again. Once started, it runs under QUIZ.16 to QUIZ.23 like a quiz.
 [jm:math-academy-podcast-1; jm:math-academy-podcast-9; gap: G-QUIZ.15]
 
 **QUIZ.44** A course exam passes when its score (QUIZ.21) is at least 0.9. Its missed questions get
@@ -233,12 +244,18 @@ remedial reviews (QUIZ.26). It does not change the time per question (QUIZ.25). 
 **QUIZ.45** A failed midterm earns one retake by QUIZ.27, QUIZ.28 and QUIZ.30; it is an offer, never
 the only task on the menu, and is removed when the course's next midterm becomes due. A failed final
 exam earns a retake by QUIZ.27 and QUIZ.28, and every failed final retake earns another the same
-way, until a final is passed; a final retake stays on the menu until it is taken. [jm:math-academy-podcast-6-part-3; jm:math-academy-podcast-1; gap: G-QUIZ.17]
+way, until a final is passed; a final retake stays on the menu until it is taken. A final retake
+asks only the original final's topics (QUIZ.27), never others of the course. A final and its retakes
+exist only during the review period (SEL.31): when it ends without a pass they leave the menu. Since
+every topic of a final is a course topic, one losing its schedule ends the period, so no final
+retake is ever waiting with none of its topics eligible. [jm:math-academy-podcast-6-part-3; jm:math-academy-podcast-1; gap: G-QUIZ.17]
 
 **QUIZ.46** Passing the final exam, original or retake, ends the course's review period, so the
-course is complete and promotion follows (GRAPH.37). Switching the final exam off ends a review
-period at once; switching it on for a course already complete starts one (SEL.31). Midterms change
-nothing in selection. [jm:math-academy-podcast-6-part-3; gap: G-QUIZ.16]
+course is complete and promotion follows (GRAPH.37); until then the course is not complete, though
+its instruction phase is done. A final in progress when its period ends (a topic lost its credit
+during it) still counts as passed if it passes, and earns no retake if it fails. Switching the final
+exam off ends a review period at once; switching it on for a course whose instruction phase is done
+and which has no passed final starts one (SEL.31). Midterms change nothing in selection. [jm:math-academy-podcast-6-part-3; gap: G-QUIZ.16]
 
 ### Practice tests
 
@@ -401,7 +418,15 @@ optional start window; exams wait without being forced (QUIZ.39, QUIZ.40, QUIZ.4
 settings are the closest single-learner form of "if you're taking a final exam" and of school-chosen
 markers; N evenly spaced is one way to fill the markers; the start window is the teacher's
 scheduling reduced to what the engine can check (when it may start); supervision of the sitting
-stays outside.
+stays outside. Q71: the window stays with the course until changed, not with one exam: the sources
+want exams sat in class, never begun at home unscheduled (podcasts 1, 9), and a window that has ended
+holds the next exam until the adult sets its time, which is their per-exam scheduling and
+postponing; one lapsing with each exam would leave the next open to any start. Q73: exams and
+markers are the enrolled course's only, as progress (XP.27), the review period's early reviews
+(SEL.30) and practice tests (QUIZ.48) are; an exam due in a course left for another waits for the
+return. Q74: markers look ahead; the sources set them for the class before it gets there (podcast
+9), and one set below the learner's progress was never reached after it was set; the late start
+the source allows (50% taken at 53%) is a due midterm waiting, which it does.
 
 **G-QUIZ.16** When the final exam is offered. Sources: a pure review period after the instruction
 phase, then the final; how much review is needed was an open question for the founders; one
@@ -411,7 +436,10 @@ has had a passed explicit or implicit repetition event since the period began (Q
 ends the period (QUIZ.46). Why: no length is given; a review of the whole course before a
 whole-course exam is the literal reading of "pure review period", it is met by the period's own
 early reviews (SEL.30) lowest memory first, and its length then depends on the course and the
-learner, as the sources' example shows.
+learner, as the sources' example shows. Q70: a topic that loses its credit ends the period, and the
+count restarts with the next one (G-SEL.14). Q76: until a final is passed the course is not
+complete, only its instruction phase done (GRAPH.37, G-GRAPH.14); a final already running when its
+period ends is scored as usual, but only a pass counts, since a retake belongs to a period.
 
 **G-QUIZ.17** Course exam length, pass line, retakes and effects. Sources:
 generated like quizzes, with retakes; below about 90% on the final means remediation on the misses
@@ -423,7 +451,15 @@ answers count as quiz answers; no recalibration; quiz XP per question (QUIZ.42, 
 QUIZ.51, XP.7). Why: one question per module covers the whole course without a new number and is
 the module spread taken to its end; 0.9 is the one exam number given, used for midterms too since
 they are built the same way; "take the final again" until passed keeps the review period finite in
-purpose; a midterm retake follows the quiz pattern; calibration stays tied to original quizzes only.
+purpose; a midterm retake follows the quiz pattern; calibration stays tied to original quizzes only. Q72:
+an exam or exam retake with no eligible topic stays due off the menu instead of leaving it as a quiz
+does (QUIZ.52): it is due because of the course (a marker, the period), not a topic count; the lack
+is brief (a topic learned in the last day is eligible a day later, one that lost credit comes back
+by its lesson); withdrawing a final would bring it straight back (QUIZ.41 still holds) and
+withdrawing a midterm would lose a marker the adult chose; no exam holds the menu (QUIZ.43), the
+reason QUIZ.52 removes quizzes. Q75: a final retake keeps the original's topics (QUIZ.27), as the
+source's "take the final again" asks; while its period lasts they cannot all lose their schedules
+(that ends it), so none needs rebuilding.
 
 **G-QUIZ.18** Practice tests. Sources: the SAT prep
 course, reached by promotion from the fundamentals course, shows an estimated SAT score instead of a
@@ -529,24 +565,35 @@ missed timed question; nothing in the sources forces, passes or retakes a practi
 - QUIZ.40: with a marker at 0.5, progress going from 0.48 to 0.51 adds one midterm to the menu
   showing its length and time but no topics; a diagnostic taking progress from 0.2 to 0.8 past
   markers 0.25 and 0.5 adds one midterm; reaching 0.75 while that midterm is still on the menu adds
-  none.
-- QUIZ.41: final exam on, course just complete: no final is offered while one course topic has had
-  no passed event since completion; after a passed early review of it (or a passed implicit event
+  none. At progress 0.6, setting markers 0.25, 0.5 and 0.75 adds no midterm, and reaching 0.75 adds
+  one; moving the 0.75 marker to 0.55 at progress 0.7 adds none. Enrolled in course B while course A
+  (marker 0.5, progress 0.4) gains shared topics up to 0.6: no midterm of A while in B, one on
+  choosing A again.
+- QUIZ.41: final exam on, instruction phase just done: no final is offered while one course topic
+  has had no passed event since then; after a passed early review of it (or a passed implicit event
   from one), the final is added.
 - QUIZ.42: a course with 14 modules holding eligible topics gives a 14-question exam over 14
   different modules, with a limit of 14 times the time per question; one with 3 such modules and 20
-  eligible topics gives 10 questions; topics of other courses are never on it.
+  eligible topics gives 10 questions; topics of other courses are never on it. A midterm due when
+  every learned course topic got its schedule within the last 24 hours is not on the menu and cannot
+  be started, stays due, and is on the menu once the first of them is 24 hours old.
 - QUIZ.43: with a due midterm, after 200 XP of other work the menu still holds lessons and reviews;
   with a start window from Thursday 11:15 to 12:15 the exam cannot be started on Wednesday or at
-  12:16 Thursday, and can at 11:30.
+  12:16 Thursday, and can at 11:30. Taken then, the next midterm due on Monday is shown but cannot be
+  started until the window is changed; with the window cleared it can be started at once. With
+  course A's midterm due, choosing course B takes it off the menu; choosing A again brings it back.
 - QUIZ.44: an exam scoring 0.9 passes; 0.85 fails; its 3 misses get 3 remedial reviews; the time per
   question is the same before and after.
 - QUIZ.45: a midterm at 0.8 earns one optional retake, removed when the next midterm becomes due; a
   retake at 0.5 earns none. A final at 0.8 earns a retake; that retake at 0.85 earns another; one at
-  0.95 earns none and ends the review period.
+  0.95 earns none and ends the review period. A final retake asks only topics of the original final;
+  a course topic losing its credit while it waits ends the period and takes the retake off the menu.
 - QUIZ.46: passing the final of a course naming a next course promotes the learner at once;
   switching the final exam off during a review period brings back lessons and promotion; switching it
-  on for a complete course starts a review period.
+  on for a course whose every topic is learned and with no passed final starts a review period, and
+  for one whose final was passed starts none. During the review period the course is not complete.
+  A final during which a conditional topic loses its credit: passed at 0.9, no retake and, once the
+  topic is relearned, the course is complete with no new period; failed, no retake follows.
 - QUIZ.47: a course with no practice-test mark never offers a practice test.
 - QUIZ.48: in a marked course, 499 XP from any tasks other than practice tests (lessons, reviews,
   quizzes, multisteps, fact drills) since enrolment give no practice test, 500 give one; XP from

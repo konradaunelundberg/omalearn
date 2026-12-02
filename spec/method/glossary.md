@@ -62,7 +62,7 @@ and a statement seem to differ, the statement rules.
   ancestors (GRAPH.35), with some of each in a course (GRAPH.41); the first ranking tier of lessons
   (SEL.17).
 - **next course / promotion**: the course a course leads on to, and the move to it when the
-  enrolled course is complete (every topic learned, every required multistep passed) (GRAPH.37); a promotion-only course is entered
+  enrolled course is complete (instruction phase done and, with the final exam on, a final passed) (GRAPH.37); a promotion-only course is entered
   no other way (GRAPH.38).
 - **lower courses**: the courses that lead to a course through next-course links (GRAPH.39).
 - **holistic mode / holistic topics**: a course mode the learner switches on, adding lower-course
@@ -152,8 +152,10 @@ and a statement seem to differ, the statement rules.
   (SEL.29, GRAPH.37).
 - **early review**: a review offered on a topic not yet due, in test-prep mode or a review period
   (SEL.30).
-- **review period**: the reviews-only phase from a course's completion to its passed final exam,
-  for a learner with the final exam on (SEL.31, QUIZ.39, QUIZ.46).
+- **instruction phase**: a course's lessons-and-reviews phase, done once every course topic is
+  learned and every required multistep passed (GRAPH.37, SEL.31).
+- **review period**: the reviews-only phase from the end of a course's instruction phase to its
+  passed final exam, for a learner with the final exam on (SEL.31, QUIZ.39, QUIZ.46).
 - **review**: a task testing one learned topic with no teaching (REV.1).
 - **scheduled review**: a review served to clear a due topic, on it or on a topic that knocks it
   out (REV.2, SEL.16). Reviews are scheduled, remedial or early (REV.3).
