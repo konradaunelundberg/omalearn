@@ -627,3 +627,31 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 I5.13 pure selection module (menu.h/.cpp, method_menu_tests.cpp naming SEL.1-26, REM.7, REM.15, REM.31, QUIZ.52): predicted pass with knock-outs and gain via schedule/flow (W = 1 for implicit knock-outs), lesson candidates (frontier, 24 h hold, waiting/remedial excluded), review candidates across graphs, added tasks (remedial reviews/lessons, returned lessons re-checked against REM.15, quiz/retake only while eligible), sticky menu, covering lessons, greedy reviews, ranking with close lessons last, review counter; no runtime change, goldens unchanged; SEL.27-31 left to I5.37/I5.38; Q29-Q30 filed. a3ea222
+
+## Archived 2026-12-02 08:14
+
+### Phase 5: Implementation (I; filled in by I4.1)
+
+- [x] **I5.31** Content formats restored by the A1 audit (CONT.18, CONT.22, CONT.24-27,
+  CONT.36-37, CONT.40-42, CONT.48): a `select` item kind with drop-down blanks inside the
+  prompt, graded as one (CONT.42), also allowed as a `stepped` part (CONT.27); wrong-answer
+  notes on any item or part, matched by option or by value (CONT.41), in format 2 too, with
+  format-1 `misconceptions` read as notes and no longer warned about (CONT.40), shown after
+  grading beside the solution (at quiz end for quizzes; with the right answer when a format-1
+  item has no solution, CONT.37); one fixed option order per item and per blank, drawn from the
+  item's identity, not the session seed, with format-1 `shuffle: false` kept (CONT.25);
+  value-less typed answers and form matching that ignores spacing and operator-sign typing,
+  a left-out multiplication sign included, while order, brackets and case count (CONT.26; the
+  `text` kind stays a format-2 kind; its `caseSensitive`/`normalize` are the author's short way
+  of listing variants, so in format 2 they set nothing aside beyond spacing unless written, and
+  in format 1 the old default of ignoring case stays, CONT.48); format-1 `tolerance`/`relTolerance` honoured (CONT.48) and refused in format 2
+  (CONT.36). Files: `spec/course-format.md` (drop "the only feedback an answer gets"),
+  `spec/screens.md` and `spec/record-format.md` (the `misconception` field is shown and
+  written again), `core/src/course/validate.cpp`, `core/src/course/pack.cpp`,
+  `core/src/runtime/check.cpp`, `core/src/runtime/screens.cpp`, `apps/desktop/`, `apps/web/`,
+  i18n, tests and `tests/fixtures/course`. Depends on I5.4, I5.8 (picker), I5.17 and I5.18 for
+  the screens.
+
+### Log
+
+- 2026-12-02 Q29-Q30 answered (selection): Q29 an added (remedial) review counts as knocked out for SEL.14 (confirmed), a kept review does not, so a new covering lesson is chosen and the kept review withdrawn (corrected, book p. 421); Q30 (a) stretch judged step by step on the backlog as it stands (confirmed) and stretch-withdrawn kept lessons are kept after all when covering lessons end the stretch (corrected), (b) and (c) confirmed; SEL.14, 18, 22, 24, 26, G-SEL.8, G-SEL.12 and rows updated; three buildMenu changes noted under I5.14; Q31 filed (pulled lesson priority after a stretch ends).

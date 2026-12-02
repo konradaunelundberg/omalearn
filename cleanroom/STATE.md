@@ -55,25 +55,6 @@ modules beside the old ones, with no runtime change, so goldens stay put. I5.14 
 switch the record, the runtime and the front ends over to them. I5.19 removes the old models,
 and I5.20 is the simulation.
 
-- [x] **I5.31** Content formats restored by the A1 audit (CONT.18, CONT.22, CONT.24-27,
-  CONT.36-37, CONT.40-42, CONT.48): a `select` item kind with drop-down blanks inside the
-  prompt, graded as one (CONT.42), also allowed as a `stepped` part (CONT.27); wrong-answer
-  notes on any item or part, matched by option or by value (CONT.41), in format 2 too, with
-  format-1 `misconceptions` read as notes and no longer warned about (CONT.40), shown after
-  grading beside the solution (at quiz end for quizzes; with the right answer when a format-1
-  item has no solution, CONT.37); one fixed option order per item and per blank, drawn from the
-  item's identity, not the session seed, with format-1 `shuffle: false` kept (CONT.25);
-  value-less typed answers and form matching that ignores spacing and operator-sign typing,
-  a left-out multiplication sign included, while order, brackets and case count (CONT.26; the
-  `text` kind stays a format-2 kind; its `caseSensitive`/`normalize` are the author's short way
-  of listing variants, so in format 2 they set nothing aside beyond spacing unless written, and
-  in format 1 the old default of ignoring case stays, CONT.48); format-1 `tolerance`/`relTolerance` honoured (CONT.48) and refused in format 2
-  (CONT.36). Files: `spec/course-format.md` (drop "the only feedback an answer gets"),
-  `spec/screens.md` and `spec/record-format.md` (the `misconception` field is shown and
-  written again), `core/src/course/validate.cpp`, `core/src/course/pack.cpp`,
-  `core/src/runtime/check.cpp`, `core/src/runtime/screens.cpp`, `apps/desktop/`, `apps/web/`,
-  i18n, tests and `tests/fixtures/course`. Depends on I5.4, I5.8 (picker), I5.17 and I5.18 for
-  the screens.
 - [ ] **I5.32** Multistep tasks (A1 audit; CONT.30, CONT.31, CONT.35, CONT.43-47, SPEED.7,
   PLACE.28, PLACE.30): a `multisteps` list in the course pack, in course order, each a context
   and ordered questions of any item kind with a linked topic, an answer and a solution; load
@@ -811,7 +792,6 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 
 ## Log
 
-- 2026-12-02 Q29-Q30 answered (selection): Q29 an added (remedial) review counts as knocked out for SEL.14 (confirmed), a kept review does not, so a new covering lesson is chosen and the kept review withdrawn (corrected, book p. 421); Q30 (a) stretch judged step by step on the backlog as it stands (confirmed) and stretch-withdrawn kept lessons are kept after all when covering lessons end the stretch (corrected), (b) and (c) confirmed; SEL.14, 18, 22, 24, 26, G-SEL.8, G-SEL.12 and rows updated; three buildMenu changes noted under I5.14; Q31 filed (pulled lesson priority after a stretch ends).
 - 2026-12-02 Q31 answered (selection): a pulled (gravity) lesson skipped for a review stretch comes back with its SEL.28 priority when the covering lessons end the stretch, after the restored kept lessons and before the fill (corrected; sources silent on order, gravity pull "as quickly as possible", jm:math-academy-podcast-1); SEL.18, SEL.22, SEL.28, G-SEL.11 and row updated; buildMenu change noted under I5.14.
 - 2026-12-02 I5.14a (I, 0daac8e; I5.14 split into a: module fixes, b: reducer): quiz QUIZ.33 failed event before credit loss, QUIZ.27 `retakeTopics`, QUIZ.52 `withdrawUnaskable` (start with nothing eligible now removes), QUIZ.14/29 tests; menu reordered (kept lessons, pulled, covering, kept reviews judged after lessons, new reviews, fill), SEL.14 kept reviews do not knock out, SEL.22 withdrawn kept lesson restored, SEL.26 bug fixed (added reviews leave the backlog), SEL.28 pulled lessons via new `MenuState::gravity` (pure part of I5.37a); 387 core cases, goldens unchanged, no questions
 - 2026-12-02 I5.14b (I, 197b251): learner reducer `profile.h`/`profile.cpp`, pure `apply(Profile, ProfileEvent)` over the enrolled course (asked, lesson/review finished, diagnostic started/answered, quiz started/answered, menu asked); rule order SPEED.18, event+flow, PLACE.28-30/REM.16, remediation, XP, menu; quiz limit/due/withdraw around timed events; Q24 via schedule diff and new `dropRemedialReview` (REM.31); PLACE.6 pool order (Q20); 12 whole-session cases (the four named sessions, REM.13/16, REM.31); no runtime or golden change, no questions. Left to later tasks: cross-graph (I5.36), diagnostic menu offer (I5.16b), gravity (I5.37a), refresher/clean slate (I5.39), started events (I5.15), difficulty (I5.40).
