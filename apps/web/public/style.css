@@ -161,6 +161,12 @@ span.blank { font-weight: 650; }
 .mark { color: var(--muted); }
 .band { font-weight: 650; color: var(--accent); }
 details summary { cursor: pointer; color: var(--muted); }
+.asides { margin-top: 1.5rem; padding-top: 0.75rem; border-top: 1px solid var(--line); display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+.prerequisites { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 0.5rem; margin: 0; }
+.flag { width: 100%; }
+.flag select { font: inherit; margin: 0.5rem 0; padding: 0.15rem 0.4rem; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: inherit; }
+.flag textarea { display: block; width: 100%; box-sizing: border-box; }
+.reading { margin-top: 1.5rem; }
 
 .md :is(p, ul, ol):first-child { margin-top: 0; }
 .md code, .tex[data-tex] { font-family: var(--mono); font-size: 0.92em; background: var(--surface); padding: 0.05rem 0.3rem; border-radius: 4px; }

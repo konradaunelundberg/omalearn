@@ -1,7 +1,8 @@
 import QtQuick
 import QtQuick.Controls
 
-// The course as a layered graph: each topic sits below the topics it builds on.
+// The course as a layered graph: each topic sits below the topics it builds on. From the menu a
+// learned topic opens in reference mode (LES.27, G-LES.10).
 Column {
     id: page
     spacing: 16
@@ -16,6 +17,11 @@ Column {
     function primary() { window.go("study") }
     function back() { window.go("study") }
     function sideways(direction) { view.flick(direction * 1400, 0) }
+    readonly property bool canRead: study.screen.kind === "menu"
+    function read(node) {
+        window.go("study")
+        study.answer({ reference: node.id })
+    }
 
     function fill(state) {
         return state === "mastered" ? theme.accent : state === "learned" ? Qt.alpha(theme.accent, 0.45) : theme.surface
@@ -33,6 +39,14 @@ Column {
         text: qsTr("%1 of %2 topics learned").arg(page.learned).arg(page.nodes.length)
         color: theme.muted
         font.pixelSize: 16
+    }
+    Text {
+        width: parent.width
+        visible: page.canRead && page.learned > 0
+        text: qsTr("Click a topic you have learned to read it again.")
+        color: theme.muted
+        font.pixelSize: 14
+        wrapMode: Text.Wrap
     }
     Rectangle {
         width: parent.width
@@ -80,8 +94,8 @@ Column {
             height: view.height
             readonly property real middle: width / 2
 
-            function left(n) { return middle + n.x * page.step - page.nodeWidth / 2 }
-            function top(n) { return n.row * page.rowStep }
+            function nodeLeft(n) { return middle + n.x * page.step - page.nodeWidth / 2 }
+            function nodeTop(n) { return n.row * page.rowStep }
 
             Canvas {
                 id: edges
@@ -95,8 +109,8 @@ Column {
                     ctx.lineWidth = 1.2
                     for (const e of (page.graph.edges || [])) {
                         const a = page.nodes[e[0]], b = page.nodes[e[1]]
-                        const x1 = plane.left(a) + page.nodeWidth / 2, y1 = plane.top(a) + page.nodeHeight
-                        const x2 = plane.left(b) + page.nodeWidth / 2, y2 = plane.top(b) - 4
+                        const x1 = plane.nodeLeft(a) + page.nodeWidth / 2, y1 = plane.nodeTop(a) + page.nodeHeight
+                        const x2 = plane.nodeLeft(b) + page.nodeWidth / 2, y2 = plane.nodeTop(b) - 4
                         const bend = (y2 - y1) / 2
                         ctx.beginPath()
                         ctx.moveTo(x1, y1)
@@ -125,8 +139,8 @@ Column {
                 model: page.nodes
                 Rectangle {
                     required property var modelData
-                    x: plane.left(modelData)
-                    y: plane.top(modelData)
+                    x: plane.nodeLeft(modelData)
+                    y: plane.nodeTop(modelData)
                     width: page.nodeWidth
                     height: page.nodeHeight
                     radius: theme.radius
@@ -146,8 +160,15 @@ Column {
                         maximumLineCount: 2
                     }
                     ToolTip.visible: hover.containsMouse
-                    ToolTip.text: modelData.title
-                    MouseArea { id: hover; anchors.fill: parent; hoverEnabled: true }
+                    ToolTip.text: modelData.title + (readable ? " · " + qsTr("click to read it") : "")
+                    readonly property bool readable: page.canRead && (modelData.state === "learned" || modelData.state === "mastered")
+                    MouseArea {
+                        id: hover
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: parent.readable ? Qt.PointingHandCursor : Qt.ArrowCursor
+                        onClicked: if (parent.readable) page.read(modelData)
+                    }
                 }
             }
         }

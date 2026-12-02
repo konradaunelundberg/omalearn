@@ -22,7 +22,14 @@ function taskBar(s, app, extra) {
     h('span', { class: 'progress' }, progress), extra);
 }
 
-const issue = (s) => (s.issue ? h('p', { class: 'issue', role: 'alert' }, s.issue) : null);
+// LES.27, LES.28: what the core refuses when looking aside, in the interface language.
+const ASIDE_ISSUES = {
+  'only a topic already learned can be read here': 'Only a topic you have learned can be read here.',
+  'the course has no such topic': 'The course has no such topic.',
+  'say what could be explained better': 'Say what could be explained better.',
+  'that is not on this screen': 'That is not on this screen.',
+};
+const issue = (s) => (s.issue ? h('p', { class: 'issue', role: 'alert' }, ASIDE_ISSUES[s.issue] ? t(ASIDE_ISSUES[s.issue]) : s.issue) : null);
 const page = (cls, ...children) => h('section', { class: `screen ${cls}` }, ...children);
 const actions = (...b) => h('div', { class: 'actions' }, ...b);
 const signed = (xp) => `${xp > 0 ? '+' : ''}${xp ?? 0}`;
@@ -33,6 +40,49 @@ function worked(ex) {
     h('h3', {}, t('Worked example')), md(ex.problem, 'div', 'md problem'),
     h('ol', { class: 'steps' }, (ex.steps || []).map((st) => h('li', {}, st.goal ? fill(h('b', { class: 'goal' }), st.goal, true) : null, md(st.text)))),
     h('div', { class: 'answer' }, h('span', { class: 'tag' }, t('Answer')), md(ex.answer))) : null;
+}
+
+/** A topic's introduction and its points' explanations and worked examples (LES.9, LES.27). */
+const pointsOf = (s) =>
+  [md(s.intro, 'div', 'md lead'), ...(s.points || []).map((p) => h('div', {}, h('h2', {}, p.title || ''), md(p.explanation), worked(p.example)))];
+
+/** What a flag names, as the learner reads it (LES.28). */
+function flagName(f, i, flags) {
+  const n = flags.slice(0, i + 1).filter((g) => g.about === f.about).length;
+  if (f.about === 'intro') return t('The introduction');
+  if (f.about === 'example') return t('Worked example: %1', f.title || '');
+  return f.about === 'question' ? t('Question %1', n) : t('Solution %1', n);
+}
+
+/**
+ * Below a lesson's screen: the topics it builds on, each opened in reference mode (LES.27,
+ * GRAPH.15), its look-back (LES.9) and a flag on what the screen shows (LES.28). The core says
+ * what is offered: `task.prerequisites` and `flags`.
+ */
+let flagSent = false; // the next lesson screen thanks the learner for the flag just sent
+function asides(s, app) {
+  // Only while the lesson is open: its screens then carry `flags`, and its summary has none.
+  const flags = s.flags || [];
+  if (!flags.length) return null;
+  const prereqs = s.task?.prerequisites || [];
+  const links = prereqs.length
+    ? h('p', { class: 'prerequisites' }, h('span', { class: 'tag' }, t('Builds on:')),
+        prereqs.map((p) => h('button', { type: 'button', class: 'quiet', onclick: () => app.answer({ reference: p.topic }) }, p.title)))
+    : null;
+  const what = h('select', { 'aria-label': t('What it is about') }, flags.map((f, i) => h('option', { value: String(i) }, flagName(f, i, flags))));
+  const words = h('textarea', { rows: 3, placeholder: t('What could be explained better?'), 'aria-label': t('What could be explained better?') });
+  const send = () => {
+    const f = flags[Number(what.value) || 0];
+    if (!f || !words.value.trim()) return;
+    flagSent = true;
+    app.answer({ flag: { item: f.id, text: words.value } });
+  };
+  const form = h('details', { class: 'flag' }, h('summary', {}, t('Flag something')), what, words,
+    h('div', { class: 'actions' }, button(t('Send'), null, send, 'quiet')));
+  const thanks = flagSent && !s.issue ? h('p', { class: 'hint', role: 'status' }, t('Thank you. The authors will read it.')) : null;
+  flagSent = false;
+  return h('aside', { class: 'asides' }, links,
+    s.kind !== 'look-back' ? button(t('Look back'), 'B', () => app.answer({ lookBack: true }), 'quiet') : null, form, thanks);
 }
 
 /** A screen that asks nothing: Enter continues. */
@@ -192,8 +242,15 @@ export const screens = {
             st.completion != null ? h('span', {}, t('Done around %1', dateOf(st.completion))) : null),
           goalForm(st, app), league(st.league, app), courses(st, app))
       : h('div', {}, md(app.description || t('Take a short placement test so you start where you are.'), 'div', 'md lead'), courses(st, app));
+    // LES.27, G-LES.10: from the menu, a learned topic opens in reference mode.
+    const learned = (st.topics || []).filter((x) => x.state === 'learned' || x.state === 'mastered');
+    const reading = learned.length
+      ? h('details', { class: 'reading' }, h('summary', {}, t('Read a topic you have learned')),
+          h('ul', { class: 'plain' }, learned.map((x) =>
+            h('li', {}, h('button', { type: 'button', class: 'quiet', onclick: () => app.answer({ reference: x.id }) }, x.title)))))
+      : null;
     const tasks = s.tasks || [];
-    const list = h('ol', { class: 'tasks' }, tasks.map((task, i) => {
+    const list =h('ol', { class: 'tasks' }, tasks.map((task, i) => {
       const [tag, title] = taskLabel(task);
       const size = taskSize(task);
       return h('li', {}, h('button', { type: 'button', class: 'task', onclick: () => app.begin(task) },
@@ -202,7 +259,7 @@ export const screens = {
     }));
     return {
       node: page('menu', h('h1', {}, st.enrolled ? t('Next up') : t('Welcome')), head,
-        tasks.length ? list : h('p', { class: 'empty' }, t('Nothing to do right now. Come back later for your reviews.'))),
+        tasks.length ? list : h('p', { class: 'empty' }, t('Nothing to do right now. Come back later for your reviews.')), reading),
       primary: () => tasks[0] && app.begin(tasks[0]),
       digit: (n) => (tasks[n - 1] ? (app.begin(tasks[n - 1]), true) : false),
       hints: [['Enter', t('start the first')], ['1-9', t('pick a task')], ['M', t('map')]],
@@ -232,10 +289,20 @@ export const screens = {
   'example': (s, app) =>
     onward('example', 'Try one', app, taskBar(s, app), h('h2', {}, s.title || ''), md(s.explanation), worked(s.example)),
 
-  // REV.10, LES.27: a review's look at its topic's lesson; proceeding goes back to the question.
+  // LES.27, REV.10, CONT.44: a topic in reference mode, with no question; proceeding goes back to
+  // the screen under it.
   'reference': (s, app) =>
-    onward('example', 'Back to the question', app, taskBar(s, app), h('h1', {}, s.title || ''), md(s.intro, 'div', 'md lead'),
-      ...(s.points || []).map((p) => h('div', {}, h('h2', {}, p.title || ''), md(p.explanation), worked(p.example)))),
+    onward('example', 'Back', app, taskBar(s, app), h('h1', {}, s.title || ''), ...pointsOf(s)),
+
+  // LES.9: everything earlier in the lesson's attempt, and the solutions answered so far.
+  'look-back': (s, app) =>
+    onward('example', 'Back', app, taskBar(s, app), h('h1', {}, t('Looking back')), ...pointsOf(s),
+      s.answered?.length ? h('div', {}, h('h2', {}, t('Your answers so far')), h('ol', { class: 'results' }, s.answered.map((q) =>
+        h('li', { class: q.correct ? 'right' : 'wrong' },
+          md(q.prompt, 'div', 'prompt small'),
+          h('dl', { class: 'answers' }, h('dt', {}, t('You said')), fill(h('dd'), String(q.response || '—'), true), h('dt', {}, t('Answer')), fill(h('dd'), q.expected || '', true)),
+          h('div', { class: 'solution' }, h('h3', {}, t('Solution')), md(q.solution)),
+          q.misconception ? h('div', { class: 'misconception' }, md(q.misconception)) : null)))) : null),
 
   // CONT.44: a multistep begun shows its shared situation, then its questions in order.
   'multistep-context': (s, app) =>
@@ -303,6 +370,18 @@ export const screens = {
 /** The view for a screen, or a plain notice for a kind this version does not know. */
 export function render(s, app) {
   const r = screens[s.kind];
-  if (r) return r(s, app);
+  if (r) {
+    const view = r(s, app);
+    // A refusal on a screen that asks nothing, and a lesson's asides below it.
+    if (s.issue && !['question', 'placement-question', 'quiz-question'].includes(s.kind)) view.node.append(issue(s));
+    const more = asides(s, app);
+    if (more) view.node.append(more);
+    if (more && s.kind !== 'look-back') {
+      const letter = view.letter;
+      view.letter = (c) => (letter?.(c) ? true : c === 'b' ? (app.answer({ lookBack: true }), true) : false);
+      view.hints = [...(view.hints || []), ['B', t('look back')]];
+    }
+    return view;
+  }
   return onward('unknown', 'Continue', app, h('p', {}, t('This screen (%1) needs a newer OmaLearn.', s.kind)));
 }

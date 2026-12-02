@@ -79,6 +79,26 @@ bool showing(QQuickItem *item, const QString &name, const QString &text)
     return false;
 }
 
+/** The visible item named `name` (any, for an empty name) whose text is exactly `text`, under `item`. */
+QQuickItem *visibleItem(QQuickItem *item, const QString &name, const QString &text)
+{
+    if (!item || !item->isVisible())
+        return nullptr;
+    if ((name.isEmpty() || item->objectName() == name) && item->property("text").toString() == text)
+        return item;
+    for (QQuickItem *child : item->childItems())
+        if (QQuickItem *found = visibleItem(child, name, text))
+            return found;
+    return nullptr;
+}
+
+/** Clicks the visible button with `text` under `root`; false when there is none. */
+bool click(QQuickItem *root, const QString &text, const QString &name = {})
+{
+    QQuickItem *button = visibleItem(root, name, text);
+    return button && QMetaObject::invokeMethod(button, "clicked");
+}
+
 } // namespace
 
 class DesktopTests : public QObject
@@ -629,6 +649,92 @@ private slots:
             QCOMPARE(kind(app), QString("menu"));
         }
         QVERIFY(app.study().status()["complete"].toBool()); // CONT.49, GRAPH.37
+        window = nullptr;
+    }
+
+    void lessonAsides()
+    {
+        // LES.27, GRAPH.15: a lesson lists the topics it builds on, each opened in reference mode
+        // and closed again; LES.9: its look-back; LES.28: a flag, kept in the record. G-LES.10: a
+        // learned topic is read from the map. None of it moves the lesson on.
+        QTemporaryDir data;
+        skew = 0;
+        App app({data.path(), FIXTURE_DIR});
+        window = app.window();
+        QVERIFY(QTest::qWaitForWindowExposed(window));
+        QQuickItem *root = app.window()->contentItem();
+        Study &study = app.study();
+        // Plain study of the colours course: its right answers (ANSWERS), and on past the rest.
+        const auto colours = [&] {
+            const QVariantMap s = study.screen();
+            const QVariantMap item = s["item"].toMap();
+            if (s["kind"] != "question" && s["kind"] != "quiz-question")
+                return step(app);
+            const QString answer = ANSWERS.value(item["id"].toString());
+            study.answer({{"answer", item["kind"] == "choice" ? QVariant(item["options"].toStringList().indexOf(answer))
+                                                              : QVariant(answer)}});
+        };
+        for (int n = 0; n < 200; ++n) {
+            const QVariantMap s = study.screen();
+            if (s["kind"] == "question" && !s["task"].toMap()["prerequisites"].toList().isEmpty())
+                break;
+            colours();
+            if (QTest::currentTestFailed())
+                return;
+        }
+        const QVariantMap question = study.screen();
+        QCOMPARE(question["kind"].toString(), QString("question"));
+        const QVariantMap first = question["task"].toMap()["prerequisites"].toList().value(0).toMap();
+        const int cards = int(study.cards().size());
+        QTest::qWait(100);
+
+        QVERIFY(click(root, first["title"].toString(), "prerequisite"));
+        QCOMPARE(kind(app), QString("reference"));
+        QCOMPARE(study.screen()["topic"], first["topic"]);
+        QCOMPARE(int(study.cards().size()), cards + 1); // below the question
+        QTest::qWait(100);
+        key(Qt::Key_Escape);
+        key(Qt::Key_Return); // back
+        QCOMPARE(study.screen()["item"], question["item"]);
+        QCOMPARE(int(study.cards().size()), cards);
+
+        QVERIFY(click(root, "Look back"));
+        QCOMPARE(kind(app), QString("look-back"));
+        QVERIFY(showing(root, "", "Looking back"));
+        QTest::qWait(100);
+        key(Qt::Key_Return);
+        QCOMPARE(study.screen()["item"], question["item"]);
+        QCOMPARE(int(study.cards().size()), cards);
+
+        QVERIFY(click(root, "Flag something"));
+        QTest::qWait(50);
+        QQuickItem *words = visibleItem(root, "longAnswer", "");
+        QVERIFY(words);
+        words->setProperty("text", "The colours could have pictures.");
+        QVERIFY(click(root, "Send"));
+        QVERIFY2(study.error().isEmpty(), qPrintable(study.error()));
+        QCOMPARE(study.screen()["item"], question["item"]);
+        QVERIFY(showing(root, "", "The authors will read it."));
+        QFile record(data.path() + "/study/test.colours/record.jsonl");
+        QVERIFY(record.open(QIODevice::ReadOnly));
+        const QList<QByteArray> lines = record.readAll().trimmed().split('\n');
+        const QJsonObject flag = QJsonDocument::fromJson(lines.last()).object();
+        QCOMPARE(flag["type"].toString(), QString("flag"));
+        QCOMPARE(flag["text"].toString(), QString("The colours could have pictures."));
+        QCOMPARE(flag["item"].toString(), question["task"].toMap()["topic"].toString() + ":question:" + question["item"].toMap()["id"].toString());
+
+        // Finished, the lesson's topic is learned and opens from the map.
+        for (int n = 0; n < 50 && kind(app) != "menu"; ++n)
+            colours();
+        const QString topic = question["task"].toMap()["topic"].toString();
+        window->requestActivate();
+        key(Qt::Key_M);
+        QTest::qWait(100);
+        QVERIFY(showing(root, "", "Click a topic you have learned to read it again."));
+        study.answer({{"reference", topic}});
+        QCOMPARE(kind(app), QString("reference"));
+        study.proceed();
+        QCOMPARE(kind(app), QString("menu"));
         window = nullptr;
     }
 

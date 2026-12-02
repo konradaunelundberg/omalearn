@@ -21,7 +21,8 @@ Column {
         case "quiz": return qsTr("Quiz")
         case "multistep": return qsTr("Multistep task")
         }
-        return qsTr("Placement test")
+        // LES.27: a learned topic read from the menu, outside any task.
+        return screen.kind === "reference" ? qsTr("Reference") : qsTr("Placement test")
     }
 
     Kicker {
@@ -34,13 +35,14 @@ Column {
     }
     Text {
         width: parent.width
-        text: page.task.title || (page.task.kind === "quiz" ? qsTr("Quiz") : qsTr("Where should you start?"))
+        text: page.task.title || (page.task.kind === "quiz" ? qsTr("Quiz") : !page.task.kind && page.screen.kind === "reference" ? page.screen.title || "" : qsTr("Where should you start?"))
         color: theme.text
         font.pixelSize: 28
         font.weight: Font.DemiBold
         wrapMode: Text.Wrap
     }
     Segments {
+        visible: !!page.task.kind || page.screen.kind !== "reference"
         readonly property bool counted: page.task.kind === "quiz" || page.task.kind === "multistep"
         count: page.task.kind === "lesson" ? page.task.points : counted ? page.task.questions : 1
         done: page.task.kind === "lesson" ? page.task.point : counted ? page.task.question - 1 : 0
@@ -62,7 +64,8 @@ Column {
                 case "lesson-intro":
                 case "multistep-context":
                 case "example":
-                case "reference": return "ExampleCard.qml"
+                case "reference":
+                case "look-back": return "ExampleCard.qml"
                 case "summary":
                 case "placed": return "SummaryCard.qml"
                 }
@@ -75,6 +78,7 @@ Column {
         }
         onItemAdded: (i, item) => reveal.restart()
     }
+    AsideBar { width: page.width; screen: page.screen }
     // After the cards change, the live one scrolls into view once its height is known.
     Timer { id: reveal; interval: 30; onTriggered: if (cards.count > 0) window.reveal(cards.itemAt(cards.count - 1)) }
     Connections { target: study; function onChanged() { reveal.restart() } }

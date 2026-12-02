@@ -248,6 +248,16 @@ void Study::begin(int index)
 void Study::answer(const QVariantMap &input)
 {
     call([&](omalearn::Runtime &rt) { return rt.answer(fromVariant(input), now()); });
+    // What the core refused when looking aside, in the interface language (LES.27, LES.28).
+    const QString issue = m_screen["issue"].toString();
+    if (issue == "only a topic already learned can be read here")
+        fail(tr("Only a topic you have learned can be read here."));
+    else if (issue == "the course has no such topic")
+        fail(tr("The course has no such topic."));
+    else if (issue == "say what could be explained better")
+        fail(tr("Say what could be explained better."));
+    else if (issue == "that is not on this screen")
+        fail(tr("That is not on this screen."));
 }
 
 void Study::proceed()
@@ -283,28 +293,42 @@ void Study::set(const QVariantMap &input)
 
 /**
  * Lessons and reviews stack their screens as cards on one page: a question's feedback, or its
- * stepped item's next part (CONT.27), takes the question's place, and so does a look back at the
- * example or the lesson (LES.9, REV.10); everything else goes below. Placement and quiz
- * questions come one at a time.
+ * stepped item's next part (CONT.27), takes the question's place, and so does the same screen
+ * shown again (after a flag, LES.28, or a refusal). Looking aside (reference mode, look-back or
+ * the example again: LES.9, LES.27, REV.10) goes below as one card, which the screen under it
+ * takes back when it closes. Everything else goes below. Placement and quiz questions come one
+ * at a time.
  */
 void Study::show(const json &next)
 {
-    const QVariantMap s = toVariant(next).toMap();
+    QVariantMap s = toVariant(next).toMap();
     const QString kind = s["kind"].toString();
     const QString task = s["task"].toMap()["kind"].toString();
-    const QVariantMap last = m_cards.isEmpty() ? QVariantMap() : m_cards.last().toMap();
-    const QString lastKind = last["kind"].toString();
-    const bool sameItem = last["item"].toMap()["id"] == s["item"].toMap()["id"];
-    if (kind == "menu")
+    const auto lastCard = [this] { return m_cards.isEmpty() ? QVariantMap() : m_cards.last().toMap(); };
+    const bool wasAside = lastCard()["aside"].toBool();
+    const bool aside = kind == "reference" || kind == "look-back" ||
+                       (kind == "example" && (wasAside || lastCard()["kind"] == "question"));
+    if (kind == "menu") {
         m_cards.clear();
-    else if (kind == "placement-question" || kind == "placed" || task == "quiz")
+    } else if (kind == "placement-question" || kind == "placed" || task == "quiz") {
         m_cards = {s};
-    else if (!m_cards.isEmpty() &&
-             (s.contains("issue") || (lastKind == "question" && (kind == "example" || kind == "reference")) ||
-              (lastKind == "question" && (kind == "question" || kind == "feedback") && sameItem)))
-        m_cards.last() = s;
-    else
-        m_cards.append(s);
+    } else if (aside) {
+        s["aside"] = true;
+        if (wasAside)
+            m_cards.last() = s;
+        else
+            m_cards.append(s);
+    } else {
+        if (wasAside)
+            m_cards.removeLast();
+        const QVariantMap last = lastCard();
+        const bool sameItem = last["item"].toMap()["id"] == s["item"].toMap()["id"];
+        if (!m_cards.isEmpty() && (s.contains("issue") || (last["kind"] == kind && sameItem) ||
+                                   (last["kind"] == "question" && kind == "feedback" && sameItem)))
+            m_cards.last() = s;
+        else
+            m_cards.append(s);
+    }
     m_screen = s;
     save();
     m_status = toVariant(m_runtime->status(now(), utcOffset())).toMap();

@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { loadCore, readPackage, selectFixture, multistepFixture, sequenceFixture, web } from './node.mjs';
+import { loadCore, readPackage, fixture, selectFixture, multistepFixture, sequenceFixture, web } from './node.mjs';
 import { Session } from '../public/js/session.js';
 import { setTable } from '../public/js/i18n.js';
 import { html } from '../public/js/text.js';
@@ -281,9 +281,84 @@ test('a review can open its lesson', async () => {
   assert.equal(s.screen.kind, 'reference');
   v = view();
   assert.match(v.node.textContent, /Answer in parts/);
-  assert.ok(button(v, 'Back to the question'));
+  assert.ok(button(v, 'Back'));
   await s.proceed();
   assert.equal(s.screen.kind, 'question');
+  s.close();
+});
+
+test('a lesson opens what it builds on, looks back and takes a flag; the menu reads a learned topic (LES.9, LES.27, LES.28, G-LES.10)', async () => {
+  const colours = core.buildPack(readPackage(fixture));
+  const bank = new Map(colours.topics.flatMap((t) => t.knowledgePoints.flatMap((kp) => kp.items)).map((i) => [i.id, i]));
+  const answerOf = (shown) => {
+    const i = bank.get(shown.id);
+    if (i.kind === 'choice') return shown.options.indexOf(i.options[i.correct[0] ?? i.correct]);
+    return i.kind === 'number' ? String(i.value) : i.value ?? i.accept[0];
+  };
+  const { s, sent, view, box } = await session(5, colours);
+  /** One step of plain study: the menu's best task (a day later if none), right answers, on past the rest. */
+  const study = async () => {
+    if (s.screen.kind === 'menu') {
+      const next = s.rt.menu(s.clock())[0];
+      if (next) await s.begin(next);
+      else box.t += 1;
+    } else if (s.screen.kind === 'placement-question') await s.answer({ dontKnow: true });
+    else if (['question', 'quiz-question'].includes(s.screen.kind)) {
+      box.t += 20 / 86400;
+      await s.answer({ answer: answerOf(s.screen.item) });
+    } else await s.proceed();
+  };
+  for (let n = 0; n < 200 && !(s.screen.kind === 'question' && s.screen.task?.prerequisites?.length); n++) await study();
+  assert.equal(s.screen.kind, 'question');
+  const question = s.screen;
+  const first = question.task.prerequisites[0];
+
+  // LES.27, GRAPH.15: each topic it builds on opens in reference mode, and closes back.
+  let v = view();
+  assert.match(v.node.textContent, /Builds on:/);
+  button(v, first.title).click();
+  assert.deepEqual(sent.at(-1), { reference: first.topic });
+  await s.answer(sent.at(-1));
+  assert.equal(s.screen.kind, 'reference');
+  assert.equal(s.screen.topic, first.topic);
+  v = view();
+  assert.ok(!withClass(v, 'answer-box').length && !button(v, 'Answer'));
+  await s.proceed();
+  assert.deepEqual(s.screen.item, question.item);
+
+  // LES.9: B looks back; the look-back has no look-back of its own.
+  v = view();
+  assert.equal(v.letter('b'), true);
+  assert.deepEqual(sent.at(-1), { lookBack: true });
+  await s.answer(sent.at(-1));
+  assert.equal(s.screen.kind, 'look-back');
+  v = view();
+  assert.match(v.node.textContent, /Looking back/);
+  assert.ok(!button(v, 'Look back'));
+  await s.proceed();
+  assert.deepEqual(s.screen.item, question.item);
+
+  // LES.28: the flag form names what is on screen and sends the learner's words.
+  v = view();
+  const form = withClass(v, 'flag')[0];
+  assert.ok(form);
+  all(form).find((e) => e.tagName === 'TEXTAREA').value = 'Too short.';
+  button(v, 'Send').click();
+  assert.deepEqual(sent.at(-1), { flag: { item: question.flags[0].id, text: 'Too short.' } });
+  await s.answer(sent.at(-1));
+  assert.deepEqual(JSON.parse(s.store.record().at(-1)), { type: 'flag', item: question.flags[0].id, text: 'Too short.', at: JSON.parse(s.store.record().at(-1)).at });
+  assert.match(view().node.textContent, /The authors will read it/);
+  assert.deepEqual(s.screen.item, question.item);
+
+  // G-LES.10: once learned, the topic is read from the menu.
+  for (let n = 0; n < 50 && s.screen.kind !== 'menu'; n++) await study();
+  v = view();
+  button(v, question.task.title).click();
+  assert.deepEqual(sent.at(-1), { reference: question.task.topic });
+  await s.answer(sent.at(-1));
+  assert.equal(s.screen.kind, 'reference');
+  await s.proceed();
+  assert.equal(s.screen.kind, 'menu');
   s.close();
 });
 
@@ -302,7 +377,7 @@ test('a select question has a drop-down in each blank; a wrong answer shows its 
   assert.equal(shown.kind, 'select');
   const item = bank.get(shown.id);
   let v = view();
-  const boxes = all(v.node).filter((e) => e.tagName === 'SELECT');
+  const boxes = all(v.node).filter((e) => e.tagName === 'SELECT' && e.classList.contains('blank')); // not the flag form's
   assert.equal(boxes.length, item.blanks.length);
   assert.equal(v.hints[0][0], '1-9');
   // Nothing goes until every blank has an option; digits fill the blanks in turn.

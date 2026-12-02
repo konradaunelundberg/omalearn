@@ -1,14 +1,16 @@
 import QtQuick
 import QtQuick.Controls
 
-// A lesson's introduction, a knowledge point's explanation and worked example, or a review's look
-// at its topic's lesson (`reference`, REV.10: every point, then back to the question), or a
-// multistep's shared context before its first question (CONT.44).
+// A lesson's introduction, a knowledge point's explanation and worked example, a topic in
+// reference mode (LES.27, REV.10: its introduction and every point, no question), a lesson's
+// look-back (LES.9: everything earlier in the attempt), or a multistep's shared context before
+// its first question (CONT.44).
 Card {
     id: card
     property var screen: ({})
     readonly property bool intro: screen.kind === "lesson-intro"
-    readonly property bool reference: screen.kind === "reference"
+    readonly property bool lookBack: screen.kind === "look-back"
+    readonly property bool reference: screen.kind === "reference" || lookBack
     readonly property bool context: screen.kind === "multistep-context"
     readonly property var example: screen.example || null
 
@@ -52,7 +54,10 @@ Card {
         }
     }
 
-    Kicker { text: card.intro ? qsTr("In this lesson") : card.context ? qsTr("The situation") : card.screen.title || "" }
+    Kicker {
+        text: card.intro ? qsTr("In this lesson") : card.context ? qsTr("The situation")
+            : card.lookBack ? qsTr("Looking back") : card.screen.title || ""
+    }
     Md { source: card.context ? card.screen.context || "" : card.intro || card.reference ? card.screen.intro || "" : card.screen.explanation || "" }
     Column {
         width: parent.width
@@ -95,10 +100,39 @@ Card {
         }
     }
 
+    // LES.9: the solutions of the questions answered so far in this attempt.
+    Column {
+        width: parent.width
+        spacing: 12
+        visible: card.lookBack
+        Kicker { visible: (card.screen.answered || []).length > 0; text: qsTr("Your answers so far") }
+        Repeater {
+            model: card.lookBack ? card.screen.answered || [] : []
+            Column {
+                required property var modelData
+                width: parent.width
+                spacing: 6
+                Md { source: modelData.prompt || ""; font.pixelSize: 15 }
+                Text {
+                    width: parent.width
+                    text: qsTr("You said: %1").arg(String(modelData.response || "—"))
+                          + " · " + (modelData.correct ? qsTr("Right") : qsTr("Not quite"))
+                    color: modelData.correct ? theme.good : theme.bad
+                    font.pixelSize: 14
+                    wrapMode: Text.Wrap
+                }
+                Md { source: "**" + qsTr("Answer:") + "** " + (modelData.expected || ""); font.pixelSize: 15 }
+                Md { visible: !!modelData.solution; source: modelData.solution || ""; font.pixelSize: 15 }
+                Md { visible: !!modelData.misconception; source: modelData.misconception || ""; color: theme.muted; font.pixelSize: 15 }
+            }
+        }
+    }
+
     Worked { example: card.reference ? null : card.example }
     Button {
         visible: card.live
-        text: card.intro || card.context ? qsTr("Begin") : card.reference ? qsTr("Back to the question") : qsTr("Try a question")
+        text: card.intro || card.context ? qsTr("Begin") : card.reference ? qsTr("Back")
+            : card.screen.aside ? qsTr("Back to the question") : qsTr("Try a question")
         highlighted: true
         focusPolicy: Qt.NoFocus
         onClicked: card.primary()

@@ -21,7 +21,7 @@ qt_add_resources(omalearn_desktop ui
   FILES
     qml/Main.qml qml/Card.qml qml/Kicker.qml qml/Md.qml qml/Segments.qml qml/Choice.qml
     qml/CoursesPage.qml qml/DraftPage.qml qml/MenuPage.qml qml/TaskPage.qml qml/MapPage.qml
-    qml/QuestionCard.qml qml/FeedbackCard.qml qml/ExampleCard.qml qml/SummaryCard.qml
+    qml/QuestionCard.qml qml/FeedbackCard.qml qml/ExampleCard.qml qml/AsideBar.qml qml/SummaryCard.qml
     i18n/en.json i18n/nb.json
     claude/draft.md)
 # The course format is drafted against the spec itself, so the two never drift apart.
