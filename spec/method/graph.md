@@ -192,7 +192,9 @@ too, promotion goes on along the sequence. Choosing a course (GRAPH.38) that is 
 and names a next course promotes the learner in the same way, at once. A learner who wants to stay
 in a finished course, to keep it fresh, does so with test-prep mode, which they may switch on for
 that course before or as they choose it (SEL.29). Promotion keeps the whole profile: topics of the
-finished course stay learned and keep their schedules (REP.7). A complete course that names no
+finished course stay learned and keep their schedules (REP.7), and the next course's topics that
+were learned before count as learned in it (GRAPH.2), so the learner starts it past them, with no
+placement test (PLACE.5). A complete course that names no
 next course stays the enrolled course. While the learner has test-prep mode on for the enrolled
 course (SEL.29), or the course is in its review period before a final exam (SEL.31), no promotion
 happens. Next-course links must not
@@ -331,7 +333,9 @@ method keeps (XP.27); a cycle would put a course below itself (GRAPH.39). Q49: c
 that is already complete promotes as completing it does, and staying is by test-prep mode: the
 sources make test-prep mode the way a learner keeps working in a finished course rather than
 moving on to the next (book p. 451), so promotion is what a complete course does unless that mode
-is on.
+is on. Q54: promotion brings no placement test; the part of the next course the learner has
+placed out of is the topics shared with what they already learned (GRAPH.2), which the source's
+test-prep example expects to be most of it (podcast 4-1).
 
 **G-GRAPH.15** Holistic mode. Sources: in it a learner also closes gaps in earlier-grade material
 their current course does not rest on; university courses switch it off, and the sources' tutor
@@ -437,6 +441,8 @@ standard.
   and adds N, then A is still learned, B's state is ignored, and N has no state.
 - GRAPH.37: given courses X = {A} and Y = {B} of one graph, X naming Y as next, and a learner
   enrolled in X, when A becomes learned, then the enrolled course is Y and A keeps its schedule.
+- GRAPH.37: given X = {A} and Y = {A, B}, X naming Y, when A becomes learned in X, then the
+  enrolled course is Y, A is learned in Y, B is the next lesson offered, and no diagnostic starts.
 - GRAPH.37: given X → Y → Z by next-course links and a learner in X who already learned every topic
   of Y, when X becomes complete, then the enrolled course is Z.
 - GRAPH.37: given X naming no next course, when X becomes complete, then X stays enrolled; given X

@@ -46,10 +46,12 @@ Whether it is owed is judged afresh each time the learner enters the course, by 
 switching back to it: a learner who left before starting it and has since learned a topic of the
 course elsewhere (as a foundation or holistic topic of another course, say) owes none, while one
 who started it and paused it there resumes it (PLACE.33). Promotion to a next course (GRAPH.37) starts no diagnostic: the promoted learner goes on from the
-frontier their own work has reached. At any time a learner may ask for a refresher on their current
+frontier their own work has reached, and whatever part of the new course they have already placed
+out of is exactly the topics it shares with what they learned before, counted as learned there by
+GRAPH.2. At any time a learner may ask for a refresher on their current
 course (PLACE.36), for instance after a long break, or for a clean slate (PLACE.38). Nothing else
 starts a diagnostic, except a supplemental one (PLACE.31). A diagnostic is put on the menu as an
-added task (SEL.26). [book p. 79; book p. 214; book p. 441; book p. 446; jm:the-math-academy-way-faq; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures; gap: G-PLACE.1]
+added task (SEL.26). [book p. 79; book p. 214; book p. 441; book p. 446; jm:the-math-academy-way-faq; jm:individualized-spaced-repetition-in-hierarchical-knowledge-structures; jm:math-academy-podcast-4-part-1; gap: G-PLACE.1]
 
 ### The pool
 
@@ -334,12 +336,16 @@ credited is no passed lesson for SEL.7 or SEL.24. [gap: G-PLACE.25]
 **G-PLACE.1** When a diagnostic runs. Sources: every new student takes one on joining; a learner
 may trigger one at any time, to be averaged into the profile, or a clean slate; one is recommended
 after a long break; finish within a day or two; a learner can quit part way and change course.
-Nothing says a diagnostic follows promotion. Default chosen: a first diagnostic, automatic and
+Nothing says a diagnostic follows promotion; the one passage on promoted learners (podcast 4-1)
+expects them to have placed out of most of a test-prep course because the fundamentals course they
+finished already covered it, leaving a thin layer of its hardest topics to learn. Default chosen: a first diagnostic, automatic and
 blocking that course's lessons, on a course enrolled in with no course topic learned, and after a
 clean slate; none on promotion; refreshers and clean slates on request; pausing allowed with no time
 limit, a course switch leaving it paused. Why: matches "on joining" and the learner-triggered
 options; a promoted learner's frontier already rests on their own work, and no source adds that
-trigger. Q32: a learner whose old record (the record contract's version 1) skipped the placement
+trigger. Q54: the credit a promoted learner carries in is the shared topics (GRAPH.2): the course
+they finished was the one meant to bring them most of the way, and the source's learners land near
+the new course's hardest topics without any test being named. Q32: a learner whose old record (the record contract's version 1) skipped the placement
 test owes the first diagnostic only until replay leaves a course topic learned by a passed lesson;
 then it is no longer owed, for good. The diagnostic exists to find the frontier of a learner with
 no knowledge profile yet (book p. 79, p. 214), the estimate then improves as lessons are done
@@ -542,7 +548,9 @@ the diagnostic (G-PLACE.1) and fact drills (G-FACT.11). (listed in decisions.md)
   the diagnostic and no lesson of that course is offered until it ends; given one course topic
   learned by lesson, then no diagnostic is started automatically; given a learner promoted from X to
   its next course Y with no topic of Y learned, then no diagnostic starts and Y's frontier lessons
-  are offered. Given an old (version 1) record enrolled without the placement test, then after
+  are offered. Given X = {A, B} naming Y = {A, B, C} with C after B, a learner promoted
+  from X to Y, then no diagnostic starts, A and B are learned in Y with their schedules, and C is
+  the first lesson offered. Given an old (version 1) record enrolled without the placement test, then after
   replay of its enrolment alone the diagnostic is owed; after replay of a passed lesson on a course
   topic it is not, and still is not after that topic loses its credit; given such a record with only
   failed lessons, then it is still owed. Given a learner who enrols in Y (no topic of Y learned),

@@ -136,7 +136,8 @@ and I5.20 is the simulation.
   PLACE.10-12, PLACE.24, PLACE.29, PLACE.33-35, PLACE.39, G-PLACE.1, G-PLACE.2, G-PLACE.18;
   GRAPH.12, REP.5, REM.21, XP.27 aligned). Diagnostic kinds first / refresher / supplemental.
   First diagnostic automatic on enrolling in a course with no course topic learned and after a
-  clean slate, never on promotion; a paused diagnostic survives a course switch and resumes on
+  clean slate, never on promotion (Q54: the PLACE.5 and GRAPH.37
+  promotion test lines, shared topics learned in the new course); a paused diagnostic survives a course switch and resumes on
   return. Re-assessment (PLACE.35): a wrong answer (not "I don't know") on A while a right answer
   on a descendant of A stands is re-asked once, before anything else, with an unasked question;
   the new answer replaces the old and balances are recomputed from standing answers; the stop rule
@@ -849,10 +850,22 @@ by changing the spec and ticking the question.
   only; after promotion or a course change the old course's are no longer served until the learner
   returns, but one already on the menu stays until finished (CONT.43). CONT.35 (three sentences)
   and its test line changed; no gap. Code: yes, new I5.49.
-- [ ] Q54 (from Q49 answer, spec) PLACE.5, GRAPH.37: a podcast passage (4-1, about 1:13) says learners
+- [x] Q54 (from Q49 answer, spec) PLACE.5, GRAPH.37: a podcast passage (4-1, about 1:13) says learners
   promoted into a test-prep course place out of much of it. Re-read: does promotion start a diagnostic
   in the new course (PLACE.5 now rules that out), or is it only credit already earned? Notes in
   `cleanroom/notes/graph.md`.
+  Answer: only credit already earned; promotion starts no diagnostic. The passage (podcast 4-1,
+  1:12:57-1:13:01, jm:math-academy-podcast-4-part-1) names no test: learners can enter the test-prep
+  course only by finishing the fundamentals course, which was built to bring them most of the way,
+  so they arrive already past most of its 250-300 topics and work only the thin layer of hardest
+  topics near its leaves. No source puts a diagnostic after promotion (book p. 409 speaks only of
+  reviews carrying over). The mechanism is the shared topic state the spec already has: a topic
+  learned in one course counts as learned in every course containing it (GRAPH.2, book pp. 72-73).
+  How much is credited is just the overlap; the sources give no share beyond "a large part". PLACE.5
+  (one sentence widened, podcast 4-1 cited) and its test line, GRAPH.37 (one sentence widened) and a
+  new test line, G-PLACE.1 and G-GRAPH.14 texts and rows changed. Code: no (no behaviour changed: the
+  widened sentences follow from GRAPH.2 and the existing PLACE.5 rule; the two new test lines are
+  added to open I5.39a).
 
 ## Owner
 
@@ -891,3 +904,5 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-02 I5.33 (I, ce77d31): core marks checked over the whole graph, floor and foundations included (GRAPH.35, GRAPH.30; format 2 error, format 1 warning); new `coreBalanceWarning` gives a format-2 check and load warning naming a course of two or more topics all of one kind (GRAPH.41); `spec/course-format.md` core row, validation list and warnings; five clean-course tests now mark a leaf supplemental; fixture `steps` (all core) now loads with the GRAPH.41 warning, left as specified. Rebased over I5.32b (course-format warnings line merged). No golden change; bin/ci, web tests and check green.
 - 2026-12-02 I5.34 (I, 5ec517b, b481eb4): course sequences: format-2 `courses:` (next, promotionOnly, holistic; one-course packs unchanged), next-link validation (no cycle, known course), promotion as a replayed reducer rule (held seam for test-prep, I5.37b), `set {course}` refusing promotion-only and mid-task changes, pausing a placement (PLACE.33), owed first diagnostic per course (PLACE.5); `lowerCourses`/`holisticTopics`, holistic mode per course widening foundations, PLACE.31 supplemental computed only; GRAPH.41 per course; multisteps tied to the first course; CLI/desktop/web course chooser, holistic switch, promotion line, nb; fixture `tests/fixtures/sequence`. Rebased once onto main (worktree started from an old base). Q49-Q53 filed. bin/ci green (one transient desktop failure, green on 3 reruns), web tests and check green.
 - 2026-12-02 Q49-Q53 answered (graph, placement, selection, content): complete course promotes at once unless test-prep mode is on for it, now switchable for any choosable course (GRAPH.37, SEL.29; I5.37b widened); an owed supplemental diagnostic blocks lessons like a first one (PLACE.32, SEL.5, G-PLACE.17; I5.39d widened); holistic mode offered only with holistic topics (GRAPH.40); owed first diagnostic re-checked on entering a course, current build right (PLACE.5); each course holds its own multisteps (CONT.35); new I5.49; Q54 filed (promotion and placement, podcast 4-1).
+- 2026-12-02 job 89: Q54 answered (promotion starts no diagnostic; credit is the shared topics,
+  GRAPH.2; PLACE.5, GRAPH.37 widened, test lines to I5.39a). Code: no.
