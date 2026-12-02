@@ -27,11 +27,6 @@ A1 still come first; these go before the next I5 task they name, otherwise in th
   with `eventSource(TaskKind)` for flow, and `taskrun`/`xp` take the same answer struct
   `{correct, seconds}` (drop the `rights()` conversion in `method_xp_tests.cpp`). After I5.10 and
   Q15; no behaviour change.
-- [x] **R1.9** (S) Task-kind lists written before QUIZ.51 and CONT.45-52: XP.9, XP.10, XP.14,
-  XP.15, glossary "source event" (cites FIRE.10), `fire.md` summary, test texts at CONT (multistep
-  XP) and QUIZ.48 still say "lesson, review or quiz". Name the full set once (glossary term) and
-  use it there; diagnostics and fact drills stay outside runs (XP.15). Do with Q15, which it
-  answers.
 - [ ] **R1.11** (S) Gap texts that carry audit history: G-CONT.19 still argues required projects
   are unreleased while CONT.49-52 specify them; restate it as the current choice only (optional
   multisteps, 80% pass, no retake or remedial review) and move the history to the decisions "Why"
@@ -591,7 +586,6 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 
 ## Log
 
-- 2026-12-02 A1 audit remediation: remedial reviews served at once, never held by REV.23's 24-hour wait (REM.13, G-REM.8 changed, REV.23/G-REV.5 aligned); task history for learners and adults to read the misuse signs (REM.29, G-REM.10) and authors' content report at topic/KP/question level (REM.30, G-REM.11) restored; G-REM.1-7 and 9 kept; glossary plateau wording fixed. I5.11 widened, I5.41 filed. A1 area audit complete (A1.facts remains); Owner section summarised.
 - 2026-12-02 A1.facts: timed fact practice specced as new area `facts` (FACT.1-24, G-FACT.1-14): per-topic fact sets, timed askings (5 s default), misses re-asked spaced until right, one schedule per fact under REP rules, review-before-introducing drills as one added task, 1 XP, no topic effects; SAT rapid-fire practice runs as fact drills (G-FACT.3); CONT.34 reconciled, LES.7, SEL.1, REM.29, PLACE.38, SPEED.7, XP.15, REP.13 aligned; 6 jm sources added; I5.42 and A1.skip filed.
 - 2026-12-02 A1.skip: "I already know this" skip check specced (PLACE.40-47, XP.34, G-PLACE.21-25, G-XP.16; book p. 447, FAQ, 2024-09 post): offered on every menu lesson, up to 2 last-KP questions, both right gives placed diagnostic credit at balance 1 with no flow, first wrong answer ends it and starts the lesson; CONT.34 reconciled; coding questions stay out (G-CONT.25: no source says how code answers are judged). LES.9, LES.26, REP.5, SEL.7, SEL.19, SPEED.7, REM.29 updated. I5.43 filed. A1 audit queue empty.
 - 2026-12-02 I5.5 pure `schedule` module (schedule.h/.cpp, 28 tests named by REP.1-27 and PLACE.22): interval, memory, due, raw credit, early discount (fails too), overdue decay, applyCredit for W-weighted flow, lesson and placed start states, profile progress (REP.27); no runtime change, goldens untouched. Left to later tasks: REP.7 (I5.13/I5.36), REP.11 knock-out (I5.7/I5.13), event sources REP.13 (I5.14/I5.32), schedule deletion REP.5 (I5.10/I5.11), speed values (I5.6), FIRE.18/FIRE.28 caps (I5.7). Unspecced guard: an event dated before `last` counts as 0 days. 366ad12.

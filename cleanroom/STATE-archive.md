@@ -258,3 +258,17 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 A1 audit speed: speed = odds(accuracy)/odds(0.8) within 0.5..2 (SPEED.3/14/16; G-SPEED.1, 7 changed; book p. 263 2x example); topic difficulty restored as an optional pooled figure in the pack (SPEED.15/17/21, G-SPEED.6 reversed); overall accuracy (SPEED.27, G-SPEED.13) and learning efficiency display (SPEED.26, G-SPEED.12) added; throttle loosening stays a plan only (SPEED.19, G-SPEED.11); G-SPEED.2-4/8-11 kept. I5.6 widened, I5.40 filed. Owner list: stale placement entry fixed.
+
+## Archived 2026-12-02 02:24
+
+### R1 Review (recurring job, 2026-12-02)
+
+- [x] **R1.9** (S) Task-kind lists written before QUIZ.51 and CONT.45-52: XP.9, XP.10, XP.14,
+  XP.15, glossary "source event" (cites FIRE.10), `fire.md` summary, test texts at CONT (multistep
+  XP) and QUIZ.48 still say "lesson, review or quiz". Name the full set once (glossary term) and
+  use it there; diagnostics and fact drills stay outside runs (XP.15). Do with Q15, which it
+  answers.
+
+### Log
+
+- 2026-12-02 A1 audit remediation: remedial reviews served at once, never held by REV.23's 24-hour wait (REM.13, G-REM.8 changed, REV.23/G-REV.5 aligned); task history for learners and adults to read the misuse signs (REM.29, G-REM.10) and authors' content report at topic/KP/question level (REM.30, G-REM.11) restored; G-REM.1-7 and 9 kept; glossary plateau wording fixed. I5.11 widened, I5.41 filed. A1 area audit complete (A1.facts remains); Owner section summarised.
