@@ -772,3 +772,26 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 Q40 answered (xp): diagnostic and skip-check XP count questions answered ("I don't know" included); a question shown and left unanswered at a pause counts as asked (LES.26) but earns no XP (book p. 309, p. 312-313, p. 435; G-XP.2, G-XP.16); XP.8, XP.34, PLACE.33, PLACE.46, record-format `asked` note, decisions rows updated; code in I5.16b and I5.43.
+
+## Archived 2026-12-02 10:21
+
+### Phase 5: Implementation (I; filled in by I4.1)
+
+- [x] **I5.35** Lesson reference mode, look-back and content flags (A1 audit; LES.8, LES.9,
+  LES.27, LES.28, G-LES.10, G-LES.11, REV.10, CONT.20, CONT.44). Core and CLI: a reference screen
+  for a learned topic (introduction and every KP's worked example, no questions), refused during
+  quizzes and diagnostics, reachable from the menu, a review and a multistep (this replaces the
+  I5.17 review reference); in a lesson, the topic's direct prerequisites and the current KP's key
+  prerequisites (GRAPH.15) listed, each openable in reference mode, learned or not; in-lesson
+  look-back to the introduction, the worked examples of the current and earlier KPs and the
+  solutions answered so far; the solution screen stays until a `continue` input; a `flag` input
+  (content item id and the learner's text). Record format 2: a `flag` event (item, text, time) that
+  replays to no state change; v1 records stay valid. Tests: opening reference or sending a flag
+  leaves outcome, credit, schedule and XP identical. Front ends and i18n: reference view,
+  prerequisite links, look-back, flag form. Files: `spec/screens.md`, `spec/record-format.md`,
+  `core/src/runtime/`, `apps/`, both i18n folders, `tests/`. Depends on I5.3, I5.8, I5.15, I5.17,
+  I5.18.
+
+### Log
+
+- 2026-12-02 I5.16b (I, e4b7f80): diagnostic on the reducer fully checked against I5.10/I5.12; a shown diagnostic question writes `asked` (task diagnostic) and joins the history on replay without double counting `placement-answered` (Q37, LES.26); a resumed diagnostic, with or without a save, picks afresh (PLACE.33); XP counts answers only, paused question earns none (Q40, XP.8; code already right, tests added); quiz flow QUIZ.9-23 audited, no change; no old practice/mixed/contrast path left in the core runtime; goldens unchanged (they do not drive the runtime); screens.md one sentence on resume; Q41 filed (dontKnow in a quiz); leftovers: selfrated fallback (I5.16c), desktop `practice`/`mixWith` labels (I5.18).
