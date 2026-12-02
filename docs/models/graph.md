@@ -1,12 +1,14 @@
-# Knowledge graph and credit reach
+# Knowledge graph and effective weights
 
-Code: `core/src/model/graph.cpp`, `core/include/omalearn/graph.h`. Tests: `tests/core/engine_tests.cpp`.
+Code: `core/src/model/graph.cpp`, `core/include/omalearn/graph.h`. Specification:
+`spec/method/graph.md` (GRAPH) and `spec/method/fire.md` (FIRE.6-8). Tests:
+`tests/core/method_graph_tests.cpp`, snapshot in `tests/core/method_golden_tests.cpp`.
 
 ## Purpose
 
 The graph says what must be known before what, and how much practising one topic exercises
-others. Every other model reads it: the knowledge belief follows prerequisite links, the
-memory model spreads review credit along encompassing links, and task selection uses both.
+others. Every other model reads it: placement, remediation and task selection follow
+prerequisite links, and repetition credit and speed travel along the effective weights.
 
 ## Model
 
@@ -24,15 +26,10 @@ practised, loosely the probability that a random problem from T contains a rando
 
 ### Encompassing weights
 
-A prerequisite written without a weight gets **0.3** (`DEFAULT_PREREQUISITE_WEIGHT`). Most
-prerequisites are practised in part by what rests on them, so 0 would throw away the implicit
-repetition that makes a dense graph cheap to review; but an author who leaves the weight out has
-not judged how much, and the two errors cost differently. Too little credit costs one extra
-review; too much lets a topic be forgotten while it is counted as practised. So the default leans
-low: under a third of a full review, and with the ladder's `min(1, t / interval)` discount an
-on-time lesson climbs P by 0.3 rungs. Write `weight: 0` for a prerequisite that is needed but
-not practised, and a higher weight where the author knows better. Packs built before the default
-carry their weights written out and are unchanged.
+In format 2 a prerequisite written without a weight has no explicit weight and passes no credit
+(GRAPH.26); write `weight: 0` for one that is needed but deliberately never credited (GRAPH.25).
+Format 1 gave such a prerequisite **0.3** (`DEFAULT_PREREQUISITE_WEIGHT`), and its packs carry
+that weight written out, so they load unchanged.
 
 An **extra encompassing link** (`encompasses`) from T to A says the same thing for a topic A that
 is not a direct prerequisite. It has two uses: a topic that practises another without requiring
@@ -42,24 +39,14 @@ A knowledge point names its **key prerequisites**: the earlier topics that step 
 directly. They may be several links back, but must be prerequisites of the topic, directly or
 indirectly. They are used for remediation.
 
-### Credit reach
+### Effective weights
 
-Practising T also exercises topics further down. The **reach** of T is, for every topic A below it,
-
-    reach(T, A) = max over paths from T down to A of the product of the link weights on the path
-
-where the links are prerequisite links and extra encompassing links. Then, for each extra
-encompassing link T → A with weight w, reach(T, A) is set to exactly w, whatever the paths give.
-Values below the cutoff (0.05) are dropped: such a small share of a review would not move a
-review date enough to matter.
-
-So credit travels unhindered along a chain of weight-1 links and fades along partial ones. The
-maximum is used, not a sum or a noisy-or across paths, because different paths to the same topic
-usually run through the same shared material and are not independent pieces of practice.
-
-Both directions are stored: `encompassed[T]` (what T exercises) for passing credit down, and
-`encompassing[A]` (what exercises A) for passing a failure up and for finding tasks that would
-cover a due review.
+Practising T also exercises topics further down. The **effective weight** W(T, A) (FIRE.6) is the
+explicit weight on the pair when there is one, whatever the paths give; otherwise the largest
+product w(T, C) · W(C, A) over the topics C that T has an explicit weight on. So credit keeps its
+size along a chain of weight-1 links, shrinks along partial ones, and the strongest path counts,
+not a sum (FIRE.7). There is no cutoff, and W depends on the graph alone (FIRE.8).
+`effectiveWeights(graph)` computes every row once; `reachedTopics` reads who an event reaches.
 
 ### Order
 
@@ -89,31 +76,30 @@ be tagged first and is listed under open questions.
 
 | Name | Meaning | Default | Source |
 |---|---|---|---|
-| `reachCutoff` | Reach below this is treated as none | 0.05 | Judgement; open question: how small a share still matters to the memory model |
-| `DEFAULT_PREREQUISITE_WEIGHT` | A prerequisite's weight when the course gives none | 0.3 | Judgement, leaning low because over-credit costs more than under-credit; see [Encompassing weights](#encompassing-weights) |
+| `DEFAULT_PREREQUISITE_WEIGHT` | A format-1 prerequisite's weight when the course gives none | 0.3 | Format 1's documented default (`spec/course-format.md`) |
 
 ## Interface
 
 - `validateTopics(defs)` lists every problem: unknown or duplicate topics, self-links, weights
   outside [0, 1], cycles, key prerequisites that are not prerequisites.
-- `buildGraph(defs, options)` returns the compiled `Graph` or throws `GraphError` listing them.
-- `maxProductClosure(links, cutoff, pinned)` is the reach computation on its own; the knowledge
-  belief reuses it on prerequisite links.
+- `buildGraph(defs)` returns the compiled `Graph` or throws `GraphError` listing them (GRAPH.30).
+- `effectiveWeights(graph)`, `effectiveWeight(W, a, b)` and `reachedTopics(W, topic, passed)`
+  give W (FIRE.6); `maxProductClosure(links, pinned)` is the strongest-product computation on its own.
+- The queries of `spec/method/graph.md`: `learnedTopics`, `isReady`, `knowledgeFrontier`,
+  `topicDistance`, `topicKeyPrerequisites`, `moduleOf`, `isLeaf`, `courseFoundations`.
 
 ## Tests
 
-- Reach equals a brute-force search over every path on random graphs.
-- Upward reach is the exact mirror of downward reach.
+- W equals the definition of FIRE.6 evaluated directly on random graphs.
 - The result does not depend on the order topics are given in.
-- Full weights pass credit unchanged; partial weights multiply; a weight of 0 passes none; the
-  strongest path wins; extra links add reach and corrections override it.
+- Full weights pass credit unchanged; partial weights multiply with no cutoff; a weight of 0
+  passes none; the strongest path wins; extra links add to W and explicit weights override it.
 - Every validation problem is reported with the topic it concerns.
 
 ## Known weaknesses and open questions
 
-- **Weights are judgement calls** and they drive how many reviews implicit credit saves. The
-  memory model fits one global gain on top of them, which corrects a systematic bias but not an
-  individual wrong weight. Deriving weights from tagged items would fix that.
+- **Weights are judgement calls** and they drive how many reviews implicit credit saves.  Nothing
+  fitted corrects a wrong one; deriving weights from tagged items would.
 - **A partial weight repeats the same part.** A weight of 0.3 usually means the same 30% of the
   simpler topic is exercised every time, so the other 70% gets no implicit practice however often
   the advanced topic is reviewed. Quizzes are meant to catch topics that rest on implicit credit.

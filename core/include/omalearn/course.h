@@ -3,7 +3,6 @@
 #pragma once
 
 #include "omalearn/graph.h"
-#include "omalearn/learner.h"
 
 #include <nlohmann/json.hpp>
 
@@ -44,6 +43,16 @@ public:
 
 /** The course pack of a package: deterministic for the same files. Throws `CourseError` on any error. */
 nlohmann::json buildPack(const PackageFiles &files);
+
+/** A course as its pack names it: its own topics and its mastery floor (GRAPH.33, GRAPH.34). */
+struct CourseDef
+{
+    std::string id;
+    /** The topics the course takes a learner through. */
+    std::vector<TopicId> topics;
+    /** Topics assumed mastered by anyone taking the course, with all they depend on. */
+    std::vector<TopicId> masteryFloor;
+};
 
 /** A pack ready for the models. */
 struct LoadedCourse

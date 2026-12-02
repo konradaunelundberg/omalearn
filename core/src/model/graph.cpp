@@ -374,68 +374,49 @@ std::vector<bool> withFoundations(const Graph &graph, const std::vector<int> &st
     return seen;
 }
 
-Graph buildGraph(const std::vector<TopicDef> &defs, const GraphOptions &options)
+Graph buildGraph(const std::vector<TopicDef> &defs)
 {
     const std::vector<GraphProblem> problems = validateTopics(defs);
     if (!problems.empty())
         throw GraphError(problems);
 
-    const double cutoff = options.reachCutoff.value_or(DEFAULT_REACH_CUTOFF);
     Graph graph;
     graph.topics = topologicalOrder(defs).sorted;
     const int n = graph.size();
     for (int i = 0; i < n; i++)
         graph.indexOf[graph.topics[static_cast<std::size_t>(i)].id] = i;
-    const auto toLinks = [&graph](const std::vector<WeightedLink> &links) {
-        std::vector<Link> out;
-        for (const WeightedLink &l : links)
-            out.push_back({graph.indexOf.at(l.topic), l.weight});
-        std::stable_sort(out.begin(), out.end(), [](const Link &a, const Link &b) { return a.topic < b.topic; });
-        return out;
-    };
-
-    LinkRows explicitLinks;
-    LinkRows direct;
     for (const TopicDef &t : graph.topics) {
-        graph.prerequisites.push_back(toLinks(t.prerequisites));
-        explicitLinks.push_back(toLinks(t.encompasses));
-        std::vector<Link> both = graph.prerequisites.back();
-        both.insert(both.end(), explicitLinks.back().begin(), explicitLinks.back().end());
-        direct.push_back(std::move(both));
+        std::vector<Link> row;
+        for (const WeightedLink &l : t.prerequisites)
+            row.push_back({graph.indexOf.at(l.topic), l.weight});
+        std::stable_sort(row.begin(), row.end(), [](const Link &a, const Link &b) { return a.topic < b.topic; });
+        graph.prerequisites.push_back(std::move(row));
     }
-    graph.encompassed = maxProductClosure(direct, cutoff, explicitLinks);
     graph.dependents = transpose(graph.prerequisites);
-    graph.encompassing = transpose(graph.encompassed);
     return graph;
 }
 
-LinkRows maxProductClosure(const LinkRows &direct, double cutoff, const LinkRows &pinned)
+LinkRows maxProductClosure(const LinkRows &direct, const LinkRows &pinned)
 {
     LinkRows rows;
     for (std::size_t i = 0; i < direct.size(); i++) {
         // Keyed by topic index, so reading it back in key order gives the sorted row.
         std::map<int, double> best;
-        const auto consider = [&best, cutoff](int topic, double weight) {
+        const auto consider = [&best](int topic, double weight) {
             const auto it = best.find(topic);
-            if (weight >= cutoff && weight > (it == best.end() ? 0.0 : it->second))
+            if (weight > (it == best.end() ? 0.0 : it->second))
                 best[topic] = weight;
         };
         for (const Link &link : direct[i]) {
             if (link.topic < 0 || static_cast<std::size_t>(link.topic) >= i)
                 throw std::range_error("links must point to lower indices");
             consider(link.topic, link.weight);
-            if (link.weight < cutoff)
-                continue;
             for (const Link &further : rows[static_cast<std::size_t>(link.topic)])
                 consider(further.topic, link.weight * further.weight);
         }
         if (i < pinned.size()) {
-            for (const Link &pin : pinned[i]) {
-                if (pin.weight >= cutoff)
-                    best[pin.topic] = pin.weight;
-                else
-                    best.erase(pin.topic);
-            }
+            for (const Link &pin : pinned[i])
+                best[pin.topic] = pin.weight;
         }
         std::vector<Link> row;
         for (const auto &[topic, weight] : best)
@@ -584,7 +565,7 @@ LinkRows effectiveWeights(const Graph &graph)
         explicitWeights.push_back(std::move(row));
     }
     // Strongest product over paths (FIRE.7), explicit weights pinned (GRAPH.23), no cutoff.
-    LinkRows rows = maxProductClosure(explicitWeights, 0, explicitWeights);
+    LinkRows rows = maxProductClosure(explicitWeights, explicitWeights);
     for (std::vector<Link> &row : rows)
         std::erase_if(row, [](const Link &l) { return l.weight <= 0; });
     return rows;

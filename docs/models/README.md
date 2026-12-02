@@ -1,16 +1,12 @@
 # Model specifications
 
-One file per model. A specification is the reference for what the code is supposed to do, so
-that a better method can be proposed against it and checked against `tests/core/engine_tests.cpp`.
+One file per model. A specification is the reference for what the code is supposed to do; the
+method it implements is specified in `spec/method/`, and the conformance tests in
+`tests/core/method_*_tests.cpp` check it.
 
-| Spec | Covers | Written in phase |
-|---|---|---|
-| `graph.md` | Topics, prerequisite and encompassing links, the credit-reach matrix | 1 |
-| `memory.md` | The interval ladder, retrievability, the fractional review; credit routing | 2 |
-| `mastery.md` | Pass and fail rules inside a lesson, review and quiz | 3 |
-| `selection.md` | Review debt, task scoring, the menu | 4 |
-| `belief.md` | Knowledge belief, diagnostic question choice, stopping, peel-back | 5 |
-| `calibration.md` | Logging the prediction and scoring it (log loss, Brier, bins) | 6 |
+| Spec | Covers |
+|---|---|
+| `graph.md` | Topics, prerequisite and encompassing links, the effective weights |
 
 ## What each specification contains
 

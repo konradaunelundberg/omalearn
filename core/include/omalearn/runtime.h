@@ -6,7 +6,7 @@
 // randomness comes from the learner's seed. The runtime reads no clock and no file.
 #pragma once
 
-#include "omalearn/memory.h"
+#include "omalearn/schedule.h"
 
 #include <nlohmann/json.hpp>
 

@@ -551,6 +551,63 @@ TEST_CASE("XP.22, LES.26, PLACE.21, REP.5: the version-1 fixture record keeps re
     CHECK_FALSE(p.task); // no unfinished task in version 1
 }
 
+TEST_CASE("CONT.38, G-CONT.26: answers the version-1 fixture holds on questions no longer served stand on replay")
+{
+    // The fixture's m1 and m2 are graded by the learner, so a format-1 pack no longer serves them
+    // (CONT.38); the record still holds a passed mixing lesson answered on them, worth 5 XP.
+    const std::vector<std::string> record = fixtureRecord();
+    const auto course = colours();
+    const std::size_t mixing = std::size_t(*course->graph.find("mixing"));
+    std::size_t first = 0;
+    while (first < record.size() && !(json::parse(record[first]).value("type", "") == "answered" &&
+                                      json::parse(record[first]).value("item", "") == "m1"))
+        first++;
+    REQUIRE(first + 2 < record.size());
+    const json m2 = json::parse(record[first + 1]);
+    const json finished = json::parse(record[first + 2]);
+    REQUIRE(m2.value("item", "") == "m2");
+    REQUIRE(finished.value("type", "") == "finished");
+    REQUIRE(finished["outcome"] == json{{"grade", 3}, {"kind", "lesson"}, {"passed", true}, {"topic", "mixing"}});
+    REQUIRE(finished.value("xp", 0) == 5);
+
+    const auto readTo = [&](const std::vector<std::string> &lines, std::size_t end) {
+        RecordReader reader(course, "test.colours");
+        for (std::size_t i = 0; i < end; i++)
+            reader.read(lines[i]);
+        return reader.profile();
+    };
+    const Profile before = readTo(record, first);
+    const Profile after = readTo(record, first + 3);
+
+    // The question history holds both (LES.26).
+    REQUIRE(after.history.size() == before.history.size() + 2);
+    CHECK(after.history[before.history.size()] == questionId("mixing", "m1"));
+    CHECK(after.history.back() == questionId("mixing", "m2"));
+    // They are the task's answers: the lesson ends at its last answer, m2's (LES.18), with its
+    // recorded pass, which gives the topic its schedule (REP.6), and its recorded XP (XP.22).
+    CHECK(after.lessonPassedAt[mixing] == m2["at"].get<Day>());
+    CHECK(after.schedules[mixing].has_value());
+    REQUIRE(after.xp.size() == before.xp.size() + 1);
+    CHECK(after.xp.back().award == 5);
+    CHECK(after.xp.back().lesson);
+    REQUIRE(after.speed.topics[mixing].has_value());
+
+    // The same answers marked wrong move the speed records differently (SPEED.7, SPEED.8), so they
+    // count there; the recorded pass and XP still stand.
+    std::vector<std::string> wrong = record;
+    for (std::size_t i : {first, first + 1}) {
+        json e = json::parse(wrong[i]);
+        e["correct"] = false;
+        wrong[i] = e.dump();
+    }
+    const Profile w = readTo(wrong, first + 3);
+    REQUIRE(w.speed.topics[mixing].has_value());
+    CHECK(w.speed.topics[mixing]->practice < after.speed.topics[mixing]->practice);
+    CHECK(w.lessonPassedAt[mixing] == after.lessonPassedAt[mixing]);
+    CHECK(w.xp.back().award == 5);
+    CHECK_NOTHROW(replayRecord(course, "test.colours", wrong));
+}
+
 TEST_CASE("PLACE.5, Q32: a version-1 record enrolled without a placement test owes it until a topic is learned")
 {
     const auto course = courseOf({topic("A"), topic("B")});

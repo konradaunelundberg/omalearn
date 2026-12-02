@@ -1,11 +1,11 @@
 add_executable(core_tests
   core/main.cpp
   core/golden.cpp
-  core/engine_tests.cpp
   core/yaml_tests.cpp
   core/course_tests.cpp
   core/runtime_tests.cpp
   core/method_graph_tests.cpp
+  core/method_rng_tests.cpp
   core/content_tests.cpp
   core/method_schedule_tests.cpp
   core/method_speed_tests.cpp

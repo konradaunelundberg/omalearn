@@ -2,7 +2,6 @@
 #include "doctest.h"
 #include "fixture.h"
 
-#include <omalearn/learner.h>
 #include <omalearn/runtime.h>
 
 #include <cmath>

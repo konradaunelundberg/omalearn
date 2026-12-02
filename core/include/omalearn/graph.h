@@ -1,5 +1,6 @@
-// The knowledge graph: topics, the links between them, and how far practice on one
-// topic reaches into others. Specification: docs/models/graph.md.
+// The knowledge graph: topics, the links between them, and the effective weights by which
+// practice on one topic reaches into others. Specification: spec/method/graph.md (GRAPH) and
+// spec/method/fire.md (FIRE.6-8).
 #pragma once
 
 #include <optional>
@@ -93,13 +94,6 @@ struct Graph
     LinkRows prerequisites;
     /** Topics that list each topic as a direct prerequisite. */
     LinkRows dependents;
-    /**
-     * Credit reach, downward: for each topic, every topic that practising it implicitly
-     * exercises, with the fraction exercised. Direct and indirect; never the topic itself.
-     */
-    LinkRows encompassed;
-    /** Credit reach, upward: for each topic, every topic whose practice exercises it. */
-    LinkRows encompassing;
 
     int size() const { return static_cast<int>(topics.size()); }
     /** The index of a topic, or nothing if the graph has no such topic. */
@@ -128,21 +122,11 @@ public:
     std::vector<GraphProblem> problems;
 };
 
-struct GraphOptions
-{
-    /** Implicit credit below this fraction is treated as none. Absent: the default. */
-    std::optional<double> reachCutoff;
-};
-
-constexpr double DEFAULT_REACH_CUTOFF = 0.05;
-
 /**
  * The encompassing weight of a prerequisite written without one (a bare id, or no
  * `weight`) in a course pack of format 1, which documented it as that format's explicit
- * default. Format 2 has no default: such a pair has no explicit weight (GRAPH.26). Learning a topic exercises what it builds on, so implicit review is on by
- * default; 0.3 leans low because over-crediting lets a topic be forgotten unseen, while
- * under-crediting only costs an extra review. Authors write `weight: 0` to turn it off.
- * The reasoning is in docs/models/graph.md, "Encompassing weights".
+ * default (spec/course-format.md, format 1). Format 2 has no default: such a pair has no
+ * explicit weight (GRAPH.26).
  */
 constexpr double DEFAULT_PREREQUISITE_WEIGHT = 0.3;
 
@@ -161,19 +145,19 @@ std::vector<GraphProblem> validateCourse(const std::vector<TopicDef> &defs, cons
                                          const std::vector<TopicId> &masteryFloor);
 
 /** Validates the definitions and compiles them. Throws `GraphError` if they are invalid. */
-Graph buildGraph(const std::vector<TopicDef> &defs, const GraphOptions &options = {});
+Graph buildGraph(const std::vector<TopicDef> &defs);
 
 /** Flags by index: the topics in `start` and everything they rest on, directly or not. */
 std::vector<bool> withFoundations(const Graph &graph, const std::vector<int> &start);
 
 /**
  * For each node, the strongest path to every node it can reach, where the strength of
- * a path is the product of its link weights. Paths weaker than `cutoff` are dropped.
+ * a path is the product of its link weights (FIRE.7). Paths of strength 0 are not kept.
  *
  * `direct[i]` must only link to indices below `i` (std::range_error otherwise).
  * `pinned[i]`, if given, fixes the result for those pairs regardless of what the paths say.
  */
-LinkRows maxProductClosure(const LinkRows &direct, double cutoff, const LinkRows &pinned = {});
+LinkRows maxProductClosure(const LinkRows &direct, const LinkRows &pinned = {});
 
 // --- Queries of spec/method/graph.md for the new engine. Sets over the graph are flags by
 // topic index; lists of topics are indices in increasing order.

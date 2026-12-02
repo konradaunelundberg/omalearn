@@ -58,10 +58,9 @@ The new modules are written only from `spec/method/` and cite its statement ids.
   leagues (XP.3-33, FACT.22).
 - `taskrun`: how a lesson attempt and a review run answer by answer, what they hand on, and
   which question comes next (LES, REV, QUIZ.15, PLACE.13, CONT.12, CONT.25).
-- Kept: `graph`, `rng`, and the parts of `mastery`, `learner` and `engine` the new modules use.
-- Removed in I5.19: `belief`, `calibration`, `ladder`, `credit`, `planner`, and the old parts of
-  `mastery`, `learner` and `engine`. `docs/models/` `belief.md`, `calibration.md`, `memory.md` and `selection.md` describe these
-  old models.
+- Kept: `graph` (with the effective weights of FIRE.6-8) and `rng`.
+- Removed in I5.19: `belief`, `calibration`, `ladder`, `credit`, `planner`, `mastery`, `learner`,
+  `engine` and the graph's old credit reach with its cutoff, with their `docs/models/` pages.
 
 ## Rules the code keeps
 

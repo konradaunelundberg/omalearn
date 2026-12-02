@@ -384,7 +384,7 @@ TEST_CASE("course format 2: explicit weights (GRAPH.22, GRAPH.23, GRAPH.26)")
     REQUIRE(c.graph.topics[ci].prerequisites.size() == 1);
     CHECK(!c.graph.topics[ci].prerequisites[0].explicitWeight);
     CHECK(c.graph.topics[ci].prerequisites[0].weight == 0);
-    CHECK(c.graph.encompassed[ci].empty());
+    CHECK(effectiveWeights(c.graph)[ci].empty()); // FIRE.6: no explicit weight, no W
     // An explicit weight, even 0, is marked as one.
     const LoadedCourse w = loadPack(buildPack(with("[{topic: a, weight: 0}]")));
     CHECK(w.graph.topics[size_t(*w.graph.find("c"))].prerequisites[0].explicitWeight);
@@ -449,16 +449,27 @@ TEST_CASE("course format 2: topics outside the course, the floor and foundations
     const LoadedCourse c = loadPack(pack);
     CHECK(c.graph.size() == 3);
     CHECK(c.course.topics == std::vector<std::string>{"c"});
-    const Course compiled = compileCourse(c.graph, c.course);
-    const auto at = [&](const char *id) { return size_t(*c.graph.find(id)); };
-    CHECK(compiled.assumed[at("e")]);
-    CHECK(!compiled.assumed[at("f")]);
-    CHECK(compiled.taught[at("c")]);
-    CHECK(!compiled.taught[at("f")]);
-    // GRAPH.33: floor {F} with E→F: both are on the floor.
-    const Course floored = compileCourse(c.graph, loadPack(buildPack(two("[c]", "[f]", graph))).course);
-    CHECK(floored.assumed[at("e")]);
-    CHECK(floored.assumed[at("f")]);
+    const auto at = [&](const std::string &id) { return *c.graph.find(id); };
+    const auto indices = [&](const std::vector<std::string> &ids) {
+        std::vector<int> out;
+        for (const std::string &id : ids)
+            out.push_back(at(id));
+        return out;
+    };
+    const std::vector<bool> floor = withFoundations(c.graph, indices(c.course.masteryFloor));
+    CHECK(floor[size_t(at("e"))]);
+    CHECK(!floor[size_t(at("f"))]);
+    const std::vector<bool> foundations = courseFoundations(c.graph, indices(c.course.topics), indices(c.course.masteryFloor));
+    CHECK(foundations[size_t(at("f"))]);
+    CHECK(!foundations[size_t(at("e"))]);
+    CHECK(!foundations[size_t(at("c"))]);
+    // GRAPH.33: floor {F} with E→F: both are on the floor, and nothing is left as a foundation.
+    const LoadedCourse f = loadPack(buildPack(two("[c]", "[f]", graph)));
+    const std::vector<bool> floored = withFoundations(c.graph, indices(f.course.masteryFloor));
+    CHECK(floored[size_t(at("e"))]);
+    CHECK(floored[size_t(at("f"))]);
+    CHECK(courseFoundations(c.graph, indices(f.course.topics), indices(f.course.masteryFloor)) ==
+          std::vector<bool>(c.graph.topics.size(), false));
     // GRAPH.33: a floor topic, or an ancestor of one, cannot be in the course.
     CHECK(has(errors(two("[f, c]", "[f]", graph)), "error: topics/f.yaml: in the course but on its mastery floor"));
     CHECK(has(errors(two("[e, c]", "[f]", graph)), "error: topics/e.yaml: in the course but on its mastery floor"));

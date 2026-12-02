@@ -12,6 +12,8 @@
 #include <omalearn/taskrun.h>
 #include <omalearn/xp.h>
 
+#include <cstdint>
+#include <limits>
 #include <optional>
 #include <string>
 #include <vector>
@@ -362,4 +364,137 @@ TEST_CASE("golden taskrun: LES.12-23 REV.13-19 LES.10 LES.24 REV.6-8 QUIZ.15 PLA
                               {"quizKps", quizKps},
                               {"diagnosticKp", {diagnosticKp(1), diagnosticKp(4)}},
                               {"optionOrders", orders}});
+}
+
+TEST_CASE("golden rng: CONT.12 CONT.25 QUIZ.37")
+{
+    const auto draws = [](Rng &rng, int count) {
+        json out = json::array();
+        for (int i = 0; i < count; i++)
+            out.push_back(rng.next());
+        return out;
+    };
+    json out = json::array();
+    for (const std::uint32_t seed : {0u, 1u, 42u, 4294967295u}) {
+        Rng rng = createRng(seed);
+        json entry{{"seed", seed}, {"next", draws(rng, 6)}};
+        json ints = json::array();
+        for (const std::int64_t n : {std::int64_t(1), std::int64_t(6), std::int64_t(1000), std::int64_t(4294967296)})
+            for (int i = 0; i < 3; i++)
+                ints.push_back(rng.intBelow(n));
+        entry["ints"] = ints;
+        json forks = json::array();
+        for (const std::string key : {"", "learner-1", "smörgås ✓ 😀"}) {
+            Rng child = rng.fork(key);
+            Rng nested = child.fork("inner").fork(3);
+            forks.push_back(json{{"key", key}, {"next", draws(child, 3)}, {"nested", draws(nested, 3)}});
+        }
+        entry["forks"] = forks;
+        entry["after"] = draws(rng, 3);
+        out.push_back(entry);
+    }
+    golden("rng", out);
+}
+
+namespace {
+
+/** The graph the graph snapshot is built from, as topic definitions in JSON. */
+const char *const GOLDEN_DEFS = R"json([
+{"id":"fractions","strand":"s","module":"m-f","level":3,"core":true,"lessonMinutes":14,"prerequisites":[{"topic":"divide","weight":1},{"topic":"multiply","weight":0.6}],"knowledgePoints":[{"id":"kp1","keyPrerequisites":["divide"]}],"interferesWith":["ratios"]},
+{"id":"count","strand":"s","module":"m-c","level":0,"core":true,"lessonMinutes":10,"prerequisites":[],"knowledgePoints":[{"id":"kp1","keyPrerequisites":[]}]},
+{"id":"add","strand":"s","module":"m-a","level":1,"core":true,"lessonMinutes":8,"prerequisites":[{"topic":"count","weight":1}],"knowledgePoints":[{"id":"kp1","keyPrerequisites":["count"]}]},
+{"id":"subtract","strand":"s","module":"m-s","level":1,"core":true,"lessonMinutes":10,"prerequisites":[{"topic":"add","weight":0.5}],"knowledgePoints":[{"id":"kp1","keyPrerequisites":["add"]}],"interferesWith":["add"]},
+{"id":"multiply","strand":"s","module":"m-m","level":2,"core":true,"lessonMinutes":12,"prerequisites":[{"topic":"add","weight":1}],"knowledgePoints":[{"id":"kp1","keyPrerequisites":["add"]}]},
+{"id":"divide","strand":"s","module":"m-d","level":2,"core":true,"lessonMinutes":10,"prerequisites":[{"topic":"multiply","weight":0.8},{"topic":"subtract","weight":0.3}],"knowledgePoints":[{"id":"kp1","keyPrerequisites":["multiply"]}]},
+{"id":"ratios","strand":"s","module":"m-r","level":3,"core":true,"lessonMinutes":10,"prerequisites":[{"topic":"divide","weight":0.2}],"knowledgePoints":[{"id":"kp1","keyPrerequisites":["divide"]}],"interferesWith":["fractions"],"encompasses":[{"topic":"multiply","weight":0.7}]},
+{"id":"area","strand":"s","module":"m-geo","level":2.5,"core":false,"lessonMinutes":10,"prerequisites":[{"topic":"multiply","weight":0.4}],"knowledgePoints":[{"id":"kp1","keyPrerequisites":["multiply"]}]},
+{"id":"angles","strand":"s","module":"m-geo","level":2.5,"core":false,"lessonMinutes":6,"prerequisites":[],"knowledgePoints":[{"id":"kp1","keyPrerequisites":[]}]},
+{"id":"percent","strand":"s","module":"m-p","level":4,"core":true,"lessonMinutes":10,"prerequisites":[{"topic":"fractions","weight":1},{"topic":"ratios","weight":0.5}],"knowledgePoints":[{"id":"kp1","keyPrerequisites":["fractions"]},{"id":"kp2","keyPrerequisites":["ratios","divide"]}]},
+{"id":"stray","strand":"s","module":"m-s","level":1,"core":true,"lessonMinutes":10,"prerequisites":[],"knowledgePoints":[{"id":"kp1","keyPrerequisites":[]}]}]
+)json";
+
+std::vector<WeightedLink> linksOf(const json &list)
+{
+    std::vector<WeightedLink> out;
+    for (const json &l : list)
+        out.push_back(WeightedLink{l.at("topic").get<std::string>(), l.at("weight").get<double>()});
+    return out;
+}
+
+std::vector<TopicDef> defsOf(const json &array)
+{
+    std::vector<TopicDef> defs;
+    for (const json &o : array) {
+        TopicDef def;
+        def.id = o.at("id");
+        def.strand = o.at("strand");
+        def.module = o.at("module");
+        def.level = o.at("level");
+        def.core = o.at("core");
+        def.lessonMinutes = o.at("lessonMinutes");
+        def.prerequisites = linksOf(o.at("prerequisites"));
+        def.encompasses = linksOf(o.value("encompasses", json::array()));
+        for (const json &kp : o.at("knowledgePoints"))
+            def.knowledgePoints.push_back(KnowledgePointDef{kp.at("id"), kp.at("keyPrerequisites")});
+        def.interferesWith = o.value("interferesWith", std::vector<std::string>{});
+        defs.push_back(def);
+    }
+    return defs;
+}
+
+json toJson(const LinkRows &rows)
+{
+    json out = json::array();
+    for (const auto &row : rows) {
+        json line = json::array();
+        for (const Link &link : row)
+            line.push_back(json::array({link.topic, link.weight}));
+        out.push_back(line);
+    }
+    return out;
+}
+
+} // namespace
+
+TEST_CASE("golden graph: GRAPH.9 GRAPH.30")
+{
+    const Graph g = buildGraph(defsOf(json::parse(GOLDEN_DEFS)));
+    std::vector<std::string> order;
+    for (const TopicDef &t : g.topics)
+        order.push_back(t.id);
+    for (int i = 0; i < g.size(); i++)
+        CHECK(*g.find(g.topics[size_t(i)].id) == i);
+
+    // Broken definitions, with their messages in order (GRAPH.30).
+    const auto brokenTopic = [](const std::string &id, double level, const std::vector<WeightedLink> &prerequisites) {
+        TopicDef def;
+        def.id = id;
+        def.strand = "s";
+        def.module = "m-" + id.substr(0, 1);
+        def.level = level;
+        def.core = true;
+        def.lessonMinutes = 10;
+        def.prerequisites = prerequisites;
+        def.knowledgePoints = {KnowledgePointDef{"kp1", {}}};
+        if (!prerequisites.empty())
+            def.knowledgePoints[0].keyPrerequisites = {prerequisites.front().topic};
+        return def;
+    };
+    std::vector<TopicDef> bad = {
+        brokenTopic("a", 1, {{"missing", 1}, {"a", 0.5}}),
+        brokenTopic("a", 1, {}),
+        brokenTopic("b", std::numeric_limits<double>::quiet_NaN(), {{"c", 1.5}}),
+        brokenTopic("c", 1, {{"b", 1}}),
+    };
+    bad[2].knowledgePoints.clear();
+    bad[3].lessonMinutes = 0;
+    bad[3].interferesWith = {"c", "nowhere"};
+    json problems = json::array();
+    for (const GraphProblem &p : validateTopics(bad))
+        problems.push_back(json{{"code", p.code}, {"topic", p.topic}, {"message", p.message}});
+
+    golden("graph", json{{"order", order},
+                         {"prerequisites", toJson(g.prerequisites)},
+                         {"dependents", toJson(g.dependents)},
+                         {"problems", problems}});
 }
