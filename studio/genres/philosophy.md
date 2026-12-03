@@ -67,5 +67,15 @@ the stem. Rewording the options does not fix that; the item's form has to change
 - **Reasons true of their own label.** Where options pair a label with a reason ("deductive:
   denying the conclusion contradicts the premises"), every reason is right for its own label, so
   the definition alone picks nothing.
+- **Cases in the stem, labels as options.** Describe five findings or claims in the stem and
+  offer only their labels ("Study A" to "Study E", short names). Vary what the stem asks
+  (strongest support, weakest, which one weakens the claim, which meets only one condition), so
+  no kind of case is always the key. Never key the first-listed name: a model with no stem picks
+  it.
+- **Numbers decide.** For a calculation, each wrong option is what a wrong reading of the stem's
+  own numbers gives; two options close together draw the guess to one of them.
+- **Two speakers, ordered pairs.** "Which views do A and B hold?" with options from one fixed set
+  of ordered view pairs, the swapped pair always among them; spread the keys over the pairs,
+  since a model still prefers one natural-sounding pair.
 - Watch the gate on the way: options that differ only by a number count as duplicates, and a stem
   word only the key repeats is `stem-echo`.
