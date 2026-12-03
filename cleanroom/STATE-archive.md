@@ -1062,3 +1062,21 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 job 94: I5.20 (I, simulation): seeded learners through the runtime (`tests/sim`,
+
+## Archived 2026-12-03 03:36
+
+### R2 Review (recurring job, 2026-12-03)
+
+- [x] **R2.1** (S, contracts) `spec/lesson-style.md` and `spec/course-format.md` agree with CONT:
+  course-format.md:126 "lessons use the first ones" vs CONT.12 (every task draws at random);
+  lesson-style 2.6 bank-under-3 format error vs CONT.13 (warning) and format 2; 5.1 only
+  choice/text and `selfrated` "in a mathematics course" vs CONT.22 (four formats) and format 2
+  refusing `selfrated`; 5.2 and checklist 6 strict choice/text alternation vs CONT.23 (author picks
+  per question); 6.2 `shuffle` default vs format 2 refusing it and CONT.25 (one order per question);
+  7.3 bans `misconceptions`, the sourced CONT.41 wrong-answer notes. Drop the
+  `spec/method/README.md:114` "resolved" block once true. Gain: authors stop following rules that
+  contradict the method (a sourced feature banned).
+
+### Log
+
+- 2026-12-02 job 95: Q67-Q69 answered (spec): yardsticks are averages over real learners using the method (<1 lesson fail in 10, REM.28), FIRE.27 counted first lesson to last topic learned (LES.25, FIRE.27); speed drift and plain FIRE.18 switch as built, no smoothing beyond SPEED.8 (SPEED.9, FIRE.18); no cap on penalty reach, the pile is cleared by REP.16/REP.19/SEL.16/FIRE.25/SEL.18-20 (FIRE.9). No gap or code change; new test lines queued as I5.52.

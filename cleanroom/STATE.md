@@ -31,15 +31,6 @@ The 24h review (one code reviewer, one spec reviewer). Spot-checks of quizzes, r
 and placement against the sources found no disagreement and no gap the sources answer; the old
 models are gone (I5.19 holds) and no learning logic sits in the front ends. In this order:
 
-- [x] **R2.1** (S, contracts) `spec/lesson-style.md` and `spec/course-format.md` agree with CONT:
-  course-format.md:126 "lessons use the first ones" vs CONT.12 (every task draws at random);
-  lesson-style 2.6 bank-under-3 format error vs CONT.13 (warning) and format 2; 5.1 only
-  choice/text and `selfrated` "in a mathematics course" vs CONT.22 (four formats) and format 2
-  refusing `selfrated`; 5.2 and checklist 6 strict choice/text alternation vs CONT.23 (author picks
-  per question); 6.2 `shuffle` default vs format 2 refusing it and CONT.25 (one order per question);
-  7.3 bans `misconceptions`, the sourced CONT.41 wrong-answer notes. Drop the
-  `spec/method/README.md:114` "resolved" block once true. Gain: authors stop following rules that
-  contradict the method (a sourced feature banned).
 - [ ] **R2.2** (I, tools) `bin/ci` runs `apps/web/build` and `apps/web/test/run` when emsdk is
   present (note otherwise, as for Qt), and `ctest --parallel 3`. Defect: the web front end was
   untested by CI; a stale wasm failed 17 of 31 web tests with CI green. ctest 21 s to 12.6 s.
@@ -1273,7 +1264,6 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
   `docs/simulation.md`. At p 0.8: 99.0% first-try passes (LES.25), 1.04 reviews per lesson while
   learning (FIRE.27), fewer with weights; diagnostic leaves ~2.7-3.5 topics due on day 2 (PLACE.22).
   SPEED.15 and PLACE.40-47 not built yet, not measured. Goldens unchanged. Q67-Q69 filed.
-- 2026-12-02 job 95: Q67-Q69 answered (spec): yardsticks are averages over real learners using the method (<1 lesson fail in 10, REM.28), FIRE.27 counted first lesson to last topic learned (LES.25, FIRE.27); speed drift and plain FIRE.18 switch as built, no smoothing beyond SPEED.8 (SPEED.9, FIRE.18); no cap on penalty reach, the pile is cleared by REP.16/REP.19/SEL.16/FIRE.25/SEL.18-20 (FIRE.9). No gap or code change; new test lines queued as I5.52.
 - 2026-12-02 job 96: I5.37a (I, 050fc8e): gravity marks in record format 2 (`gravity` event, at most 5 per
   course, kept across course switches, v1 records load without marks; SEL.27), `set` input
   `{gravity:{topic,on}}` for the current course's topics, menu pulls marked topics and their
