@@ -19,7 +19,9 @@ model never sees the lesson, the course files or an earlier answer:
 
 Findings print as the gate's (`<topic>/<item>: <check>: <detail>`) as soon as each is known,
 gate.yaml's waivers apply, and the exit status is 1 on any finding not waived, 3 if the --budget (USD in total, default 2)
-ran out first. --max-budget-usd (default 0.10) caps each call. The claude command is
+ran out first. --max-budget-usd (default 0.50) caps each call: a cap, not a spend, high enough for a
+source check on a long passage. A reply may reason first: its ANSWER:, AMBIGUOUS: or SUPPORTED verdict
+is found on any line, and a finding prints the model's reply whole. The claude command is
 $OMALEARN_CLAUDE (the tests point it at a stub), else `claude`. A call that fails (non-zero exit or
 `is_error` in its JSON) is retried once; if it fails again its question is skipped and printed as
 `<topic>/<item>: <check>: not checked (<reason>)`, an open finding no waiver hides.
@@ -82,7 +84,7 @@ class Model:
         if run.returncode != 0 or (out or {}).get("is_error"):
             detail = (out or {}).get("subtype") or (out or {}).get("result") or run.stderr \
                 or run.stdout or f"exit {run.returncode}"
-            return None, " ".join(str(detail).split())[:200]
+            return None, " ".join(str(detail).split())[:200]  # an error's detail: a stack trace is noise
         return (str(out.get("result", "")) if out is not None else run.stdout), None
 
 
@@ -100,6 +102,20 @@ def lettered(options):
 def letter_of(reply, n):
     m = re.search(r"\b([A-%s])\b" % LETTERS[n - 1], reply)
     return LETTERS.index(m.group(1)) if m else None
+
+
+def answer_of(reply, n):
+    """The option of the last `ANSWER: <letter>` anywhere in the reply (the model may reason first)."""
+    picks = re.findall(r"(?i:\bANSWER)\s*:[\s*(]*([A-%s])\b" % LETTERS[n - 1], reply)
+    return LETTERS.index(picks[-1]) if picks else None
+
+
+def supported(reply):
+    """True when a line of the reply gives the verdict SUPPORTED and none UNSUPPORTED."""
+    verdicts = [re.sub(r"^[^A-Za-z]*", "", line).upper() for line in reply.splitlines()]
+    if any(v.startswith("UNSUPPORTED") for v in verdicts):
+        return False
+    return any(v.startswith("SUPPORTED") for v in verdicts)
 
 
 def binomial_tail(k, n, p):
@@ -144,16 +160,16 @@ def solve(model, report, items):
         except Failed as e:
             report.unchecked(loc, "solve", e)
             continue
-        first = reply.strip().splitlines()[0] if reply.strip() else ""
-        if first.upper().startswith("AMBIGUOUS"):
-            report((loc, "solve", "called ambiguous: " + " ".join(reply.split())[:160]))
+        whole = " ".join(reply.split())
+        if re.search(r"(?i:\bAMBIGUOUS\s*:)", reply):
+            report((loc, "solve", "called ambiguous: " + whole))
             continue
-        pick = letter_of(first.split(":", 1)[-1], len(shown))
+        pick = answer_of(reply, len(shown))
         if pick is None:
-            report((loc, "solve", "no answer: " + " ".join(reply.split())[:160]))
+            report((loc, "solve", "no answer: " + whole))
         elif order[pick] != key:
-            report((loc, "solve", f"picked \"{gatelib.plain(shown[pick]).strip()[:60]}\", "
-                                  f"not the key \"{gatelib.plain(it['options'][key]).strip()[:60]}\""))
+            report((loc, "solve", f"picked \"{gatelib.plain(shown[pick]).strip()}\", "
+                                  f"not the key \"{gatelib.plain(it['options'][key]).strip()}\""))
 
 
 def kp_text(kp):
@@ -185,9 +201,8 @@ def source(model, report, pack, gate, package):
             except Failed as e:
                 report.unchecked(loc, "source", e)
                 continue
-            first = reply.strip().splitlines()[0].strip().upper() if reply.strip() else ""
-            if not first.startswith("SUPPORTED"):
-                report((loc, "source", f"against {path}: " + " ".join(reply.split())[:200]))
+            if not supported(reply):
+                report((loc, "source", f"against {path}: " + " ".join(reply.split())))
 
 
 class Report:
@@ -216,7 +231,7 @@ class Report:
 
 def main(argv):
     opts = {"--checks": "options-only,solve,source", "--trials": "2", "--limit": "0",
-            "--max-budget-usd": "0.10", "--budget": "2"}
+            "--max-budget-usd": "0.50", "--budget": "2"}
     args = []
     it = iter(argv)
     for a in it:

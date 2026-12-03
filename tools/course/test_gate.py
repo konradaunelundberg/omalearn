@@ -400,6 +400,51 @@ class ModelChecks(unittest.TestCase):
         # Two tries per question: the first options-only trial of each item, each solve, each source.
         self.assertIn("16 call(s), $0.16", run.stderr)
 
+    def reply_stub(self, solve, source):
+        """A stub that replies `solve` (a format string over `{longest}`, the letter of the longest
+        option, the key of t/g1) to a solve question and `source` to a source check."""
+        stub = os.path.join(self.dir, "replies")
+        write(stub, "#!/usr/bin/env python3\nimport json, re, sys\nprompt = sys.stdin.read()\n"
+              "options = re.findall(r'^([A-J])\\. (.*)$', prompt, re.M)\n"
+              "longest = max(options, key=lambda o: len(o[1]))[0] if options else 'A'\n"
+              f"reply = ({solve!r}).format(longest=longest) if options else {source!r}\n"
+              "print(json.dumps({'result': reply, 'total_cost_usd': 0.01}))\n")
+        os.chmod(stub, 0o755)
+        self.env["OMALEARN_CLAUDE"] = stub
+
+    def test_answer_after_reasoning(self):
+        # R2.12: a reply that reasons first and gives ANSWER: on a later line is read, not "no answer".
+        self.reply_stub("The colour (red -> blue): the long one fits best.\nSo:\nANSWER: {longest}", "SUPPORTED")
+        run = self.model_check("--checks", "solve", "--limit", "1")
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        self.assertEqual(run.stdout, "")
+
+    def test_ambiguous_after_reasoning(self):
+        # R2.12: AMBIGUOUS: anywhere in the reply flags the item.
+        self.reply_stub("Weighing them: two fit.\nAMBIGUOUS: {longest}, B. Both are defensible.", "SUPPORTED")
+        run = self.model_check("--checks", "solve", "--limit", "1")
+        self.assertEqual(run.returncode, 1, run.stdout + run.stderr)
+        self.assertTrue(run.stdout.startswith("t/g1: solve: called ambiguous: Weighing them"), run.stdout)
+
+    def test_source_verdict_after_reasoning_and_long_findings(self):
+        # R2.12: a verdict after reasoning is read; a long finding prints whole, every claim in it.
+        claims = "\n".join(f"Claim {i}: the lesson says something the passage does not say at all." for i in range(6))
+        self.reply_stub("ANSWER: {longest}", "Reading the passage first.\nUNSUPPORTED\n" + claims + "\nLast claim.")
+        run = self.model_check("--checks", "source")
+        self.assertEqual(run.returncode, 1, run.stdout + run.stderr)
+        whole = " ".join(("Reading the passage first.\nUNSUPPORTED\n" + claims + "\nLast claim.").split())
+        self.assertGreater(len(whole), 200)
+        self.assertIn("t/a: source: against src/a.txt: " + whole, run.stdout.splitlines())
+        self.reply_stub("ANSWER: {longest}", "The passage names the primaries.\nSUPPORTED")
+        run = self.model_check("--checks", "source")
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+
+    def test_per_call_cap(self):
+        # R2.12: each call is capped at $0.50 unless --max-budget-usd says otherwise.
+        self.model_check("--checks", "solve", "--limit", "1")
+        argv = json.loads(read(self.log).splitlines()[0])["argv"]
+        self.assertEqual(argv[argv.index("--max-budget-usd") + 1], "0.5")
+
 
 if __name__ == "__main__":
     unittest.main()
