@@ -6,6 +6,7 @@ Roles: **S** = spec agent (sees the sources), **I** = implementation agent (neve
 
 ## Review findings
 
+- [ ] **R20261203-05.1** (S) CONT.23 drops a sourced reason for multiple choice: the source keeps multiple choice for long computations (an integral) because free response "can be less forgiving to small errors" and an answer matching no option tells the learner in the moment to check their work (jm:math-academy-podcast-7-part-1, the 13:33 passage, lines ~132-138). CONT.23 keeps only "typing the answer would be a burden", so a long computation with a short typed answer reads as free response; spec/lesson-style.md 5.2 (rewritten in e7a79cf) inherits the narrowing. Add the forgiveness reason to CONT.23 (multiple choice also where a long working makes small slips likely and an off-list result signals a slip), then align lesson-style 5.2.
 
 ## A1 Fidelity audit (owner priority, `cleanroom/factory.md`; before the queue)
 
