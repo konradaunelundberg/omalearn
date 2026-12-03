@@ -25,6 +25,69 @@ area file, and every gap has one decisions row. Not yet named in `tests/` or `co
 ids, which is the queue still to build (SEL, REM, QUIZ, PLACE, FACT almost wholly). Q items and
 A1 still come first; these go before the next I5 task they name, otherwise in this order.
 
+## R2 Review (recurring job, 2026-12-03)
+
+The 24h review (one code reviewer, one spec reviewer). Spot-checks of quizzes, remediation, facts
+and placement against the sources found no disagreement and no gap the sources answer; the old
+models are gone (I5.19 holds) and no learning logic sits in the front ends. In this order:
+
+- [x] **R2.1** (S, contracts) `spec/lesson-style.md` and `spec/course-format.md` agree with CONT:
+  course-format.md:126 "lessons use the first ones" vs CONT.12 (every task draws at random);
+  lesson-style 2.6 bank-under-3 format error vs CONT.13 (warning) and format 2; 5.1 only
+  choice/text and `selfrated` "in a mathematics course" vs CONT.22 (four formats) and format 2
+  refusing `selfrated`; 5.2 and checklist 6 strict choice/text alternation vs CONT.23 (author picks
+  per question); 6.2 `shuffle` default vs format 2 refusing it and CONT.25 (one order per question);
+  7.3 bans `misconceptions`, the sourced CONT.41 wrong-answer notes. Drop the
+  `spec/method/README.md:114` "resolved" block once true. Gain: authors stop following rules that
+  contradict the method (a sourced feature banned).
+- [ ] **R2.2** (I, tools) `bin/ci` runs `apps/web/build` and `apps/web/test/run` when emsdk is
+  present (note otherwise, as for Qt), and `ctest --parallel 3`. Defect: the web front end was
+  untested by CI; a stale wasm failed 17 of 31 web tests with CI green. ctest 21 s to 12.6 s.
+- [ ] **R2.3** (S) FACT.8 ignores the mastery floor: a floor topic with a schedule from another
+  course gets fact drills, one without does not, though GRAPH.12 counts both learned. Make facts
+  follow the floor as GRAPH.33, SEL.6, QUIZ.10 do (FACT.8, G-FACT.4, decisions row, glossary
+  "eligible fact"); then an I line for the fact-practice task (I5.42).
+- [ ] **R2.4** (S) SEL.7 (most recent lesson pass starts the 24 h hold) vs G-SEL.2 and its
+  decisions row ("first passed"): they differ after a relearn (REM.19). Make them agree; check
+  the sources for which pass.
+- [ ] **R2.5** (S + tools) Gate check `wrong-options-unexplained`: `studio/README.md:123,135` rests
+  it on CONT.18/CONT.41, which do not say it (CONT.18: one worked solution; CONT.41: optional
+  per-wrong-answer notes, only the matching one shown); on by default yet the default genre
+  (mathematics) turns it off. Cite it as a studio rule, make the default and the genre switches
+  consistent; philosophy may rather use CONT.41 notes than rebuttals in the solution.
+- [ ] **R2.6** (S, after R2.1) Make `spec/lesson-style.md` subject-neutral: move mathematics-only
+  rules (1.1 and 2.3 examples, 4.3-4.7 displays and ranges, 5.5, 6.5-6.6, 8.3-8.5 LaTeX and
+  spelling, 9 number templates) into `studio/genres/mathematics.md`; drop philosophy.md's
+  exemption sentence; fix mathematics.md:3 "applies as it stands". Also philosophy.md:12-15: its
+  five-move KP order makes 5 KPs typical and the moves are not one skill in rising difficulty
+  (GRAPH.5, GRAPH.6, CONT.29): a topic picks 3-4 moves cumulatively, the last exercising the rest.
+- [ ] **R2.7** (I) Remove production code only tests call, and test what the engine runs:
+  `topicDistance`/`linksDown` (graph.cpp:475-507) duplicates `linkDistances`; `leagueMembers`,
+  `weekEnded` (xp.cpp) unused by the runtime (test XP.30/XP.32 through `Runtime::settle`/`status`);
+  `createRng` = `Rng(seed)`; menu.cpp re-defines `valueAt`/`contains` from util.h. `bin/golden`:
+  only the two xp entries may change. About 70 lines, 4 public functions gone.
+- [ ] **R2.8** (I, after R2.1, R2.6) Mechanical lesson-style rules as `style:` warnings in
+  `omalearn course check` (validate.cpp near 374-415): KP title <= 10 words (2.4), explanation
+  <= 120 (2.5), intro 60-160 words of prose and no headings/lists/tables/links (3.1, 3.5), 2-5
+  example steps with goal <= 8 words (4.2), no two items in a KP share an answer (5.7, which says
+  "checked by the generator" but nothing checks it). Mark them [checked]; tests on mock items.
+  Gain: six reviewer-checklist items automatic. (Rule numbers as after R2.6.)
+- [ ] **R2.9** (I, contract addition) One graph layout in the core: `graph()` adds `row`, `x` per
+  topic and `rows`, `widest`; desktop `study.cpp:98-158` and web `graph.js:20-54` drop their two
+  copies (which already differ in the root sort key). About 90 front-end lines for 40 in core,
+  tested once. `spec/screens.md` `graph()`.
+- [ ] **R2.10** (I) One data-folder module for CLI and desktop (`apps/common/datafolder.{h,cpp}`,
+  std only): `lastCourse`, record lines, `otherGraphs`, append, atomic save, now twice in
+  `apps/cli/main.cpp:337-457` and `apps/desktop/study.cpp:48-85,387-404` (they differ in
+  blank-line and sort handling); removes the `omalearnMoveOldLayout` extern hack.
+- [ ] **R2.11** (S) Duplicated decisions: G-SEL.3 decides what G-REV.5 does (a failed review's own
+  review waits 24 h): retire G-SEL.3, SEL.8/SEL.9 cite REV.23 and G-REV.5, fix G-REM.1's mention
+  and the decisions row. LES.3 restates GRAPH.5/GRAPH.6 (KP order, 3-4 count): cut to "any count
+  runs the same", citing them.
+
+Not filed: parsing each record line once instead of twice (`record.cpp:92-140`) until a timed
+replay of a long record shows a gain; `desktop_tests::multistepRuns` (6.3 s) worth a profile.
+
 
 
 ## Areas
@@ -1249,3 +1312,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-02 job 112: Studio built (course work with a deadline, 421912e): `studio/README.md` (process: time budget by simulation, graph, lessons, gate, review, simulated study, release, fixes keeping topic ids), `studio/genres/mathematics.md` and `philosophy.md`, `studio/QUEUE.md`; `tools/course/gate` (course check plus 13 deterministic item checks, waivers in `gate.yaml` beside `course.yaml`), `tools/course/model-check` (options-only, solve, source via budget-capped `claude -p`; opt-in, stub-tested only), `tools/course/studytime` (new `omalearn_studytime` on `tests/sim`, which now answers every item kind and counts XP minutes, XP.1). 24 gate tests in bin/ci; goldens and core unchanged. `key-position` checks fixed-order items only (CONT.25 shuffles). Not yet: model checks never run on a live model; stem-grammar is English a/an only; select blanks get only duplicate and answer-in-example checks.
 - 2026-12-02 job 113: course work with a deadline (private queue; logged there). Public repo unchanged.
 - 2026-12-02 job 114: course work with a deadline (private queue; logged there; stopped early by the token guard). Public repo unchanged.
+- 2026-12-03 job 115: R2 review (recurring 24h job): code and spec reviewed (spot-checks of QUIZ, REM, FACT, PLACE against the sources: no disagreement; old models gone, no logic in front ends). Filed R2.1-R2.11. R2.1 done (e7a79cf): lesson-style formats per CONT.22/23 (no choice/text alternation, selfrated refused everywhere), no shuffle (CONT.25), wrong-answer notes allowed (CONT.41), small banks a warning (CONT.13), course-format every task draws from the bank (CONT.12); README resolved-contradictions block removed. Rule numbers unchanged. Code: no.
