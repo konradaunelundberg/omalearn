@@ -1124,3 +1124,9 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 Q70-Q76 (spec): answered the I5.38a exam questions. As built: Q70 (period ends with a lost topic, restarts fresh; new: a running final still counts), Q71 (window per course until changed), Q72 (exam with no eligible topic stays due, hidden), Q73 (enrolled course only), Q74 (markers), Q75 (no rebuild). Q76 changed: `complete` waits for a passed final (instruction phase vs complete, GRAPH.37, SEL.31, QUIZ.46); passed final kept for good (G-GRAPH.14, G-QUIZ.16). I5.53 added to build it.
+
+## Archived 2026-12-03 10:46
+
+### Log
+
+- 2026-12-02 job 101: I5.38b (I, a2dea42): practice tests: pack mark `practiceTest {questions, minutes, scores}` (QUIZ.47, format 2), due after 500 XP of other tasks, reset on test end or course change, never forced (QUIZ.48, XP.23); one question per topic from the course and lower courses with the module draw, time scaled when fewer topics (QUIZ.49); no pass or retake, misses to remedial reviews, estimate scaled and rounded half up shown in place of progress, "no estimate yet" before (QUIZ.50); shared assessment slot, 1.5 XP per question (QUIZ.51, XP.10); `practice.h`, `PracticeStarted`, menu task `practice`; contracts, CLI, desktop, web, nb i18n; 10 core tests plus desktop and web. Estimate recomputed on replay, not stored (Q79). Goldens unchanged; bin/ci, web tests and check green. Q77-Q79 filed.
