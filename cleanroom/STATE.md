@@ -1206,7 +1206,6 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
   the learner's across graphs, quiz clocks per graph (new XP.35, G-XP.17). Q59, Q60, Q62-Q64, Q66
   as built (SEL.8, SEL.15, SEL.19, G-SEL.7, G-REP.11 clarified). Q61: unfitting pack = missing.
   Q65: `mastered` state = progress 1, no separate fill (REP.27). New I5.51.
-- 2026-12-02 job 94: I5.20 (I, simulation): seeded learners through the runtime (`tests/sim`,
   `tests/fixtures/sim` 5 topics, `build/tests/omalearn_sim`, short run in `core_tests`); report in
   `docs/simulation.md`. At p 0.8: 99.0% first-try passes (LES.25), 1.04 reviews per lesson while
   learning (FIRE.27), fewer with weights; diagnostic leaves ~2.7-3.5 topics due on day 2 (PLACE.22).

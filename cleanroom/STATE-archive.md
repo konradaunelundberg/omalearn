@@ -1056,3 +1056,9 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 job 93: Q58-Q66 answered (reviews across graphs). Q58: XP, goal, pace and league are
+
+## Archived 2026-12-03 03:23
+
+### Log
+
+- 2026-12-02 job 94: I5.20 (I, simulation): seeded learners through the runtime (`tests/sim`,
