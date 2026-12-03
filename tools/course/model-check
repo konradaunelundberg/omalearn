@@ -17,10 +17,12 @@ model never sees the lesson, the course files or an earlier answer:
   (`sources:`, a file path relative to the package). A claim the passage does not support flags
   the point.
 
-Findings print as the gate's (`<topic>/<item>: <check>: <detail>`), gate.yaml's waivers apply,
-and the exit status is 1 on any finding not waived, 3 if the --budget (USD in total, default 2)
+Findings print as the gate's (`<topic>/<item>: <check>: <detail>`) as soon as each is known,
+gate.yaml's waivers apply, and the exit status is 1 on any finding not waived, 3 if the --budget (USD in total, default 2)
 ran out first. --max-budget-usd (default 0.10) caps each call. The claude command is
-$OMALEARN_CLAUDE (the tests point it at a stub), else `claude`.
+$OMALEARN_CLAUDE (the tests point it at a stub), else `claude`. A call that fails (non-zero exit or
+`is_error` in its JSON) is retried once; if it fails again its question is skipped and printed as
+`<topic>/<item>: <check>: not checked (<reason>)`, an open finding no waiver hides.
 """
 import json
 import math
@@ -41,12 +43,26 @@ class Budget(Exception):
     pass
 
 
+class Failed(Exception):
+    """A question the model could not be asked: the call failed twice."""
+
+
 class Model:
     def __init__(self, per_call, total):
         self.command = os.environ.get("OMALEARN_CLAUDE", "claude")
         self.per_call, self.total, self.spent, self.calls = per_call, total, 0.0, 0
 
     def ask(self, prompt):
+        """The model's reply; a failed call is retried once, then Failed(reason)."""
+        reason = ""
+        for _ in range(2):
+            reply, reason = self.call(prompt)
+            if reason is None:
+                return reply
+        raise Failed(reason)
+
+    def call(self, prompt):
+        """(reply, None), or (None, reason) when the call failed."""
         if self.spent >= self.total:
             raise Budget()
         with tempfile.TemporaryDirectory() as empty:
@@ -55,14 +71,19 @@ class Model:
                  "--no-session-persistence", "--tools", "", "--strict-mcp-config"],
                 input=prompt, capture_output=True, text=True, cwd=empty)
         self.calls += 1
-        if run.returncode != 0:
-            raise gatelib.GateError(f"{self.command} failed: {run.stderr.strip()[:200]}")
         try:
             out = json.loads(run.stdout)
-            self.spent += float(out.get("total_cost_usd", 0) or 0)
-            return str(out.get("result", ""))
-        except (ValueError, AttributeError):
-            return run.stdout
+            if not isinstance(out, dict):
+                raise ValueError()
+        except ValueError:
+            out = None
+        if out is not None:
+            self.spent += float(out.get("total_cost_usd", 0) or 0)  # failed calls cost too
+        if run.returncode != 0 or (out or {}).get("is_error"):
+            detail = (out or {}).get("subtype") or (out or {}).get("result") or run.stderr \
+                or run.stdout or f"exit {run.returncode}"
+            return None, " ".join(str(detail).split())[:200]
+        return (str(out.get("result", "")) if out is not None else run.stdout), None
 
 
 def shuffled(loc, options, trial):
@@ -86,49 +107,53 @@ def binomial_tail(k, n, p):
     return sum(math.comb(n, i) * p ** i * (1 - p) ** (n - i) for i in range(k, n + 1))
 
 
-def options_only(model, items, trials):
-    findings, hits, tries, chance = [], 0, 0, 0.0
+def options_only(model, report, items, trials):
+    hits, tries, chance = 0, 0, 0.0
     for loc, t, kp, it, stem, key in items:
         right = 0
-        for trial in range(trials):
-            shown, order = shuffled(loc, it["options"], trial)
-            reply = model.ask(
-                "Below are the answer options of a multiple-choice question. The question itself is "
-                "hidden. Guess which option is the right answer. Reply with the letter only.\n\n"
-                + lettered(shown))
-            pick = letter_of(reply, len(shown))
-            right += pick is not None and order[pick] == key
-            chance += 1 / len(shown)
-        hits, tries = hits + right, tries + trials
+        try:
+            for trial in range(trials):
+                shown, order = shuffled(loc, it["options"], trial)
+                reply = model.ask(
+                    "Below are the answer options of a multiple-choice question. The question itself is "
+                    "hidden. Guess which option is the right answer. Reply with the letter only.\n\n"
+                    + lettered(shown))
+                pick = letter_of(reply, len(shown))
+                right += pick is not None and order[pick] == key
+        except Failed as e:
+            report.unchecked(loc, "options-only", e)
+            continue  # an item not fully tried stays out of the course's count
+        hits, tries, chance = hits + right, tries + trials, chance + trials / len(it["options"])
         if right == trials:
-            findings.append((loc, "options-only", f"picked the right option without the stem in {right} of {trials} tries"))
+            report((loc, "options-only", f"picked the right option without the stem in {right} of {trials} tries"))
     if tries:
         p = binomial_tail(hits, tries, chance / tries)
         if p < 0.01:
-            findings.append(("course/*", "options-only",
-                             f"right without the stem in {hits} of {tries} tries, chance {chance:.1f} (p = {p:.2g})"))
-    return findings
+            report(("course/*", "options-only",
+                    f"right without the stem in {hits} of {tries} tries, chance {chance:.1f} (p = {p:.2g})"))
 
 
-def solve(model, items):
-    findings = []
+def solve(model, report, items):
     for loc, t, kp, it, stem, key in items:
         shown, order = shuffled(loc, it["options"], 0)
-        reply = model.ask(
-            "Answer this multiple-choice question. Reply on the first line with ANSWER: and the letter "
-            "of the right option. If more than one option is defensible, or none is right, reply instead "
-            "AMBIGUOUS: and the letters, then one sentence why.\n\n" + stem + "\n\n" + lettered(shown))
+        try:
+            reply = model.ask(
+                "Answer this multiple-choice question. Reply on the first line with ANSWER: and the letter "
+                "of the right option. If more than one option is defensible, or none is right, reply instead "
+                "AMBIGUOUS: and the letters, then one sentence why.\n\n" + stem + "\n\n" + lettered(shown))
+        except Failed as e:
+            report.unchecked(loc, "solve", e)
+            continue
         first = reply.strip().splitlines()[0] if reply.strip() else ""
         if first.upper().startswith("AMBIGUOUS"):
-            findings.append((loc, "solve", "called ambiguous: " + " ".join(reply.split())[:160]))
+            report((loc, "solve", "called ambiguous: " + " ".join(reply.split())[:160]))
             continue
         pick = letter_of(first.split(":", 1)[-1], len(shown))
         if pick is None:
-            findings.append((loc, "solve", "no answer: " + " ".join(reply.split())[:160]))
+            report((loc, "solve", "no answer: " + " ".join(reply.split())[:160]))
         elif order[pick] != key:
-            findings.append((loc, "solve", f"picked \"{gatelib.plain(shown[pick]).strip()[:60]}\", "
-                                           f"not the key \"{gatelib.plain(it['options'][key]).strip()[:60]}\""))
-    return findings
+            report((loc, "solve", f"picked \"{gatelib.plain(shown[pick]).strip()[:60]}\", "
+                                  f"not the key \"{gatelib.plain(it['options'][key]).strip()[:60]}\""))
 
 
 def kp_text(kp):
@@ -142,8 +167,7 @@ def kp_text(kp):
     return "\n\n".join(p for p in parts if p.strip())
 
 
-def source(model, pack, gate, package):
-    findings = []
+def source(model, report, pack, gate, package):
     for t in pack.get("topics", []):
         for kp in t.get("knowledgePoints", []):
             loc = f"{t['id']}/{kp['id']}"
@@ -152,15 +176,42 @@ def source(model, pack, gate, package):
                 continue  # the gate's no-source check reports it
             with open(os.path.join(package, path), encoding="utf-8") as f:
                 passage = f.read()
-            reply = model.ask(
-                "Check every claim of fact in the LESSON against the SOURCE passage. Reply on the first "
-                "line SUPPORTED if the passage supports every claim; otherwise UNSUPPORTED, then each "
-                "claim the passage contradicts or does not support, one per line.\n\nSOURCE:\n" + passage
-                + "\n\nLESSON:\n" + kp_text(kp))
+            try:
+                reply = model.ask(
+                    "Check every claim of fact in the LESSON against the SOURCE passage. Reply on the first "
+                    "line SUPPORTED if the passage supports every claim; otherwise UNSUPPORTED, then each "
+                    "claim the passage contradicts or does not support, one per line.\n\nSOURCE:\n" + passage
+                    + "\n\nLESSON:\n" + kp_text(kp))
+            except Failed as e:
+                report.unchecked(loc, "source", e)
+                continue
             first = reply.strip().splitlines()[0].strip().upper() if reply.strip() else ""
             if not first.startswith("SUPPORTED"):
-                findings.append((loc, "source", f"against {path}: " + " ".join(reply.split())[:200]))
-    return findings
+                report((loc, "source", f"against {path}: " + " ".join(reply.split())[:200]))
+
+
+class Report:
+    """Prints each open finding as soon as it is known, so a killed run keeps what it found."""
+
+    def __init__(self, waivers):
+        self.open, self.waived = 0, 0
+        problems, _, _ = gatelib.apply_waivers([], waivers)
+        self.waivers = [w for w in waivers if w.get("check") and w.get("item") and w.get("reason")]
+        for f in problems:
+            self.show(f)
+
+    def show(self, f):
+        self.open += 1
+        print(gatelib.fmt(f), flush=True)
+
+    def __call__(self, f):
+        open_, waived, _ = gatelib.apply_waivers([f], self.waivers)
+        self.waived += len(waived)
+        for g in open_:
+            self.show(g)
+
+    def unchecked(self, loc, check, failed):
+        self.show((loc, check, f"not checked ({failed})"))  # never waived: it was not checked
 
 
 def main(argv):
@@ -179,33 +230,31 @@ def main(argv):
     package = args[0]
     checks = set(opts["--checks"].split(","))
     model = Model(float(opts["--max-budget-usd"]), float(opts["--budget"]))
-    findings, stopped = [], False
+    report, stopped = None, False
     try:
         gate = gatelib.read_gate_file(package)
         pack = gatelib.build_pack(package, gatelib.find_omalearn())
         items = list(gatelib.choices(pack))
         if int(opts["--limit"]) > 0:
             items = items[:int(opts["--limit"])]
+        report = Report(gate["waivers"])
         if "options-only" in checks:
-            findings += options_only(model, items, int(opts["--trials"]))
+            options_only(model, report, items, int(opts["--trials"]))
         if "solve" in checks:
-            findings += solve(model, items)
+            solve(model, report, items)
         if "source" in checks:
-            findings += source(model, pack, gate, package)
+            source(model, report, pack, gate, package)
     except Budget:
         stopped = True
     except (gatelib.GateError, OSError) as e:
         print(f"model-check: {e}", file=sys.stderr)
         return 2
-    open_, waived, unused = gatelib.apply_waivers(findings, gate["waivers"])
-    for f in sorted(open_):
-        print(gatelib.fmt(f))
-    print(f"model-check: {len(open_)} finding(s), {len(waived)} waived, {model.calls} call(s), "
+    print(f"model-check: {report.open} finding(s), {report.waived} waived, {model.calls} call(s), "
           f"${model.spent:.2f}", file=sys.stderr)
     if stopped:
         print(f"model-check: the budget of ${model.total:.2f} ran out before every check was done", file=sys.stderr)
         return 3
-    return 1 if open_ else 0
+    return 1 if report.open else 0
 
 
 if __name__ == "__main__":

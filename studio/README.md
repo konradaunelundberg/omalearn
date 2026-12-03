@@ -151,7 +151,9 @@ an empty folder with no tools, so the model has never seen the lesson:
 
 Options: `--checks options-only,solve,source`, `--limit N` items, `--max-budget-usd X` per call
 (default 0.10, passed to `claude`), `--budget X` in total (default 2; exit 3 when it runs out).
-Findings print like the gate's and the same waivers apply. The tests use a stub in place of
+Findings print like the gate's, each as soon as it is known, and the same waivers apply. A failed
+call is retried once; a question that still fails prints as `not checked (<reason>)`, an open
+finding no waiver hides. The tests use a stub in place of
 `claude` (`$OMALEARN_CLAUDE`). A model finding is a question for the reviewer, not a verdict.
 
 ## 6. Independent review

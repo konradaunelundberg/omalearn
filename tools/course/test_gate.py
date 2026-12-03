@@ -368,6 +368,38 @@ class ModelChecks(unittest.TestCase):
         self.assertEqual(run.returncode, 3, run.stdout + run.stderr)
         self.assertEqual(len(read(self.log).splitlines()), 3)
 
+    def fail_stub(self, body):
+        """Put a stub in front of the good one: it runs `body` (which may fail), then the good one."""
+        good = self.env["OMALEARN_CLAUDE"]
+        stub = os.path.join(self.dir, "flaky")
+        write(stub, "#!/usr/bin/env python3\nimport os, sys\nfailed = os.environ['STUB_LOG'] + '.failed'\n"
+              + body + f"\nos.execv({good!r}, [{good!r}] + sys.argv[1:])\n")
+        os.chmod(stub, 0o755)
+        self.env["OMALEARN_CLAUDE"] = stub
+
+    def test_failed_call_is_retried(self):
+        # The first call fails (non-zero exit, nothing on stdout); its retry succeeds: no finding.
+        self.fail_stub("if not os.path.exists(failed):\n    open(failed, 'w').close()\n"
+                       "    sys.stderr.write('overloaded')\n    sys.exit(1)")
+        run = self.model_check("--checks", "solve", "--limit", "1")
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        self.assertEqual(run.stdout, "")
+        self.assertEqual(len(read(self.log).splitlines()), 1)
+
+    def test_failing_calls_are_not_checked(self):
+        # Every call reports an error in its JSON: the run still completes, each question is listed
+        # as not checked with the reason, and the cost of the failed calls is counted.
+        self.fail_stub("print('{\"is_error\": true, \"subtype\": \"error_max_budget_usd\", "
+                       "\"total_cost_usd\": 0.01}')\nsys.exit(1)")
+        run = self.model_check()
+        self.assertEqual(run.returncode, 1, run.stdout + run.stderr)
+        expected = [f"t/{i}: {c}: not checked (error_max_budget_usd)"
+                    for c in ("options-only", "solve") for i in ("g1", "f1", "a1")]
+        expected += [f"t/{k}: source: not checked (error_max_budget_usd)" for k in ("a", "b")]
+        self.assertEqual(sorted(run.stdout.splitlines()), sorted(expected))
+        # Two tries per question: the first options-only trial of each item, each solve, each source.
+        self.assertIn("16 call(s), $0.16", run.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
