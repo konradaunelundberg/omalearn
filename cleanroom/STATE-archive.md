@@ -1096,3 +1096,19 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 job 97: I5.37b (I, a96943f): per-course test-prep mode in record format 2 (`test-prep`
+
+## Archived 2026-12-03 05:08
+
+### R2 Review (recurring job, 2026-12-03)
+
+- [x] **R2.12** (I, tools; job 116) `tools/course/model-check` defects seen on a real course: (a) the
+  solve parser takes the text after the first colon of the first line, so a reply that reasons
+  first ("X (a → b): ... ANSWER: E ...") is reported "no answer" although its pick is the key;
+  find `ANSWER:`/`AMBIGUOUS:` anywhere in the reply. (b) Findings are cut at 160/200 characters,
+  so the reviewer (and a fixer) cannot see every flagged claim of a source check; print them
+  whole. (c) The source check needs more than the $0.10 per-call default on long passages (half
+  the calls failed); default `--max-budget-usd` to what a source call needs. Tests on the stub.
+
+### Log
+
+- 2026-12-02 job 98: I5.37c (I, 3cf2d98): non-interference was already built by I5.13 (`buildMenu` closeness,

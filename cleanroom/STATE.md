@@ -81,13 +81,6 @@ replay of a long record shows a gain; `desktop_tests::multistepRuns` (6.3 s) wor
 
 
 
-- [x] **R2.12** (I, tools; job 116) `tools/course/model-check` defects seen on a real course: (a) the
-  solve parser takes the text after the first colon of the first line, so a reply that reasons
-  first ("X (a → b): ... ANSWER: E ...") is reported "no answer" although its pick is the key;
-  find `ANSWER:`/`AMBIGUOUS:` anywhere in the reply. (b) Findings are cut at 160/200 characters,
-  so the reviewer (and a fixer) cannot see every flagged claim of a source check; print them
-  whole. (c) The source check needs more than the $0.10 per-call default on long passages (half
-  the calls failed); default `--max-budget-usd` to what a source call needs. Tests on the stub.
 
 ## Areas
 
@@ -1282,7 +1275,6 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
   `early`, 4 XP, a fail never brings back the lesson (SEL.23, SEL.30, G-SEL.13, REV.3/4/21/23/24,
   XP.6); CLI `testprep`, desktop and web course switch, i18n, contracts, tests. Goldens unchanged.
   No questions.
-- 2026-12-02 job 98: I5.37c (I, 3cf2d98): non-interference was already built by I5.13 (`buildMenu` closeness,
   `CLOSE_LESSON_DAYS`); checked against SEL.24, SEL.18, SEL.26, SEL.28, G-SEL.10, PLACE.47 and added
   12 subcases (strict 3-day bound, placed topics not passed, whole-session run, kept/pulled/remedial
   lessons count, review stretch, never barred). Tests only; goldens unchanged. No questions.
