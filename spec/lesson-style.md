@@ -56,9 +56,9 @@ just an added step. Adding a preparation step is not a new idea. When present, t
 follows rules 3.3 to 3.6 and is at most 120 words.
 
 2.6. Every KP has exactly one worked example (section 4) **[checked]** and at least **10** items
-(section 5), each with a full solution (LES.4, CONT.13). **[checked]** A KP with 3 to 9 items
-still runs, reusing items; the shortfall is a warning, not an error. Under 3 is a format error
-(`course-format.md`).
+(section 5), each with a full solution (LES.4, CONT.13). **[checked]** A KP with fewer items still
+runs, reusing items; the shortfall is a warning, not an error (CONT.13). The format itself needs
+only one item that can be asked (format 1: at least 3; `course-format.md`).
 
 ## 3. The introduction
 
@@ -118,10 +118,17 @@ results, and an answer that is a whole number or a proper fraction with a denomi
 
 ## 5. Items
 
-5.1. Kinds: `choice` and `text` (or `number`). `selfrated` is never used in a mathematics course.
+5.1. Kinds: the four answer formats of CONT.22: multiple choice (`choice`), free response
+(`text`, `number` or `expression`), select (`select`, drop-down blanks in the text, CONT.42) and
+stepped (`stepped`, CONT.27). `selfrated` is never used: every item is graded by the engine
+(CONT.21), and format 2 refuses it in any course.
 
-5.2. Within a KP, items alternate `choice`, `text`, `choice`, `text`, … starting with `choice`.
-Together they are the KP's bank. In the lesson the KP asks until the learner has 2 right answers or
+5.2. The author picks each item's format on its own merits (CONT.23). Free response when options
+would hint at the answer or could each be checked back against the problem (a value that can be
+substituted, for instance); multiple choice or select when they do neither and typing the answer
+would be a chore (a long or bulky answer); stepped when the final answer is easy to recall or guess,
+or the learner must be held to the method (CONT.28). A KP's items may mix formats, and a course
+does. Together the items are the KP's bank. In the lesson the KP asks until the learner has 2 right answers or
 can no longer get them within 5 questions, so 2 to 5 items (LES.11 to LES.13), each drawn at random
 from the bank (CONT.12): any item may be the first one a learner sees. Reviews and quizzes draw
 from the same bank (REV.5, QUIZ.15), and so does the diagnostic for the last KP (rule 5.8). Every
@@ -133,10 +140,10 @@ practises two KPs, and no item is a word problem unless the KP is about word pro
 5.4. An item is never easier than the KP's example. Same number ranges (rule 4.7), same count of
 steps.
 
-5.5. Stems are fixed per kind:
+5.5. Stems are fixed per kind (a part of a `stepped` item follows the rule for its own kind):
 - `choice`: a direct question, "What is ⟨expression⟩?", or "Which of the following …?" when the
   answer is not a value.
-- `text`/`number`: a sentence to complete, with the required form in bold:
+- free response (`text`, `number`, `expression`): a sentence to complete, with the required form in bold:
   "In **simplest form**, ⟨expression⟩ = ". The bold phrase names the exact form the checker
   accepts.
 
@@ -156,12 +163,15 @@ prerequisites. It is never a trick, and never a long chain of steps that invites
 6.1. Every `choice` item has exactly **5** options. **[checked]** (The format itself accepts 3 or
 more.)
 
-6.2. `shuffle` stays at its default, true. The correct option is listed first in the file
-(`correct: 0`), which keeps review simple; the learner sees a random order.
+6.2. `shuffle` is never written (format 2 refuses it). The correct option is listed first in the
+file (`correct: 0`), which keeps review simple. The learner never sees the written order: each
+item shows its options in one fixed order drawn from the item's identity (CONT.25), so the correct
+option's position is balanced across the course without the author's help.
 
 6.3. Each of the four distractors is the result of **one named mistake**, written as a YAML comment
 beside the item: "multiplied without taking the reciprocal". A distractor with no mistake behind
-it is not allowed.
+it is not allowed. The comment is for the reviewer; a mistake worth telling the learner about also
+gets a wrong-answer note (rule 7.3).
 
 6.4. Distractors specific to the KP's complication come first (for example "ignored the whole
 numbers" in the mixed-number KP), then the topic's general mistakes.
@@ -176,14 +186,19 @@ whole numbers mixed with fractions as they arise). Where the topic has a degener
 ## 7. Solutions (feedback)
 
 7.1. Every item has a `solution`, shown after every answer, right or wrong. **[checked]** There is
-one solution per item, never a separate one for a wrong answer.
+one solution per item, never a separate one for a wrong answer; a wrong-answer note (rule 7.3) is
+shown beside it, never in its place.
 
 7.2. The solution is the full template from rule 4.6 with the item's numbers, ending with the
 "Therefore, …" sentence. It never says "as in the example", never says "Correct!", never praises
 or scolds.
 
-7.3. `misconceptions` are not used in this style. The distractor comments (rule 6.3) record the
-mistakes instead.
+7.3. Wrong-answer notes (`misconceptions`) are optional (CONT.41). Each is written in advance for
+one wrong answer the author foresees: a wrong option, a wrong option of a drop-down blank, or a
+typed answer with a given value. It names in one or two sentences what that answer suggests went
+wrong and what to do instead, and follows the voice of rule 7.2 (no scolding). It is shown with the
+solution after grading, never before. A note's mistake is the one in the distractor's comment
+(rule 6.3); a wrong answer no note foresees gets the solution alone.
 
 ## 8. Voice and typography
 
@@ -224,8 +239,8 @@ A reviewer signs off a topic (adds their name to `reviewedBy`) only after every 
 3. Does the introduction open with one of the four openings and teach only KP 1? (3.1–3.2)
 4. Does every step follow First / Now / Then / Finally, one transformation each? (4.3)
 5. Is every solution the template, word for word, with new numbers? (4.6, 7.2)
-6. Does every KP have at least 10 items, each at least as hard as its example, alternating
-   choice/text? (2.6, 5.2, 5.4)
+6. Does every KP have at least 10 items, each at least as hard as its example, each in a format
+   whose options give nothing away? (2.6, 5.2, 5.4)
 7. Would each item of the last KP, answered right, show that the whole topic is known? (5.8)
 8. Does every choice item have five options, each wrong one tied to a named mistake? (6.1, 6.3)
 9. Is there no "you", no praise, no exclamation mark anywhere? (8.1–8.2)

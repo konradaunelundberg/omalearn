@@ -123,7 +123,7 @@ belong to it: its required multisteps are part of its completion (CONT.49, GRAPH
 | `keyPrerequisites` | list of topic ids | yes when the topic has prerequisites | The earlier topics this point uses most directly; remediation for this point goes there (GRAPH.15, GRAPH.20). Each is a direct prerequisite of the topic or rests behind one (GRAPH.17). A topic with prerequisites lists at least one for every point (GRAPH.16); one with none may list none. Format 1: optional, a warning when missing |
 | `explanation` | Markdown | no | |
 | `example` | `{problem, steps: [{goal?, text}], answer}` | yes (CONT.31) | Its one worked example. Format 1: optional, a load warning when missing (CONT.37) |
-| `items` | list | yes | Questions; lessons use the first ones, reviews and quizzes draw from all. At least one must be one that can be asked (CONT.31); a bank of 10 or more is the aim, and fewer is a style warning counting only items that can be asked (CONT.13). Format 1: at least 3 items |
+| `items` | list | yes | Questions: the point's bank, from which every task (lesson, review, quiz, diagnostic) draws at random (CONT.12). At least one must be one that can be asked (CONT.31); a bank of 10 or more is the aim, and fewer is a style warning counting only items that can be asked (CONT.13). Format 1: at least 3 items |
 
 ### Item
 

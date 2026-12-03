@@ -110,12 +110,3 @@ practice-test mark with the full number of questions, the time limit and the sco
 (SPEED.15); optional fact sets per topic, ordered, each with up to 10 facts (prompt, answer,
 format) and an optional time limit per asking (FACT.4 to FACT.7). Format 1 only: a
 not-to-be-reordered mark on options (CONT.25) and a number tolerance (CONT.48).
-
-Contradictions with `spec/lesson-style.md`, resolved in I5.1 (kept as a record):
-
-- Its section 2.1 caps a lesson at 4 KPs; GRAPH.6 allows 5 at the extreme.
-- Its section 2.6 asks for at least 6 questions per bank; LES.4 and CONT.13 ask for 10 or more.
-- Its section 3.5 bars images from introductions; CONT.9 lets introductions carry diagrams.
-- Its section 5.2 says a lesson shows a KP's first two items and keeps the rest for remediation; a
-  KP asks until 2 right or failure (LES.11 to LES.13) and draws at random from the bank (CONT.12),
-  and reviews and quizzes draw from the same bank (REV.5, QUIZ.15).
