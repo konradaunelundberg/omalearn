@@ -1112,3 +1112,9 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 job 98: I5.37c (I, 3cf2d98): non-interference was already built by I5.13 (`buildMenu` closeness,
+
+## Archived 2026-12-03 05:52
+
+### Log
+
+- 2026-12-02 job 99: I5.38a (I, 8c4fe6e): course exams in the core (`exam.h`): per-course final switch (off),

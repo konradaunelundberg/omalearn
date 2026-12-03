@@ -1283,7 +1283,6 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
   `CLOSE_LESSON_DAYS`); checked against SEL.24, SEL.18, SEL.26, SEL.28, G-SEL.10, PLACE.47 and added
   12 subcases (strict 3-day bound, placed topics not passed, whole-session run, kept/pulled/remedial
   lessons count, review stretch, never barred). Tests only; goldens unchanged. No questions.
-- 2026-12-02 job 99: I5.38a (I, 8c4fe6e): course exams in the core (`exam.h`): per-course final switch (off),
   midterm markers k/(N+1), spent markers, start window, review period (reviews and early reviews only)
   with the passed-since tally, final due when every course topic has passed since; one question per
   module (QUIZ.37 draw), pass at 0.9, misses to remedial reviews, one optional midterm retake, final
