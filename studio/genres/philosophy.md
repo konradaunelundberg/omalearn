@@ -47,3 +47,25 @@ philosopher's view cites where the view is stated, not a summary of it.
 - A claim about what a philosopher held that the cited passage does not say (the model `source`
   check, and the reviewer).
 - Items that test memory of the example's case instead of the move on a new one.
+
+## Options only the stem can decide
+
+The `options-only` model check flags a whole course when general knowledge finds the key without
+the stem. Rewording the options does not fix that; the item's form has to change. What worked:
+
+- **Every option true somewhere.** For an unstated premise, give the passage two inferences and
+  ask for the bridge of one: the wrong options bridge the other inference, mix one inference's
+  premise with the other's conclusion, or reverse the key. All five share one form ("Whoever is X
+  is Y"), so none falls by being false or odd.
+- **One option set, keys spread.** Within a point, reuse one set of role or verdict labels
+  ("makes (2) relevant to (1)", "shows (3) true") and change the passage so each label is the key
+  about equally often, the textbook verdict included as a wrong option where the case says so.
+- **Paired verdicts.** "A judges the truth, B the relevance" with the swaps and "both" as the
+  other options came out clean; a single label keyed to the same concept each time did not.
+- **Invented facts, not world facts.** An objection item rests on facts the passage states; the
+  wrong objections are as credible as the right one, so only the passage tells them apart.
+- **Reasons true of their own label.** Where options pair a label with a reason ("deductive:
+  denying the conclusion contradicts the premises"), every reason is right for its own label, so
+  the definition alone picks nothing.
+- Watch the gate on the way: options that differ only by a number count as duplicates, and a stem
+  word only the key repeats is `stem-echo`.
