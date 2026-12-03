@@ -1086,3 +1086,13 @@ Finished tasks and old log lines moved out of `STATE.md` by `bin/factory`. Read 
 ### Log
 
 - 2026-12-02 job 96: I5.37a (I, 050fc8e): gravity marks in record format 2 (`gravity` event, at most 5 per
+
+## Archived 2026-12-03 05:03
+
+### Review findings
+
+- [x] **R20261203-05.1** (S) CONT.23 drops a sourced reason for multiple choice: the source keeps multiple choice for long computations (an integral) because free response "can be less forgiving to small errors" and an answer matching no option tells the learner in the moment to check their work (jm:math-academy-podcast-7-part-1, the 13:33 passage, lines ~132-138). CONT.23 keeps only "typing the answer would be a burden", so a long computation with a short typed answer reads as free response; spec/lesson-style.md 5.2 (rewritten in e7a79cf) inherits the narrowing. Add the forgiveness reason to CONT.23 (multiple choice also where a long working makes small slips likely and an off-list result signals a slip), then align lesson-style 5.2.
+
+### Log
+
+- 2026-12-02 job 97: I5.37b (I, a96943f): per-course test-prep mode in record format 2 (`test-prep`

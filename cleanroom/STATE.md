@@ -6,7 +6,6 @@ Roles: **S** = spec agent (sees the sources), **I** = implementation agent (neve
 
 ## Review findings
 
-- [x] **R20261203-05.1** (S) CONT.23 drops a sourced reason for multiple choice: the source keeps multiple choice for long computations (an integral) because free response "can be less forgiving to small errors" and an answer matching no option tells the learner in the moment to check their work (jm:math-academy-podcast-7-part-1, the 13:33 passage, lines ~132-138). CONT.23 keeps only "typing the answer would be a burden", so a long computation with a short typed answer reads as free response; spec/lesson-style.md 5.2 (rewritten in e7a79cf) inherits the narrowing. Add the forgiveness reason to CONT.23 (multiple choice also where a long working makes small slips likely and an off-list result signals a slip), then align lesson-style 5.2.
 
 ## A1 Fidelity audit (owner priority, `cleanroom/factory.md`; before the queue)
 
@@ -1277,7 +1276,6 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
   `{gravity:{topic,on}}` for the current course's topics, menu pulls marked topics and their
   unlearned ancestors (SEL.22, SEL.28, SEL.25, SEL.17, G-SEL.11); CLI `sooner`, desktop and web
   map marking, i18n, contracts, tests. Goldens unchanged. No questions.
-- 2026-12-02 job 97: I5.37b (I, a96943f): per-course test-prep mode in record format 2 (`test-prep`
   event, off by default, v1 records load), `set {testPrep:{course,on}}` for any course but a
   promotion-only one, no promotion while on (SEL.29, GRAPH.37); early reviews as a third review
   kind, enrolled course, lowest memory first, after backlog reviews and before lessons, marked
