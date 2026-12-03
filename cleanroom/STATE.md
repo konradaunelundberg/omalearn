@@ -1272,7 +1272,6 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
   `docs/simulation.md`. At p 0.8: 99.0% first-try passes (LES.25), 1.04 reviews per lesson while
   learning (FIRE.27), fewer with weights; diagnostic leaves ~2.7-3.5 topics due on day 2 (PLACE.22).
   SPEED.15 and PLACE.40-47 not built yet, not measured. Goldens unchanged. Q67-Q69 filed.
-- 2026-12-02 job 96: I5.37a (I, 050fc8e): gravity marks in record format 2 (`gravity` event, at most 5 per
   course, kept across course switches, v1 records load without marks; SEL.27), `set` input
   `{gravity:{topic,on}}` for the current course's topics, menu pulls marked topics and their
   unlearned ancestors (SEL.22, SEL.28, SEL.25, SEL.17, G-SEL.11); CLI `sooner`, desktop and web
