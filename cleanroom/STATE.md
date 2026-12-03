@@ -81,6 +81,14 @@ replay of a long record shows a gain; `desktop_tests::multistepRuns` (6.3 s) wor
 
 
 
+- [ ] **R2.12** (I, tools; job 116) `tools/course/model-check` defects seen on a real course: (a) the
+  solve parser takes the text after the first colon of the first line, so a reply that reasons
+  first ("X (a → b): ... ANSWER: E ...") is reported "no answer" although its pick is the key;
+  find `ANSWER:`/`AMBIGUOUS:` anywhere in the reply. (b) Findings are cut at 160/200 characters,
+  so the reviewer (and a fixer) cannot see every flagged claim of a source check; print them
+  whole. (c) The source check needs more than the $0.10 per-call default on long passages (half
+  the calls failed); default `--max-budget-usd` to what a source call needs. Tests on the stub.
+
 ## Areas
 
 `graph` knowledge graph: topics, knowledge points, prerequisites, key prerequisites, encompassings ·
