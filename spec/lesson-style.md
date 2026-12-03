@@ -125,8 +125,10 @@ stepped (`stepped`, CONT.27). `selfrated` is never used: every item is graded by
 
 5.2. The author picks each item's format on its own merits (CONT.23). Free response when options
 would hint at the answer or could each be checked back against the problem (a value that can be
-substituted, for instance); multiple choice or select when they do neither and typing the answer
-would be a chore (a long or bulky answer); stepped when the final answer is easy to recall or guess,
+substituted, for instance); multiple choice or select when they do neither and either typing the
+answer would be a chore (a long or bulky answer) or the working is long enough to invite a small slip,
+which an answer matching no option then flags at once (a short answer at the end of a long
+computation, for instance); stepped when the final answer is easy to recall or guess,
 or the learner must be held to the method (CONT.28). A KP's items may mix formats, and a course
 does. Together the items are the KP's bank. In the lesson the KP asks until the learner has 2 right answers or
 can no longer get them within 5 questions, so 2 to 5 items (LES.11 to LES.13), each drawn at random

@@ -141,9 +141,11 @@ jm:the-math-academy-way-faq]
 (CONT.42), or stepped. [jm:math-academy-podcast-7-part-1]
 
 **CONT.23** The author picks the format per question. Free response is used where options would
-tip the learner off or could be tried one by one against the problem; multiple choice where they
-do neither and typing the answer would be a burden (long or bulky answers); a course mixes formats.
-[jm:math-academy-podcast-7-part-1]
+tip the learner off or could be tried one by one against the problem. Multiple choice is used where
+they do neither and either typing the answer would be a burden (long or bulky answers) or the
+working is long enough that a small slip (a dropped sign, a mis-added pair) is likely: there a
+result that matches no option tells the learner at once to recheck, so a slip costs less than a
+wrong typed answer would. A course mixes formats. [jm:math-academy-podcast-7-part-1]
 
 **CONT.24** A multiple-choice question, and each drop-down blank of a select question, has at
 least 2 options and exactly one right option. The method fixes no option count. Format-1 packs:
@@ -644,7 +646,8 @@ task with no answers at all. Nothing new is added. (listed in decisions.md)
 - CONT.22: given one question of each of the four formats, then each loads and is graded right or
   wrong.
 - CONT.23: authoring review: a free-response question has no options; a multiple-choice question's
-  right option cannot be found by substituting each option back into the problem.
+  right option cannot be found by substituting each option back into the problem; a question with a
+  short typed answer but a long working (an integral with untidy numbers) may be multiple choice.
 - CONT.24: a multiple-choice question with 2 options loads; one with 1 option or with two right
   options fails to load, and so does a select question with a blank of two right options (in a
   format-1 pack the two-right multiple-choice one loads with a warning: CONT.38).
