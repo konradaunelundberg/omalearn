@@ -1,0 +1,37 @@
+title: Picking fives
+prerequisites: [{topic: fours, weight: 0.6}]
+encompasses: [{topic: threes, weight: 0.3}]
+module: typing
+lessonMinutes: 2
+knowledgePoints:
+  - id: k0
+    title: Point 1
+    keyPrerequisites: [fours]
+    example: {problem: Type 5., steps: [{text: Press the 5 key.}], answer: '5'}
+    items:
+      - {id: i00, kind: choice, prompt: Pick 5100., options: ['5000', '5100', '5200'], correct: 1, solution: The answer is 5100.}
+      - {id: i01, kind: choice, prompt: Pick 5101., options: ['5001', '5101', '5201'], correct: 1, solution: The answer is 5101.}
+      - {id: i02, kind: choice, prompt: Pick 5102., options: ['5002', '5102', '5202'], correct: 1, solution: The answer is 5102.}
+      - {id: i03, kind: choice, prompt: Pick 5103., options: ['5003', '5103', '5203'], correct: 1, solution: The answer is 5103.}
+      - {id: i04, kind: choice, prompt: Pick 5104., options: ['5004', '5104', '5204'], correct: 1, solution: The answer is 5104.}
+      - {id: i05, kind: choice, prompt: Pick 5105., options: ['5005', '5105', '5205'], correct: 1, solution: The answer is 5105.}
+      - {id: i06, kind: choice, prompt: Pick 5106., options: ['5006', '5106', '5206'], correct: 1, solution: The answer is 5106.}
+      - {id: i07, kind: choice, prompt: Pick 5107., options: ['5007', '5107', '5207'], correct: 1, solution: The answer is 5107.}
+      - {id: i08, kind: choice, prompt: Pick 5108., options: ['5008', '5108', '5208'], correct: 1, solution: The answer is 5108.}
+      - {id: i09, kind: choice, prompt: Pick 5109., options: ['5009', '5109', '5209'], correct: 1, solution: The answer is 5109.}
+  - id: k1
+    title: Point 2
+    keyPrerequisites: [fours]
+    example: {problem: Type 5., steps: [{text: Press the 5 key.}], answer: '5'}
+    items:
+      - {id: i10, kind: choice, prompt: Pick 5110., options: ['5010', '5110', '5210'], correct: 1, solution: The answer is 5110.}
+      - {id: i11, kind: choice, prompt: Pick 5111., options: ['5011', '5111', '5211'], correct: 1, solution: The answer is 5111.}
+      - {id: i12, kind: choice, prompt: Pick 5112., options: ['5012', '5112', '5212'], correct: 1, solution: The answer is 5112.}
+      - {id: i13, kind: choice, prompt: Pick 5113., options: ['5013', '5113', '5213'], correct: 1, solution: The answer is 5113.}
+      - {id: i14, kind: choice, prompt: Pick 5114., options: ['5014', '5114', '5214'], correct: 1, solution: The answer is 5114.}
+      - {id: i15, kind: choice, prompt: Pick 5115., options: ['5015', '5115', '5215'], correct: 1, solution: The answer is 5115.}
+      - {id: i16, kind: choice, prompt: Pick 5116., options: ['5016', '5116', '5216'], correct: 1, solution: The answer is 5116.}
+      - {id: i17, kind: choice, prompt: Pick 5117., options: ['5017', '5117', '5217'], correct: 1, solution: The answer is 5117.}
+      - {id: i18, kind: choice, prompt: Pick 5118., options: ['5018', '5118', '5218'], correct: 1, solution: The answer is 5118.}
+      - {id: i19, kind: choice, prompt: Pick 5119., options: ['5019', '5119', '5219'], correct: 1, solution: The answer is 5119.}
+provenance: {draftedBy: human, sources: [], reviewedBy: [tests]}

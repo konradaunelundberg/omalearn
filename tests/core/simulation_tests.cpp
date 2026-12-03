@@ -76,3 +76,16 @@ TEST_CASE("simulation: study time to completion, as tools/course/studytime repor
         CHECK(r.xp == r.xpBy[0] + r.xpBy[1] + r.xpBy[2] + r.xpBy[3]);
     }
 }
+
+TEST_CASE("simulation: quiz items are found by what they show when item ids repeat across topics")
+{
+    // Item ids are unique only within a topic (spec/course-format.md) and a quiz screen names no
+    // topic (spec/screens.md), so every topic here reuses the ids i00 to i19 for other choices.
+    const sim::json pack = omalearn::buildPack(sim::packageFiles(SIM_REPEAT_FIXTURE_DIR));
+    sim::Config c;
+    c.days = 60; // long enough for reviews to earn the XP that brings quizzes (QUIZ.6)
+    sim::Result r;
+    REQUIRE_NOTHROW(r = sim::simulateMany(pack, c, 5));
+    CHECK(r.lessonsPassed == 25); // every learner learns all five topics
+    CHECK(r.quizQuestions > 0);
+}

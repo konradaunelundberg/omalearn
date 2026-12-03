@@ -1,0 +1,36 @@
+title: Picking fours
+prerequisites: [{topic: twos, weight: 0.4}, {topic: threes, weight: 0.6}]
+module: typing
+lessonMinutes: 2
+knowledgePoints:
+  - id: k0
+    title: Point 1
+    keyPrerequisites: [threes]
+    example: {problem: Type 4., steps: [{text: Press the 4 key.}], answer: '4'}
+    items:
+      - {id: i00, kind: choice, prompt: Pick 4100., options: ['4000', '4100', '4200'], correct: 1, solution: The answer is 4100.}
+      - {id: i01, kind: choice, prompt: Pick 4101., options: ['4001', '4101', '4201'], correct: 1, solution: The answer is 4101.}
+      - {id: i02, kind: choice, prompt: Pick 4102., options: ['4002', '4102', '4202'], correct: 1, solution: The answer is 4102.}
+      - {id: i03, kind: choice, prompt: Pick 4103., options: ['4003', '4103', '4203'], correct: 1, solution: The answer is 4103.}
+      - {id: i04, kind: choice, prompt: Pick 4104., options: ['4004', '4104', '4204'], correct: 1, solution: The answer is 4104.}
+      - {id: i05, kind: choice, prompt: Pick 4105., options: ['4005', '4105', '4205'], correct: 1, solution: The answer is 4105.}
+      - {id: i06, kind: choice, prompt: Pick 4106., options: ['4006', '4106', '4206'], correct: 1, solution: The answer is 4106.}
+      - {id: i07, kind: choice, prompt: Pick 4107., options: ['4007', '4107', '4207'], correct: 1, solution: The answer is 4107.}
+      - {id: i08, kind: choice, prompt: Pick 4108., options: ['4008', '4108', '4208'], correct: 1, solution: The answer is 4108.}
+      - {id: i09, kind: choice, prompt: Pick 4109., options: ['4009', '4109', '4209'], correct: 1, solution: The answer is 4109.}
+  - id: k1
+    title: Point 2
+    keyPrerequisites: [threes]
+    example: {problem: Type 4., steps: [{text: Press the 4 key.}], answer: '4'}
+    items:
+      - {id: i10, kind: choice, prompt: Pick 4110., options: ['4010', '4110', '4210'], correct: 1, solution: The answer is 4110.}
+      - {id: i11, kind: choice, prompt: Pick 4111., options: ['4011', '4111', '4211'], correct: 1, solution: The answer is 4111.}
+      - {id: i12, kind: choice, prompt: Pick 4112., options: ['4012', '4112', '4212'], correct: 1, solution: The answer is 4112.}
+      - {id: i13, kind: choice, prompt: Pick 4113., options: ['4013', '4113', '4213'], correct: 1, solution: The answer is 4113.}
+      - {id: i14, kind: choice, prompt: Pick 4114., options: ['4014', '4114', '4214'], correct: 1, solution: The answer is 4114.}
+      - {id: i15, kind: choice, prompt: Pick 4115., options: ['4015', '4115', '4215'], correct: 1, solution: The answer is 4115.}
+      - {id: i16, kind: choice, prompt: Pick 4116., options: ['4016', '4116', '4216'], correct: 1, solution: The answer is 4116.}
+      - {id: i17, kind: choice, prompt: Pick 4117., options: ['4017', '4117', '4217'], correct: 1, solution: The answer is 4117.}
+      - {id: i18, kind: choice, prompt: Pick 4118., options: ['4018', '4118', '4218'], correct: 1, solution: The answer is 4118.}
+      - {id: i19, kind: choice, prompt: Pick 4119., options: ['4019', '4119', '4219'], correct: 1, solution: The answer is 4119.}
+provenance: {draftedBy: human, sources: [], reviewedBy: [tests]}

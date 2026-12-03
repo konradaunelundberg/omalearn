@@ -20,6 +20,7 @@
 #include <omalearn/runtime.h>
 #include <omalearn/speed.h>
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <filesystem>
@@ -301,13 +302,39 @@ private:
         // A multistep's questions are kept under its id, a lesson's or review's under its topic.
         const std::string prefix = task.contains("required") ? task.value("id", "") : task.value("topic", "");
         const std::string id = shown["id"];
-        const json *item = nullptr;
+        // Item ids are unique only within a topic (spec/course-format.md) and a quiz or the
+        // diagnostic names no topic, so among items with the id, take the one that is on screen.
+        std::vector<const json *> found;
         for (const auto &[key, value] : items_)
             if ((prefix.empty() || key.rfind(prefix + "/", 0) == 0) && key.substr(key.find('/') + 1) == id)
-                item = &value;
-        if (!item)
-            throw std::runtime_error("sim: no item " + id);
-        return {{"answer", answerOf(*item, shown, right)}};
+                found.push_back(&value);
+        if (found.size() > 1)
+            std::erase_if(found, [&](const json *item) { return !isShown(*item, shown); });
+        if (found.size() != 1)
+            throw std::runtime_error("sim: " + std::string(found.empty() ? "no" : "more than one") + " item " + id);
+        return {{"answer", answerOf(*found[0], shown, right)}};
+    }
+
+    /** Whether `item` is the one `shown`: the same prompt, and the same options in some order (CONT.25). */
+    static bool isShown(const json &item, const json &shown)
+    {
+        const auto sorted = [](json list) {
+            std::sort(list.begin(), list.end());
+            return list;
+        };
+        if (item.value("prompt", "") != shown.value("prompt", ""))
+            return false;
+        if (shown.contains("options") && sorted(item.value("options", json::array())) != sorted(shown["options"]))
+            return false;
+        if (shown.contains("blanks")) {
+            const json blanks = item.value("blanks", json::array());
+            if (blanks.size() != shown["blanks"].size())
+                return false;
+            for (std::size_t b = 0; b < blanks.size(); ++b)
+                if (sorted(blanks[b]["options"]) != sorted(shown["blanks"][b]["options"]))
+                    return false;
+        }
+        return true;
     }
 
     /** An answer to `item` as `shown` (spec/screens.md, "Item"): an item, or a stepped item's part. */

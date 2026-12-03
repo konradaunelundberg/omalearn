@@ -35,7 +35,8 @@ target_compile_definitions(core_tests PRIVATE
   GOLDEN_DIR="${CMAKE_CURRENT_SOURCE_DIR}/golden"
   FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/course"
   MULTISTEP_FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/multistep"
-  SIM_FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/sim")
+  SIM_FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/sim"
+  SIM_REPEAT_FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/simrepeat")
 add_test(NAME core COMMAND core_tests)
 
 # The I5.20 simulation report (tests/sim): seeded learners through the runtime, printed as tables.

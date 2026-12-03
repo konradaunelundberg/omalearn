@@ -1,0 +1,12 @@
+# The simulation course (fixtures/sim) with every topic using the same item ids, i00 to i19,
+# for different choice questions: item ids are unique only within a topic (spec/course-format.md),
+# and a quiz screen names no topic, so the simulator must find a quiz item by what it shows.
+# Not teaching material.
+format: 2
+id: test.simrepeat
+version: 1.0.0
+title: Picking numbers, item ids repeated across topics (test course)
+language: en
+authors: [OmaLearn tests]
+licence: CC0-1.0
+topics: [ones, twos, threes, fours, fives]

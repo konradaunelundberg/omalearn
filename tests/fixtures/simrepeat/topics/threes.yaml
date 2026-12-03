@@ -1,0 +1,37 @@
+title: Picking threes
+prerequisites: [{topic: twos, weight: 0.5}]
+encompasses: [{topic: ones, weight: 0.4}]
+module: typing
+lessonMinutes: 2
+knowledgePoints:
+  - id: k0
+    title: Point 1
+    keyPrerequisites: [twos]
+    example: {problem: Type 3., steps: [{text: Press the 3 key.}], answer: '3'}
+    items:
+      - {id: i00, kind: choice, prompt: Pick 3100., options: ['3000', '3100', '3200'], correct: 1, solution: The answer is 3100.}
+      - {id: i01, kind: choice, prompt: Pick 3101., options: ['3001', '3101', '3201'], correct: 1, solution: The answer is 3101.}
+      - {id: i02, kind: choice, prompt: Pick 3102., options: ['3002', '3102', '3202'], correct: 1, solution: The answer is 3102.}
+      - {id: i03, kind: choice, prompt: Pick 3103., options: ['3003', '3103', '3203'], correct: 1, solution: The answer is 3103.}
+      - {id: i04, kind: choice, prompt: Pick 3104., options: ['3004', '3104', '3204'], correct: 1, solution: The answer is 3104.}
+      - {id: i05, kind: choice, prompt: Pick 3105., options: ['3005', '3105', '3205'], correct: 1, solution: The answer is 3105.}
+      - {id: i06, kind: choice, prompt: Pick 3106., options: ['3006', '3106', '3206'], correct: 1, solution: The answer is 3106.}
+      - {id: i07, kind: choice, prompt: Pick 3107., options: ['3007', '3107', '3207'], correct: 1, solution: The answer is 3107.}
+      - {id: i08, kind: choice, prompt: Pick 3108., options: ['3008', '3108', '3208'], correct: 1, solution: The answer is 3108.}
+      - {id: i09, kind: choice, prompt: Pick 3109., options: ['3009', '3109', '3209'], correct: 1, solution: The answer is 3109.}
+  - id: k1
+    title: Point 2
+    keyPrerequisites: [twos]
+    example: {problem: Type 3., steps: [{text: Press the 3 key.}], answer: '3'}
+    items:
+      - {id: i10, kind: choice, prompt: Pick 3110., options: ['3010', '3110', '3210'], correct: 1, solution: The answer is 3110.}
+      - {id: i11, kind: choice, prompt: Pick 3111., options: ['3011', '3111', '3211'], correct: 1, solution: The answer is 3111.}
+      - {id: i12, kind: choice, prompt: Pick 3112., options: ['3012', '3112', '3212'], correct: 1, solution: The answer is 3112.}
+      - {id: i13, kind: choice, prompt: Pick 3113., options: ['3013', '3113', '3213'], correct: 1, solution: The answer is 3113.}
+      - {id: i14, kind: choice, prompt: Pick 3114., options: ['3014', '3114', '3214'], correct: 1, solution: The answer is 3114.}
+      - {id: i15, kind: choice, prompt: Pick 3115., options: ['3015', '3115', '3215'], correct: 1, solution: The answer is 3115.}
+      - {id: i16, kind: choice, prompt: Pick 3116., options: ['3016', '3116', '3216'], correct: 1, solution: The answer is 3116.}
+      - {id: i17, kind: choice, prompt: Pick 3117., options: ['3017', '3117', '3217'], correct: 1, solution: The answer is 3117.}
+      - {id: i18, kind: choice, prompt: Pick 3118., options: ['3018', '3118', '3218'], correct: 1, solution: The answer is 3118.}
+      - {id: i19, kind: choice, prompt: Pick 3119., options: ['3019', '3119', '3219'], correct: 1, solution: The answer is 3119.}
+provenance: {draftedBy: human, sources: [], reviewedBy: [tests]}

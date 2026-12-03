@@ -1,0 +1,36 @@
+title: Picking twos
+prerequisites: [{topic: ones, weight: 0.5}]
+module: typing
+lessonMinutes: 2
+knowledgePoints:
+  - id: k0
+    title: Point 1
+    keyPrerequisites: [ones]
+    example: {problem: Type 2., steps: [{text: Press the 2 key.}], answer: '2'}
+    items:
+      - {id: i00, kind: choice, prompt: Pick 2100., options: ['2000', '2100', '2200'], correct: 1, solution: The answer is 2100.}
+      - {id: i01, kind: choice, prompt: Pick 2101., options: ['2001', '2101', '2201'], correct: 1, solution: The answer is 2101.}
+      - {id: i02, kind: choice, prompt: Pick 2102., options: ['2002', '2102', '2202'], correct: 1, solution: The answer is 2102.}
+      - {id: i03, kind: choice, prompt: Pick 2103., options: ['2003', '2103', '2203'], correct: 1, solution: The answer is 2103.}
+      - {id: i04, kind: choice, prompt: Pick 2104., options: ['2004', '2104', '2204'], correct: 1, solution: The answer is 2104.}
+      - {id: i05, kind: choice, prompt: Pick 2105., options: ['2005', '2105', '2205'], correct: 1, solution: The answer is 2105.}
+      - {id: i06, kind: choice, prompt: Pick 2106., options: ['2006', '2106', '2206'], correct: 1, solution: The answer is 2106.}
+      - {id: i07, kind: choice, prompt: Pick 2107., options: ['2007', '2107', '2207'], correct: 1, solution: The answer is 2107.}
+      - {id: i08, kind: choice, prompt: Pick 2108., options: ['2008', '2108', '2208'], correct: 1, solution: The answer is 2108.}
+      - {id: i09, kind: choice, prompt: Pick 2109., options: ['2009', '2109', '2209'], correct: 1, solution: The answer is 2109.}
+  - id: k1
+    title: Point 2
+    keyPrerequisites: [ones]
+    example: {problem: Type 2., steps: [{text: Press the 2 key.}], answer: '2'}
+    items:
+      - {id: i10, kind: choice, prompt: Pick 2110., options: ['2010', '2110', '2210'], correct: 1, solution: The answer is 2110.}
+      - {id: i11, kind: choice, prompt: Pick 2111., options: ['2011', '2111', '2211'], correct: 1, solution: The answer is 2111.}
+      - {id: i12, kind: choice, prompt: Pick 2112., options: ['2012', '2112', '2212'], correct: 1, solution: The answer is 2112.}
+      - {id: i13, kind: choice, prompt: Pick 2113., options: ['2013', '2113', '2213'], correct: 1, solution: The answer is 2113.}
+      - {id: i14, kind: choice, prompt: Pick 2114., options: ['2014', '2114', '2214'], correct: 1, solution: The answer is 2114.}
+      - {id: i15, kind: choice, prompt: Pick 2115., options: ['2015', '2115', '2215'], correct: 1, solution: The answer is 2115.}
+      - {id: i16, kind: choice, prompt: Pick 2116., options: ['2016', '2116', '2216'], correct: 1, solution: The answer is 2116.}
+      - {id: i17, kind: choice, prompt: Pick 2117., options: ['2017', '2117', '2217'], correct: 1, solution: The answer is 2117.}
+      - {id: i18, kind: choice, prompt: Pick 2118., options: ['2018', '2118', '2218'], correct: 1, solution: The answer is 2118.}
+      - {id: i19, kind: choice, prompt: Pick 2119., options: ['2019', '2119', '2219'], correct: 1, solution: The answer is 2119.}
+provenance: {draftedBy: human, sources: [], reviewedBy: [tests]}

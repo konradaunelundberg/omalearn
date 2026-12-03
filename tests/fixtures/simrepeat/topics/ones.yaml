@@ -1,0 +1,34 @@
+title: Picking ones
+prerequisites: []
+module: typing
+lessonMinutes: 2
+knowledgePoints:
+  - id: k0
+    title: Point 1
+    example: {problem: Type 1., steps: [{text: Press the 1 key.}], answer: '1'}
+    items:
+      - {id: i00, kind: choice, prompt: Pick 1100., options: ['1000', '1100', '1200'], correct: 1, solution: The answer is 1100.}
+      - {id: i01, kind: choice, prompt: Pick 1101., options: ['1001', '1101', '1201'], correct: 1, solution: The answer is 1101.}
+      - {id: i02, kind: choice, prompt: Pick 1102., options: ['1002', '1102', '1202'], correct: 1, solution: The answer is 1102.}
+      - {id: i03, kind: choice, prompt: Pick 1103., options: ['1003', '1103', '1203'], correct: 1, solution: The answer is 1103.}
+      - {id: i04, kind: choice, prompt: Pick 1104., options: ['1004', '1104', '1204'], correct: 1, solution: The answer is 1104.}
+      - {id: i05, kind: choice, prompt: Pick 1105., options: ['1005', '1105', '1205'], correct: 1, solution: The answer is 1105.}
+      - {id: i06, kind: choice, prompt: Pick 1106., options: ['1006', '1106', '1206'], correct: 1, solution: The answer is 1106.}
+      - {id: i07, kind: choice, prompt: Pick 1107., options: ['1007', '1107', '1207'], correct: 1, solution: The answer is 1107.}
+      - {id: i08, kind: choice, prompt: Pick 1108., options: ['1008', '1108', '1208'], correct: 1, solution: The answer is 1108.}
+      - {id: i09, kind: choice, prompt: Pick 1109., options: ['1009', '1109', '1209'], correct: 1, solution: The answer is 1109.}
+  - id: k1
+    title: Point 2
+    example: {problem: Type 1., steps: [{text: Press the 1 key.}], answer: '1'}
+    items:
+      - {id: i10, kind: choice, prompt: Pick 1110., options: ['1010', '1110', '1210'], correct: 1, solution: The answer is 1110.}
+      - {id: i11, kind: choice, prompt: Pick 1111., options: ['1011', '1111', '1211'], correct: 1, solution: The answer is 1111.}
+      - {id: i12, kind: choice, prompt: Pick 1112., options: ['1012', '1112', '1212'], correct: 1, solution: The answer is 1112.}
+      - {id: i13, kind: choice, prompt: Pick 1113., options: ['1013', '1113', '1213'], correct: 1, solution: The answer is 1113.}
+      - {id: i14, kind: choice, prompt: Pick 1114., options: ['1014', '1114', '1214'], correct: 1, solution: The answer is 1114.}
+      - {id: i15, kind: choice, prompt: Pick 1115., options: ['1015', '1115', '1215'], correct: 1, solution: The answer is 1115.}
+      - {id: i16, kind: choice, prompt: Pick 1116., options: ['1016', '1116', '1216'], correct: 1, solution: The answer is 1116.}
+      - {id: i17, kind: choice, prompt: Pick 1117., options: ['1017', '1117', '1217'], correct: 1, solution: The answer is 1117.}
+      - {id: i18, kind: choice, prompt: Pick 1118., options: ['1018', '1118', '1218'], correct: 1, solution: The answer is 1118.}
+      - {id: i19, kind: choice, prompt: Pick 1119., options: ['1019', '1119', '1219'], correct: 1, solution: The answer is 1119.}
+provenance: {draftedBy: human, sources: [], reviewedBy: [tests]}
