@@ -75,6 +75,11 @@ models are gone (I5.19 holds) and no learning logic sits in the front ends. In t
   review waits 24 h): retire G-SEL.3, SEL.8/SEL.9 cite REV.23 and G-REV.5, fix G-REM.1's mention
   and the decisions row. LES.3 restates GRAPH.5/GRAPH.6 (KP order, 3-4 count): cut to "any count
   runs the same", citing them.
+- [ ] **R2.13** (I, tools) `model-check --topics a,b` checks only the named topics (prerequisites
+  still load, items of other topics are skipped). Gain: re-checking one topic after a fix costs
+  ~$1 and minutes instead of a whole-course run (~$15, longer than a 10-minute tool call); job 119
+  had to build trimmed copies of a package by hand, keeping prerequisite topics so it still loads.
+  Test on a stub with two topics.
 
 Not filed: parsing each record line once instead of twice (`record.cpp:92-140`) until a timed
 replay of a long record shows a gain; `desktop_tests::multistepRuns` (6.3 s) worth a profile.
@@ -1304,3 +1309,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-03 job 116: course work with a deadline (private queue; logged there). Two tools defects found on the way and fixed. (17cc53f): `tools/course/studytime` aborted ("sim: no option to choose") on a valid course whose topics reuse item ids, since a quiz screen names no topic and the sim took the last item with that id anywhere; the sim now matches the shown prompt and options, regression test on `tests/fixtures/simrepeat`. And (d4a61db) `tools/course/model-check` lost every finding when one `claude -p` call failed (empty message: the error is in the stdout JSON); it now retries once, reports an unchecked question as an open finding with the reason, and prints findings as it goes.
 - 2026-12-03 job 117: R20261203-05.1 (S): confirmed; CONT.23 now also keeps multiple choice where a long working makes a small slip likely (an off-list result flags it at once), test line widened; lesson-style 5.2 aligned. No decisions row or code follows (no gate rule encodes the old reason).
 - 2026-12-03 job 118: R2.12 (I, tools) done (7925ffe), ahead of R2.2 because it unblocks the deadline course task: `model-check` finds `ANSWER:`/`AMBIGUOUS:` and the source verdict on any line of a reply that reasons first, prints findings and picked/key options whole (only internal error details stay cut at 200), per-call cap default 0.10 → 0.50; 4 new tests on stubs (30 pass), bin/ci ok. Next: the private deadline task, then R2.2.
+- 2026-12-03 job 119: course work with a deadline (private queue; logged there). Public: filed R2.13 (`model-check --topics`, found needed while re-checking single topics). Next: R2.2.
