@@ -81,7 +81,7 @@ replay of a long record shows a gain; `desktop_tests::multistepRuns` (6.3 s) wor
 
 
 
-- [ ] **R2.12** (I, tools; job 116) `tools/course/model-check` defects seen on a real course: (a) the
+- [x] **R2.12** (I, tools; job 116) `tools/course/model-check` defects seen on a real course: (a) the
   solve parser takes the text after the first colon of the first line, so a reply that reasons
   first ("X (a → b): ... ANSWER: E ...") is reported "no answer" although its pick is the key;
   find `ANSWER:`/`AMBIGUOUS:` anywhere in the reply. (b) Findings are cut at 160/200 characters,
@@ -1311,3 +1311,4 @@ From I5.1: `courses/math-6-en` (dividing-fractions) now warns "at least 10 items
 - 2026-12-03 job 115: R2 review (recurring 24h job): code and spec reviewed (spot-checks of QUIZ, REM, FACT, PLACE against the sources: no disagreement; old models gone, no logic in front ends). Filed R2.1-R2.11. R2.1 done (e7a79cf): lesson-style formats per CONT.22/23 (no choice/text alternation, selfrated refused everywhere), no shuffle (CONT.25), wrong-answer notes allowed (CONT.41), small banks a warning (CONT.13), course-format every task draws from the bank (CONT.12); README resolved-contradictions block removed. Rule numbers unchanged. Code: no.
 - 2026-12-03 job 116: course work with a deadline (private queue; logged there). Two tools defects found on the way and fixed. (17cc53f): `tools/course/studytime` aborted ("sim: no option to choose") on a valid course whose topics reuse item ids, since a quiz screen names no topic and the sim took the last item with that id anywhere; the sim now matches the shown prompt and options, regression test on `tests/fixtures/simrepeat`. And (d4a61db) `tools/course/model-check` lost every finding when one `claude -p` call failed (empty message: the error is in the stdout JSON); it now retries once, reports an unchecked question as an open finding with the reason, and prints findings as it goes.
 - 2026-12-03 job 117: R20261203-05.1 (S): confirmed; CONT.23 now also keeps multiple choice where a long working makes a small slip likely (an off-list result flags it at once), test line widened; lesson-style 5.2 aligned. No decisions row or code follows (no gate rule encodes the old reason).
+- 2026-12-03 job 118: R2.12 (I, tools) done (7925ffe), ahead of R2.2 because it unblocks the deadline course task: `model-check` finds `ANSWER:`/`AMBIGUOUS:` and the source verdict on any line of a reply that reasons first, prints findings and picked/key options whole (only internal error details stay cut at 200), per-call cap default 0.10 → 0.50; 4 new tests on stubs (30 pass), bin/ci ok. Next: the private deadline task, then R2.2.
